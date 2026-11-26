@@ -3,9 +3,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, Inbox, Menu, Plus, Sun } from "lucide-react";
+import { BookOpenText, CalendarDays, Menu, Plus, Sun } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { useStore, inboxTasks } from "@/lib/store";
 import { useT } from "@/lib/i18n";
 import { openQuickAdd } from "./quick-add";
 import { useMobileNav } from "./mobile-nav";
@@ -13,17 +12,19 @@ import { useMobileNav } from "./mobile-nav";
 // =========================================================
 // The phone's way around: four places and a pen, under the thumb.
 //
-// Today, Calendar and Inbox are where a day is planned, so they are one tap
-// away; New is in the middle because capture is the most common act of all;
-// More opens the drawer, which is the whole sidebar. A section that is not a
-// tab lights More, so the bar always says where you are.
+// Today and Calendar are where a day is planned, and the Quran is opened
+// every day, so those three are one tap away; New is in the middle because
+// capture is the most common act of all; More opens the drawer, which is the
+// whole sidebar — Inbox included, with its count. (Inbox held the fourth slot
+// until the owner asked for the Quran there.) A section that is not a tab
+// lights More, so the bar always says where you are.
 //
 // It sits in the flow at the bottom of the shell, not position:fixed — the
 // page above it simply ends where it begins, so nothing ever scrolls
 // underneath it and no page has to pad itself for it.
 // =========================================================
 
-const TABS = ["/", "/calendar", "/inbox"] as const;
+const TABS = ["/", "/calendar", "/quran"] as const;
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
@@ -32,8 +33,6 @@ function isActive(pathname: string, href: string) {
 export function TabBar() {
   const pathname = usePathname();
   const { t } = useT();
-  const tasks = useStore((s) => s.tasks);
-  const inboxCount = React.useMemo(() => inboxTasks(tasks).length, [tasks]);
   const navOpen = useMobileNav((s) => s.open);
   const setNavOpen = useMobileNav((s) => s.setOpen);
   const elsewhere = !TABS.some((href) => isActive(pathname, href));
@@ -61,13 +60,7 @@ export function TabBar() {
             <Plus className="size-5 stroke-[2.4]" />
           </button>
         </li>
-        <Tab
-          href="/inbox"
-          label={t("nav.inbox")}
-          icon={Inbox}
-          active={isActive(pathname, "/inbox")}
-          badge={inboxCount}
-        />
+        <Tab href="/quran" label={t("nav.quran")} icon={BookOpenText} active={isActive(pathname, "/quran")} />
         <li>
           <button
             type="button"

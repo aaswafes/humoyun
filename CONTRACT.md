@@ -874,3 +874,68 @@ never delete a capability because the screen is small.
   mark, regenerate all three.
 - `applyAppearance` writes the canvas colour into `<meta name="theme-color">`,
   so Safari's toolbar follows the app's theme rather than the OS's.
+
+---
+
+# Quran — the mushaf reader
+
+`/quran`, owned by `src/components/quran/`. The Madinah mushaf page for page
+(604), in the King Fahd Complex's UthmanicHafs face, with the tajweed rules in
+colour. It is the fourth tab of the phone's tab bar (the owner moved Inbox
+into More for it) and sits under Salah in the sidebar; Salah → Quran keeps the
+khatm numbers and links here.
+
+**The text is never typed by hand.** `scripts/quran/download.py` fetches it
+from Quran.com's content API (served from api.qurancdn.com; api.quran.com
+itself times out from here) and `scripts/quran/build.py` writes
+`public/quran/p/<n>.json` plus `src/components/quran/surahs.ts`. Change the
+build, never a generated file, and re-run both. After a rebuild of the text,
+bump `QURAN` in `public/sw.js` so phones drop their cached pages.
+
+**Two texts, one page.** The page shows `qpc_uthmani_hafs`, which the font is
+drawn for; the tajweed markup is published on a slightly different spelling,
+so the build carries each rule across cluster by cluster (a letter and its
+marks), lined up by letter. A rule colours a whole cluster — Chrome paints a
+mark in its letter's colour anyway, and a span around a lone mark shows
+nothing. The build reports what could not be carried: one rule in the whole
+Quran (17:7). The rendered words were checked against the source for all 6236
+ayahs.
+
+**Flowed, not fifteen lines.** Like the phone mushafs, a page's words flow
+into ruled, justified lines at whatever size is chosen, and a page ends where
+the printed page ends. The rules are a repeating background exactly one line
+tall (`.text` in `quran.module.css`); anything inline on the page must keep the
+one font and line-height or the rules drift.
+
+**The reader has its own paper.** Green (default, the owner's screenshot),
+Paper (cream) and App (the app's canvas, either theme). Their colours and the
+tajweed palettes are tokens in `quran.module.css`, scoped to the reader — the
+one place outside globals.css that defines colours, because the mushaf is not
+drawn on the app's canvas. The ten tajweed colour families and their legend
+are `tajweed.ts`; an unknown rule draws in plain ink.
+
+**Stored in `profile.prefs.quran`** — `bookmarks` (`{k: "15:9", p, at}`),
+`last` (page + time), `size`, `paper`, `tajweed`. No table, no migration.
+The page on screen goes to localStorage at once and to the account after it
+settles (2.5 s), so a flick through ten pages is one save. On open: `?p=` if
+given, else whichever of this device's page and the account's is newer.
+
+**Mark read feeds the khatm.** It adds one to `day_logs.quran_pages` for
+today (the same number Salah → Quran counts); which pages were ticked today
+is remembered per device in `humoyun.quran.read` so a second tap takes the
+page back off rather than counting it twice.
+
+**Turning.** ← is the next page and → the previous (a mushaf reads right to
+left); on touch, a sideways swipe — dragged rightwards for the next page —
+measured on touchend and never preventDefault-ed, ignoring the 24px screen
+edges that belong to Safari's back gesture. `G then Q` opens the reader.
+
+**Offline.** The service worker keeps every page once opened, cache-first in
+its own `QURAN` cache. The font comes from `next/font/local` with
+`display: block`, so the text is never shown in a fallback naskh.
+
+**Safari is unverified here.** Colour changes inside a joined Arabic word were
+checked in Chromium only (WebKit could not be run on this Linux box). If a
+word ever shows broken joins on an iPhone or a Mac, that is where to look:
+`WordView` in `mushaf-page.tsx`. Turning tajweed off renders plain words and
+sidesteps it.

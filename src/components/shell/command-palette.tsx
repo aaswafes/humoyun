@@ -6,7 +6,7 @@ import {
   Search, CalendarDays, Sun, Inbox, Network, BookOpen, Flame, Moon,
   Target, Timer, BarChart3, ClipboardCheck, Settings, Users,
   Plus, CornerDownLeft, CheckSquare, Circle, ArrowRight, Play, SunMedium, MoonStar, Clapperboard,
-  MonitorPlay, Boxes, Hourglass,
+  MonitorPlay, Boxes, Hourglass, BookOpenText,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
@@ -65,6 +65,7 @@ export function CommandPalette() {
       { id: "n-youtube", label: "YouTube", group: "Go to", icon: MonitorPlay, run: () => go("/consumption/youtube") },
       { id: "n-habits", label: "Habits", group: "Go to", icon: Flame, run: () => go("/habits") },
       { id: "n-salah", label: "Salah", group: "Go to", icon: Moon, run: () => go("/salah") },
+      { id: "n-quran", label: "Quran", group: "Go to", icon: BookOpenText, keywords: "mushaf read tajweed bookmark surah juz qurʼon", run: () => go("/quran") },
       { id: "n-tahajjud", label: "Tahajjud", group: "Go to", icon: MoonStar, keywords: "salah night qiyam last third", run: () => go("/salah?view=tahajjud") },
       { id: "n-goals", label: "Goals", group: "Go to", icon: Target, run: () => go("/goals") },
       { id: "n-focus", label: "Focus", group: "Go to", icon: Timer, run: () => go("/focus") },

@@ -1,0 +1,261 @@
+/* =========================================================
+   The mushaf's own paper.
+
+   The reader is the one surface in the app that is not drawn on the app's
+   canvas: a mushaf is read on its own page, and the tajweed colours were
+   chosen against it. So its colours live here, as tokens scoped to the
+   reader, rather than in globals.css — nothing outside this folder can use
+   them, and nothing here leaks out.
+
+   Three papers. Green is the deep night-green of a printed tajweed mushaf in
+   a dark room; Paper is the cream page for daylight; Night follows the app's
+   own theme. Each carries its own tajweed palette, because a colour that
+   reads on green is too pale on cream.
+   ========================================================= */
+
+.green {
+  --m-bg: #14211b;
+  --m-ink: #f3efe4;
+  --m-ink-2: rgba(243, 239, 228, 0.62);
+  --m-rule: rgba(243, 239, 228, 0.11);
+  --m-chip: rgba(243, 239, 228, 0.07);
+  --m-chip-hover: rgba(243, 239, 228, 0.12);
+  --m-frame: #c8a65a;
+  --m-mark: #e9dcb8;
+  --m-saved: #f2c14e;
+  --m-sel: rgba(242, 193, 78, 0.16);
+  --t-madd6: #ff5a5f;
+  --t-madd45: #ff8a73;
+  --t-madd246: #ffab4c;
+  --t-madd2: #e8c47e;
+  --t-ghunnah: #5fd27a;
+  --t-idgham: #b2dd7a;
+  --t-ikhfa: #45c4b0;
+  --t-iqlab: #c39bff;
+  --t-qalqalah: #64adff;
+  --t-silent: rgba(243, 239, 228, 0.44);
+  color-scheme: dark;
+}
+
+.paper {
+  --m-bg: #fbf6e9;
+  --m-ink: #1d1a14;
+  --m-ink-2: rgba(29, 26, 20, 0.6);
+  --m-rule: rgba(29, 26, 20, 0.1);
+  --m-chip: rgba(29, 26, 20, 0.05);
+  --m-chip-hover: rgba(29, 26, 20, 0.09);
+  --m-frame: #a8823a;
+  --m-mark: #6b5420;
+  --m-saved: #b7791f;
+  --m-sel: rgba(183, 121, 31, 0.14);
+  --t-madd6: #c4161c;
+  --t-madd45: #e0452f;
+  --t-madd246: #d8700f;
+  --t-madd2: #a1771c;
+  --t-ghunnah: #1f9440;
+  --t-idgham: #5e8f1d;
+  --t-ikhfa: #0d8577;
+  --t-iqlab: #7b46c9;
+  --t-qalqalah: #1867cc;
+  --t-silent: rgba(29, 26, 20, 0.42);
+  color-scheme: light;
+}
+
+/* Night borrows the app's canvas and ink, and picks the palette that suits
+   whichever theme the app is in. */
+.night {
+  --m-bg: var(--canvas);
+  --m-ink: var(--ink);
+  --m-ink-2: var(--ink-3);
+  --m-rule: var(--line);
+  --m-chip: var(--hover);
+  --m-chip-hover: var(--active);
+  --m-frame: var(--ink-3);
+  --m-mark: var(--ink-2);
+  --m-saved: var(--accent);
+  --m-sel: var(--selected);
+  --t-madd6: #c4161c;
+  --t-madd45: #e0452f;
+  --t-madd246: #d8700f;
+  --t-madd2: #a1771c;
+  --t-ghunnah: #1f9440;
+  --t-idgham: #5e8f1d;
+  --t-ikhfa: #0d8577;
+  --t-iqlab: #7b46c9;
+  --t-qalqalah: #1867cc;
+  --t-silent: var(--ink-4);
+}
+
+:global(.dark) .night {
+  --t-madd6: #ff5a5f;
+  --t-madd45: #ff8a73;
+  --t-madd246: #ffab4c;
+  --t-madd2: #e8c47e;
+  --t-ghunnah: #5fd27a;
+  --t-idgham: #b2dd7a;
+  --t-ikhfa: #45c4b0;
+  --t-iqlab: #c39bff;
+  --t-qalqalah: #64adff;
+}
+
+.surface {
+  background: var(--m-bg);
+  color: var(--m-ink);
+}
+
+/* ---------------------------------------------------------
+   The text
+   --------------------------------------------------------- */
+
+.text {
+  --lh: 2.05;
+  font-family: var(--font-mushaf), serif;
+  direction: rtl;
+  line-height: var(--lh);
+  text-align: justify;
+  text-align-last: center;
+  /* A hairline under every line, like the ruled rows of the printed page.
+     Drawn as a repeating background exactly one line tall, so the rules sit
+     under the text however it wraps; every inline box shares the one font
+     and line-height, so no line grows and the rules never drift. */
+  background-image: linear-gradient(to bottom, transparent calc(100% - 1px), var(--m-rule) calc(100% - 1px));
+  background-size: 100% calc(var(--lh) * 1em);
+  border-top: 1px solid var(--m-rule);
+  font-feature-settings: normal;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: normal;
+  word-break: keep-all;
+}
+
+.ayah {
+  border-radius: 0.18em;
+  cursor: pointer;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-color 160ms var(--ease-out-apple);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ayah[aria-pressed="true"] {
+  background: var(--m-sel);
+}
+
+.ayah:focus-visible {
+  outline: 2px solid var(--m-saved);
+  outline-offset: 2px;
+}
+
+.end {
+  color: var(--m-mark);
+}
+
+.saved .end {
+  color: var(--m-saved);
+}
+
+.savedMark {
+  display: inline-block;
+  width: 0.32em;
+  height: 0.32em;
+  margin-inline-end: 0.06em;
+  vertical-align: 0.55em;
+  color: var(--m-saved);
+}
+
+/* Tajweed. Off, every rule falls back to the ink. */
+.text [data-t="madd6"] { color: var(--t-madd6); }
+.text [data-t="madd45"] { color: var(--t-madd45); }
+.text [data-t="madd246"] { color: var(--t-madd246); }
+.text [data-t="madd2"] { color: var(--t-madd2); }
+.text [data-t="ghunnah"] { color: var(--t-ghunnah); }
+.text [data-t="idgham"] { color: var(--t-idgham); }
+.text [data-t="ikhfa"] { color: var(--t-ikhfa); }
+.text [data-t="iqlab"] { color: var(--t-iqlab); }
+.text [data-t="qalqalah"] { color: var(--t-qalqalah); }
+.text [data-t="silent"] { color: var(--t-silent); }
+.plain [data-t] { color: inherit; }
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.swatch[data-t="madd6"] { background: var(--t-madd6); }
+.swatch[data-t="madd45"] { background: var(--t-madd45); }
+.swatch[data-t="madd246"] { background: var(--t-madd246); }
+.swatch[data-t="madd2"] { background: var(--t-madd2); }
+.swatch[data-t="ghunnah"] { background: var(--t-ghunnah); }
+.swatch[data-t="idgham"] { background: var(--t-idgham); }
+.swatch[data-t="ikhfa"] { background: var(--t-ikhfa); }
+.swatch[data-t="iqlab"] { background: var(--t-iqlab); }
+.swatch[data-t="qalqalah"] { background: var(--t-qalqalah); }
+.swatch[data-t="silent"] { background: var(--t-silent); }
+
+/* ---------------------------------------------------------
+   A surah's opening
+   --------------------------------------------------------- */
+
+.head {
+  position: relative;
+  margin: 0.35em 0 0.15em;
+  padding: 0.16em 0.6em 0.3em;
+  border: 1px solid var(--m-frame);
+  border-radius: 0.5em;
+  outline: 1px solid var(--m-frame);
+  outline-offset: 3px;
+  text-align: center;
+  font-family: var(--font-mushaf), serif;
+  direction: rtl;
+  line-height: 1.7;
+}
+
+.headName {
+  font-size: 0.86em;
+  color: var(--m-ink);
+}
+
+.headMeta {
+  display: block;
+  font-family: var(--ui-font-sans);
+  direction: ltr;
+  font-size: 11.5px;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: var(--m-ink-2);
+}
+
+/* Shares .text's colours, but is one centred line without the ruling. */
+.basmala {
+  text-align: center;
+  text-align-last: center;
+  background: none;
+  border-top: 0;
+  font-size: 0.92em;
+}
+
+/* ---------------------------------------------------------
+   Chrome that sits on the paper
+   --------------------------------------------------------- */
+
+.chip {
+  background: var(--m-chip);
+  color: var(--m-ink);
+  transition: background-color 150ms var(--ease-out-apple), transform 150ms var(--ease-out-apple);
+}
+.chip:hover { background: var(--m-chip-hover); }
+.chip:active { transform: scale(0.97); }
+
+.chipOn {
+  background: var(--m-sel);
+  color: var(--m-saved);
+}
+
+.muted { color: var(--m-ink-2); }
+.hairline { border-color: var(--m-rule); }
+
+.skeleton {
+  background: var(--m-chip);
+  border-radius: 6px;
+}
