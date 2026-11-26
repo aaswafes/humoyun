@@ -20,6 +20,10 @@
 const VERSION = "v1";
 const STATIC = `humoyun-static-${VERSION}`;
 const PAGES = `humoyun-pages-${VERSION}`;
+// The mushaf's pages (/quran/p/<n>.json) and their tajweed fonts
+// (/quran/f/p<n>.woff2). Never change in place: a rebuild bumps this name,
+// and the old cache is dropped on activate. v2: words became font glyphs.
+const QURAN = "humoyun-quran-v2";
 
 // The shell is enough to boot the app; everything else arrives as it is used.
 const PRECACHE = ["/", "/manifest.webmanifest"];
@@ -38,7 +42,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
-        keys.filter((k) => k !== STATIC && k !== PAGES).map((k) => caches.delete(k)),
+        keys.filter((k) => k !== STATIC && k !== PAGES && k !== QURAN).map((k) => caches.delete(k)),
       ))
       .then(() => self.clients.claim()),
   );
@@ -46,6 +50,11 @@ self.addEventListener("activate", (event) => {
 
 function isImmutableAsset(url) {
   return url.origin === self.location.origin && url.pathname.startsWith("/_next/static/");
+}
+
+function isMushafPage(url) {
+  return url.origin === self.location.origin
+    && (url.pathname.startsWith("/quran/p/") || url.pathname.startsWith("/quran/f/"));
 }
 
 function isPrivate(url) {
@@ -63,12 +72,13 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (isPrivate(url)) return;               // straight to the network
 
-  if (isImmutableAsset(url)) {
+  if (isImmutableAsset(url) || isMushafPage(url)) {
+    const bucket = isMushafPage(url) ? QURAN : STATIC;
     event.respondWith(
       caches.match(request).then((hit) => hit || fetch(request).then((res) => {
         if (res.ok) {
           const copy = res.clone();
-          caches.open(STATIC).then((c) => c.put(request, copy));
+          caches.open(bucket).then((c) => c.put(request, copy));
         }
         return res;
       })),
