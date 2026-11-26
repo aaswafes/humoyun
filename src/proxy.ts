@@ -52,11 +52,6 @@ export async function proxy(request: NextRequest) {
 // so it authenticates itself with its own secret; redirecting one to /login
 // would answer a webhook with an HTML page. And the service worker must be
 // fetchable before anyone signs in, or it can never install.
-//
-// `quran/p/` is the mushaf's text, one static JSON per page. It is public and
-// the same for everyone, so a page turn must not wait on a session check —
-// and an expired session must not answer a page with the login screen. The
-// /quran page itself is still behind the gate.
 export const config = {
-  matcher: ["/((?!api/|_next/static|_next/image|favicon.ico|manifest.webmanifest|sw.js|icon|quran/p/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|woff2?)$).*)"],
+  matcher: ["/((?!api/|_next/static|_next/image|favicon.ico|manifest.webmanifest|sw.js|icon|.*\\.(?:svg|png|jpg|jpeg|gif|webp|woff2?)$).*)"],
 };
