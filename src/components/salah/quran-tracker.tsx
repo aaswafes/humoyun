@@ -1,8 +1,7 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
-import { BookOpen, BookOpenText, CalendarPlus, Check, Minus } from "lucide-react";
+import { BookOpen, CalendarPlus, Check, Minus } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import { addDays, formatDate } from "@/lib/date";
@@ -132,13 +131,6 @@ export function QuranTracker({
       <JuzGrid className="hairline-t mt-4 pt-4" pagesRead={intoKhatm} onLog={(pages) => step(pages)} />
 
       <p className="mt-4 text-[12px] leading-relaxed text-ink-3">{note}</p>
-      <Link
-        href="/quran"
-        className="mt-2 inline-flex items-center gap-1.5 rounded-md text-[12.5px] font-medium text-accent hover:underline"
-      >
-        <BookOpenText className="size-3.5" aria-hidden />
-        Read in the mushaf — each page you mark read counts here
-      </Link>
 
       {plannedToday && (
         <div className="mt-4 flex items-center gap-2.5 rounded-lg bg-hover px-2.5 py-2">

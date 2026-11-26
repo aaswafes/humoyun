@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   CalendarDays, Sun, Inbox, Network, Flame, Moon, Target,
   Timer, BarChart3, ClipboardCheck, Settings, Search, Library, Hourglass,
-  Boxes, Users, BookOpenText,
+  Boxes, Users,
   Plus, ChevronDown, ChevronRight, LogOut, Monitor, SunMedium, MoonStar, Check,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -120,7 +120,6 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       items: [
         { href: "/habits", label: t("nav.habits"), icon: Flame },
         { href: "/salah", label: t("nav.salah"), icon: Moon },
-        { href: "/quran", label: t("nav.quran"), icon: BookOpenText },
         { href: "/consumption", label: t("nav.consumption"), icon: Library },
         { href: "/focus", label: t("nav.focus"), icon: Timer },
       ],

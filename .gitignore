@@ -47,6 +47,3 @@ next-env.d.ts
 
 # scratch scripts from local debugging
 _*.cjs
-
-# scripts/quran/build.py needs fontTools; its throwaway venv
-.venv-quran/

@@ -33,7 +33,6 @@ const GO_TO: Shortcut[] = [
   { label: "Consumption", keys: ["B"] },
   { label: "Habits", keys: ["H"] },
   { label: "Salah", keys: ["S"] },
-  { label: "Quran", keys: ["Q"] },
   { label: "Focus", keys: ["F"] },
   { label: "Goals", keys: ["G"] },
   { label: "Weekly Review", keys: ["R"] },
