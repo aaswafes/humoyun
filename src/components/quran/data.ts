@@ -6,26 +6,28 @@
 // it is opened — about 7 KB each, and the service worker keeps every page
 // once seen, so a page read once opens without a network afterwards.
 //
-// Nothing here is typed by hand: every letter comes from the KFGQPC Hafs text
-// as Quran.com publishes it. See the build script for how the tajweed rules
-// are carried onto it.
+// Nothing here is typed by hand: every word is a glyph of the King Fahd
+// Complex's tajweed font for its page, with its Hafs text beside it, as
+// Quran.com publishes them. See scripts/quran/build.py.
 // =========================================================
 
 import { SURAHS, type SurahInfo } from "./surahs";
 
 export const PAGE_COUNT = 604;
 
-/** A run of letters with the tajweed rule it is coloured for. */
-export type Segment = string | [text: string, rule: string];
-/** A plain string when no rule touches the word. */
-export type Word = string | Segment[];
+/**
+ * A word as the page font's glyph (the tajweed colours are inside it) and as
+ * Hafs text — for copying, for screen readers, and for the moment before the
+ * page's font has loaded. The glyph is meaningless in any other font.
+ */
+export type Word = [glyph: string, text: string];
 
 export interface Ayah {
   /** "15:9" */
   k: string;
   w: Word[];
-  /** The ayah number as the mushaf writes it, drawn as a rosette by the font. */
-  e: string;
+  /** The ayah number: the page font's rosette, and its Arabic-Indic digits. */
+  e: Word;
   /** A prostration ayah. */
   s?: 1;
 }
@@ -77,10 +79,9 @@ export function ayahNumber(key: string): number {
   return Number(key.split(":")[1]);
 }
 
-/** The ayah's text without colouring, for copying. */
+/** The ayah as Hafs text, for copying. */
 export function plainAyah(a: Ayah): string {
-  const words = a.w.map((w) => (typeof w === "string" ? w : w.map((s) => (typeof s === "string" ? s : s[0])).join("")));
-  return `${words.join(" ")} ${a.e}`;
+  return `${a.w.map((w) => w[1]).join(" ")} ${a.e[1]}`;
 }
 
 export function ayahsOf(page: MushafPage): Ayah[] {

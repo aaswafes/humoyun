@@ -2,19 +2,25 @@
 
 import * as React from "react";
 import { useStore } from "@/lib/store";
+import { supabase } from "@/lib/supabase/client";
+import { SOLO } from "@/lib/local-db";
+import type { DayLog } from "@/lib/types";
 import { clampPage } from "./data";
 
 // =========================================================
 // Bookmarks, where you stopped, and how the page looks.
 //
 // All of it follows the account in `profile.prefs.quran`, the jsonb the rest
-// of the app keeps its knobs in, so the Mac and the phone open on the same
-// page and share the same bookmarks without a migration. It stays small:
-// a bookmark is a verse key and a page.
+// of the app keeps its knobs in, so the Mac and the phone share bookmarks
+// and the last page without a migration.
 //
-// Where you stopped changes on every page turn, so it is written to
-// localStorage at once and to the account only once the page has settled —
-// flicking through ten pages is one save, not ten.
+// Writes are read-modify-write against the server, not the store's
+// updateProfile. updateProfile sends the whole prefs object as this tab last
+// saw it — and a laptop tab opened in the morning would then erase a bookmark
+// the phone made at noon. Here each change is a function, applied to the
+// account's prefs as they are *now*. A change that fails (offline) is kept
+// and applied again with the next write, or when the connection returns; it
+// is never rolled back on screen, so nothing flickers or loops.
 // =========================================================
 
 export type Paper = "green" | "paper" | "night";
@@ -36,7 +42,7 @@ export interface QuranPrefs {
   tajweed: boolean;
 }
 
-/** Mushaf text sizes in px. A phone starts on the third; a laptop gets the same number of words per line at a bigger size because the column is wider. */
+/** Mushaf text sizes in px. */
 export const TEXT_SIZES = [26, 31, 36, 42, 50] as const;
 
 const DEFAULTS: QuranPrefs = { bookmarks: [], last: null, size: 2, paper: "green", tajweed: true };
@@ -49,12 +55,13 @@ function asBookmarks(value: unknown): QuranBookmark[] {
     if (!raw || typeof raw !== "object") continue;
     const r = raw as Record<string, unknown>;
     if (typeof r.k !== "string" || !/^\d{1,3}:\d{1,3}$/.test(r.k)) continue;
+    if (out.some((b) => b.k === r.k)) continue;
     out.push({ k: r.k, p: clampPage(Number(r.p)), at: typeof r.at === "string" ? r.at : new Date(0).toISOString() });
   }
   return out;
 }
 
-function read(root: Record<string, unknown> | undefined): QuranPrefs {
+export function readQuranPrefs(root: Record<string, unknown> | undefined | null): QuranPrefs {
   const raw = ((root ?? {}).quran ?? {}) as Record<string, unknown>;
   const last = raw.last as { p?: unknown; at?: unknown } | null | undefined;
   const size = Number(raw.size);
@@ -69,69 +76,165 @@ function read(root: Record<string, unknown> | undefined): QuranPrefs {
   };
 }
 
-export function useQuranPrefs(): [QuranPrefs, (changes: Partial<QuranPrefs>) => void] {
-  const profile = useStore((s) => s.profile);
-  const updateProfile = useStore((s) => s.updateProfile);
-  const prefs = React.useMemo(() => read(profile?.prefs as Record<string, unknown> | undefined), [profile?.prefs]);
+export type QuranUpdate = (current: QuranPrefs) => Partial<QuranPrefs>;
 
-  const set = React.useCallback((changes: Partial<QuranPrefs>) => {
-    // The live prefs, not the closed-over copy: a bookmark and a page save in
-    // the same tick would otherwise drop one of them.
-    const root = (useStore.getState().profile?.prefs ?? {}) as Record<string, unknown>;
-    const current = (root.quran ?? {}) as Record<string, unknown>;
-    updateProfile({ prefs: { ...root, quran: { ...DEFAULTS, ...current, ...changes } } });
-  }, [updateProfile]);
+// ---------------------------------------------------------
+// Writing
+// ---------------------------------------------------------
 
-  return [prefs, set];
+/** Changes the server has not taken yet, oldest first. */
+let unsynced: QuranUpdate[] = [];
+let chain: Promise<void> = Promise.resolve();
+let inFlight = 0;
+
+function apply(prefs: QuranPrefs, updates: QuranUpdate[]): QuranPrefs {
+  return updates.reduce((acc, u) => ({ ...acc, ...u(acc) }), prefs);
 }
 
-/** The page to open on: this device's own memory first, it is newer than any save. */
-export function lastPageHere(fallback: QuranPrefs["last"]): number | null {
+function setLocalQuran(update: (root: Record<string, unknown>) => Record<string, unknown>) {
+  const profile = useStore.getState().profile;
+  if (!profile) return;
+  useStore.setState({ profile: { ...profile, prefs: update((profile.prefs ?? {}) as Record<string, unknown>) } });
+}
+
+/** Send everything not yet synced, applied to the account's prefs as they are now. */
+function flush() {
+  const profile = useStore.getState().profile;
+  if (!profile || SOLO || unsynced.length === 0) return chain;
+  inFlight += 1;
+  chain = chain.then(async () => {
+    const batch = unsynced;
+    try {
+      // An earlier flush in the chain may already have taken everything.
+      if (batch.length === 0) return;
+      const { data, error } = await supabase.from("profiles").select("prefs").eq("id", profile.id).single();
+      if (error) throw error;
+      const serverRoot = ((data?.prefs ?? {}) as Record<string, unknown>);
+      const merged = apply(readQuranPrefs(serverRoot), batch);
+      const nextRoot = { ...serverRoot, quran: merged };
+      const { error: writeError } = await supabase.from("profiles").update({ prefs: nextRoot }).eq("id", profile.id);
+      if (writeError) throw writeError;
+      unsynced = unsynced.slice(batch.length);
+      // Take the server's copy of every other key too — this tab may have
+      // been open for hours — and re-apply whatever was changed meanwhile.
+      if (inFlight === 1) {
+        setLocalQuran(() => ({ ...nextRoot, quran: apply(merged, unsynced) }));
+      }
+    } catch {
+      // Offline or refused: the changes stay queued and on screen. The next
+      // write, or the connection coming back, sends them again.
+    } finally {
+      inFlight -= 1;
+    }
+  });
+  return chain;
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("online", () => { void flush(); });
+}
+
+/** Change the Quran prefs: shown at once, saved as a change to the account's current prefs. */
+export function updateQuran(update: QuranUpdate) {
+  const state = useStore.getState();
+  if (!state.profile) return;
+  if (SOLO) {
+    const root = (state.profile.prefs ?? {}) as Record<string, unknown>;
+    state.updateProfile({ prefs: { ...root, quran: apply(readQuranPrefs(root), [update]) } });
+    return;
+  }
+  setLocalQuran((root) => ({ ...root, quran: apply(readQuranPrefs(root), [update]) }));
+  unsynced = [...unsynced, update];
+  void flush();
+}
+
+/**
+ * Re-read the account's prefs, for a tab that has been open a while: another
+ * device may have bookmarked or read on since. Resolves to the fresh prefs,
+ * or null when they could not be fetched.
+ */
+export async function refreshQuran(): Promise<QuranPrefs | null> {
+  const profile = useStore.getState().profile;
+  if (!profile || SOLO) return null;
+  await chain;
+  const { data, error } = await supabase.from("profiles").select("prefs").eq("id", profile.id).single();
+  if (error || !data) return null;
+  const serverRoot = (data.prefs ?? {}) as Record<string, unknown>;
+  if (inFlight > 0) return readQuranPrefs(serverRoot);
+  const fresh = apply(readQuranPrefs(serverRoot), unsynced);
+  setLocalQuran(() => ({ ...serverRoot, quran: fresh }));
+  return fresh;
+}
+
+export function useQuranPrefs(): QuranPrefs {
+  const prefs = useStore((s) => s.profile?.prefs);
+  return React.useMemo(() => readQuranPrefs(prefs as Record<string, unknown> | undefined), [prefs]);
+}
+
+// ---------------------------------------------------------
+// Where you stopped
+// ---------------------------------------------------------
+
+/** The page to open on: whichever of this device's and the account's is newer. */
+export function lastPageHere(account: QuranPrefs["last"]): { p: number; at: string } | null {
   try {
     const raw = localStorage.getItem(LAST_KEY);
     if (raw) {
       const local = JSON.parse(raw) as { p: number; at: string };
-      if (!fallback || local.at >= fallback.at) return clampPage(local.p);
+      if (!account || local.at >= account.at) return { p: clampPage(local.p), at: local.at };
     }
   } catch {
     // Private mode or a full disk: the account's copy is still there.
   }
-  return fallback ? fallback.p : null;
+  return account;
 }
 
 /**
- * Remembers the page on screen. Written locally straight away, and to the
- * account once the reader has stayed on one page for a couple of seconds.
+ * Remembers the page on screen: locally at once, and to the account once the
+ * reader has stayed on it for a couple of seconds — or straight away if the
+ * reader closes first, so leaving right after a turn is not lost.
  */
-export function useRememberPage(page: number | null, save: (changes: Partial<QuranPrefs>) => void, saved: number | null) {
+export function useRememberPage(page: number, accountPage: number | null) {
+  const pending = React.useRef<{ p: number; at: string } | null>(null);
+  // What the account holds: a page opened from a link is saved like a turn.
+  const saved = React.useRef<number | null>(accountPage);
+
   React.useEffect(() => {
-    if (page == null) return;
     const at = new Date().toISOString();
     try { localStorage.setItem(LAST_KEY, JSON.stringify({ p: page, at })); } catch { /* see lastPageHere */ }
-    if (page === saved) return;
-    const id = setTimeout(() => save({ last: { p: page, at } }), 2500);
+    if (page === saved.current) { pending.current = null; return; }
+    pending.current = { p: page, at };
+    const id = setTimeout(() => {
+      const last = pending.current;
+      if (!last) return;
+      pending.current = null;
+      saved.current = last.p;
+      updateQuran(() => ({ last }));
+    }, 2500);
     return () => clearTimeout(id);
-  }, [page, save, saved]);
+  }, [page]);
+
+  React.useEffect(() => () => {
+    const last = pending.current;
+    if (last) updateQuran(() => ({ last }));
+  }, []);
 }
 
 // ---------------------------------------------------------
 // Pages read today, for the khatm
 // ---------------------------------------------------------
-// The khatm counts pages per day in day_logs.quran_pages. Ticking a page here
-// adds one; this list only remembers which pages were ticked today on this
-// device, so a second tap takes the page back off instead of counting it twice.
+// The khatm counts pages per day in day_logs.quran_pages. Which pages were
+// ticked lives in the same row, in data.quran.read, and both are written in
+// one patch — so ⌘Z takes back the count and the tick together, a failed
+// write rolls back both, and the phone and the Mac agree on what was ticked.
 
-const READ_KEY = "humoyun.quran.read";
-
-export function readToday(today: string): number[] {
-  try {
-    const raw = JSON.parse(localStorage.getItem(READ_KEY) || "null") as { date: string; pages: number[] } | null;
-    return raw && raw.date === today && Array.isArray(raw.pages) ? raw.pages : [];
-  } catch {
-    return [];
-  }
+export function readPagesOf(log: DayLog | undefined): number[] {
+  const raw = (log?.data?.quran as { read?: unknown } | undefined)?.read;
+  return Array.isArray(raw) ? raw.filter((n): n is number => Number.isInteger(n)) : [];
 }
 
-export function writeToday(today: string, pages: number[]) {
-  try { localStorage.setItem(READ_KEY, JSON.stringify({ date: today, pages })); } catch { /* cosmetic */ }
+export function withReadPages(log: DayLog | undefined, pages: number[]): Record<string, unknown> {
+  const data = (log?.data ?? {}) as Record<string, unknown>;
+  const quran = (data.quran ?? {}) as Record<string, unknown>;
+  return { ...data, quran: { ...quran, read: pages } };
 }

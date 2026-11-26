@@ -5,8 +5,8 @@ import { Bookmark } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { Ayah, MushafPage, Word } from "./data";
 import { surah } from "./data";
+import { pageFontFamily, usePageFonts } from "./font";
 import { BASMALA } from "./surahs";
-import { groupOf } from "./tajweed";
 import styles from "./quran.module.css";
 
 // =========================================================
@@ -15,8 +15,11 @@ import styles from "./quran.module.css";
 // The printed page has fifteen fixed lines; a phone cannot show them at a
 // size anyone can read, so — like the phone mushafs people already use —
 // the page's words flow into as many full-width lines as the size allows,
-// and the page still ends where the printed page ends. Turning a page here
-// is turning a page in the mushaf.
+// and the page still ends where the printed page ends.
+//
+// Each word is drawn as its glyph in the page's own tajweed font, so the
+// colours are the King Fahd Complex's, not ours. Until that font has
+// arrived the same words show as plain Hafs text.
 // =========================================================
 
 export function MushafPageView({
@@ -29,18 +32,28 @@ export function MushafPageView({
   saved: ReadonlySet<string>;
   onSelect: (key: string | null) => void;
 }) {
+  // The basmala is Al-Fatiha's first ayah, so its glyphs live in page 1's font.
+  const needsBasmala = page.b.some((b) => "h" in b && b.h !== 1 && b.h !== 9);
+  const pageReady = usePageFonts([page.p]);
+  const basmalaReady = usePageFonts(needsBasmala ? [1] : []);
+
   return (
     <div style={{ fontSize: fontPx }} lang="ar">
       {page.b.map((block, i) =>
         "h" in block ? (
-          <SurahOpening key={`h${block.h}`} n={block.h} tajweed={tajweed} />
+          <SurahOpening key={`h${block.h}`} n={block.h} glyphs={basmalaReady} tajweed={tajweed} />
         ) : (
-          <p key={`a${i}`} className={cn(styles.text, !tajweed && styles.plain)}>
+          <p
+            key={`a${i}`}
+            className={cn(styles.text, pageReady && styles.glyphs, !tajweed && styles.plain)}
+            style={pageReady ? { fontFamily: `"${pageFontFamily(page.p)}", var(--font-mushaf)` } : undefined}
+          >
             {block.a.map((a, j) => (
               <React.Fragment key={a.k}>
                 {j > 0 && " "}
                 <AyahView
                   ayah={a}
+                  glyphs={pageReady}
                   selected={selected === a.k}
                   saved={saved.has(a.k)}
                   onSelect={onSelect}
@@ -55,11 +68,12 @@ export function MushafPageView({
 }
 
 // A page re-renders when the selection moves; an ayah only when its own
-// state does. A page is a few hundred spans, and a tap should not redo them all.
+// state does. A page is a few hundred words, and a tap should not redo them all.
 const AyahView = React.memo(function AyahView({
-  ayah, selected, saved, onSelect,
+  ayah, glyphs, selected, saved, onSelect,
 }: {
   ayah: Ayah;
+  glyphs: boolean;
   selected: boolean;
   saved: boolean;
   onSelect: (key: string | null) => void;
@@ -68,7 +82,8 @@ const AyahView = React.memo(function AyahView({
   return (
     // Tapping anywhere in an ayah selects it — a fingertip finds a word far
     // more easily than the rosette at its end — and the keyboard gets there
-    // with Tab and Enter.
+    // with Tab and Enter. The label carries the name; the glyphs themselves
+    // are presentation-form code points that mean nothing read aloud.
     <span
       role="button"
       tabIndex={0}
@@ -87,35 +102,22 @@ const AyahView = React.memo(function AyahView({
       {ayah.w.map((w, i) => (
         <React.Fragment key={i}>
           {i > 0 && " "}
-          <WordView word={w} />
+          {shown(w, glyphs)}
         </React.Fragment>
       ))}
       {/* The rosette stays on the line with its last word. */}
       {" "}
       {saved && <Bookmark className={styles.savedMark} aria-hidden fill="currentColor" />}
-      <span className={styles.end}>{ayah.e}</span>
+      <span className={styles.end}>{shown(ayah.e, glyphs)}</span>
     </span>
   );
 });
 
-function WordView({ word }: { word: Word }) {
-  if (typeof word === "string") return <>{word}</>;
-  // No whitespace between the runs: they are one word, and the letters on
-  // either side of a colour change still have to join.
-  return (
-    <>
-      {word.map((seg, i) =>
-        typeof seg === "string" ? (
-          <React.Fragment key={i}>{seg}</React.Fragment>
-        ) : (
-          <span key={i} data-t={groupOf(seg[1])}>{seg[0]}</span>
-        ),
-      )}
-    </>
-  );
+function shown(word: Word, glyphs: boolean): string {
+  return glyphs ? word[0] : word[1];
 }
 
-function SurahOpening({ n, tajweed }: { n: number; tajweed: boolean }) {
+function SurahOpening({ n, glyphs, tajweed }: { n: number; glyphs: boolean; tajweed: boolean }) {
   const info = surah(n);
   return (
     <>
@@ -128,11 +130,15 @@ function SurahOpening({ n, tajweed }: { n: number; tajweed: boolean }) {
       </div>
       {/* Al-Fatiha's basmala is its first ayah, and At-Tawbah has none. */}
       {n !== 1 && n !== 9 && (
-        <div className={cn(styles.text, styles.basmala, !tajweed && styles.plain)} aria-label="Bismillah">
+        <div
+          className={cn(styles.text, styles.basmala, glyphs && styles.glyphs, !tajweed && styles.plain)}
+          style={glyphs ? { fontFamily: `"${pageFontFamily(1)}", var(--font-mushaf)` } : undefined}
+          aria-label="Bismillah"
+        >
           {BASMALA.map((w, i) => (
             <React.Fragment key={i}>
               {i > 0 && " "}
-              <WordView word={w} />
+              {shown(w, glyphs)}
             </React.Fragment>
           ))}
         </div>

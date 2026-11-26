@@ -2,15 +2,15 @@
    The mushaf's own paper.
 
    The reader is the one surface in the app that is not drawn on the app's
-   canvas: a mushaf is read on its own page, and the tajweed colours were
-   chosen against it. So its colours live here, as tokens scoped to the
-   reader, rather than in globals.css — nothing outside this folder can use
-   them, and nothing here leaks out.
+   canvas: a mushaf is read on its own page. So its colours live here, as
+   tokens scoped to the reader, rather than in globals.css — nothing outside
+   this folder can use them, and nothing here leaks out.
 
-   Three papers. Green is the deep night-green of a printed tajweed mushaf in
-   a dark room; Paper is the cream page for daylight; Night follows the app's
-   own theme. Each carries its own tajweed palette, because a colour that
-   reads on green is too pale on cream.
+   Three papers. Green is the deep night-green of the owner's phone mushaf;
+   Paper is the cream page for daylight; Night follows the app's own theme.
+   The tajweed colours are not here at all: they are drawn into the King Fahd
+   Complex's page fonts, and each paper only chooses which of the fonts' own
+   palettes suits it (dark on green, sepia on cream).
    ========================================================= */
 
 .green {
@@ -24,16 +24,6 @@
   --m-mark: #e9dcb8;
   --m-saved: #f2c14e;
   --m-sel: rgba(242, 193, 78, 0.16);
-  --t-madd6: #ff5a5f;
-  --t-madd45: #ff8a73;
-  --t-madd246: #ffab4c;
-  --t-madd2: #e8c47e;
-  --t-ghunnah: #5fd27a;
-  --t-idgham: #b2dd7a;
-  --t-ikhfa: #45c4b0;
-  --t-iqlab: #c39bff;
-  --t-qalqalah: #64adff;
-  --t-silent: rgba(243, 239, 228, 0.44);
   color-scheme: dark;
 }
 
@@ -48,16 +38,6 @@
   --m-mark: #6b5420;
   --m-saved: #b7791f;
   --m-sel: rgba(183, 121, 31, 0.14);
-  --t-madd6: #c4161c;
-  --t-madd45: #e0452f;
-  --t-madd246: #d8700f;
-  --t-madd2: #a1771c;
-  --t-ghunnah: #1f9440;
-  --t-idgham: #5e8f1d;
-  --t-ikhfa: #0d8577;
-  --t-iqlab: #7b46c9;
-  --t-qalqalah: #1867cc;
-  --t-silent: rgba(29, 26, 20, 0.42);
   color-scheme: light;
 }
 
@@ -74,28 +54,6 @@
   --m-mark: var(--ink-2);
   --m-saved: var(--accent);
   --m-sel: var(--selected);
-  --t-madd6: #c4161c;
-  --t-madd45: #e0452f;
-  --t-madd246: #d8700f;
-  --t-madd2: #a1771c;
-  --t-ghunnah: #1f9440;
-  --t-idgham: #5e8f1d;
-  --t-ikhfa: #0d8577;
-  --t-iqlab: #7b46c9;
-  --t-qalqalah: #1867cc;
-  --t-silent: var(--ink-4);
-}
-
-:global(.dark) .night {
-  --t-madd6: #ff5a5f;
-  --t-madd45: #ff8a73;
-  --t-madd246: #ffab4c;
-  --t-madd2: #e8c47e;
-  --t-ghunnah: #5fd27a;
-  --t-idgham: #b2dd7a;
-  --t-ikhfa: #45c4b0;
-  --t-iqlab: #c39bff;
-  --t-qalqalah: #64adff;
 }
 
 .surface {
@@ -162,18 +120,26 @@
   color: var(--m-saved);
 }
 
-/* Tajweed. Off, every rule falls back to the ink. */
-.text [data-t="madd6"] { color: var(--t-madd6); }
-.text [data-t="madd45"] { color: var(--t-madd45); }
-.text [data-t="madd246"] { color: var(--t-madd246); }
-.text [data-t="madd2"] { color: var(--t-madd2); }
-.text [data-t="ghunnah"] { color: var(--t-ghunnah); }
-.text [data-t="idgham"] { color: var(--t-idgham); }
-.text [data-t="ikhfa"] { color: var(--t-ikhfa); }
-.text [data-t="iqlab"] { color: var(--t-iqlab); }
-.text [data-t="qalqalah"] { color: var(--t-qalqalah); }
-.text [data-t="silent"] { color: var(--t-silent); }
-.plain [data-t] { color: inherit; }
+/* Tajweed. The colours are inside the page fonts (see font.ts); CSS only
+   picks which of the fonts' own palettes to draw with, by paper, and the
+   tajweed-off palette when the switch is off. */
+.glyphs {
+  /* The page fonts' space is 0.04em — set for a fixed fifteen-line page,
+     not for a flowing one. */
+  word-spacing: 0.16em;
+  /* A selection would copy presentation-form code points, not the words;
+     the ayah bar's Copy gives the Hafs text. */
+  -webkit-user-select: none;
+  user-select: none;
+}
+.green .glyphs { font-palette: --q-green; }
+.green .glyphs.plain { font-palette: --q-green-plain; }
+.paper .glyphs { font-palette: --q-paper; }
+.paper .glyphs.plain { font-palette: --q-paper-plain; }
+.night .glyphs { font-palette: --q-light; }
+.night .glyphs.plain { font-palette: --q-light-plain; }
+:global(.dark) .night .glyphs { font-palette: --q-dark; }
+:global(.dark) .night .glyphs.plain { font-palette: --q-dark-plain; }
 
 .swatch {
   display: inline-block;
@@ -181,17 +147,11 @@
   height: 10px;
   border-radius: 999px;
   flex-shrink: 0;
+  background: var(--sw-light);
 }
-.swatch[data-t="madd6"] { background: var(--t-madd6); }
-.swatch[data-t="madd45"] { background: var(--t-madd45); }
-.swatch[data-t="madd246"] { background: var(--t-madd246); }
-.swatch[data-t="madd2"] { background: var(--t-madd2); }
-.swatch[data-t="ghunnah"] { background: var(--t-ghunnah); }
-.swatch[data-t="idgham"] { background: var(--t-idgham); }
-.swatch[data-t="ikhfa"] { background: var(--t-ikhfa); }
-.swatch[data-t="iqlab"] { background: var(--t-iqlab); }
-.swatch[data-t="qalqalah"] { background: var(--t-qalqalah); }
-.swatch[data-t="silent"] { background: var(--t-silent); }
+.green .swatch { background: var(--sw-dark); }
+.paper .swatch { background: var(--sw-sepia); }
+:global(.dark) .night .swatch { background: var(--sw-dark); }
 
 /* ---------------------------------------------------------
    A surah's opening

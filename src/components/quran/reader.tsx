@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
-import { addDays, todayISO, toISO } from "@/lib/date";
+import { addDays, toISO } from "@/lib/date";
 import { prayerTimesFor } from "@/lib/prayer";
 import { useHotkeys, useNow } from "@/hooks/use-hotkeys";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
@@ -22,14 +22,15 @@ import {
   PAGE_COUNT, ayahNumber, ayahsOf, clampPage, loadPage, plainAyah, surah, surahOfKey,
   type MushafPage,
 } from "./data";
-import { mushafFont } from "./font";
+import { loadPageFont, mushafFont } from "./font";
 import { IndexPanel, type IndexTab } from "./index-panel";
 import { MushafPageView } from "./mushaf-page";
 import {
-  TEXT_SIZES, lastPageHere, readToday, useQuranPrefs, useRememberPage, writeToday,
-  type Paper, type QuranBookmark,
+  TEXT_SIZES, lastPageHere, readPagesOf, refreshQuran, updateQuran, useQuranPrefs,
+  useRememberPage, withReadPages, type Paper,
 } from "./prefs";
 import { LEGEND } from "./tajweed";
+import { FONT_PALETTES } from "./surahs";
 import styles from "./quran.module.css";
 
 const PAPERS: { value: Paper; label: string }[] = [
@@ -44,7 +45,7 @@ const PAPERS: { value: Paper; label: string }[] = [
  */
 export function QuranScreen() {
   const ready = useStore((s) => s.ready);
-  const [prefs] = useQuranPrefs();
+  const prefs = useQuranPrefs();
   const params = useSearchParams();
 
   if (!ready) {
@@ -59,13 +60,30 @@ export function QuranScreen() {
   }
 
   const asked = Number(params.get("p"));
-  const first = asked >= 1 && asked <= PAGE_COUNT ? clampPage(asked) : lastPageHere(prefs.last) ?? 1;
+  const linked = asked >= 1 && asked <= PAGE_COUNT;
+  const last = linked ? null : lastPageHere(prefs.last);
+  const first = linked ? clampPage(asked) : last?.p ?? 1;
   const focus = params.get("a");
-  return <Reader initialPage={first} initialFocus={focus && /^\d+:\d+$/.test(focus) ? focus : null} />;
+  return (
+    <Reader
+      initialPage={first}
+      // A linked page is where the reader was asked to go; only a page taken
+      // from memory may be corrected by a newer one from another device.
+      openedFrom={linked ? null : last?.at ?? ""}
+      initialFocus={focus && /^\d+:\d+$/.test(focus) ? focus : null}
+    />
+  );
 }
 
-function Reader({ initialPage, initialFocus }: { initialPage: number; initialFocus: string | null }) {
-  const [prefs, setPrefs] = useQuranPrefs();
+function Reader({
+  initialPage, openedFrom, initialFocus,
+}: {
+  initialPage: number;
+  /** When the remembered page was saved; null if the page came from the URL. */
+  openedFrom: string | null;
+  initialFocus: string | null;
+}) {
+  const prefs = useQuranPrefs();
   const [page, setPage] = React.useState(initialPage);
   const [loaded, setLoaded] = React.useState<MushafPage | null>(null);
   const [failed, setFailed] = React.useState<number | null>(null);
@@ -78,7 +96,27 @@ function Reader({ initialPage, initialFocus }: { initialPage: number; initialFoc
   /** An ayah to bring into view once its page has drawn. */
   const pendingFocus = React.useRef<string | null>(initialFocus);
 
-  useRememberPage(page, setPrefs, prefs.last?.p ?? null);
+  useRememberPage(page, prefs.last?.p ?? null);
+
+  // This tab may have been open for hours. On open, and whenever it comes
+  // back to the front, take the account's prefs afresh — another device may
+  // have bookmarked since. On open only, a newer last page from elsewhere
+  // moves the reader there, unless it was linked to a page or already moved.
+  const moved = React.useRef(false);
+  React.useEffect(() => {
+    let live = true;
+    void refreshQuran().then((fresh) => {
+      if (!live || !fresh?.last || openedFrom === null || moved.current) return;
+      if (fresh.last.at <= openedFrom || fresh.last.p === initialPage) return;
+      const next = clampPage(fresh.last.p);
+      setPage(next);
+      setSelected(null);
+      window.history.replaceState(null, "", `/quran?p=${next}`);
+    });
+    const onVisible = () => { if (document.visibilityState === "visible") void refreshQuran(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => { live = false; document.removeEventListener("visibilitychange", onVisible); };
+  }, [openedFrom, initialPage]);
 
   // The text is a static file per page, not account data, so it is the one
   // thing in the app fetched outside the store.
@@ -89,9 +127,13 @@ function Reader({ initialPage, initialFocus }: { initialPage: number; initialFoc
         if (!live) return;
         setLoaded(data);
         setFailed(null);
-        // The neighbours, so the next turn is instant either way.
-        if (page < PAGE_COUNT) void loadPage(page + 1).catch(() => {});
-        if (page > 1) void loadPage(page - 1).catch(() => {});
+        // The neighbours — text and font — so the next turn is instant, and
+        // in colour, either way.
+        for (const n of [page + 1, page - 1]) {
+          if (n < 1 || n > PAGE_COUNT) continue;
+          void loadPage(n).catch(() => {});
+          void loadPageFont(n).catch(() => {});
+        }
       })
       .catch(() => { if (live) setFailed(page); });
     return () => { live = false; };
@@ -116,7 +158,14 @@ function Reader({ initialPage, initialFocus }: { initialPage: number; initialFoc
   // replaceState and must not be updated while the reader is rendering.
   function goTo(n: number, key?: string) {
     const next = clampPage(n);
+    moved.current = true;
     setSelected(key ?? null);
+    if (next === page && shown) {
+      // Same page: nothing will redraw, so bring the ayah (or the top) into view now.
+      if (key) bodyRef.current?.querySelector<HTMLElement>(`[data-k="${key}"]`)?.scrollIntoView({ block: "center" });
+      else scroller()?.scrollTo({ top: 0 });
+      return;
+    }
     pendingFocus.current = key ?? null;
     setPage(next);
     if (!key) scroller()?.scrollTo({ top: 0 });
@@ -138,38 +187,53 @@ function Reader({ initialPage, initialFocus }: { initialPage: number; initialFoc
   const savedKeys = React.useMemo(() => new Set(prefs.bookmarks.map((b) => b.k)), [prefs.bookmarks]);
   const onThisPage = prefs.bookmarks.filter((b) => b.p === page);
 
+  // Each is a change, decided here and applied to the account's list as it
+  // stands — adding twice keeps one, removing what another device already
+  // removed is harmless.
+  function addBookmark(key: string, p: number) {
+    const at = new Date().toISOString();
+    updateQuran((cur) => ({
+      bookmarks: cur.bookmarks.some((b) => b.k === key) ? cur.bookmarks : [...cur.bookmarks, { k: key, p, at }],
+    }));
+  }
+  function removeBookmark(key: string) {
+    updateQuran((cur) => ({ bookmarks: cur.bookmarks.filter((b) => b.k !== key) }));
+  }
   function toggleBookmark(key: string, p: number) {
-    const has = prefs.bookmarks.some((b) => b.k === key);
-    const next: QuranBookmark[] = has
-      ? prefs.bookmarks.filter((b) => b.k !== key)
-      : [...prefs.bookmarks, { k: key, p, at: new Date().toISOString() }];
-    setPrefs({ bookmarks: next });
+    if (savedKeys.has(key)) removeBookmark(key);
+    else addBookmark(key, p);
   }
 
   /** The top bar's bookmark keeps the page: it marks the page's first ayah, and lifts every mark on it. */
   function togglePageBookmark() {
     if (!shown) return;
     if (onThisPage.length) {
-      setPrefs({ bookmarks: prefs.bookmarks.filter((b) => b.p !== page) });
+      updateQuran((cur) => ({ bookmarks: cur.bookmarks.filter((b) => b.p !== page) }));
       return;
     }
     const first = ayahsOf(shown)[0];
-    if (first) toggleBookmark(first.k, page);
+    if (first) addBookmark(first.k, page);
   }
 
   // ---- the khatm ----
-  const today = todayISO();
+  // The clock re-renders the reader each minute, so a reader left open past
+  // midnight counts its next page on the new day.
+  const nowTs = useNow(60_000);
+  const today = toISO(new Date(nowTs));
   const dayLogs = useStore((s) => s.dayLogs);
   const setDayLog = useStore((s) => s.setDayLog);
-  const todayPages = dayLogs.find((d) => d.date === today)?.quran_pages ?? 0;
-  const [readPages, setReadPages] = React.useState<number[]>(() => readToday(today));
+  const todayLog = dayLogs.find((d) => d.date === today);
+  const todayPages = todayLog?.quran_pages ?? 0;
+  const readPages = readPagesOf(todayLog);
   const readHere = readPages.includes(page);
 
   function toggleRead() {
     const pages = readHere ? readPages.filter((p) => p !== page) : [...readPages, page];
-    setReadPages(pages);
-    writeToday(today, pages);
-    setDayLog(today, { quran_pages: Math.max(0, todayPages + (readHere ? -1 : 1)) });
+    // One patch: the count and the tick are undone, or rolled back, together.
+    setDayLog(today, {
+      quran_pages: Math.max(0, todayPages + (readHere ? -1 : 1)),
+      data: withReadPages(todayLog, pages),
+    });
   }
 
   // ---- swipe ----
@@ -227,7 +291,7 @@ function Reader({ initialPage, initialFocus }: { initialPage: number; initialFoc
               size={prefs.size}
               paper={prefs.paper}
               tajweed={prefs.tajweed}
-              onChange={setPrefs}
+              onChange={(changes) => updateQuran(() => changes)}
             />
           </div>
         }
@@ -244,7 +308,7 @@ function Reader({ initialPage, initialFocus }: { initialPage: number; initialFoc
             <button
               type="button"
               onClick={() => openIndex("juz")}
-              className={cn(styles.chip, "h-8 flex-1 rounded-lg px-3 text-[13px] font-medium cursor-pointer tnum")}
+              className={cn(styles.chip, "h-8 touch:h-11 flex-1 rounded-lg px-3 text-[13px] font-medium cursor-pointer tnum")}
             >
               Juz {shown?.juz ?? "…"}
             </button>
@@ -252,14 +316,14 @@ function Reader({ initialPage, initialFocus }: { initialPage: number; initialFoc
               type="button"
               onClick={() => openIndex("saved")}
               aria-label={`Page ${page} of ${PAGE_COUNT}. Open bookmarks`}
-              className={cn(styles.chip, "h-8 min-w-14 rounded-lg px-3 text-[15px] cursor-pointer display-serif tnum")}
+              className={cn(styles.chip, "h-8 touch:h-11 min-w-14 rounded-lg px-3 text-[15px] cursor-pointer display-serif tnum")}
             >
               {page}
             </button>
             <button
               type="button"
               onClick={() => openIndex("surah")}
-              className={cn(styles.chip, "h-8 min-w-0 flex-1 truncate rounded-lg px-3 text-[13px] font-medium cursor-pointer")}
+              className={cn(styles.chip, "h-8 touch:h-11 min-w-0 flex-1 truncate rounded-lg px-3 text-[13px] font-medium cursor-pointer")}
             >
               {info.en}
             </button>
@@ -292,7 +356,7 @@ function Reader({ initialPage, initialFocus }: { initialPage: number; initialFoc
               type="button"
               onClick={() => turn(1)}
               disabled={page >= PAGE_COUNT}
-              className={cn(styles.chip, "flex h-10 items-center gap-1 rounded-lg pl-2 pr-3.5 text-[13px] font-medium cursor-pointer disabled:opacity-40")}
+              className={cn(styles.chip, "flex h-10 touch:h-11 items-center gap-1 rounded-lg pl-2 pr-3.5 text-[13px] font-medium cursor-pointer disabled:opacity-40")}
             >
               <ChevronLeft className="size-4" aria-hidden />
               Next page
@@ -304,7 +368,7 @@ function Reader({ initialPage, initialFocus }: { initialPage: number; initialFoc
                 aria-pressed={readHere}
                 className={cn(
                   styles.chip, readHere && styles.chipOn,
-                  "flex h-10 items-center gap-1.5 rounded-full px-4 text-[13px] font-medium cursor-pointer",
+                  "flex h-10 touch:h-11 items-center gap-1.5 rounded-full px-4 text-[13px] font-medium cursor-pointer",
                 )}
               >
                 <Check className={cn("size-4", !readHere && "opacity-50")} aria-hidden />
@@ -316,7 +380,7 @@ function Reader({ initialPage, initialFocus }: { initialPage: number; initialFoc
               type="button"
               onClick={() => turn(-1)}
               disabled={page <= 1}
-              className={cn(styles.chip, "flex h-10 items-center gap-1 rounded-lg pl-3.5 pr-2 text-[13px] font-medium cursor-pointer disabled:opacity-40")}
+              className={cn(styles.chip, "flex h-10 touch:h-11 items-center gap-1 rounded-lg pl-3.5 pr-2 text-[13px] font-medium cursor-pointer disabled:opacity-40")}
             >
               Previous
               <ChevronRight className="size-4" aria-hidden />
@@ -348,7 +412,7 @@ function Reader({ initialPage, initialFocus }: { initialPage: number; initialFoc
         juz={shown?.juz ?? 0}
         bookmarks={prefs.bookmarks}
         onGo={(p, key) => { setIndexOpen(false); goTo(p, key); }}
-        onRemove={(key) => setPrefs({ bookmarks: prefs.bookmarks.filter((b) => b.k !== key) })}
+        onRemove={removeBookmark}
       />
 
       <PageTour id="quran" steps={QURAN_TOUR} />
@@ -468,12 +532,22 @@ function AppearanceMenu({
         />
 
         {tajweed && (
-          // Drawn on the reader's own paper, so each swatch is the colour it
-          // will be on the page.
+          // Drawn on the reader's own paper. Each swatch carries the rule's
+          // colour from every palette the fonts hold, and the paper's CSS
+          // picks the one the page is drawn with — so a swatch is always
+          // exactly the colour on the page, in either app theme.
           <ul className={cn("grid grid-cols-1 gap-1 rounded-lg p-2.5", styles.surface, styles[paper])}>
             {LEGEND.map((l) => (
-              <li key={l.group} className="flex items-center gap-2 text-[12px]">
-                <span className={styles.swatch} data-t={l.group} aria-hidden />
+              <li key={l.index} className="flex items-center gap-2 text-[12px]">
+                <span
+                  className={styles.swatch}
+                  aria-hidden
+                  style={{
+                    "--sw-light": FONT_PALETTES[0][l.index],
+                    "--sw-dark": FONT_PALETTES[1][l.index],
+                    "--sw-sepia": FONT_PALETTES[2][l.index],
+                  } as React.CSSProperties}
+                />
                 <span className="flex-1">{l.label}</span>
                 <span className={cn("text-[11px]", styles.muted)}>{l.hint}</span>
               </li>
@@ -482,7 +556,7 @@ function AppearanceMenu({
         )}
 
         <p className="text-[11px] leading-snug text-ink-4">
-          Text: King Fahd Complex (KFGQPC) Hafs. Tajweed marking: Quran.com.
+          Text and tajweed colours: the King Fahd Complex (KFGQPC) Madinah tajweed mushaf, as published by Quran.com.
         </p>
       </div>
     </Popover>

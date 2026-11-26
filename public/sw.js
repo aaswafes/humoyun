@@ -20,9 +20,10 @@
 const VERSION = "v1";
 const STATIC = `humoyun-static-${VERSION}`;
 const PAGES = `humoyun-pages-${VERSION}`;
-// The mushaf's pages (/quran/p/<n>.json). Never change in place: a rebuild of
-// the text bumps this name, and the old cache is dropped on activate.
-const QURAN = "humoyun-quran-v1";
+// The mushaf's pages (/quran/p/<n>.json) and their tajweed fonts
+// (/quran/f/p<n>.woff2). Never change in place: a rebuild bumps this name,
+// and the old cache is dropped on activate. v2: words became font glyphs.
+const QURAN = "humoyun-quran-v2";
 
 // The shell is enough to boot the app; everything else arrives as it is used.
 const PRECACHE = ["/", "/manifest.webmanifest"];
@@ -52,7 +53,8 @@ function isImmutableAsset(url) {
 }
 
 function isMushafPage(url) {
-  return url.origin === self.location.origin && url.pathname.startsWith("/quran/p/");
+  return url.origin === self.location.origin
+    && (url.pathname.startsWith("/quran/p/") || url.pathname.startsWith("/quran/f/"));
 }
 
 function isPrivate(url) {

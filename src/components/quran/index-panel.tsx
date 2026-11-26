@@ -7,6 +7,7 @@ import { Button, IconButton, Input, Segmented } from "@/components/ui/primitives
 import { MiniEmpty } from "@/components/ui/form";
 import { Modal } from "@/components/ui/overlays";
 import { PAGE_COUNT, ayahNumber, clampPage, surahOfKey } from "./data";
+import { mushafFont } from "./font";
 import type { QuranBookmark } from "./prefs";
 import { JUZ_START, SURAHS } from "./surahs";
 
@@ -54,7 +55,9 @@ export function IndexPanel({
   }
 
   return (
-    <Modal open={open} onClose={onClose} title="Go to" width={520}>
+    // The dialog is portaled out of the reader, so it brings the mushaf
+    // font's variable with it for the surah names.
+    <Modal open={open} onClose={onClose} title="Go to" width={520} className={mushafFont.variable}>
       <div className="flex flex-col gap-3 px-4 pb-4 pt-3">
         <div className="flex flex-wrap items-center gap-2">
           <Segmented

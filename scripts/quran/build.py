@@ -1,168 +1,102 @@
 """
 Turns the cache download.py filled into what the reader serves:
 
-  public/quran/p/<page>.json        one file per Madinah page, 1-604
-  src/components/quran/surahs.ts     the 114 surahs, the juz starts, the basmala
+  public/quran/p/<page>.json       one file per Madinah page, 1-604
+  public/quran/f/p<page>.woff2     that page's King Fahd Complex tajweed font
+  src/components/quran/surahs.ts    the 114 surahs, the juz starts, the basmala,
+                                    and the fonts' own colour palettes
 
-    python3 -I scripts/quran/build.py <cache-dir>
+    python3 -m venv .venv-quran && .venv-quran/bin/pip install fonttools brotli
+    .venv-quran/bin/python -I scripts/quran/build.py <cache-dir>
 
-Why two texts are merged
-------------------------
-The UthmanicHafs font is drawn for the KFGQPC Hafs text (`qpc_uthmani_hafs`):
-its sukun is the Madinah head-of-kha, its tanween the stacked form. The
-tajweed markup is published on a slightly different spelling of the same
-words — ى where the Hafs text has ي, a plain fathatan where it has the open
-one, a tatweel carrying a dagger alif. Drawing the tajweed text in this font
-would put round sukuns and stray tatweels on the page.
+How the page is drawn
+---------------------
+Every word is one glyph of its page's QCF V4 font (`code_v2`). The King Fahd
+Complex drew the tajweed colours into those glyphs, as COLR layers over CPAL
+palettes, exactly as in the printed tajweed mushaf — a madd sign red on its
+own, a heavy letter blue — so nothing here decides a colour. The fonts carry
+six palettes (light, dark, sepia, then the same three with tajweed off); the
+build reads them out of the font files so the legend shows the colours the
+page actually uses.
 
-So the page shows the Hafs text, and each tajweed rule is carried over onto
-it: both words are cut into clusters (a letter and the marks riding on it),
-the clusters are lined up by their letters, and a cluster takes the rule its
-counterpart had. A rule always colours a whole cluster — browsers paint a
-mark in its letter's colour anyway — which is also why a rule that sat only
-on a madd sign colours the letter under it.
+Each word also keeps its Hafs text (`qpc_uthmani_hafs`): it is what is copied,
+what a screen reader gets, and what is shown while the page's font loads.
+The glyph codes are Arabic presentation-form code points, so they must never
+be shown in any other font.
 
-Nothing is typed by hand: every character on the page comes from the source.
+Nothing is typed by hand: every character comes from the source.
 """
-import difflib, json, os, re, sys, unicodedata
+import json, os, re, shutil, sys
+
+from fontTools.ttLib import TTFont
 
 cache = sys.argv[1]
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT_PAGES = os.path.join(ROOT, "public", "quran", "p")
+OUT_FONTS = os.path.join(ROOT, "public", "quran", "f")
 OUT_TS = os.path.join(ROOT, "src", "components", "quran", "surahs.ts")
-os.makedirs(OUT_PAGES, exist_ok=True)
+for d in (OUT_PAGES, OUT_FONTS):
+    os.makedirs(d, exist_ok=True)
 
-TATWEEL = "ـ"
-# Same letter, two spellings: the tajweed source writes alef maksura where the
-# Hafs text writes yeh in words like فِي. Folded only for lining up.
-FOLD = {"ى": "ي", "ی": "ي", "ک": "ك"}
-
-RULE_RE = re.compile(r"<(?:rule|tajweed) class=([a-z_]+)>(.*?)</(?:rule|tajweed)>", re.S)
-TAG_RE = re.compile(r"<[^>]+>")
+DIGITS = re.compile("[٠-٩]+")
 
 
-def is_base(ch):
-    cat = unicodedata.category(ch)
-    if ch == TATWEEL:
-        return False
-    return cat in ("Lo", "Nd") or cat == "Lm"
-
-
-def clusters(chars):
-    """[(char, rule)] -> [[(char, rule), ...]] — a letter plus what rides on it."""
-    out = []
-    for ch, rule in chars:
-        if is_base(ch) or not out:
-            out.append([(ch, rule)])
-        else:
-            out[-1].append((ch, rule))
-    return out
-
-
-def parse_tajweed(html):
-    chars, pos = [], 0
-    for m in RULE_RE.finditer(html):
-        for ch in TAG_RE.sub("", html[pos:m.start()]):
-            chars.append((ch, None))
-        for ch in TAG_RE.sub("", m.group(2)):
-            chars.append((ch, m.group(1)))
-        pos = m.end()
-    for ch in TAG_RE.sub("", html[pos:]):
-        chars.append((ch, None))
-    return chars
-
-
-def key(cluster):
-    ch = cluster[0][0]
-    return FOLD.get(ch, ch)
-
-
-def cluster_rule(cluster):
-    base_rule = cluster[0][1] if is_base(cluster[0][0]) else None
-    if base_rule:
-        return base_rule
-    for _, r in cluster[1:]:
-        if r:
-            return r
-    return None
-
-
-stats = {"words": 0, "ruled": 0, "aligned_clusters": 0, "lost_rules": 0, "unmatched_words": []}
-
-
-def carry(qpc, tajweed_html):
-    """Hafs text + tajweed markup -> a word: a plain string, or [text | [text, rule]]."""
-    stats["words"] += 1
-    src = clusters(parse_tajweed(tajweed_html or ""))
-    if not any(r for c in src for _, r in c):
-        return qpc
-    stats["ruled"] += 1
-    dst = clusters([(ch, None) for ch in qpc])
-    a, b = [key(c) for c in src], [key(c) for c in dst]
-    rules = [None] * len(dst)
-    sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
-    for tag, i1, i2, j1, j2 in sm.get_opcodes():
-        if tag == "equal":
-            for k in range(i2 - i1):
-                rules[j1 + k] = cluster_rule(src[i1 + k])
-                stats["aligned_clusters"] += 1
-        elif tag == "replace" and (i2 - i1) == (j2 - j1):
-            # Same length, different letter (a hamza seat spelled two ways):
-            # still the same position in the word.
-            for k in range(i2 - i1):
-                rules[j1 + k] = cluster_rule(src[i1 + k])
-        else:
-            lost = [cluster_rule(c) for c in src[i1:i2] if cluster_rule(c)]
-            if lost:
-                stats["lost_rules"] += len(lost)
-                stats["unmatched_words"].append((qpc, tajweed_html))
-
-    segs = []
-    for c, r in zip(dst, rules):
-        text = "".join(ch for ch, _ in c)
-        if segs and segs[-1][1] == r:
-            segs[-1][0] += text
-        else:
-            segs.append([text, r])
-    if len(segs) == 1 and segs[0][1] is None:
-        return qpc
-    return [s[0] if s[1] is None else s for s in segs]
+def hexes(palette):
+    return ["#%02x%02x%02x" % (c.red, c.green, c.blue) for c in palette]
 
 
 chapters = json.load(open(os.path.join(cache, "chapters.json")))["chapters"]
-rule_names = set()
-juz_start = {}
-basmala = None
-verse_page = {}
+juz_start, basmala, palettes = {}, None, None
+problems = []
+words_total = 0
 
 for p in range(1, 605):
-    d = json.load(open(os.path.join(cache, "pages", f"{p:03d}.json")))
+    d = json.load(open(os.path.join(cache, "v4", f"{p:03d}.json")))
+    font_src = os.path.join(cache, "fonts", f"p{p}.woff2")
+
+    # The palettes must be the same in every font, or one legend could not
+    # describe them all.
+    font = TTFont(font_src)
+    pal = [hexes(x) for x in font["CPAL"].palettes]
+    if palettes is None:
+        palettes = pal
+    elif pal != palettes:
+        problems.append(f"page {p}: its palettes differ from page 1's")
+    glyphs = font.getBestCmap()
+    shutil.copyfile(font_src, os.path.join(OUT_FONTS, f"p{p}.woff2"))
+
     verses = d["verses"]
     blocks = []
     for v in verses:
         ch, num = map(int, v["verse_key"].split(":"))
+        if v["page_number"] != p:
+            problems.append(f"{v['verse_key']}: listed on page {p}, says page {v['page_number']}")
         if num == 1:
             blocks.append({"h": ch})
         if not blocks or "a" not in blocks[-1]:
             blocks.append({"a": []})
         words, end = [], None
         for w in v["words"]:
+            glyph, text = w["code_v2"], w["qpc_uthmani_hafs"]
+            if w["v2_page"] != p:
+                problems.append(f"{v['verse_key']}: a word's glyph is in page {w['v2_page']}'s font, not {p}'s")
+            missing = [c for c in glyph if ord(c) not in glyphs]
+            if missing:
+                problems.append(f"{v['verse_key']}: glyph {glyph!r} is not in page {p}'s font")
             # 2:181's number comes tagged as a word; a "word" that is only
             # Arabic-Indic digits is an ayah number whatever it is tagged.
-            if w["char_type_name"] == "end" or re.fullmatch("[\u0660-\u0669]+", w["qpc_uthmani_hafs"]):
-                end = w["qpc_uthmani_hafs"]
+            if w["char_type_name"] == "end" or DIGITS.fullmatch(text):
+                end = [glyph, text]
                 continue
-            word = carry(w["qpc_uthmani_hafs"], w.get("text_uthmani_tajweed"))
-            for s in word if isinstance(word, list) else []:
-                if isinstance(s, list):
-                    rule_names.add(s[1])
-            words.append(word)
+            words.append([glyph, text])
+            words_total += 1
+        if not end:
+            problems.append(f"{v['verse_key']}: no ayah number")
         ayah = {"k": v["verse_key"], "w": words, "e": end}
         if v.get("sajdah_number"):
             ayah["s"] = 1
         blocks[-1]["a"].append(ayah)
         juz_start.setdefault(v["juz_number"], p)
-        verse_page[v["verse_key"]] = p
         if v["verse_key"] == "1:1":
             basmala = words
     first = verses[0]
@@ -177,20 +111,18 @@ for p in range(1, 605):
         json.dump(page, f, ensure_ascii=False, separators=(",", ":"))
 
 # ------------------------------------------------------------------ surahs.ts
-surahs = []
-for c in chapters:
-    surahs.append({
-        "n": c["id"],
-        "ar": c["name_arabic"],
-        "en": c["name_simple"],
-        "meaning": c["translated_name"]["name"],
-        "ayahs": c["verses_count"],
-        "place": c["revelation_place"],
-        "pages": c["pages"],
-    })
+surahs = [{
+    "n": c["id"],
+    "ar": c["name_arabic"],
+    "en": c["name_simple"],
+    "meaning": c["translated_name"]["name"],
+    "ayahs": c["verses_count"],
+    "place": c["revelation_place"],
+    "pages": c["pages"],
+} for c in chapters]
 
-ts = f"""// Generated by scripts/quran/build.py from Quran.com's chapter list — do not edit.
-// Run it again rather than changing a number here by hand.
+ts = f"""// Generated by scripts/quran/build.py from Quran.com's data and the King Fahd
+// Complex's fonts — do not edit. Run the build again instead.
 
 export interface SurahInfo {{
   /** 1-114 */
@@ -211,17 +143,18 @@ export const SURAHS: SurahInfo[] = {json.dumps(surahs, ensure_ascii=False, inden
 /** The page each juz opens on, 1-30. */
 export const JUZ_START: number[] = {json.dumps([juz_start[j] for j in range(1, 31)])};
 
-/** Al-Fatiha 1:1, coloured, shown above every surah but the first and the ninth. */
-export const BASMALA: (string | (string | [string, string])[])[] = {json.dumps(basmala, ensure_ascii=False)};
+/** Al-Fatiha 1:1 as [glyph in page 1's font, Hafs text] — the basmala over every surah but the first and the ninth. */
+export const BASMALA: [string, string][] = {json.dumps(basmala, ensure_ascii=False)};
 
-/** Every tajweed rule that occurs in the text. */
-export const RULES_IN_TEXT = {json.dumps(sorted(rule_names))} as const;
+/**
+ * The palettes inside every page font, read from the files: 0 light, 1 dark,
+ * 2 sepia, then 3-5 the same three with the tajweed colours turned to ink.
+ */
+export const FONT_PALETTES: string[][] = {json.dumps(palettes)};
 """
 with open(OUT_TS, "w") as f:
     f.write(ts)
 
-print(json.dumps({k: v for k, v in stats.items() if k != "unmatched_words"}))
-print("rules:", sorted(rule_names))
-print("unmatched examples:")
-for q, t in stats["unmatched_words"][:15]:
-    print(" ", q, "|", t)
+print(json.dumps({"pages": 604, "words": words_total, "problems": len(problems)}))
+for line in problems[:30]:
+    print("  ", line)
