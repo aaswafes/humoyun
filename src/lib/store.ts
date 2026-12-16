@@ -59,6 +59,9 @@ function writeFailure(message: string | undefined): string {
   if (/umr/i.test(text) && /check constraint/i.test(text)) {
     return "This kind of living is not in the database yet. Run docs/sql/umr-isrof.sql in the Supabase SQL editor once, and it will save from then on.";
   }
+  if (/failed to fetch|networkerror|load failed|network request failed|fetch failed/i.test(text)) {
+    return "No internet connection, so the change was undone. Try again once you're back online.";
+  }
   return text;
 }
 
@@ -128,8 +131,52 @@ const TIMER_KEY = "humoyun.timer";
  */
 let writeChain: Promise<unknown> = Promise.resolve();
 
+/** The request never reached the server: Wi-Fi blinked, the laptop slept. */
+function isNetworkFailure(result: unknown): boolean {
+  const message =
+    (result as { error?: { message?: string } } | null)?.error?.message ??
+    (result instanceof Error ? result.message : "");
+  return /failed to fetch|networkerror|load failed|network request failed|fetch failed/i.test(message);
+}
+
+const RETRY_DELAYS_MS = [1000, 2000, 4000, 8000, 15000, 30000];
+
+function waitForRetry(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    // Offline: wait until the connection comes back (or the delay, whichever
+    // is later) so we don't burn retries while there is nothing to reach.
+    if (typeof navigator !== "undefined" && navigator.onLine === false && typeof window !== "undefined") {
+      const onOnline = () => { window.removeEventListener("online", onOnline); setTimeout(resolve, 500); };
+      window.addEventListener("online", onOnline);
+      return;
+    }
+    setTimeout(resolve, ms);
+  });
+}
+
+/**
+ * Every write here is idempotent (update by id, upsert, delete/soft-delete by
+ * id), so a request that died on the network is simply sent again. Only once
+ * the retries run out does the caller see the error and roll back.
+ */
+async function withNetworkRetry<T>(op: () => PromiseLike<T>): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    let result: T;
+    try {
+      result = await op();
+    } catch (err) {
+      if (!isNetworkFailure(err) || attempt >= RETRY_DELAYS_MS.length) throw err;
+      await waitForRetry(RETRY_DELAYS_MS[attempt]);
+      continue;
+    }
+    if (!isNetworkFailure(result) || attempt >= RETRY_DELAYS_MS.length) return result;
+    await waitForRetry(RETRY_DELAYS_MS[attempt]);
+  }
+}
+
 function enqueue<T>(op: () => PromiseLike<T>): Promise<T> {
-  const run = writeChain.then(op, op);
+  const attempt = () => withNetworkRetry(op);
+  const run = writeChain.then(attempt, attempt);
   // A failed write must not poison the queue for everything behind it.
   writeChain = run.then(() => undefined, () => undefined);
   return run as Promise<T>;
