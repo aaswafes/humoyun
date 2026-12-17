@@ -219,13 +219,13 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                   aria-label={a}
                   aria-pressed={profile?.accent === a}
                   title={a}
+                  data-swatch={a}
                   className={cn(
-                    "relative grid size-5 place-items-center rounded-full cursor-pointer transition-transform hover:scale-110 touch-hit [--touch-hit:-6px]",
+                    "relative grid size-5 place-items-center rounded-full bg-[var(--swatch)] cursor-pointer transition-transform hover:scale-110 touch-hit [--touch-hit:-6px]",
                     profile?.accent === a && "ring-2 ring-offset-2 ring-offset-[var(--raised)] ring-line-strong",
                   )}
-                  style={{ background: ACCENT_SWATCH[a] }}
                 >
-                  {profile?.accent === a && <Check className="size-2.5 text-white stroke-[4]" />}
+                  {profile?.accent === a && <Check className="size-2.5 stroke-[4] text-[var(--swatch-ink)]" />}
                 </button>
               ))}
             </div>
@@ -394,14 +394,3 @@ function NavLink({
     </Link>
   );
 }
-
-// The swatches preview presets that are not the live accent, so they cannot
-// read `--accent`: each shows its preset's light value, as globals.css sets it.
-const ACCENT_SWATCH: Record<string, string> = {
-  blue: "#1d5fbf",
-  violet: "#6b4dff",
-  emerald: "#00875a",
-  amber: "#b45309",
-  rose: "#c2255c",
-  graphite: "#38383a",
-};

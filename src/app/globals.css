@@ -178,6 +178,26 @@
 [data-accent="graphite"]     { --accent:#38383a; --accent-hover:#1f1f21; --accent-soft:rgba(56,56,58,.1); --accent-line:rgba(56,56,58,.3); --selected:rgba(56,56,58,.08); }
 .dark[data-accent="graphite"]{ --accent:#d4d4d2; --accent-hover:#ffffff; --accent-ink:#191919; --accent-soft:rgba(212,212,210,.15); --accent-line:rgba(212,212,210,.4); --selected:rgba(212,212,210,.13); }
 
+/* ---- accent swatches ----
+   A picker previews presets that are not the live accent, so it cannot read
+   --accent. Put data-swatch="<preset>" on the element and paint it with
+   var(--swatch); --swatch-ink is the mark drawn on top. Same values as the
+   presets above, light and dark. */
+[data-swatch]                  { --swatch-ink:#ffffff; }
+[data-swatch="blue"]           { --swatch:#1d5fbf; }
+[data-swatch="violet"]         { --swatch:#6b4dff; }
+[data-swatch="emerald"]        { --swatch:#00875a; }
+[data-swatch="amber"]          { --swatch:#b45309; }
+[data-swatch="rose"]           { --swatch:#c2255c; }
+[data-swatch="graphite"]       { --swatch:#38383a; }
+.dark [data-swatch]            { --swatch-ink:#0b0b0b; }
+.dark [data-swatch="blue"]     { --swatch:#5b9bf5; }
+.dark [data-swatch="violet"]   { --swatch:#9a7dff; }
+.dark [data-swatch="emerald"]  { --swatch:#34d399; }
+.dark [data-swatch="amber"]    { --swatch:#fbbf24; }
+.dark [data-swatch="rose"]     { --swatch:#f472b6; }
+.dark [data-swatch="graphite"] { --swatch:#d4d4d2; }
+
 @theme inline {
   --color-canvas:      var(--canvas);
   --color-sunken:      var(--sunken);
