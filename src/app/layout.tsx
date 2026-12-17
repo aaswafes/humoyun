@@ -113,10 +113,10 @@ const BOOT_SCRIPT = `
       var mixed = [r,g,b].map(function (c) { return Math.round(c + (t - c) * m); });
       S.setProperty("--accent", "#" + h);
       S.setProperty("--accent-hover", "rgb(" + mixed.join(",") + ")");
-      S.setProperty("--accent-ink", L > 0.42 ? "#141414" : "#ffffff");
+      S.setProperty("--accent-ink", L > 0.42 ? "#0b0b0b" : "#ffffff");
       S.setProperty("--accent-soft", "rgba(" + r + "," + g + "," + b + "," + (dark ? 0.18 : 0.12) + ")");
       S.setProperty("--accent-line", "rgba(" + r + "," + g + "," + b + "," + (dark ? 0.44 : 0.36) + ")");
-      S.setProperty("--selected", "rgba(" + r + "," + g + "," + b + "," + (dark ? 0.16 : 0.1) + ")");
+      S.setProperty("--selected", "rgba(" + r + "," + g + "," + b + "," + (dark ? 0.16 : 0.08) + ")");
     }
 
     if (a.palette) d.setAttribute("data-palette", a.palette);

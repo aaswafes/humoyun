@@ -198,12 +198,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     // The padding keeps the app clear of the notch in landscape and of the
     // status bar and home indicator in a standalone web app; in a desktop
-    // window every inset is zero. Below md the tab bar takes the bottom edge
-    // and pads itself; above it, the shell does.
+    // window every inset is zero. Below lg the tab bar takes the bottom edge
+    // and pads itself; above it, the shell does. The sidebar column appears
+    // only from lg (1024px): at 768-1023 it would leave pages narrower than
+    // their phone layout, so tablets get the tab bar and the full width.
     <div
       className={cn(
         "flex h-dvh-app flex-col overflow-hidden bg-canvas",
-        "pt-[var(--safe-top)] pl-[var(--safe-left)] pr-[var(--safe-right)] md:pb-[var(--safe-bottom)]",
+        "pt-[var(--safe-top)] pl-[var(--safe-left)] pr-[var(--safe-right)] lg:pb-[var(--safe-bottom)]",
       )}
     >
       <div className="flex min-h-0 flex-1 overflow-hidden">

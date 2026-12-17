@@ -11,8 +11,10 @@ import { cn } from "@/lib/cn";
 // Its header sits on one baseline: a 16px title, a 14px meta line in ink-3,
 // and whatever belongs at the end (a stepper, a switch, an "All ›" link)
 // pushed right. The body is rows and rules, never a second card inside the
-// first. On a phone the padding drops from 20px to 16px and the meta wraps
-// under the title instead of losing its last fact to an ellipsis.
+// first. On a phone the padding drops from 20px to 16px; the meta stays on
+// the title's baseline (the approved phone reference reads "Rest of today
+// 4 to go"), and only a meta too long for the rest of the line wraps under
+// the title, where it truncates if it is longer still.
 //
 // docs/design/B.md is the spec; docs/design/b/today.html is the reference.
 // =========================================================
@@ -53,29 +55,71 @@ export function Card({
 }
 
 export function CardHeader({
-  title, meta, end, className, titleId, as: Heading = "h2",
+  title, meta, end, description, tone, className, titleId, as: Heading = "h2",
 }: {
   title: React.ReactNode;
   /** One short fact beside the title: "8 left", "3 of 5". Counts in it go in ink. */
   meta?: React.ReactNode;
   /** Controls or an end link, pushed right. */
   end?: React.ReactNode;
+  /** A sentence under the title row, for cards that need to say what they are for. */
+  description?: React.ReactNode;
+  /** "danger" sets the title in the danger colour, for a destructive zone. */
+  tone?: "danger";
   className?: string;
   titleId?: string;
   as?: "h2" | "h3";
 }) {
   return (
     <header className={cn("flex flex-wrap items-center gap-x-3 gap-y-2 pt-4", CARD_PX, className)}>
-      <div className="flex min-w-0 flex-1 items-baseline gap-x-2.5 max-md:flex-col max-md:gap-y-0.5">
-        <Heading id={titleId} className="shrink-0 text-[16px] font-medium tracking-[-0.01em] text-ink">
+      <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2.5">
+        <Heading
+          id={titleId}
+          className={cn(
+            "shrink-0 text-[16px] font-medium tracking-[-0.01em]",
+            tone === "danger" ? "text-danger" : "text-ink",
+          )}
+        >
           {title}
         </Heading>
         {meta != null && meta !== false && (
-          <span className="min-w-0 truncate text-[14px] text-ink-3 tnum max-md:whitespace-normal">{meta}</span>
+          // Beside the title when it fits. On a phone a long one wraps onto its
+          // own line rather than losing its last fact to an ellipsis.
+          <span className="min-w-0 max-w-full truncate text-[14px] text-ink-3 tnum max-md:whitespace-normal">{meta}</span>
         )}
       </div>
       {end && <div className="-my-1 flex shrink-0 items-center gap-1">{end}</div>}
+      {description && (
+        <p className="-mt-1 basis-full max-w-[62ch] text-[14px] leading-relaxed text-ink-3">{description}</p>
+      )}
     </header>
+  );
+}
+
+/**
+ * The label over a group of rows or a board column: "Overdue", "This
+ * month 3". B gives every group label one style: 12px regular ink-3, sentence
+ * case, with its count in tnum.
+ */
+export function GroupLabel({
+  children, count, end, className, as: Tag = "h3", id,
+}: {
+  children: React.ReactNode;
+  count?: React.ReactNode;
+  /** Something small pushed right: a "Reschedule all", a fold chevron. */
+  end?: React.ReactNode;
+  className?: string;
+  as?: "h3" | "h4" | "div";
+  id?: string;
+}) {
+  return (
+    <div className={cn("flex min-w-0 items-center gap-2 text-[12px] leading-4 text-ink-3", className)}>
+      <Tag id={id} className="min-w-0 truncate font-normal">
+        {children}
+        {count != null && count !== false && <span className="ml-1.5 tnum">{count}</span>}
+      </Tag>
+      {end && <div className="ml-auto flex shrink-0 items-center gap-1">{end}</div>}
+    </div>
   );
 }
 

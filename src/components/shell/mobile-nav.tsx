@@ -100,7 +100,7 @@ export function MobileNav() {
   return createPortal(
     // z-95: above a Sheet (90) so it can be opened over a page that has one,
     // below Modal (100) and Popover (120), both of which it can open.
-    <div className="fixed inset-0 z-[95] md:hidden">
+    <div className="fixed inset-0 z-[95] lg:hidden">
       <div className="absolute inset-0 bg-scrim anim-fade" onClick={close} />
       <div
         ref={panelRef}

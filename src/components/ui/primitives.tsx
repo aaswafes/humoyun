@@ -19,16 +19,22 @@ type ButtonSize = "xs" | "sm" | "md" | "lg";
 const BUTTON_BASE =
   "relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium " +
   "transition-[background-color,color,transform,opacity] duration-150 ease-[var(--ease-out-apple)] " +
-  "cursor-pointer select-none active:translate-y-px disabled:pointer-events-none disabled:opacity-40 " +
+  "cursor-pointer select-none active:translate-y-px disabled:pointer-events-none " +
   "touch-hit [--touch-hit:-8px_-4px]";
 
 // The accent is kept for now and next, so the strongest button is ink, not blue.
+// A disabled button reads as an empty control, not as a dimmed version of
+// itself: at 40% opacity a dark-mode primary became a mid-grey slab with
+// near-black text, neither clearly off nor readable. Keyed to data-disabled,
+// not :disabled, so a button that is only busy (`loading`) keeps its fill
+// and shows its spinner instead of greying out mid-press.
+const DISABLED_FILLED = "data-disabled:bg-control data-disabled:text-ink-4";
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
-  primary: "bg-ink text-canvas hover:bg-ink/85",
-  secondary: "bg-control text-ink hover:bg-control-hover",
-  ghost: "text-ink-2 hover:text-ink hover:bg-hover",
-  subtle: "bg-hover text-ink hover:bg-active",
-  danger: "bg-danger-soft text-danger hover:brightness-95 dark:hover:brightness-110",
+  primary: `bg-ink text-canvas hover:bg-ink/85 ${DISABLED_FILLED}`,
+  secondary: `bg-control text-ink hover:bg-control-hover ${DISABLED_FILLED}`,
+  ghost: "text-ink-2 hover:text-ink hover:bg-hover data-disabled:text-ink-4",
+  subtle: "bg-hover text-ink hover:bg-active data-disabled:text-ink-4",
+  danger: `bg-danger-soft text-danger hover:brightness-95 dark:hover:brightness-110 ${DISABLED_FILLED}`,
 };
 
 const BUTTON_SIZES: Record<ButtonSize, string> = {
@@ -51,6 +57,8 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
     <button
       ref={ref}
       disabled={disabled || loading}
+      data-disabled={disabled ? "" : undefined}
+      aria-busy={loading || undefined}
       className={cn(BUTTON_BASE, BUTTON_VARIANTS[variant], BUTTON_SIZES[size], className)}
       {...props}
     >

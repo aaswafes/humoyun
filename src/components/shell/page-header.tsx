@@ -11,19 +11,24 @@ import { TourButton } from "@/components/tour/tour";
 /**
  * The top of every page: title, subtitle, actions, then the view switchers.
  *
- * It is part of the page, not a bar — same ground, no blur, no rule — but it
- * stays put while `PageBody` scrolls beneath it, so a calendar's steppers and
- * a list's filters are always in reach. A rule appears only once content is
- * actually passing under it (see `PageBody`): that is the one moment the eye
- * needs telling where the page's top edge is.
+ * It is part of the page, not a bar: same ground, no blur, no rule (B.md).
+ * It stays put while `PageBody` scrolls beneath it, so a calendar's steppers
+ * and a list's filters are always in reach, but it never draws a line under
+ * itself, even once content passes beneath it.
  *
  * The header sits outside the body's scroll box, so it cannot inherit the
  * body's width. `PageBody` publishes its max width as `--page-max` on their
  * shared parent, and the header lines its title up with the content below.
  *
- * Below md, `children` — view switchers, filters, date steppers — scroll
+ * The title block is a two-column grid. On a desktop the actions span both
+ * rows and sit on the subtitle's baseline. On a phone they sit beside the
+ * title only, and the subtitle runs the full width under both, so it does
+ * not wrap at 250px and leave a widow.
+ *
+ * Below md, `children` (view switchers, filters, date steppers) scroll
  * sideways in their own row, because on a 390px screen they never fit and
- * squeezing them is how controls end up unreadable or off-screen.
+ * squeezing them is how controls end up unreadable or off-screen. When the
+ * row does overflow, its far edge fades, so it shows that it scrolls.
  */
 export function PageHeader({
   title, subtitle, actions, children, sticky = true, className,
@@ -39,46 +44,36 @@ export function PageHeader({
   const toggleSidebar = useStore((s) => s.toggleSidebar);
 
   return (
-    <header
-      className={cn(
-        "z-30 shrink-0 bg-canvas transition-shadow duration-150",
-        "in-data-[page-scrolled]:hairline-b",
-        sticky && "sticky top-0",
-        className,
-      )}
-    >
+    <header className={cn("z-30 shrink-0 bg-canvas", sticky && "sticky top-0", className)}>
       <div className="mx-auto w-full max-w-[var(--page-max,1400px)] px-4 pb-4 pt-5 md:px-8 md:pb-5 md:pt-8">
-        {/* Actions sit on the title block's baseline on a desktop. On a
-            phone they belong to the title line, beside a 20px title. */}
-        <div className="flex items-end gap-3 max-md:items-start">
-          <div className="min-w-0 flex-1">
-            <div className="flex min-w-0 items-center gap-2">
-              {/* The phone has no sidebar column to show — the tab bar's More is it. */}
-              {!sidebarOpen && (
-                <IconButton label="Show sidebar" onClick={toggleSidebar} className="-ml-1.5 max-md:hidden">
-                  <PanelLeft />
-                </IconButton>
-              )}
-              <h1 className="min-w-0 truncate text-[24px] font-bold leading-[30px] tracking-[-0.02em] text-ink max-md:text-[20px] max-md:leading-[26px]">
-                {title}
-              </h1>
-            </div>
-            {/* A div, not a p: some pages pass a live status component here. */}
-            {subtitle && (
-              // One line on a desktop; on a phone, beside the actions, it may
-              // take two so the last fact is not lost to an ellipsis.
-              <div className="mt-1 truncate text-[14px] leading-5 text-ink-3 max-md:line-clamp-2 max-md:whitespace-normal">
-                {subtitle}
-              </div>
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3">
+          <div className="col-start-1 row-start-1 flex min-w-0 items-center gap-2 self-center">
+            {/* Below lg there is no sidebar column to show: the tab bar's More is it. */}
+            {!sidebarOpen && (
+              <IconButton label="Show sidebar" onClick={toggleSidebar} className="-ml-1.5 max-lg:hidden">
+                <PanelLeft />
+              </IconButton>
             )}
+            <h1 className="min-w-0 truncate text-[24px] font-bold leading-[30px] tracking-[-0.02em] text-ink max-md:text-[20px] max-md:leading-[26px]">
+              {title}
+            </h1>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5">
+          {/* A div, not a p: some pages pass a live status component here. */}
+          {subtitle && (
+            // One line on a desktop; on a phone it has the full width and may
+            // still take two lines, so the last fact is not lost to an ellipsis.
+            <div className="col-start-1 row-start-2 mt-1 min-w-0 truncate text-[14px] leading-5 text-ink-3 max-md:col-span-2 max-md:line-clamp-2 max-md:whitespace-normal">
+              {subtitle}
+            </div>
+          )}
+
+          <div className="col-start-2 row-span-2 row-start-1 flex shrink-0 items-center gap-1.5 self-end max-md:row-span-1 max-md:self-center">
             <TourButton />
             {actions ?? (
-              // The tab bar's + is the phone's New; a second one here would be
+              // The tab bar's + is New below lg; a second one here would be
               // the same button twice on one screen.
-              <Button variant="secondary" onClick={openQuickAdd} className="max-md:hidden">
+              <Button variant="secondary" onClick={openQuickAdd} className="max-lg:hidden">
                 <Plus className="size-4" />
                 New
               </Button>
@@ -86,20 +81,51 @@ export function PageHeader({
           </div>
         </div>
 
-        {children && (
-          <div
-            className={cn(
-              "mt-4 flex items-center gap-2",
-              // Edge to edge inside its own scroll, so the last switcher is
-              // reachable without the page itself ever widening.
-              "max-md:-mx-4 max-md:mt-3 max-md:overflow-x-auto max-md:overscroll-x-contain max-md:px-4 no-scrollbar",
-            )}
-          >
-            {children}
-          </div>
-        )}
+        {children && <SwitcherRow>{children}</SwitcherRow>}
       </div>
     </header>
+  );
+}
+
+/**
+ * The view-switcher row. Edge to edge on a phone, inside its own scroll, so
+ * the last switcher is reachable without the page itself ever widening; the
+ * edge that still has more beyond it fades out (.fade-x in globals.css).
+ */
+function SwitcherRow({ children }: { children: React.ReactNode }) {
+  const ref = React.useRef<HTMLDivElement>(null);
+
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const sync = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      el.toggleAttribute("data-more-start", max > 1 && el.scrollLeft > 1);
+      el.toggleAttribute("data-more-end", max > 1 && el.scrollLeft < max - 1);
+    };
+    sync();
+    el.addEventListener("scroll", sync, { passive: true });
+    const ro = new ResizeObserver(sync);
+    ro.observe(el);
+    // A switcher that changes its own width (a count arriving, a label
+    // swapping) changes the overflow without resizing the row itself.
+    for (const child of Array.from(el.children)) ro.observe(child);
+    return () => {
+      el.removeEventListener("scroll", sync);
+      ro.disconnect();
+    };
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      className={cn(
+        "mt-4 flex items-center gap-2",
+        "max-md:-mx-4 max-md:mt-3 max-md:overflow-x-auto max-md:overscroll-x-contain max-md:px-4 no-scrollbar fade-x",
+      )}
+    >
+      {children}
+    </div>
   );
 }
 
@@ -125,20 +151,7 @@ export function PageBody({
 
     const max = getComputedStyle(inner).maxWidth;
     parent.style.setProperty("--page-max", max === "none" ? "100%" : max);
-
-    // Only the crossing is written, not every scroll event.
-    let scrolled = false;
-    const sync = () => {
-      const next = scroller.scrollTop > 0;
-      if (next === scrolled) return;
-      scrolled = next;
-      parent.toggleAttribute("data-page-scrolled", next);
-    };
-    sync();
-    scroller.addEventListener("scroll", sync, { passive: true });
     return () => {
-      scroller.removeEventListener("scroll", sync);
-      parent.removeAttribute("data-page-scrolled");
       parent.style.removeProperty("--page-max");
     };
   }, [wide, className]);

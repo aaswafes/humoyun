@@ -246,15 +246,15 @@ export function VisuallyHidden({ id, children }: { id?: string; children: React.
 
 /**
  * Checkmark used by pickers that show a selected swatch. Contrast-safe on any
- * tint: the tick sits on a small dark disc, so it is white in both themes (no
- * theme token stays white in dark) while the rest of the swatch keeps its
+ * tint: the tick sits on a small dark disc, so it is white in both themes
+ * (--on-scrim, the one fixed-white token) while the rest of the swatch keeps its
  * true colour.
  */
 export function SwatchCheck({ className }: { className?: string }) {
   return (
     <span className={cn("grid size-full place-items-center rounded-[inherit]", className)}>
       <span className="grid size-3.5 place-items-center rounded-full bg-scrim">
-        <Check className="size-2.5 text-white" strokeWidth={4} />
+        <Check className="size-2.5 text-on-scrim" strokeWidth={4} />
       </span>
     </span>
   );

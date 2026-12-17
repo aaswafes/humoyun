@@ -160,7 +160,9 @@ with no blur.
   | `subtle` | `bg-hover`, with `hover:bg-active` |
   | `danger` | `bg-danger-soft text-danger` |
 
-  The press feedback is a 1px drop.
+  The press feedback is a 1px drop. A disabled button looks like an empty
+  control: `bg-control` with `ink-4` text (ghost and subtle: `ink-4` text
+  only), never the same button at 40% opacity.
 - **IconButton:** `rounded-md`; the icon is `ink-3` and turns `ink` on hover,
   over `bg-hover`.
 - **Checkbox:** a square, 18px (`md`) or 16px (`sm`), `rounded-sm`, with a
@@ -192,7 +194,8 @@ with no blur.
 
 ## The shell
 
-- **Sidebar** (desktop):
+- **Sidebar** (from lg, 1024px; below it the phone tab bar and its More
+  drawer stand in, so a tablet gets the full width):
   - 256px wide on `bg-canvas`, with no border against the content. Padding
     `20px 14px 16px`.
   - Brand row: the Q mark, "Qalamchi" at 15px bold, and the city at 12px
@@ -209,9 +212,15 @@ with no blur.
 - **Page header:**
   - It is part of the page, not a bar: no blur and no bottom hairline.
   - Title: 24px bold. Under it, a 14px `ink-3` subtitle, with its key numbers
-    in `text-ink font-medium`.
+    in `text-ink font-medium`. On the phone the subtitle runs the full width
+    under the title and the actions.
   - Actions sit on the right, aligned to the bottom of the title row.
-  - View switchers (`children`) sit on their own row under the title.
+  - View switchers (`children`) sit on their own row under the title. On the
+    phone that row scrolls sideways and fades at the edge with more beyond it.
+- **Card header** (`ui/card.tsx`): the title and its meta share one baseline
+  on the phone too; only a meta too long for the line wraps under the title.
+  Group labels over rows or board columns are `GroupLabel`: 12px regular
+  `ink-3`, the count in `tnum`.
 - **Phone tab bar:**
   - `bg-canvas` with a `line` top border, 52px tall.
   - Icons are `ink-3`; the current one is `ink`.

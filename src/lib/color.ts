@@ -71,7 +71,7 @@ const BLACK: Rgb = { r: 0, g: 0, b: 0 };
  * navy one gets light, without either being special-cased.
  */
 export function inkOn(base: Rgb): string {
-  return contrast(base, WHITE) >= contrast(base, BLACK) ? "#ffffff" : "#141414";
+  return contrast(base, WHITE) >= contrast(base, BLACK) ? "#ffffff" : "#0b0b0b";
 }
 
 export interface AccentVars {
@@ -100,7 +100,7 @@ export function accentVars(hex: string, dark: boolean): AccentVars | null {
     accentInk: inkOn(base),
     accentSoft: rgba(base, dark ? 0.18 : 0.12),
     accentLine: rgba(base, dark ? 0.44 : 0.36),
-    selected: rgba(base, dark ? 0.16 : 0.1),
+    selected: rgba(base, dark ? 0.16 : 0.08),
   };
 }
 

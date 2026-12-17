@@ -43,7 +43,7 @@ export function TabBar() {
     // is app chrome, and a held thumb on a tab should do nothing at all.
     <nav
       aria-label={t("nav.menu")}
-      className="shrink-0 select-none border-t border-line bg-canvas pb-[var(--safe-bottom)] [-webkit-touch-callout:none] md:hidden"
+      className="shrink-0 select-none border-t border-line bg-canvas pb-[var(--safe-bottom)] [-webkit-touch-callout:none] lg:hidden"
     >
       <ul className="grid h-[var(--tabbar-h)] grid-cols-5">
         <Tab href="/" label={t("nav.today")} icon={Sun} active={isActive(pathname, "/")} />

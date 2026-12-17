@@ -19,9 +19,10 @@ import { BrandMark } from "@/components/shell/brand";
 // which are the only ones with an inbox a link could ever reach.
 type Mode = "signin" | "magic" | "reset";
 
-// The two link modes say what they do in one line under the wordmark.
-// Signing in needs no line: the button already says it.
-const TITLES: Record<Exclude<Mode, "signin">, { title: string; sub: string }> = {
+// Each mode opens with a card title and one line under it. The wordmark and
+// its tagline above stay the same in all three.
+const TITLES: Record<Mode, { title: string; sub: string }> = {
+  signin: { title: "Welcome back", sub: "Pick up where the day left off." },
   magic: { title: "Sign in with a link", sub: "We'll email you one that signs you straight in." },
   reset: { title: "Reset your password", sub: "For accounts made with an email address." },
 };
@@ -158,7 +159,7 @@ export function LoginCard() {
     land();
   }
 
-  const copy = mode === "signin" ? null : TITLES[mode];
+  const copy = TITLES[mode];
   const passwordMode = mode === "signin";
   const busy = loading !== null;
 
@@ -178,11 +179,14 @@ export function LoginCard() {
       <div className="mb-6">
         <BrandMark size={28} />
         <h1 className="mt-4 text-[24px] font-bold leading-[30px] tracking-[-0.02em] text-ink">Qalamchi</h1>
-        {copy && (
-          <p className="mt-1 text-[14px] leading-5 text-ink-3">
-            <span className="font-medium text-ink">{copy.title}.</span> {copy.sub}
-          </p>
-        )}
+        <p className="mt-1 text-[14px] leading-5 text-ink-3">
+          A calendar that knows what you are actually trying to do.
+        </p>
+      </div>
+
+      <div className="mb-5 border-t border-line-soft pt-5">
+        <h2 className="text-[16px] font-medium tracking-[-0.01em] text-ink">{copy.title}</h2>
+        <p className="mt-0.5 text-[14px] leading-5 text-ink-3">{copy.sub}</p>
       </div>
 
       {googleEnabled && passwordMode && (

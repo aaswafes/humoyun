@@ -747,14 +747,19 @@ never delete a capability because the screen is small.
 
 ## The shell (already built — use it, don't rebuild it)
 
-- Below md there is no sidebar column. `TabBar` (`shell/tab-bar.tsx`) sits in
-  the flow at the bottom: Today, Calendar, **+** (quick add), Inbox, More.
+- Below lg (1024px) there is no sidebar column. `TabBar` (`shell/tab-bar.tsx`)
+  sits in the flow at the bottom: Today, Calendar, **+** (quick add), Inbox, More.
   More opens `MobileNav` (`shell/mobile-nav.tsx`), a drawer that renders the
   same `SidebarContent`. Its state is `useMobileNav`, not `sidebarOpen` —
   `sidebarOpen` means "the desktop column is showing" and nothing else.
-- `PageHeader` on a phone is two rows: title + `actions` on the first,
-  `children` (switchers, filters, steppers) on a second row that scrolls
-  sideways. The default **New** button is hidden there; the tab bar's + is it.
+  Pages still switch layouts at md: from 768px they get their desktop layout
+  and the full width, which a 256px sidebar would have cut to ~450px.
+- `PageHeader` on a phone: title + `actions` on the first row, the subtitle
+  across the full width under both, then `children` (switchers, filters,
+  steppers) on a row that scrolls sideways and fades at the edge that has
+  more. Anything that must always be reachable belongs in `actions`, not at
+  the end of that row. The default **New** button is hidden below lg; the
+  tab bar's + is it. It draws no rule under itself, scrolled or not.
   Custom `actions` must fit beside a 20px title in ~360px — two compact
   controls at most. Anything more goes into `children` or a `Popover` menu.
 - `PageBody` is `px-4` on a phone. Wide two-column layouts stack below md; a

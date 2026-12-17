@@ -46,7 +46,7 @@ export function Sidebar() {
   // cards are what separate the two.
   return (
     <aside
-      className="flex h-full w-[var(--sidebar-w)] shrink-0 flex-col bg-canvas max-md:hidden"
+      className="flex h-full w-[var(--sidebar-w)] shrink-0 flex-col bg-canvas max-lg:hidden"
       aria-label="Primary"
     >
       <SidebarContent />
