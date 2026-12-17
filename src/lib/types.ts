@@ -134,6 +134,8 @@ export interface Book {
   /** Collection or cycle a book belongs to. */
   series: string | null;
   cover_url: string | null;
+  /** Where to read it: a free PDF, an archive.org page, a library loan. */
+  source_url: string | null;
   color: Tint;
   total_pages: number;
   current_page: number;

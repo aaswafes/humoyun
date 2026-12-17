@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import {
-  CalendarX, Check, ChevronDown, Gauge, MoreHorizontal, Palette,
+  CalendarX, Check, ChevronDown, ExternalLink, Gauge, MoreHorizontal, Palette,
   PauseCircle, PlayCircle, Trash2, X,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -141,6 +141,7 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
   const [seriesName, setSeriesName] = React.useState(book.series ?? "");
   const [pages, setPages] = React.useState(String(book.total_pages));
   const [cover, setCover] = React.useState(book.cover_url ?? "");
+  const [source, setSource] = React.useState(book.source_url ?? "");
   const [notes, setNotes] = React.useState(book.notes ?? "");
   const [series, setSeriesDraft] = React.useState(library.series[book.id] ?? "");
   const [pageDraft, setPageDraft] = React.useState(read);
@@ -232,6 +233,7 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
     `${total.toLocaleString()} pages`,
     library.series[book.id] || null,
     book.cover_url ? "cover set" : null,
+    book.source_url ? "link set" : null,
   ].filter(Boolean).join(" · ");
 
   function commit<K extends keyof Book>(field: K, value: Book[K]) {
@@ -371,6 +373,18 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
               onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
               className="mt-0.5 text-[13px] text-ink-3"
             />
+
+            {book.source_url && /^https?:\/\//i.test(book.source_url) && (
+              <a
+                href={book.source_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-1.5 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md bg-accent-soft px-2.5 text-[12.5px] font-medium text-accent-ink transition-transform active:scale-[0.97]"
+              >
+                <ExternalLink className="size-3.5" />
+                Open to read
+              </a>
+            )}
 
             {/* How the book is filed. Each commits on blur like the title above,
                 so there is nothing extra to save. */}
@@ -812,6 +826,15 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
               value={cover}
               onChange={(e) => setCover(e.target.value)}
               onBlur={() => commit("cover_url", cover.trim() || null)}
+            />
+          </Field>
+          <Field label="Read online" hint="PDF or library link" className="mt-3">
+            <Input
+              aria-label="Link to read the book"
+              placeholder="https://archive.org/…"
+              value={source}
+              onChange={(e) => setSource(e.target.value)}
+              onBlur={() => commit("source_url", source.trim() || null)}
             />
           </Field>
         </Group>
