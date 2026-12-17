@@ -5,7 +5,8 @@ import { useDroppable } from "@dnd-kit/core";
 import { ArrowDownToLine, ChevronRight, Clock, Sun } from "lucide-react";
 import { cn } from "@/lib/cn";
 import {
-  addDays, dayName, dayNumber, formatDuration, formatTime, monthName, todayISO, yearOf,
+  addDays, dayInSentence, dayName, dayNumber, formatDuration, formatTime, monthName,
+  todayISO, yearOf,
 } from "@/lib/date";
 import { completionOn, useStore } from "@/lib/store";
 import type { Task } from "@/lib/types";
@@ -14,7 +15,7 @@ import { GroupLabel } from "@/components/ui/card";
 import { TaskList } from "@/components/tasks/task-list";
 import { Fold, ON_OFF, useFold } from "@/components/ui/fold";
 import { TimeGrid } from "./time-grid";
-import { DAY_MIN, dayInSentence, isTimed, spanOf, workHoursOf, type DropPreview } from "./calendar-utils";
+import { DAY_MIN, isTimed, spanOf, workHoursOf, type DropPreview } from "./calendar-utils";
 
 /** Minutes of the working window that already have a block on them. */
 function busyInWindow(timed: Task[], from: number, to: number): number {

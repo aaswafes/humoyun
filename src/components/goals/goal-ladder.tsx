@@ -18,8 +18,8 @@ import { MenuItem, MenuLabel, MenuSeparator } from "@/components/ui/overlays";
 import { Card } from "@/components/ui/card";
 import { GoalCard, GoalDot } from "./goal-card";
 import { HORIZON_BLURB, HORIZON_LABEL, HORIZONS, type GoalIndex } from "./goal-model";
-import { columnLabel, isHidden, setColumnPref, useColumnPrefs, type ColumnPrefs } from "./column-prefs";
-import { ColumnHeader, HiddenColumns } from "./column-header";
+import { isHidden, useColumnPrefs, type ColumnPrefs } from "./column-prefs";
+import { ColumnHeader } from "./column-header";
 import {
   horizonMoves, isBlocked, moveCommands, planMove, useGoalMove,
   type DropIntent, type MoveContext,

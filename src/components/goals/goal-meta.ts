@@ -13,7 +13,7 @@
 // =========================================================
 
 import type { Goal, Horizon } from "@/lib/types";
-import { addDays, diffDays, todayISO } from "@/lib/date";
+import { addDays, todayISO } from "@/lib/date";
 
 export type ProgressMode = "auto" | "target" | "tasks" | "children" | "milestones";
 
@@ -289,17 +289,6 @@ export function checkInDueOn(goal: Goal, meta: GoalMeta): string | null {
     (goal.created_at ? goal.created_at.slice(0, 10) : null) ??
     todayISO();
   return addDays(base, CADENCE_DAYS[cadence]);
-}
-
-export function checkInDue(goal: Goal, meta: GoalMeta, today = todayISO()): boolean {
-  const due = checkInDueOn(goal, meta);
-  return due != null && due <= today;
-}
-
-/** How overdue the ask is, in days. Negative means it is not due yet. */
-export function checkInLateBy(goal: Goal, meta: GoalMeta, today = todayISO()): number | null {
-  const due = checkInDueOn(goal, meta);
-  return due == null ? null : diffDays(today, due);
 }
 
 // ---------------------------------------------------------

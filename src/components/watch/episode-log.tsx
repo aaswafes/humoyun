@@ -4,7 +4,7 @@ import * as React from "react";
 import { Clock } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
-import { formatDate, formatDuration, friendlyDate } from "@/lib/date";
+import { dayInSentence, formatDate, formatDuration } from "@/lib/date";
 import type { Media } from "@/lib/types";
 import { Button } from "@/components/ui/primitives";
 import { Fold } from "@/components/ui/fold";
@@ -12,13 +12,9 @@ import { episodeRangeLabel } from "./watch-plan";
 
 const PREVIEW = 6;
 
-/**
- * "Watched today", "Watched on Tue, 15 Dec". Only the relative words are
- * lowered into the sentence: a weekday and a month keep their capitals.
- */
+/** "Watched today", "Watched on Tue, 15 Dec". */
 export function watchedOn(iso: string): string {
-  const when = friendlyDate(iso);
-  return /^(Today|Yesterday|Tomorrow)$/.test(when) ? `Watched ${when.toLowerCase()}` : `Watched on ${when}`;
+  return `Watched ${dayInSentence(iso, "on")}`;
 }
 
 /**

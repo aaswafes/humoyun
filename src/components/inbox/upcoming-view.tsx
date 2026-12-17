@@ -3,7 +3,7 @@
 import * as React from "react";
 import { CalendarDays, ChevronRight } from "lucide-react";
 import { useStore, overdueTasks, tasksOn } from "@/lib/store";
-import { addDays, dayName, formatDate, friendlyDate, isToday, todayISO } from "@/lib/date";
+import { addDays, dayInSentence, dayName, formatDate, friendlyDate, isToday, todayISO } from "@/lib/date";
 import type { Task } from "@/lib/types";
 import { Button, EmptyState } from "@/components/ui/primitives";
 import { openQuickAdd } from "@/components/shell/quick-add";
@@ -106,7 +106,7 @@ export function UpcomingView({ onSeeAll }: { onSeeAll: () => void }) {
       <EmptyState
         icon={CalendarDays}
         title="The next two weeks are clear"
-        description="Everything you schedule between today and the end of the fortnight collects here, grouped by day with the overdue pinned on top."
+        description="Everything you schedule between today and the end of the fortnight collects here, grouped by day."
         action={<Button variant="primary" size="sm" onClick={openQuickAdd}>Plan something</Button>}
       />
     );
@@ -182,7 +182,7 @@ export function UpcomingView({ onSeeAll }: { onSeeAll: () => void }) {
                     // touch it is simply there, still quiet in its placeholder grey.
                     <InlineComposer
                       date={iso}
-                      placeholder={`Add to ${friendlyDate(iso)}`}
+                      placeholder={`Add to ${dayInSentence(iso)}`}
                       className="opacity-60 transition-opacity hover:opacity-100 focus-within:opacity-100 touch:py-3 touch:opacity-100"
                     />
                   )}

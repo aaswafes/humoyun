@@ -89,16 +89,6 @@ export const DAY_STATE_LABEL: Record<DayState, string> = {
   future: "Upcoming",
 };
 
-/** One sentence for what happened on a day — "2 of 3 glasses", "Rested". */
-export function dayHeadline(
-  habit: Habit, counts: Counts, skips: Skips, date: string,
-  today = todayISO(), weekStart = 1,
-): string {
-  const state = dayState(habit, counts, skips, date, today, weekStart);
-  if (state === "done" || state === "partial") return countLabel(habit, counts.get(date) ?? 0);
-  return DAY_STATE_LABEL[state];
-}
-
 // ---------------------------------------------------------
 // Streaks
 // ---------------------------------------------------------

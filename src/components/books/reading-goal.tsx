@@ -7,7 +7,7 @@ import { yearOf, todayISO } from "@/lib/date";
 import { Button, IconButton, Progress } from "@/components/ui/primitives";
 import { Popover } from "@/components/ui/overlays";
 import { VisuallyHidden } from "@/components/ui/form";
-import { NumberField } from "./fields";
+import { NumberField } from "@/components/shelf/fields";
 import { goalPace, daysPhrase } from "./pace";
 import { setYearGoal } from "./library-prefs";
 

@@ -90,10 +90,9 @@ export function TodayStrip({
           {grouped
             ? usedSlots.map((slot) => (
               <div key={slot}>
-                {/* The wrapper carries the hint, which the label has no prop for. */}
-                <div title={SLOT_HINT[slot]} className={cn("pb-1 pt-3", CARD_PX)}>
-                  <GroupLabel>{SLOT_LABEL[slot]}</GroupLabel>
-                </div>
+                <GroupLabel title={SLOT_HINT[slot]} className={cn("pb-1 pt-3", CARD_PX)}>
+                  {SLOT_LABEL[slot]}
+                </GroupLabel>
                 <div className="divide-y divide-line-soft">{due.filter((h) => slotFor(h) === slot).map(row)}</div>
               </div>
             ))

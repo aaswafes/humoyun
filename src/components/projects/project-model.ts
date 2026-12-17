@@ -10,8 +10,6 @@ import type { Project, ProjectStatus, Task } from "@/lib/types";
 // calendar already draws them without knowing projects exist.
 // =========================================================
 
-export const PROJECT_STATUSES: ProjectStatus[] = ["idea", "active", "paused", "done", "dropped"];
-
 /** The columns the board draws. Dropped is a shelf, not a stage. */
 export const BOARD_STATUSES: ProjectStatus[] = ["idea", "active", "paused", "done"];
 

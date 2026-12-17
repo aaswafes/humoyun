@@ -7,7 +7,7 @@ import type { Media, MediaKind, Tint } from "@/lib/types";
 import { Button, Input, Segmented } from "@/components/ui/primitives";
 import { Modal, TintPicker } from "@/components/ui/overlays";
 import { MediaCover } from "@/components/watch/media-cover";
-import { Field, NumberField, SuggestInput } from "@/components/watch/watch-fields";
+import { Field, NumberField, SuggestInput } from "@/components/shelf/fields";
 import { youtubeFacetValues } from "./youtube-facets";
 import { normalizeUrl, urlHint } from "./youtube-url";
 

@@ -59,7 +59,7 @@ export function GoalLinks({ goal, stats }: { goal: Goal; stats: GoalStats }) {
             </Button>
           }
         >
-          {(close) => (
+          {() => (
             <>
               <MenuLabel>Books</MenuLabel>
               {books.length === 0 && (

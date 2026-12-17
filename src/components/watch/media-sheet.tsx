@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
-import { addDays, formatDate, formatDuration, friendlyDate, startOfWeek, todayISO } from "@/lib/date";
+import { addDays, dayInSentence, formatDate, formatDuration, startOfWeek, todayISO } from "@/lib/date";
 import type { Media, Task } from "@/lib/types";
 import { MEDIA_KIND_LABELS } from "@/lib/types";
 import {
@@ -23,7 +23,7 @@ import { mediaFacetValues } from "./facets";
 import { EpisodeLog } from "./episode-log";
 import {
   DateField, Field, InlineFacet, NumberField, RatingStars,
-} from "./watch-fields";
+} from "@/components/shelf/fields";
 import {
   computeWatchPlan, diffWatchPlan, episodeRangeLabel, projectWatchBlocks, rateLabel,
   shortDate, skipWeekdaysOf, watchDiffSummary, watchPlanSentence,
@@ -395,7 +395,7 @@ function MediaSheetBody({ item, onClose }: { item: Media; onClose: () => void })
 
               {!watched && nextBlock?.date && (
                 <p className="mt-3 text-[13px] text-ink-3 tnum">
-                  On your calendar for {friendlyDate(nextBlock.date).toLowerCase()}.
+                  On your calendar for {dayInSentence(nextBlock.date)}.
                 </p>
               )}
             </>

@@ -63,9 +63,8 @@ export function GoalProgressReadout({
  * It sits on spacing rather than inside a panel — the sheet is already the box.
  */
 export function GoalProgress({
-  goal, stats, onModeChange,
+  stats, onModeChange,
 }: {
-  goal: Goal;
   stats: GoalStats;
   onModeChange: (mode: ProgressMode) => void;
 }) {

@@ -58,7 +58,7 @@ export function QazoSetup({
   }
 
   return (
-    <Card data-tour="salah.qazo.setup" className="mx-auto w-full max-w-[560px]">
+    <Card className="mx-auto w-full max-w-[560px]">
       <CardHeader
         title="When did salah become fard on you?"
         description={

@@ -7,7 +7,7 @@ import { DRAG_OK } from "@/components/ui/drag";
 import type { Book } from "@/lib/types";
 import { Progress } from "@/components/ui/primitives";
 import { BookCover } from "./book-cover";
-import { RatingStars } from "./fields";
+import { RatingStars } from "@/components/shelf/fields";
 import { shortDate } from "./plan";
 
 export interface BookCardMeta {

@@ -8,7 +8,7 @@ import { Button, Input, Segmented } from "@/components/ui/primitives";
 import { Modal, TintPicker } from "@/components/ui/overlays";
 import { MediaCover } from "./media-cover";
 import { mediaFacetValues } from "./facets";
-import { Field, NumberField, SuggestInput } from "./watch-fields";
+import { Field, NumberField, SuggestInput } from "@/components/shelf/fields";
 
 const KIND_OPTIONS: { value: MediaKind; label: React.ReactNode }[] = [
   { value: "film", label: <span className="inline-flex items-center gap-1.5"><Film className="size-3.5" />Film</span> },

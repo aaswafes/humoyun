@@ -46,7 +46,7 @@ export function HabitsCard({ date, className }: { date: string; className?: stri
   const weekTotals = weekHabitDays(live, logIndex, date, weekStart);
 
   return (
-    <Card className={className} data-tour="today.habits">
+    <Card className={className}>
       <CardHeader
         title="Habits"
         meta={due.length ? `${completed} of ${due.length}` : undefined}

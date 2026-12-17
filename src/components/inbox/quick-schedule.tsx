@@ -4,7 +4,7 @@ import * as React from "react";
 import { CalendarPlus, CloudMoon, Sofa, Sunrise, Sunset, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
-import { addDays, formatDate, friendlyDate, startOfWeek, todayISO, weekday } from "@/lib/date";
+import { addDays, dayInSentence, formatDate, startOfWeek, todayISO, weekday } from "@/lib/date";
 import type { Task } from "@/lib/types";
 import { IconButton } from "@/components/ui/primitives";
 import { MenuItem, MenuLabel, MenuSeparator, Popover } from "@/components/ui/overlays";
@@ -107,7 +107,7 @@ export function QuickSchedule({
     if (iso === previous) return;
     moveTask(task.id, iso);
     toast({
-      title: iso ? `Scheduled for ${friendlyDate(iso)}` : "Moved to Inbox",
+      title: iso ? `Scheduled for ${dayInSentence(iso)}` : "Moved to Inbox",
       description: task.title || "Untitled",
       action: { label: "Undo", run: () => moveTask(task.id, previous) },
     });

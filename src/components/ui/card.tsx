@@ -55,13 +55,19 @@ export function Card({
 }
 
 export function CardHeader({
-  title, meta, end, description, tone, className, titleId, as: Heading = "h2",
+  title, meta, end, endBelow, description, tone, className, titleId, as: Heading = "h2",
 }: {
   title: React.ReactNode;
   /** One short fact beside the title: "8 left", "3 of 5". Counts in it go in ink. */
   meta?: React.ReactNode;
   /** Controls or an end link, pushed right. */
   end?: React.ReactNode;
+  /**
+   * "md": below md, `end` takes a line of its own under the title and meta,
+   * from the left. For controls too wide to share a phone's line (a Segmented
+   * and a stepper) without squeezing the meta into a column of words.
+   */
+  endBelow?: "md";
   /** A sentence under the title row, for cards that need to say what they are for. */
   description?: React.ReactNode;
   /** "danger" sets the title in the danger colour, for a destructive zone. */
@@ -72,7 +78,7 @@ export function CardHeader({
 }) {
   return (
     <header className={cn("flex flex-wrap items-center gap-x-3 gap-y-2 pt-4", CARD_PX, className)}>
-      <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2.5">
+      <div className={cn("flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2.5", endBelow && "max-md:basis-full")}>
         <Heading
           id={titleId}
           className={cn(
@@ -88,7 +94,12 @@ export function CardHeader({
           <span className="min-w-0 max-w-full truncate text-[14px] text-ink-3 tnum max-md:whitespace-normal">{meta}</span>
         )}
       </div>
-      {end && <div className="-my-1 flex shrink-0 items-center gap-1">{end}</div>}
+      {end && (
+        // Beside the title, the controls are taller than its line and hang
+        // 4px over and under it rather than pushing the row apart. On a line
+        // of their own there is nothing to hang beside, so they sit in full.
+        <div className={cn("flex shrink-0 items-center gap-1", endBelow ? "md:-my-1" : "-my-1")}>{end}</div>
+      )}
       {description && (
         // Always its own line under the title row. The full basis sits on a
         // wrapper because a basis is clamped by max-width: on the <p> itself,
@@ -108,18 +119,25 @@ export function CardHeader({
  * board's columns are the page's sections, so they are h2s under its h1.
  */
 export function GroupLabel({
-  children, count, end, className, as: Tag = "h3", id,
+  children, count, end, className, as: Tag = "h3", id, title,
 }: {
   children: React.ReactNode;
   count?: React.ReactNode;
-  /** Something small pushed right: a "Reschedule all", a fold chevron. */
+  /**
+   * Something small pushed right: a "Reschedule all", a fold chevron. A group
+   * that folds ends with an IconButton size="sm", labelled "Show …"/"Hide …"
+   * with aria-expanded, holding a ChevronDown that turns over (rotate-180)
+   * while open.
+   */
   end?: React.ReactNode;
   className?: string;
   as?: "h2" | "h3" | "h4" | "div";
   id?: string;
+  /** A hover hint for the whole label, such as the hours a part of the day covers. */
+  title?: string;
 }) {
   return (
-    <div className={cn("flex min-w-0 items-center gap-2 text-[12px] leading-4 text-ink-3", className)}>
+    <div title={title} className={cn("flex min-w-0 items-center gap-2 text-[12px] leading-4 text-ink-3", className)}>
       <Tag id={id} className="min-w-0 truncate font-normal">
         {children}
         {count != null && count !== false && <span className="ml-1.5 tnum">{count}</span>}

@@ -74,11 +74,6 @@ export function tasksIn(tasks: Task[], inRange: Set<string>): Task[] {
   return tasks.filter((t) => !!t.date && inRange.has(t.date) && !t.parent_id && t.status !== "dropped");
 }
 
-export function pagesOf(t: Task): number {
-  if (t.page_from == null || t.page_to == null) return 0;
-  return Math.max(0, t.page_to - t.page_from + 1);
-}
-
 // ---------------------------------------------------------
 // Habits
 // ---------------------------------------------------------

@@ -1,7 +1,7 @@
 "use client";
 
 import { useNow } from "@/hooks/use-hotkeys";
-import { PRAYER_LABELS, type PrayerName } from "@/lib/types";
+import { PRAYER_LABELS } from "@/lib/types";
 import { cn } from "@/lib/cn";
 import type { NextPrayer, OpenWindow } from "./windows";
 
@@ -62,16 +62,6 @@ export function WindowCountdown({ end, className }: { end: number; className?: s
 /** True once the open window has less than `minutes` left. */
 export function useWindowUrgent(end: number, minutes = 20): boolean {
   return useSecondsUntilAnchored(end) <= minutes * 60;
-}
-
-/** Lives in the sticky page header so the next prayer stays visible while scrolling. */
-export function NextPrayerSubtitle({ name, at }: { name: PrayerName; at: number }) {
-  const seconds = useSecondsUntil(at);
-  return (
-    <span className="tnum">
-      {PRAYER_LABELS[name]} in {formatCountdown(seconds)}
-    </span>
-  );
 }
 
 /**

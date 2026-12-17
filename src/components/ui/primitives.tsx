@@ -269,6 +269,31 @@ export function AutoTextarea({
 // =========================================================
 // Segmented control — a white thumb on a grey track
 // =========================================================
+
+/**
+ * The track and the segments, as classes, for a switcher that cannot be
+ * this component: Consumption's shelves are routes, so its segments are
+ * links. Drawing it from the same strings keeps the two from drifting.
+ */
+export const SEGMENTED_TRACK = "relative inline-flex items-center gap-0.5 rounded-md bg-hover p-0.5";
+
+export function segmentedItem(active: boolean, size: "sm" | "md" = "md"): string {
+  return cn(
+    // inline-flex, not the default inline: Tailwind's preflight sets
+    // svg { display: block }, so an icon inside a non-flex button
+    // pushes its label onto a second line and overflows the pill.
+    "relative inline-flex items-center justify-center rounded-[5px]",
+    "font-medium cursor-pointer whitespace-nowrap",
+    // Neighbours touch, so the press area only grows up and down.
+    "touch-hit [--touch-hit:-8px_0px]",
+    "transition-[color,background-color,box-shadow] duration-150 ease-[var(--ease-out-apple)]",
+    size === "sm" ? "h-6 px-2 text-[12px]" : "h-7 px-2.5 text-[13px]",
+    // The thumb is edged by a 1px ring, not lifted by a blur: nothing
+    // at rest casts a shadow.
+    active ? "bg-raised text-ink shadow-sm" : "text-ink-3 hover:text-ink",
+  );
+}
+
 export function Segmented<T extends string>({
   value, options, onChange, size = "md", className,
 }: {
@@ -279,13 +304,7 @@ export function Segmented<T extends string>({
   className?: string;
 }) {
   return (
-    <div
-      role="tablist"
-      className={cn(
-        "relative inline-flex items-center gap-0.5 rounded-md bg-hover p-0.5",
-        className,
-      )}
-    >
+    <div role="tablist" className={cn(SEGMENTED_TRACK, className)}>
       {options.map((opt) => {
         const active = opt.value === value;
         return (
@@ -295,22 +314,7 @@ export function Segmented<T extends string>({
             aria-selected={active}
             title={opt.title}
             onClick={() => onChange(opt.value)}
-            className={cn(
-              // inline-flex, not the default inline: Tailwind's preflight sets
-              // svg { display: block }, so an icon inside a non-flex button
-              // pushes its label onto a second line and overflows the pill.
-              "relative inline-flex items-center justify-center rounded-[5px]",
-              "font-medium cursor-pointer whitespace-nowrap",
-              // Neighbours touch, so the press area only grows up and down.
-              "touch-hit [--touch-hit:-8px_0px]",
-              "transition-[color,background-color,box-shadow] duration-150 ease-[var(--ease-out-apple)]",
-              size === "sm" ? "h-6 px-2 text-[12px]" : "h-7 px-2.5 text-[13px]",
-              // The thumb is edged by a 1px ring, not lifted by a blur: nothing
-              // at rest casts a shadow.
-              active
-                ? "bg-raised text-ink shadow-sm"
-                : "text-ink-3 hover:text-ink",
-            )}
+            className={segmentedItem(active, size)}
           >
             {opt.label}
           </button>
@@ -447,15 +451,6 @@ export function Kbd({ children, className }: { children: React.ReactNode; classN
 
 export function Spinner({ className }: { className?: string }) {
   return <Loader2 className={cn("size-4 anim-spin text-ink-3", className)} />;
-}
-
-export function Divider({ className, vertical }: { className?: string; vertical?: boolean }) {
-  return (
-    <div
-      role="separator"
-      className={cn(vertical ? "w-px h-full" : "h-px w-full", "bg-line shrink-0", className)}
-    />
-  );
 }
 
 export function SectionLabel({ children, className }: { children: React.ReactNode; className?: string }) {

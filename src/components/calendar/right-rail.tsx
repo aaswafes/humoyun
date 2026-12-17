@@ -8,7 +8,7 @@ import {
   PanelRightClose, PanelRightOpen, X,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { addDays, formatDate, formatDuration, formatTime } from "@/lib/date";
+import { addDays, dayInSentence, formatDate, formatDuration, formatTime } from "@/lib/date";
 import { inboxTasks, useStore } from "@/lib/store";
 import { MEDIA_KIND_LABELS, type Book, type Media, type Task } from "@/lib/types";
 import { Button, IconButton, Progress } from "@/components/ui/primitives";
@@ -19,7 +19,7 @@ import { openQuickAdd } from "@/components/shell/quick-add";
 import { MediaCover } from "@/components/watch/media-cover";
 import { Fold, ON_OFF, useFold } from "@/components/ui/fold";
 import {
-  dayInSentence, mediaPreview, moveTaskToDay, scheduleBookOnDay, scheduleMediaOnDay,
+  mediaPreview, moveTaskToDay, scheduleBookOnDay, scheduleMediaOnDay,
 } from "./calendar-utils";
 
 type Section = "books" | "watch" | "unscheduled";

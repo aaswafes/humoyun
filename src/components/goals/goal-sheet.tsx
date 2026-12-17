@@ -343,7 +343,6 @@ function GoalSheetBody({
           bodyClassName="space-y-6"
         >
           <GoalProgress
-            goal={goal}
             stats={stats}
             onModeChange={(mode) => setMeta(goal, { mode })}
           />

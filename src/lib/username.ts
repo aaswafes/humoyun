@@ -19,22 +19,8 @@ export const USERNAME_DOMAIN = "users.qalamchi.app";
 
 const SUFFIX = `@${USERNAME_DOMAIN}`;
 
-// Starts and ends on a letter or a digit so a name cannot be typed as ".bob"
-// or "bob." and then be impossible to say out loud.
-const SHAPE = /^[a-z0-9][a-z0-9._-]{1,22}[a-z0-9]$/;
-
 export function normalizeUsername(raw: string) {
   return raw.trim().toLowerCase();
-}
-
-/** Null when the name is usable, otherwise the sentence to put under the field. */
-export function usernameError(raw: string): string | null {
-  const name = normalizeUsername(raw);
-  if (name.length < 3) return "Usernames are at least 3 characters.";
-  if (name.length > 24) return "Usernames are at most 24 characters.";
-  if (name.includes("@")) return "A username has no @ in it — just the name.";
-  if (!SHAPE.test(name)) return "Letters, numbers, dots, dashes and underscores only.";
-  return null;
 }
 
 export function emailForUsername(raw: string) {

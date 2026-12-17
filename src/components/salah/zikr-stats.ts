@@ -123,11 +123,6 @@ export function perZikrBetween(stats: ZikrStats, from: string, to: string) {
   return { perZikr, total, days };
 }
 
-/** Totals for a stretch of days, zero-filled so a chart keeps its shape. */
-export function seriesFor(perDay: Map<string, number>, from: string, to: string) {
-  return daysBetween(from, to).map((date) => ({ date, count: perDay.get(date) ?? 0 }));
-}
-
 // ---------------------------------------------------------
 // Periods
 // ---------------------------------------------------------

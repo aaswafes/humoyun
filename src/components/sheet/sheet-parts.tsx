@@ -54,7 +54,7 @@ export function SheetBar({
     <header className="flex h-[var(--topbar-h)] shrink-0 items-center gap-1 pl-1.5 pr-2.5 hairline-b md:pl-2.5 md:pr-3.5">
       <div className="flex min-w-0 flex-1 items-center gap-1.5">{children}</div>
       {actions}
-      <SheetMaximize size="md" />
+      <SheetMaximize />
       <IconButton label={closeLabel} onClick={onClose}>
         <X />
       </IconButton>
@@ -240,7 +240,7 @@ type FoldProps = React.ComponentProps<typeof Fold>;
  * Every section folds; one that has to be in view on arrival is open by
  * default, never a bare heading.
  */
-export function SheetSection({ className, bodyClassName, ...props }: Omit<FoldProps, "inset" | "strong">) {
+export function SheetSection({ className, bodyClassName, ...props }: Omit<FoldProps, "inset">) {
   return (
     <Fold
       {...props}
@@ -252,7 +252,7 @@ export function SheetSection({ className, bodyClassName, ...props }: Omit<FoldPr
 }
 
 /** A fold inside a section: 16px of room and a rule above it, never a second card. */
-export function SheetSubsection({ className, bodyClassName, ...props }: Omit<FoldProps, "inset" | "strong">) {
+export function SheetSubsection({ className, bodyClassName, ...props }: Omit<FoldProps, "inset">) {
   return (
     <Fold
       {...props}

@@ -4,7 +4,7 @@
 // Pure functions — no React, no store.
 // =========================================================
 
-import type { Book, Goal, HabitLog, Horizon, Task, Tint } from "@/lib/types";
+import type { Book, Goal, HabitLog, Horizon, Task } from "@/lib/types";
 import {
   addDays, diffDays, endOfMonth, endOfWeek, formatDate, monthName,
   quarterOf, startOfMonth, startOfWeek, todayISO, weekNumber, yearOf,
@@ -545,11 +545,6 @@ export function finishedOn(goal: Goal): string {
 export const STATUS_LABEL: Record<Goal["status"], string> = {
   active: "Active", done: "Done", paused: "Paused", dropped: "Dropped",
 };
-
-/** A sensible tint for a new child so a branch reads as one family. */
-export function inheritTint(parent: Goal | null | undefined): Tint {
-  return parent?.color ?? "blue";
-}
 
 /** One line explaining where the number on the bar came from. */
 export function explainProgress(stats: GoalStats): string {

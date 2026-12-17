@@ -108,14 +108,6 @@ export function nextPrayer(t: TimesTriple, nowMin: number): NextPrayer {
   return { name: "fajr", at, minutesUntil: at - nowMin, tomorrow: true };
 }
 
-/**
- * Islamic midnight — the midpoint between Maghrib and the following Fajr.
- * Isha stays valid until dawn, but the preferred time ends here.
- */
-export function islamicMidnight(t: TimesTriple): number {
-  return t.today.maghrib + (t.next.fajr + 1440 - t.today.maghrib) / 2;
-}
-
 /** Duha sits between sunrise settling and the sun reaching its zenith. */
 export function duhaWindow(t: TimesTriple): Window {
   return { start: t.today.sunrise + 20, end: t.today.dhuhr - 15 };
@@ -136,18 +128,6 @@ export function nightWindows(t: TimesTriple): Window[] {
     { start: anchorNight(t.prev.lastThird, t.prev.maghrib, -1), end: t.today.fajr },
     { start: anchorNight(t.today.lastThird, t.today.maghrib, 0), end: t.next.fajr + 1440 },
   ];
-}
-
-export function inLastThird(t: TimesTriple, nowMin: number): boolean {
-  return nightWindows(t).some((w) => inWindow(w, nowMin));
-}
-
-/**
- * The last third to show on today's timeline: this morning's if the night
- * already turned over, otherwise the one arriving tonight.
- */
-export function tahajjudRowMinute(t: TimesTriple): number {
-  return t.today.lastThird > t.today.maghrib ? t.today.lastThird : t.prev.lastThird;
 }
 
 /** Where a window sits in the day, in plain words — used by the insights. */

@@ -172,7 +172,7 @@ export function ProjectTimeline({
           // Below md the title and its counts take the whole first line and
           // the controls wrap under them. Beside the controls, the counts had
           // 72px and broke into four lines.
-          className="max-md:[&>div:first-child]:basis-full"
+          endBelow="md"
           title={<span className="tnum">{heading}</span>}
           meta={
             <>
@@ -208,9 +208,11 @@ export function ProjectTimeline({
           own bar, so the whole period spans the screen and nothing scrolls
           sideways. A 240px name column beside 760px of months left a phone
           showing names and January, with every bar off the right edge.
-          It sits 12px under the header, not a ledger's 8: the steppers hang
-          4px below it, and the month rules would start right under them. */}
-      <div className="mt-3 overflow-x-auto overscroll-x-contain">
+          It sits 12px under the header, not a ledger's 8: beside the title
+          the steppers hang 4px below it, and the month rules would start
+          right under them. On a phone they sit on a line of their own and
+          hang nowhere, so the ledger's 8 is right there. */}
+      <div className="mt-2 overflow-x-auto overscroll-x-contain md:mt-3">
         <div className="min-w-[760px] max-md:min-w-0">
           <div className="flex border-b border-line">
             <div className="flex w-[240px] shrink-0 items-center pl-5 pr-3 max-md:hidden">

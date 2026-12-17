@@ -10,7 +10,7 @@ import { Progress } from "@/components/ui/primitives";
 import { VisuallyHidden } from "@/components/ui/form";
 import { MediaCover } from "@/components/watch/media-cover";
 import { round1, shortDate, statusWord } from "@/components/watch/media-table";
-import { RatingStars } from "@/components/watch/watch-fields";
+import { RatingStars } from "@/components/shelf/fields";
 import { OpenOnYoutube } from "./youtube-link";
 
 export interface VideoCardMeta {

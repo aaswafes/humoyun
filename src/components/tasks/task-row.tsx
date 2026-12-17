@@ -11,7 +11,8 @@ import {
 import { cn } from "@/lib/cn";
 import { useStore, subtasksOf } from "@/lib/store";
 import {
-  addDays, formatDuration, formatRange, formatTime, friendlyDate, parseTime, todayISO,
+  addDays, dayInSentence, formatDuration, formatRange, formatTime, friendlyDate, parseTime,
+  todayISO,
 } from "@/lib/date";
 import { PRIORITY_LABELS, type Profile, type Task } from "@/lib/types";
 import { Checkbox, IconButton, Button } from "@/components/ui/primitives";
@@ -640,7 +641,7 @@ function TaskRowBase({
     patch("tasks", task.id, { date });
     subtasksOf(tasks, task.id).forEach((s) => patch("tasks", s.id, { date }));
     toast({
-      title: date ? `Moved to ${friendlyDate(date)}` : "Moved to Inbox",
+      title: date ? `Moved to ${dayInSentence(date)}` : "Moved to Inbox",
       description: task.title || "Untitled",
       action: {
         label: "Undo",

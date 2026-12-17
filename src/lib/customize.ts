@@ -24,7 +24,6 @@ export type Lang = "en";
 
 /** The six tuned accents. Anything else is a hex the user picked. */
 export const ACCENT_PRESETS = ["blue", "violet", "emerald", "amber", "rose", "graphite"] as const;
-export type AccentPreset = (typeof ACCENT_PRESETS)[number];
 
 export interface Appearance {
   theme: ThemeMode;
@@ -127,10 +126,6 @@ export const PALETTE_LABELS: Record<Palette, string> = {
   cool:     "Cool grey",
   contrast: "High contrast",
   midnight: "Midnight",
-};
-
-export const MOTION_LABELS: Record<MotionPref, string> = {
-  full: "Full", calm: "Calm", none: "None",
 };
 
 export const TINT_SET_LABELS: Record<TintSet, string> = {

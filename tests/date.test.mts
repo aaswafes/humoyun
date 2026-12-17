@@ -1,7 +1,9 @@
 // Run with `npm test`. Plain node:test; Node strips the TypeScript itself.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { formatRange, formatTime } from "../src/lib/date.ts";
+import {
+  addDays, dayInSentence, dayName, dayWord, formatDate, formatRange, formatTime, todayISO,
+} from "../src/lib/date.ts";
 
 test("formatTime keeps the short 12-hour form for prose", () => {
   assert.equal(formatTime(8 * 60, true), "8 AM");
@@ -34,4 +36,31 @@ test("formatRange pads both ends for a column", () => {
   assert.equal(formatRange(5 * 60 + 20, 6 * 60, true, { pad: true }), "5:20 AM – 6:00 AM");
   assert.equal(formatRange(8 * 60, null, true, { pad: true }), "8:00 AM");
   assert.equal(formatRange(null, 60, true, { pad: true }), "");
+});
+
+// The day-name tests run against the real clock, so every date is built from
+// today rather than written out.
+test("dayInSentence lowers only the relative words", () => {
+  const today = todayISO();
+  assert.equal(dayInSentence(today), "today");
+  assert.equal(dayInSentence(addDays(today, 1)), "tomorrow");
+  assert.equal(dayInSentence(addDays(today, -1)), "yesterday");
+  // A weekday later this week, and a date further off, keep their capitals.
+  assert.equal(dayInSentence(addDays(today, 3)), dayName(addDays(today, 3)));
+  assert.equal(dayInSentence(addDays(today, -9)), formatDate(addDays(today, -9)));
+});
+
+test("dayInSentence puts a preposition before a date, never before a relative word", () => {
+  const today = todayISO();
+  assert.equal(dayInSentence(addDays(today, -1), "on"), "yesterday");
+  assert.equal(dayInSentence(addDays(today, -9), "on"), `on ${formatDate(addDays(today, -9))}`);
+  assert.equal(dayInSentence(addDays(today, 3), "on"), `on ${dayName(addDays(today, 3))}`);
+});
+
+test("dayWord names the day without repeating its number", () => {
+  const today = todayISO();
+  assert.equal(dayWord(today), "Today");
+  assert.equal(dayWord(addDays(today, 1)), "Tomorrow");
+  assert.equal(dayWord(addDays(today, -1)), "Yesterday");
+  assert.equal(dayWord(addDays(today, 9)), dayName(addDays(today, 9)));
 });

@@ -15,18 +15,12 @@ import { isScope, type ReviewScope } from "./period";
 // this module owns the writes instead.
 // =========================================================
 
-export const REVIEW_FIELDS = ["went_well", "went_bad", "learned", "next_week"] as const;
-export type ReviewField = (typeof REVIEW_FIELDS)[number];
-
-/** Two extra prompts that the schema has no column for, kept in `data`. */
-export const EXTRA_FIELDS = ["stop", "grateful"] as const;
-export type ExtraField = (typeof EXTRA_FIELDS)[number];
-
 export interface ReviewDraft {
   went_well: string;
   went_bad: string;
   learned: string;
   next_week: string;
+  // Two prompts the schema has no column for, kept in `data`.
   stop: string;
   grateful: string;
   rating: number | null;

@@ -123,8 +123,6 @@ export function currentPrayer(times: DayPrayerTimes, minutesNow: number): {
   return { current: "night", next: "fajr", nextAt: times.fajr, minutesUntil: times.fajr - minutesNow };
 }
 
-export const PRAYER_TIME_KEYS: PrayerName[] = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
-
 /**
  * Jumu'ah replaces Dhuhr, and only Dhuhr. It is the Friday congregation in
  * Dhuhr's window — not a sixth prayer, and never a rename of Asr or any other.

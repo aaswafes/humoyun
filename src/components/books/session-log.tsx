@@ -7,7 +7,7 @@ import { useStore } from "@/lib/store";
 import { formatDate, formatDuration, todayISO } from "@/lib/date";
 import type { Book } from "@/lib/types";
 import { Button, IconButton } from "@/components/ui/primitives";
-import { DateField, Field, NumberField } from "./fields";
+import { DateField, Field, NumberField } from "@/components/shelf/fields";
 import { addSession, removeSession, type ReadingSession } from "./library-prefs";
 
 const PREVIEW = 5;

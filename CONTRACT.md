@@ -58,7 +58,6 @@ timetable, and one Samarkand blue that means *now* and *next* and nothing else.
 | `border-line-strong` | black at 17% | white at 18% | input and control borders |
 | `bg-accent` `text-accent` `bg-accent-soft` `text-accent-ink` | `#1d5fbf` | `#5b9bf5` | Samarkand blue: now, next, focus |
 | `text-success` `text-warn` `text-danger` + `-soft` variants | | | real states that need action |
-| `material` | | | a solid ground-coloured surface (B has no glass; the name is kept for callers) |
 | `surface` | | | raised + 1px border + radius, in one utility |
 | `hairline-b` / `-t` / `-l` / `-r` | | | 1px inset separators |
 
@@ -142,7 +141,6 @@ setPrayer(date, name, status) cyclePrayer(date, name)
 setDayLog(date, changes) setReview(weekStart, changes)
 scheduleBook(bookId, { startDate, pagesPerDay, endDate, skipWeekdays, replace })
 unscheduleBook(bookId, from?) logReading(bookId, page)
-startTimer({taskId,label,mode,targetMinutes}) pauseTimer() resumeTimer() stopTimer(save)
 setSelectedDate(iso) setCalendarView(v) openInspector(taskId|null)
 toast({title, description?, tone?: 'default'|'success'|'danger', action?})
 setTheme(t) setAccent(a) updateProfile(changes)
@@ -150,7 +148,7 @@ setTheme(t) setAccent(a) updateProfile(changes)
 
 Selectors exported from the same module:
 `tasksOn(tasks,date)`, `subtasksOf`, `inboxTasks`, `overdueTasks`, `completionOn`,
-`habitStreak`, `prayerStreak`, `orderBetween(before,after)`, `uid()`.
+`prayerStreak`, `orderBetween(before,after)`, `uid()`.
 
 ### `@/lib/username`
 
@@ -162,19 +160,25 @@ addresses. **Never print `user.email` on a screen** — `accountLabel(email)`
 gives the username for a username account and the address for an older one, and
 `isUsernameAccount(email)` says which word to put on the label.
 
-Creating the account is `/api/auth/signup`, server-side with the service-role
-key, because the browser's `supabase.auth.signUp` can only ever make an
-unconfirmed user and that confirmation mail is what kept not arriving.
+There is no signup in the app. Accounts are made by hand in the Supabase
+dashboard (README, "Accounts").
 
 ### `@/lib/date`
 
-`todayISO toISO fromISO addDays addMonths diffDays isToday isPast weekday startOfWeek
-endOfWeek weekDates startOfMonth endOfMonth monthGrid isSameMonth daysBetween monthName
-dayName dayNameOf dayNumber yearOf weekdayHeaders formatDate friendlyDate formatTime
-formatRange parseTime formatDuration formatClock nowMinutes quarterOf weekNumber`
+`todayISO toISO fromISO addDays addMonths daysInMonth diffDays isToday isPast weekday
+startOfWeek endOfWeek weekDates startOfMonth endOfMonth monthGrid isSameMonth daysBetween
+monthName monthNameOf dayName dayNameOf dayNumber yearOf weekdayHeaders formatDate
+friendlyDate dayInSentence dayWord formatTime formatRange parseTime formatDuration
+nowMinutes quarterOf weekNumber`
 
 Dates are always `'yyyy-MM-dd'` local strings. Times are integer minutes from midnight.
 Never call `toISOString()` on a user-facing date.
+
+`formatTime` and `formatRange` take an optional `{ pad: true }` for times that stand
+in a column (8:00 AM); the 24-hour output ignores it. A day named mid-sentence uses
+`dayInSentence`, which lower-cases only today, tomorrow and yesterday ("moved to
+tomorrow", "last read on Tue, 15 Dec"), never `friendlyDate(...).toLowerCase()`.
+`dayWord` is the word alone, for a place that already shows the day's number.
 
 ### `@/lib/types`
 
@@ -195,11 +199,22 @@ dhuhr, asr, maghrib, isha, lastThird. `currentPrayer(times, minutesNow)`.
 ### UI kit
 
 `@/components/ui/primitives`: `Button IconButton Checkbox Input Textarea InlineInput
-AutoTextarea Segmented Badge Progress Ring Kbd Spinner Divider SectionLabel EmptyState
-Skeleton Tooltip`
+AutoTextarea Segmented SEGMENTED_TRACK segmentedItem Badge Progress Ring Kbd Spinner
+SectionLabel EmptyState Skeleton Tooltip`
 
 `@/components/ui/overlays`: `Popover MenuItem MenuSeparator MenuLabel Modal Sheet
-ConfirmDialog TintPicker useMounted`
+SheetMaximize ConfirmDialog TintPicker useMounted`
+
+`@/components/ui/card`: `Card CardHeader CardFooter EndLink GroupLabel CARD_PX
+CARD_ROW_PX CARD_ROWS GRID MAIN SIDE FULL`. `CardHeader` takes `meta`, `end`,
+`description` and `endBelow="md"`; `GroupLabel` takes `as` (h2, h3, h4 or div; h3 by
+default) and a `title` hint.
+
+`@/components/ui/fold`: `Fold FoldCard useFold ON_OFF`, and the `FoldValues` type.
+
+`@/components/sheet/sheet-parts`: the item sheets' parts (`SHEET_WIDTH SheetBar
+SheetStatus SheetMenu SheetIntro SheetTitle SheetSection SheetSubsection` and the
+rest). B.md, "Item sheets", says how they fit together.
 
 `@/components/ui/mini-calendar`: `MiniCalendar` (value, onChange, weekStart, markers)
 
@@ -226,8 +241,8 @@ export default function XPage() {
 }
 ```
 
-The route group `(app)` already provides sidebar, command palette, quick add, task
-inspector and timer bar. Pages render content only.
+The route group `(app)` already provides sidebar, command palette, quick add and task
+inspector. Pages render content only.
 
 ## Do not touch
 
@@ -270,13 +285,15 @@ and no others:
 | Size | Role |
 |---|---|
 | `text-[30px]` | timetable numerals — the prayer times on Today (22px on the phone) |
-| `text-[44px]` | section hero — focus dial clock, Day-view date |
+| `text-[44px]` | section hero — the Day-view date, Qazo's remaining count |
 | `text-[32px]` | stat headline |
 | `text-[22px]` | card stat |
 
 64px is retired: nothing in the app is set that large any more.
 
 Editable sheet and panel titles are `text-[18px] font-semibold tracking-[-0.01em]`.
+The item sheets set it in one place, `SheetTitle` (`components/sheet/sheet-parts`),
+including the `touch:text-[18px]` wrapper the 16px touch-field rule needs.
 
 ## Hit areas
 
@@ -331,10 +348,11 @@ the single source of truth for a project's numbers.
 ## Consumption — the three shelves, one section
 
 Books, Films & Anime and YouTube are **one section called Consumption**, at
-`/consumption/{books,films,youtube}`, with one sidebar entry and one tab strip
-(`src/components/consumption/tabs.tsx`). The shelves themselves were not
-redesigned — only the chrome merged. Each keeps its own toolbar, views, add
-button and sheet.
+`/consumption/{books,films,youtube}`, with one sidebar entry and one switcher
+(`src/components/consumption/tabs.tsx`): a nav of three links, `aria-current` on
+the current shelf, drawn as the kit's Segmented in the page header's switcher row.
+The shelves themselves were not redesigned — only the chrome merged. Each keeps its
+own toolbar, views, add button and sheet.
 
 - The views live in `src/components/consumption/{books,films,youtube}-view.tsx`
   and the route files under `src/app/(app)/consumption/` do nothing but render
@@ -349,7 +367,9 @@ button and sheet.
 
 Underneath, they are still one surface drawn three times: cards in a grid,
 grouped by whatever the toolbar is grouping by. `src/components/shelf/` owns
-what they share.
+what they share. Their forms are built from one set of controls,
+`src/components/shelf/fields.tsx`: `Field` (with `plain`), `NumberField`,
+`DateField`, `RatingStars`, `SuggestInput`, `InlineFacet`.
 
 - `ShelfDnd` / `ShelfGroup` / `ShelfItem` make a card draggable **between
   shelves**, and nothing else. A drop re-files the card under the group it
@@ -417,7 +437,9 @@ yourself removing a capability, you have misread the brief — collapse it inste
 3. **Collapsed by default.** Anything not needed the second the page opens starts folded
    behind a one-line summary that states its own value ("5h 20m planned · 1 unscheduled").
    Planning tools, analysis strips, secondary rails, option rows. Expansion state persists
-   in localStorage per surface. The feature stays; only its resting state changes.
+   through `useFold(key)` from `@/components/ui/fold`, under a whole key
+   `humoyun.<page>.<what>` stored as "1"/"0" ("on"/"off" on Calendar). The feature
+   stays; only its resting state changes.
 
 4. **Label diet.** **No uppercase micro-labels at all.** Labels are sentence case at
    12–13px (`text-ink-3`, or 13px medium `text-ink-2` for `SectionLabel`). If the
@@ -448,6 +470,10 @@ yourself removing a capability, you have misread the brief — collapse it inste
 A folded section is a single row: a quiet label, its summary in `text-ink-3`, and a
 chevron. It is a real `<button>` with `aria-expanded`, it animates open in 200ms, and it
 remembers. It is never a dead end — the summary line always says what is inside.
+
+Every fold is `Fold` (the row) or `FoldCard` (a card whose header folds) from
+`@/components/ui/fold`. Do not hand-roll another; a toggle with its own markup still
+reads its state from `useFold`.
 
 ## Applying this
 
@@ -749,6 +775,11 @@ never delete a capability because the screen is small.
    keyboard covers the middle) and scrolls; `Sheet` fills the screen; `Popover`
    clamps to the visual viewport and scrolls if taller. Don't re-implement any
    of that per surface.
+10. **A tour step points at what the screen shows.** A control that moves with
+   the width lists every place in order (`anchor: ["inbox.new", "tabbar.new"]`),
+   and the first one showing wins. A step with none showing is dropped when the
+   tour starts, or becomes a centred card after a resize. A keyboard-only step
+   carries `keyboard: true` and is skipped on touch.
 
 ## Safari facts that bite
 

@@ -9,7 +9,7 @@ import type { Media } from "@/lib/types";
 import { Progress } from "@/components/ui/primitives";
 import { MediaCover } from "./media-cover";
 import { round1, shortDate, statusWord } from "./media-table";
-import { RatingStars } from "./watch-fields";
+import { RatingStars } from "@/components/shelf/fields";
 
 export interface MediaCardMeta {
   /** measured episodes a day, 0 when there is no history yet */

@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import { YOUTUBE_KINDS } from "@/lib/types";
 import { useT, type MsgKey } from "@/lib/i18n";
+import { SEGMENTED_TRACK, segmentedItem } from "@/components/ui/primitives";
 
 // =========================================================
 // Books, films and YouTube used to be three sidebar entries and three pages.
@@ -57,8 +58,8 @@ function useShelfCounts(): Record<ConsumptionTab, number> {
  * link and the strip is a nav: Tab reaches each, Enter follows it, a middle
  * click opens it in a new tab, and the current one is aria-current. Tab roles
  * would promise arrow keys and a tab panel that a page load cannot keep.
- * `Segmented` draws buttons and takes no href, so its track and thumb are
- * repeated here class for class; a change to one belongs in the other.
+ * `Segmented` draws buttons and takes no href, so the strip is drawn from its
+ * classes (SEGMENTED_TRACK, segmentedItem) rather than from the component.
  */
 export function ConsumptionTabs({ active }: { active: ConsumptionTab }) {
   const { t } = useT();
@@ -69,7 +70,8 @@ export function ConsumptionTabs({ active }: { active: ConsumptionTab }) {
       aria-label="Shelves"
       data-tour="consumption.tabs"
       className={cn(
-        "relative inline-flex shrink-0 items-center gap-0.5 rounded-md bg-hover p-0.5",
+        SEGMENTED_TRACK,
+        "shrink-0",
         // At least the row's width on a phone, and wider rather than spilling
         // off the track if the counts ever outgrow it: the row scrolls.
         "max-md:flex max-md:min-w-full",
@@ -84,13 +86,8 @@ export function ConsumptionTabs({ active }: { active: ConsumptionTab }) {
             href={href}
             aria-current={current ? "page" : undefined}
             className={cn(
-              "relative inline-flex h-7 items-center justify-center gap-1.5 rounded-[5px] px-2.5",
-              "text-[13px] font-medium cursor-pointer whitespace-nowrap",
-              // Neighbours touch, so the press area only grows up and down.
-              "touch-hit [--touch-hit:-8px_0px]",
-              "transition-[color,background-color,box-shadow] duration-150 ease-[var(--ease-out-apple)]",
-              current ? "bg-raised text-ink shadow-sm" : "text-ink-3 hover:text-ink",
-              "max-md:flex-1 max-md:px-1 max-md:text-[13.5px] touch:min-w-10",
+              segmentedItem(current),
+              "gap-1.5 max-md:flex-1 max-md:px-1 max-md:text-[13.5px] touch:min-w-10",
             )}
           >
             {t(key)}

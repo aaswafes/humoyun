@@ -21,7 +21,6 @@
   --canvas:        #f8f8f8;
   --sunken:        #f8f8f8;
   --raised:        #ffffff;
-  --overlay:       rgba(248, 248, 248, 0.96);
   --scrim:         rgba(10, 10, 10, 0.32);
   /* Marks drawn on a scrim (a swatch's tick). Fixed white in every theme:
      the scrim is dark in both, and no theme token stays white in dark. */
@@ -130,7 +129,6 @@
   --canvas:        #0b0b0b;
   --sunken:        #0b0b0b;
   --raised:        #141414;
-  --overlay:       rgba(11, 11, 11, 0.96);
   --scrim:         rgba(0, 0, 0, 0.6);
 
   --hover:         rgba(255, 255, 255, 0.05);
@@ -207,7 +205,6 @@
   --color-canvas:      var(--canvas);
   --color-sunken:      var(--sunken);
   --color-raised:      var(--raised);
-  --color-overlay:     var(--overlay);
   --color-scrim:       var(--scrim);
   --color-on-scrim:    var(--on-scrim);
   --color-hover:       var(--hover);
@@ -260,7 +257,6 @@
   --shadow-pop: var(--elev-pop);
 
   --ease-out-apple: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-in-out-apple: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 /* =========================================================
@@ -360,12 +356,6 @@ button:focus:not(:focus-visible) { outline: none; }
   border-radius: var(--radius-lg);
 }
 
-/* Design B has no glass: what used to blur the page behind it is now a solid
-   piece of the ground. The name stays so every caller keeps working. */
-@utility material {
-  background: var(--canvas);
-}
-
 @utility hairline-b { box-shadow: inset 0 -1px 0 0 var(--line); }
 @utility hairline-t { box-shadow: inset 0 1px 0 0 var(--line); }
 @utility hairline-r { box-shadow: inset -1px 0 0 0 var(--line); }
@@ -458,7 +448,6 @@ button:focus:not(:focus-visible) { outline: none; }
 }
 @keyframes hm-shimmer { 100% { transform: translateX(100%) } }
 @keyframes hm-spin { to { transform: rotate(360deg) } }
-@keyframes hm-ring { 0% { box-shadow: 0 0 0 0 var(--accent-soft) } 100% { box-shadow: 0 0 0 12px transparent } }
 
 .anim-fade  { animation: hm-fade-in 160ms var(--ease-out-apple) both }
 .anim-pop   { animation: hm-pop-in 200ms var(--ease-out-apple) both }
@@ -553,14 +542,14 @@ button:focus:not(:focus-visible) { outline: none; }
 /* ---- Warm paper ---- */
 [data-palette="warm"] {
   --canvas:#fdfcf9; --sunken:#f5f2ea; --raised:#fffefb;
-  --overlay:rgba(253,252,249,.74); --scrim:rgba(45,38,25,.32);
+  --scrim:rgba(45,38,25,.32);
   --hover:rgba(60,50,30,.045); --active:rgba(60,50,30,.08);
   --ink:#23201a; --ink-2:#6d6658; --ink-3:#9a9282; --ink-4:#c4bdac;
   --line:rgba(60,50,30,.11); --line-strong:rgba(60,50,30,.19);
 }
 .dark[data-palette="warm"] {
   --canvas:#1c1a16; --sunken:#171511; --raised:#24211b;
-  --overlay:rgba(28,26,22,.76); --scrim:rgba(0,0,0,.58);
+  --scrim:rgba(0,0,0,.58);
   --hover:rgba(255,246,224,.055); --active:rgba(255,246,224,.1);
   --ink:#efeade; --ink-2:#a69d8b; --ink-3:#7b7364; --ink-4:#575046;
   --line:rgba(255,240,210,.1); --line-strong:rgba(255,240,210,.19);
@@ -569,14 +558,14 @@ button:focus:not(:focus-visible) { outline: none; }
 /* ---- Cool grey ---- */
 [data-palette="cool"] {
   --canvas:#fcfcfd; --sunken:#f3f5f8; --raised:#ffffff;
-  --overlay:rgba(252,252,253,.74); --scrim:rgba(15,25,45,.32);
+  --scrim:rgba(15,25,45,.32);
   --hover:rgba(20,32,56,.04); --active:rgba(20,32,56,.075);
   --ink:#161a20; --ink-2:#646c78; --ink-3:#959dab; --ink-4:#c0c6d0;
   --line:rgba(20,32,56,.1); --line-strong:rgba(20,32,56,.18);
 }
 .dark[data-palette="cool"] {
   --canvas:#16181c; --sunken:#121418; --raised:#1d2026;
-  --overlay:rgba(22,24,28,.76); --scrim:rgba(0,0,0,.58);
+  --scrim:rgba(0,0,0,.58);
   --hover:rgba(226,236,255,.055); --active:rgba(226,236,255,.1);
   --ink:#e9ebf0; --ink-2:#98a1ae; --ink-3:#6e7684; --ink-4:#4d545f;
   --line:rgba(200,220,255,.1); --line-strong:rgba(200,220,255,.19);
@@ -585,14 +574,14 @@ button:focus:not(:focus-visible) { outline: none; }
 /* ---- High contrast ---- */
 [data-palette="contrast"] {
   --canvas:#ffffff; --sunken:#f1f1f1; --raised:#ffffff;
-  --overlay:rgba(255,255,255,.86); --scrim:rgba(0,0,0,.45);
+  --scrim:rgba(0,0,0,.45);
   --hover:rgba(0,0,0,.07); --active:rgba(0,0,0,.13);
   --ink:#000000; --ink-2:#2e2e2e; --ink-3:#4f4f4f; --ink-4:#6e6e6e;
   --line:rgba(0,0,0,.3); --line-strong:rgba(0,0,0,.62);
 }
 .dark[data-palette="contrast"] {
   --canvas:#000000; --sunken:#0b0b0b; --raised:#151515;
-  --overlay:rgba(0,0,0,.86); --scrim:rgba(0,0,0,.7);
+  --scrim:rgba(0,0,0,.7);
   --hover:rgba(255,255,255,.1); --active:rgba(255,255,255,.18);
   --ink:#ffffff; --ink-2:#dedede; --ink-3:#b6b6b6; --ink-4:#8e8e8e;
   --line:rgba(255,255,255,.32); --line-strong:rgba(255,255,255,.64);
@@ -601,14 +590,14 @@ button:focus:not(:focus-visible) { outline: none; }
 /* ---- Midnight ---- */
 [data-palette="midnight"] {
   --canvas:#f7f9fc; --sunken:#eef2f8; --raised:#ffffff;
-  --overlay:rgba(247,249,252,.74); --scrim:rgba(8,16,34,.36);
+  --scrim:rgba(8,16,34,.36);
   --hover:rgba(16,32,64,.04); --active:rgba(16,32,64,.08);
   --ink:#101620; --ink-2:#586376; --ink-3:#8993a4; --ink-4:#b7bfcd;
   --line:rgba(16,32,64,.11); --line-strong:rgba(16,32,64,.2);
 }
 .dark[data-palette="midnight"] {
   --canvas:#0b1020; --sunken:#080c19; --raised:#131a2b;
-  --overlay:rgba(11,16,32,.78); --scrim:rgba(0,0,0,.62);
+  --scrim:rgba(0,0,0,.62);
   --hover:rgba(150,185,255,.06); --active:rgba(150,185,255,.11);
   --ink:#e7ecf6; --ink-2:#929db5; --ink-3:#6a7489; --ink-4:#4a5367;
   --line:rgba(150,180,255,.13); --line-strong:rgba(150,180,255,.24);

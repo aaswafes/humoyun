@@ -84,12 +84,6 @@ export function withZikrCounts(log: DayLog | undefined, next: ZikrCounts): Recor
   return { ...(log?.data ?? {}), zikr: clean };
 }
 
-export function totalOf(counts: ZikrCounts): number {
-  let sum = 0;
-  for (const n of Object.values(counts)) sum += n;
-  return sum;
-}
-
 /** A number a person can read at a glance: 12,400 rather than 12400. */
 export function groupNumber(n: number): string {
   return n.toLocaleString("en-US");

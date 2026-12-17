@@ -94,7 +94,7 @@ function shows(node: React.ReactNode) {
  * sits in someone else's padding, its hover hanging 6px past the words.
  */
 export function Fold({
-  label, summary, end, inset = false, strong = false, heading: Heading,
+  label, summary, end, inset = false, heading: Heading,
   keepMounted = false, id, tour, className, bodyClassName, children, ...state
 }: FoldState & {
   label: React.ReactNode;
@@ -103,8 +103,6 @@ export function Fold({
   /** Controls that belong to the row, beside the toggle and never inside it. */
   end?: React.ReactNode;
   inset?: boolean;
-  /** A section of a sheet that earns a heading's weight: 15px, not 14. */
-  strong?: boolean;
   /** Wraps the toggle in a heading, where the row titles a part of the page. */
   heading?: "h2" | "h3" | "h4";
   /** Keeps the content mounted while folded, so it keeps its state; see FoldBody. */
@@ -144,7 +142,7 @@ export function Fold({
           it rather than losing its end: the last fact is often the one that
           matters ("over by 3h"), and it is the part an ellipsis cuts first. */}
       <span className="flex min-w-0 items-baseline gap-2 max-md:flex-wrap max-md:gap-y-0">
-        <span className={cn("shrink-0 font-medium text-ink", strong ? "text-[15px]" : "text-[14px]")}>{label}</span>
+        <span className="shrink-0 text-[14px] font-medium text-ink">{label}</span>
         {shows(summary) && (
           <span className="min-w-0 truncate text-[13px] text-ink-3 tnum max-md:whitespace-normal">{summary}</span>
         )}

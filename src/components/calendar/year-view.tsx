@@ -470,7 +470,6 @@ const MiniMonth = React.memo(function MiniMonth({
   const grid = React.useMemo(() => monthGrid(first, weekStart), [first, weekStart]);
   const headers = React.useMemo(() => weekdayHeaders(weekStart, "min"), [weekStart]);
   const label = `${monthNameOf(monthIndex)} ${year}`;
-  const isCurrentMonth = today.slice(0, 7) === first.slice(0, 7);
 
   return (
     // A little wider on a phone, where the year is one column anyway: the

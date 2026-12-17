@@ -197,14 +197,3 @@ export function parseTask(raw: string, weekStart = 1): ParsedTask {
   if (!result.title) result.title = raw.trim();
   return result;
 }
-
-/** Human summary of what the parser understood, shown under the input. */
-export function describeParsed(p: ParsedTask): string[] {
-  const bits: string[] = [];
-  if (p.date) bits.push(p.date);
-  if (p.start_min != null) bits.push("timed");
-  if (p.duration_min) bits.push(`${p.duration_min}m`);
-  if (p.priority) bits.push(["", "low", "medium", "high"][p.priority]);
-  p.tags.forEach((t) => bits.push(`#${t}`));
-  return bits;
-}

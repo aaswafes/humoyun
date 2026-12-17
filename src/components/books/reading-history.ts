@@ -1,7 +1,7 @@
 import type { Book, DayLog, Task } from "@/lib/types";
 import type { ReadingSession } from "./library-prefs";
 import { finishedOn, isDoneReading, pagesOf } from "./metrics";
-import { mergeReadDays, readDaysIndex, type ReadDay } from "./pace";
+import { readDaysIndex, type ReadDay } from "./pace";
 
 // =========================================================
 // What was read, and when — for a window of days.
@@ -185,11 +185,6 @@ export function buildReadingHistory(days: string[], src: ReadingSource): Reading
     daysRead: rows.filter((d) => d.pages > 0 || d.quranPages > 0).length,
     settledPages: books.reduce((s, b) => s + b.settled, 0),
   };
-}
-
-/** Every dated reading day across the whole library — for trends and streaks. */
-export function allReadDays(src: ReadingSource): ReadDay[] {
-  return mergeReadDays(readDaysIndex(src.tasks, src.sessions));
 }
 
 /** Re-exported so callers need one import, not three. */

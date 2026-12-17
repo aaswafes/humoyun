@@ -18,7 +18,7 @@ import {
 import { cn } from "@/lib/cn";
 import { useStore, orderBetween, subtasksOf } from "@/lib/store";
 import { parseTask } from "@/lib/parse";
-import { addDays, friendlyDate, todayISO } from "@/lib/date";
+import { addDays, dayInSentence, todayISO } from "@/lib/date";
 import { PRIORITY_LABELS, type Task, type Tint } from "@/lib/types";
 import { TaskRow, TaskDatePicker, timeOfDayOf, type TaskRowProps } from "./task-row";
 import { Button, EmptyState, IconButton, Badge } from "@/components/ui/primitives";
@@ -577,8 +577,8 @@ function SelectionBar({
     // 390px, and a pill that scrolls five of them out of sight is a toolbar
     // nobody finds the end of. So: the count and Clear on top, then every
     // action as a fingertip cell, four to a row. It floats above the toasts
-    // and the timer bar — over the tab bar — as the pill does on a desktop,
-    // so an Undo is never underneath it.
+    // and over the tab bar, as the pill does on a desktop, so an Undo is
+    // never underneath it.
     <div
       className={cn(
         "pointer-events-none fixed inset-x-0 bottom-20 z-[92] flex justify-center px-4",
@@ -637,7 +637,7 @@ function SelectionBar({
           {(close) => (
             <TaskDatePicker
               value={tasks[0]?.date ?? null}
-              onPick={(iso) => { bulkApply(`Moved to ${friendlyDate(iso)}`, () => ({ date: iso })); close(); }}
+              onPick={(iso) => { bulkApply(`Moved to ${dayInSentence(iso)}`, () => ({ date: iso })); close(); }}
               onClear={() => { bulkApply("Moved to Inbox", () => ({ date: null })); close(); }}
             />
           )}
@@ -943,7 +943,7 @@ export function TaskList({
       switch (overId.slice(5)) {
         case "today": applyToDragged(task, { date: today }, "Moved to today"); return;
         case "tomorrow": applyToDragged(task, { date: addDays(task.date ?? today, 1) }, "Pushed a day"); return;
-        case "nextweek": applyToDragged(task, { date: addDays(today, 7) }, `Moved to ${friendlyDate(addDays(today, 7))}`); return;
+        case "nextweek": applyToDragged(task, { date: addDays(today, 7) }, `Moved to ${dayInSentence(addDays(today, 7))}`); return;
         case "inbox": applyToDragged(task, { date: null }, "Moved to Inbox"); return;
         case "done":
           applyToDragged(task, { status: "done", completed_at: new Date().toISOString() }, "Completed");

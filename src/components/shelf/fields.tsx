@@ -10,7 +10,7 @@ import { FIELD_FOCUS } from "@/components/ui/primitives";
 
 // =========================================================
 // The small controls the three shelves (Books, Films & Anime, YouTube) build
-// their forms from; Books reaches them through components/books/fields.
+// their forms from.
 //
 // Field draws the kit's caption (components/ui/form) with one thing the kit's
 // lacks: `plain`, for a caption over a swatch grid or a segmented switch,

@@ -300,16 +300,16 @@ const SHEET_INSET = 8;
 const SheetView = React.createContext<{ maximized: boolean; toggle: () => void } | null>(null);
 
 /**
- * The maximize button. Put it in a sheet header next to Close; outside a
- * Sheet it renders nothing, so it is safe to drop into a shared header.
+ * The maximize button. Put it in a sheet header next to Close, whose 28px it
+ * shares; outside a Sheet it renders nothing, so it is safe to drop into a
+ * shared header.
  */
-export function SheetMaximize({ size = "sm" }: { size?: "sm" | "md" | "lg" }) {
+export function SheetMaximize() {
   const view = React.useContext(SheetView);
   if (!view) return null;
   return (
     <IconButton
       label={view.maximized ? "Shrink back to a panel" : "Fill the page"}
-      size={size}
       aria-pressed={view.maximized}
       onClick={view.toggle}
       // A phone's sheet already fills the screen; there is nothing to toggle.

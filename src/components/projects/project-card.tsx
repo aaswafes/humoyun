@@ -180,6 +180,8 @@ export function ProjectMenu({
             >
               Duplicate
             </MenuItem>
+            {/* Destructive actions sit last, behind a rule, in every ⋯ menu. */}
+            <MenuSeparator />
             <MenuItem icon={Trash2} danger onClick={() => { setConfirming(true); close(); }}>
               Delete
             </MenuItem>

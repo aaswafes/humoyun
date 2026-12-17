@@ -11,7 +11,7 @@ import {
 import { cn } from "@/lib/cn";
 import { useStore, subtasksOf, orderBetween, uid } from "@/lib/store";
 import {
-  formatDuration, formatTime, friendlyDate, parseTime, todayISO, toISO,
+  dayInSentence, formatDuration, formatTime, friendlyDate, parseTime, todayISO, toISO,
 } from "@/lib/date";
 import { PRIORITY_LABELS, type ChecklistItem, type Recurrence, type Task, type Tint } from "@/lib/types";
 import {
@@ -316,7 +316,7 @@ export function TaskInspector() {
     set({ date: iso });
     if (shiftSubtasks) subtasks.forEach((s) => patch("tasks", s.id, { date: iso }));
     toast({
-      title: iso ? `Moved to ${friendlyDate(iso)}` : "Moved to Inbox",
+      title: iso ? `Moved to ${dayInSentence(iso)}` : "Moved to Inbox",
       description: shiftSubtasks && subtasks.length ? `${subtasks.length} subtasks moved too` : undefined,
       action: {
         label: "Undo",

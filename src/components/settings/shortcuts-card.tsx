@@ -57,7 +57,9 @@ function ShortcutRow({ item, mod }: { item: Shortcut; mod: string }) {
         {item.keys.map((k, i) => <Kbd key={`${k}-${i}`}>{keyLabel(k, mod)}</Kbd>)}
         {item.alt && (
           <>
-            <span className="px-0.5 text-[12px] text-ink-3">or</span>
+            {/* Kbd hides itself on touch; an "or" between two hidden keys
+                would be left standing on its own. */}
+            <span className="px-0.5 text-[12px] text-ink-3 touch:hidden">or</span>
             {item.alt.map((k, i) => <Kbd key={`alt-${k}-${i}`}>{keyLabel(k, mod)}</Kbd>)}
           </>
         )}

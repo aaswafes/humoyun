@@ -73,7 +73,7 @@ with no blur.
 | Body, row titles | 14px/20px; a row's title is medium (500) |
 | Secondary line in a row, meta | 13px, `ink-3` |
 | Column header, group label, caption | 12px, regular, `ink-3`, sentence case |
-| Clock times | `font-mono tnum` (Geist Mono), at the size of the text around them |
+| Clock times | `font-mono tnum` (Geist Mono), at the size of the text around them; clock times only, not durations |
 | Timetable numerals | `display-serif` at 30px/36px, weight 400, tracking −0.04em; 22px on the phone |
 
 - **Sentence case everywhere.** Uppercase, letter-spaced micro-labels are
@@ -82,6 +82,11 @@ with no blur.
   numerals*: Geist Mono, upright, 400, −0.04em. Use it for the timetable, a
   stat's headline number and a day number. It is not for words.
 - Every number that changes uses `tnum`. Every clock time uses `font-mono`.
+  A duration (a runtime, "1h 52m", how long a sitting took) is a length, not
+  a clock time: sans with `tnum`, never mono.
+- An inline " · " separator is text in the same run as the words it
+  separates, never its own flex item. As a flex item the gap falls on one
+  side only, and the dot looks glued to the next word.
 
 ## Shape and space
 
@@ -104,13 +109,36 @@ with no blur.
   - Rows: 44px for one line, 56px for two, separated by `border-line-soft`.
     The last row has no rule.
   - Footer: `px-5 py-3.5`, `ink-3` with the counts in `text-ink font-medium`.
+  - A board of slots (the prayer timetable, Stats' headline tiles) is a kit
+    `Card` too, its rules drawn in `line` over the card's raised ground. Over
+    the bare canvas they came out a shade darker than every card border.
 - **Grid:** 12 columns with a 12px gap (`gap-3`) between cards. A secondary
   column takes 4 of 12 at ≥1180px and stacks below that.
+  - Tailwind v4 writes arbitrary `min-[1180px]:` rules before `md:` and
+    `lg:`, so where both set the same property `md:` wins at every width from
+    768px: `md:grid-cols-3 min-[1180px]:grid-cols-6` never reaches six. Bound
+    the smaller step instead:
+    `md:max-[1180px]:grid-cols-3 min-[1180px]:grid-cols-6`. `max-[N]` means
+    narrower than N, so `max-[1180px]` is the exact complement of
+    `min-[1180px]`; `max-[1179px]` leaves 1179px out.
 - **Ledger tables** (the Today list, any list with columns):
   - Header row: 36px, 12px regular `ink-3`, with a bottom border in `line`.
-  - Body rows: 56px or 44px, with `line-soft` rules.
+    It sits 8px under the card header, or 12px when the card header holds
+    controls, because those hang 4px below its line. On the phone, where a
+    ledger drops its header row, a `line` rule under the card header takes
+    its place.
+  - Body rows: 56px or 44px, with `line-soft` rules. A row with a thumbnail
+    keeps to those heights with `py-2` and a 20px title line; a poster as
+    tall as two lines makes every row 56.
   - Times sit in a fixed first column in mono. Numbers are right-aligned
     `tnum`. The first and last cells get 20px padding.
+  - On the 12-hour clock a time in a column is written in full, 8:00 AM
+    (`formatTime(min, hour12, { pad: true })`, and the same option on
+    `formatRange`), so the column lines up. Prose keeps 8 AM, and the
+    24-hour clock is unchanged.
+  - When the card is narrower than the columns, one text column gives way:
+    it takes what is left and truncates. Dates, statuses and counts never
+    wrap, so rows keep their 44 or 56px.
 - **Plain lists:** rows 40–44px, with the title at 14px.
 - **A card inside a card is still banned.** Inside a card, use rows and rules.
 
@@ -121,12 +149,19 @@ with no blur.
   - the current task or time block (its time, "49 min left", a 2px progress
     line under it)
   - the next prayer (a 2px top rule on its slot, "In 58 min")
-  - today's date in a calendar
+  - today's date in a calendar, the Agenda's day-header number included.
+    Those headers stay calendar day headers (a mono number, a 14px medium
+    day word), not GroupLabels, and name the month only for a day in
+    another year.
   - the now-line in a time grid
   - focus rings
   - a focused input's border
 
-  No more than two accent-coloured elements on a screen.
+  No more than two accent-coloured elements on a screen. In a time grid
+  with a scale, today is marked once in the scale and once by a bare 1px
+  accent line through the rows. In the scale it is the 11px accent "Today",
+  or a 6px dot on the phone. The line has no dot of its own: that would be a
+  third accent.
 - **The primary button is an `ink` fill:** black on light, near-white on dark.
   It is never the accent. Secondary buttons use the `control` fill. Ghost
   buttons have none.
@@ -141,8 +176,7 @@ with no blur.
 - **Tints** (the user's own entity colours) stay, but small: an 8px dot, or a
   soft chip (12px text, `rounded-sm`). Never a large tinted fill, and never a
   tinted square behind an icon.
-- **No gradients, no glass.** `material` is a solid surface now, not a blur.
-  No glows. No emoji in the interface.
+- **No gradients, no glass, no glows.** No emoji in the interface.
 
 ## The kit (src/components/ui)
 
@@ -179,10 +213,19 @@ with no blur.
 - **Badge:** `rounded-sm h-5 px-1.5`, 12px medium, on a soft tint.
 - **Progress:** an `active` track. The fill is `ink`, or accent when the
   thing is current (`tone="accent"`), or the tint when a tint is given.
+  Timeline bars follow the same rule: an `ink` fill, `ink-3` once the item
+  is done. A milestone diamond on a bar is hollow with an `ink` edge while
+  it is ahead; once reached it is filled `ink-3` with a `raised` edge, so it
+  still shows on the ink fill.
 - **Ring:** an `ink` stroke, or accent when current.
 - **Kbd:** no box. Plain `ink-3` 12px text, like "Ctrl K". It is still hidden
   on touch.
-- **SectionLabel:** 13px medium `ink-2`, sentence case, no tracking.
+- **SectionLabel:** 13px medium `ink-2`, sentence case, no tracking. It
+  labels a group of cards (Review's "Evidence", "The log") or heads a part
+  of a card: a block of controls, a chart, a sub-section (Salah's "Plan
+  by", "By juz", "The last year"). Every sub-heading inside a card is one.
+  A label over rows is a `GroupLabel` instead (a ledger's "Morning", the
+  day panel's "Habits due", the Inbox's groups, the Matrix quadrants).
 - **Tooltip:** `bg-ink text-canvas`, 12px, `rounded-md`.
 - **EmptyState:** the icon in `ink-4` on nothing (no tinted square). The title
   is 16px medium, the description 14px `ink-3`, then one button.
@@ -191,6 +234,25 @@ with no blur.
   are 12px `ink-3` in sentence case.
 - **Modal and Sheet:** `rounded-xl border border-line`, with the floating
   shadow.
+- **Item sheets** (project, goal, habit, book, film, video) are one family,
+  built from `components/sheet/sheet-parts`:
+  - They open at 576px (`SHEET_WIDTH`), the narrowest width at which their
+    real rows (dated task rows, habit stats, session steppers) stop cutting.
+    A width the user drags is kept per sheet.
+  - The bar is the topbar's height over a hairline: the 8px colour dot, the
+    status as a small subtle word with a chevron, then 13px `ink-3` meta. On
+    the right, the item's own actions, the ⋯ menu, maximize and close, all
+    28px icon buttons.
+  - Then the intro: the 18px semibold title (`SheetTitle`), which wraps and
+    saves on Enter, the identity and the always-on fields, on a 20px rhythm.
+  - Every section after it is an inset `Fold` on a soft rule, its label and
+    summary in one row; a nested group is an uninset fold with its own rule.
+    Captions are SectionLabel. Ledgers are rows on soft rules, never boxes;
+    the one box is a plan preview, because it is a proposal.
+  - There is no footer. Completing, pausing and the rest belong to the
+    status menu. Destructive actions sit last in ⋯, behind a separator, and
+    always confirm. A paused or archived state is a grey notice at the end
+    of the intro.
 - **Toggle:** an `ink` track when on, `active` when off, with a `raised`
   knob.
 - **Toast:** inverse: `bg-ink text-canvas rounded-lg`, 14px.
@@ -220,14 +282,43 @@ with no blur.
   - Actions sit on the right, aligned to the bottom of the title row.
   - View switchers (`children`) sit on their own row under the title. On the
     phone that row scrolls sideways and fades at the edge with more beyond it.
+  - A switcher whose options are routes (Consumption's Books / Films & Anime
+    / YouTube) is a nav of links with `aria-current="page"`, drawn exactly as
+    the Segmented (`SEGMENTED_TRACK`, `segmentedItem`). Its keys are Tab and
+    Enter, not arrows.
 - **Card header** (`ui/card.tsx`): the title and its meta share one baseline
-  on the phone too; only a meta too long for the line wraps under the title.
-  Group labels over rows or board columns are `GroupLabel`: 12px regular
-  `ink-3`, the count in `tnum`.
+  on the phone too; a meta too long for the line drops under the title, with
+  no extra row gap. The end slot is centred on the title row. A description
+  takes its own line under the title row: 14px `ink-3`, at most 62ch.
+  - On the phone, end controls that don't fit beside the title and its meta
+    (a Segmented plus steppers) take their own line under them, from the
+    left (`endBelow="md"`), and the title and meta keep the first line
+    whole. The Goals and Projects timelines work this way.
+  - Group labels over rows or board columns are `GroupLabel`: 12px regular
+    `ink-3`, the count in `tnum`. Under a card whose `CardHeader` is the h2,
+    a group label is an h3 (By date's timeframes). Where the card has no
+    header and the groups are the page's sections (a board's columns, the
+    ladder's rungs, Finished's months), it is an h2.
+  - A group of rows inside a list card gets a ledger header row: 36px, a
+    `line` rule under it, the GroupLabel filling it, whole-group actions in
+    `end`. A group that folds ends with a small IconButton holding a
+    ChevronDown that turns over while open, labelled Show …/Hide …. The row
+    is 44px on touch, and a folded group draws no rule of its own.
+- **Folds** (`ui/fold.tsx`): every fold is `Fold` or `FoldCard`.
+  - A fold row is 44px: a leading 14px ChevronRight that turns 90°, a 14px
+    medium `ink` label, and a 13px `ink-3` summary. The summary truncates on
+    the desktop and wraps under the label on the phone, where its last fact
+    is often the one that matters.
+  - A folding card's header is its button: 16px above and below the title
+    (56px closed), the meta on the title's baseline, and a 16px ChevronDown
+    at the far right that turns over.
+  - A trailing ChevronRight (›) is only ever an end link, never a fold.
 - **Phone tab bar:**
   - `bg-canvas` with a `line` top border, 52px tall.
   - Icons are `ink-3`; the current one is `ink`.
-  - The + is an `ink` circle with a canvas-coloured plus.
+  - The + is an `ink` circle with a canvas-coloured plus. It carries
+    `data-tour="tabbar.new"`: below lg it is New, and tours point at it
+    there.
 - **Command palette and quick add:** dialogs, as above. The active result is
   `bg-active`, not blue.
 

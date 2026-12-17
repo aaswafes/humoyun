@@ -7,13 +7,6 @@ import type { Media } from "@/lib/types";
  */
 export type YoutubeFacet = "genre" | "topic" | "series" | "channel";
 
-export const YOUTUBE_FACET_LABELS: Record<YoutubeFacet, string> = {
-  genre: "Genre",
-  topic: "Topic",
-  series: "Series",
-  channel: "Channel",
-};
-
 /**
  * What an empty facet is called on the shelf. A bucket with a name reads as a
  * shelf of its own; a blank heading reads as a bug.

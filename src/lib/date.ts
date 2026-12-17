@@ -44,10 +44,6 @@ export function diffDays(a: string, b: string): number {
   return Math.round((fromISO(a).getTime() - fromISO(b).getTime()) / 86_400_000);
 }
 
-export function isSameDay(a: string | null, b: string | null) {
-  return !!a && !!b && a === b;
-}
-
 export function isToday(iso: string) {
   return iso === todayISO();
 }
@@ -163,6 +159,31 @@ export function friendlyDate(iso: string): string {
   return formatDate(iso);
 }
 
+const RELATIVE_DAYS = new Set(["Today", "Tomorrow", "Yesterday"]);
+
+/**
+ * A day named in the middle of a sentence. "Today" and "Tomorrow" go lower
+ * case there, but "Friday" and "Thu, 24 Dec" keep their capitals, as weekday
+ * and month names do; lower-casing friendlyDate whole gave "Moved to friday"
+ * and "Add to thu, 24 dec". A sentence that wants "on" before a date but not
+ * before "yesterday" passes it: "Watched yesterday", "Watched on Tue, 15 Dec".
+ */
+export function dayInSentence(iso: string, preposition?: string): string {
+  const name = friendlyDate(iso);
+  if (RELATIVE_DAYS.has(name)) return name.toLowerCase();
+  return preposition ? `${preposition} ${name}` : name;
+}
+
+/**
+ * The word for a day, for a place that already shows its number: "Today",
+ * "Tomorrow", "Yesterday", or else the weekday. friendlyDate's "Thu, 24 Dec"
+ * would put a second 24 beside the first.
+ */
+export function dayWord(iso: string): string {
+  const name = friendlyDate(iso);
+  return RELATIVE_DAYS.has(name) ? name : DAYS[fromISO(iso).getDay()];
+}
+
 /**
  * How a clock time is written. `pad` is for times that stand in a column: on
  * the 12-hour clock "8 AM" becomes "8:00 AM", so it reads as the same kind of
@@ -227,15 +248,6 @@ export function formatDuration(minutes: number | null | undefined): string {
   if (!h) return `${m}m`;
   if (!m) return `${h}h`;
   return `${h}h ${m}m`;
-}
-
-/** Seconds -> "01:23:45" (or "23:45" under an hour). */
-export function formatClock(totalSeconds: number): string {
-  const s = Math.max(0, Math.floor(totalSeconds));
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const sec = s % 60;
-  return h > 0 ? `${h}:${pad(m)}:${pad(sec)}` : `${pad(m)}:${pad(sec)}`;
 }
 
 export function nowMinutes(): number {

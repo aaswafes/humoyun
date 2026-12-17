@@ -6,20 +6,21 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
-import { addDays, diffDays, formatDate, friendlyDate, startOfWeek, todayISO } from "@/lib/date";
+import { addDays, dayInSentence, diffDays, formatDate, startOfWeek, todayISO } from "@/lib/date";
 import type { Book, Task } from "@/lib/types";
 import {
   AutoTextarea, Button, Checkbox, FIELD_FOCUS, InlineInput, Input, Progress,
 } from "@/components/ui/primitives";
 import { ConfirmDialog, MenuItem, MenuSeparator, Sheet } from "@/components/ui/overlays";
-import { InlineFacet } from "@/components/watch/watch-fields";
 import {
   SHEET_WIDTH, SheetBar, SheetColour, SheetIntro, SheetMenu, SheetName, SheetNotice,
   SheetScroll, SheetSection, SheetStatus, SheetSubsection, SheetTitle,
 } from "@/components/sheet/sheet-parts";
+import {
+  Field, InlineFacet, NumberField, RatingStars, SuggestInput,
+} from "@/components/shelf/fields";
 import { facetValues } from "./facets";
 import { BookCover } from "./book-cover";
-import { Field, NumberField, RatingStars, SuggestInput } from "./fields";
 import { PlanEditor } from "./plan-editor";
 import { BookCalendarStrip } from "./book-calendar-strip";
 import { SessionLog } from "./session-log";
@@ -658,7 +659,7 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
             <p className="text-[12.5px] leading-relaxed text-ink-3 tnum">
                 {pace.activeDays} {pace.activeDays === 1 ? "day" : "days"} read out of the last {pace.spanDays}
                 {pace.minutesPerPage ? ` · ${Math.round(pace.minutesPerPage * 10) / 10} min a page` : ""}
-                {pace.lastRead ? ` · last read ${friendlyDate(pace.lastRead).toLowerCase()}` : ""}
+                {pace.lastRead ? ` · last read ${dayInSentence(pace.lastRead, "on")}` : ""}
                 {projection.vsPlan != null && (
                   projection.vsPlan === 0
                     ? " · dead on the plan"

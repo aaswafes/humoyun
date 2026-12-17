@@ -167,7 +167,7 @@ export function GoalTimeline({
           // Below md the title and its counts take the whole first line and
           // the controls wrap under them. Beside the controls, the counts had
           // 72px and broke into four lines.
-          className="max-md:[&>div:first-child]:basis-full"
+          endBelow="md"
           title={<span className="tnum">{heading}</span>}
           meta={
             <>
@@ -199,9 +199,11 @@ export function GoalTimeline({
           }
         />
 
-        {/* 12px under the header, not a ledger's 8: the steppers hang 4px
-            below it, and the month rules would start right under them. */}
-        <div className="mt-3 overflow-x-auto overscroll-x-contain">
+        {/* 12px under the header, not a ledger's 8: beside the title the
+            steppers hang 4px below it, and the month rules would start right
+            under them. On a phone they sit on a line of their own and hang
+            nowhere, so the ledger's 8 is right there. */}
+        <div className="mt-2 overflow-x-auto overscroll-x-contain md:mt-3">
           {/* Below md the name column folds into each row — the name on one
               line, its bar across the full width under it — so the whole
               year fits the screen instead of three months beside a gutter. */}

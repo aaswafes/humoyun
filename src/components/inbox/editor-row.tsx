@@ -5,7 +5,7 @@ import { CalendarDays, Clock, CornerDownLeft, Flag, Hash, Timer as TimerIcon } f
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import { parseTask } from "@/lib/parse";
-import { formatDuration, formatTime, friendlyDate } from "@/lib/date";
+import { dayInSentence, formatDuration, formatTime, friendlyDate } from "@/lib/date";
 import type { Task } from "@/lib/types";
 import { Input, Kbd } from "@/components/ui/primitives";
 import { useTriage } from "./triage-context";
@@ -170,7 +170,7 @@ export function EditorRow({ task, showDate }: { task: Task; showDate?: boolean }
             </span>
           ))}
           {showDate && !parsed.date && task.date && (
-            <span className="text-[13px] text-ink-3">stays on {friendlyDate(task.date)}</span>
+            <span className="text-[13px] text-ink-3">stays {dayInSentence(task.date, "on")}</span>
           )}
         </div>
       )}

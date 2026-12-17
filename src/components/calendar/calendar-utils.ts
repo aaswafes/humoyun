@@ -1,6 +1,6 @@
 "use client";
 
-import { addDays, dayName, formatDate, formatDuration, friendlyDate, weekNumber } from "@/lib/date";
+import { addDays, dayInSentence, formatDate, formatDuration, weekNumber } from "@/lib/date";
 import { useStore } from "@/lib/store";
 import type { Book, Media, Profile, Task } from "@/lib/types";
 
@@ -8,19 +8,14 @@ import type { Book, Media, Profile, Task } from "@/lib/types";
 // Geometry — one hour is 48px everywhere the timeline appears.
 // =========================================================
 export const HOUR_H = 48;
-export const GRID_H = HOUR_H * 24;
 export const DAY_MIN = 1440;
 export const SNAP_MIN = 15;
 /** Held modifier drops the drag onto a finer lattice. */
 export const FINE_SNAP_MIN = 5;
 export const MIN_EVENT_MIN = 15;
-export const HOURS = Array.from({ length: 24 }, (_, i) => i);
 
 export const clampMin = (m: number) => Math.max(0, Math.min(DAY_MIN, m));
 export const snapMin = (m: number, step = SNAP_MIN) => Math.round(m / step) * step;
-
-/** y offset in px for a minute-of-day on an uncollapsed 24-hour column. */
-export const yFor = (min: number) => (min / DAY_MIN) * GRID_H;
 
 // =========================================================
 // Working hours — the profile owns them, settings writes them.
@@ -505,32 +500,6 @@ export function moveTaskToDay(taskId: string, date: string, startMin?: number | 
     tone: "success",
     action: { label: "Undo", run: () => useStore.getState().patch("tasks", taskId, prev) },
   });
-}
-
-// =========================================================
-// Days in words
-// =========================================================
-const RELATIVE_DAYS = new Set(["Today", "Tomorrow", "Yesterday"]);
-
-/**
- * A day named in the middle of a sentence. "Today" and "Tomorrow" go lower
- * case there, but "Friday" and "Thu, 24 Dec" keep their capitals, as weekday
- * and month names do. Lower-casing friendlyDate whole gave "Moved to friday"
- * and "Add to thu, 24 dec".
- */
-export function dayInSentence(iso: string): string {
-  const name = friendlyDate(iso);
-  return RELATIVE_DAYS.has(name) ? name.toLowerCase() : name;
-}
-
-/**
- * The word for a day, for a place that already shows its number: "Today",
- * "Tomorrow", "Yesterday", or else the weekday. friendlyDate's "Thu, 24 Dec"
- * would put a second 24 beside the first.
- */
-export function dayWord(iso: string): string {
-  const name = friendlyDate(iso);
-  return RELATIVE_DAYS.has(name) ? name : dayName(iso, "long");
 }
 
 // =========================================================

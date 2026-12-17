@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import {
-  Search, CalendarDays, Sun, Inbox, Network, BookOpen, Flame, Moon,
+  Search, CalendarDays, Sun, Inbox, BookOpen, Flame, Moon,
   Target, BarChart3, ClipboardCheck, Settings,
   Plus, CornerDownLeft, CheckSquare, Circle, SunMedium, MoonStar, Clapperboard,
   MonitorPlay, Boxes,
@@ -35,7 +35,6 @@ export function CommandPalette() {
   const goals = useStore((s) => s.goals);
   const projects = useStore((s) => s.projects);
   const media = useStore((s) => s.media);
-  const toggleTask = useStore((s) => s.toggleTask);
   const openInspector = useStore((s) => s.openInspector);
   const setSelectedDate = useStore((s) => s.setSelectedDate);
   const setTheme = useStore((s) => s.setTheme);

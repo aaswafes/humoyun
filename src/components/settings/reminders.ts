@@ -314,14 +314,6 @@ export function startReminders() {
   tick();
 }
 
-export function stopReminders() {
-  if (timer) { clearInterval(timer); timer = null; }
-}
-
-export function remindersRunning(): boolean {
-  return timer !== null;
-}
-
 /** Fires straight away, ignoring the ledger, so "test" always shows something. */
 export function sendTestNotification(): boolean {
   if (notificationPermission() !== "granted") return false;

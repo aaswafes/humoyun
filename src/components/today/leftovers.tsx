@@ -4,7 +4,7 @@ import * as React from "react";
 import { CloudMoon, Sunrise, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore, tasksOn } from "@/lib/store";
-import { addDays, friendlyDate } from "@/lib/date";
+import { addDays, dayInSentence } from "@/lib/date";
 import type { Task } from "@/lib/types";
 import { Button, IconButton } from "@/components/ui/primitives";
 
@@ -133,12 +133,12 @@ export function Leftovers({ today }: { today: string }) {
   // A quiet group inside the Rest of today ledger: a 44px header row with its
   // count and answers, then one row per task with the three answers on it.
   return (
-    <section aria-label={`${left.length} unfinished from ${friendlyDate(yesterday)}`}>
+    <section aria-label={`${left.length} unfinished from ${dayInSentence(yesterday)}`}>
       {/* At 320px the actions do not fit beside the title; they wrap to a
           line of their own instead of breaking the title in two. */}
       <header className="flex min-h-11 items-center gap-2 px-[var(--row-px,12px)] py-1.5 max-md:flex-wrap max-md:gap-y-1">
         <h3 className="text-[14px] font-medium text-ink max-md:whitespace-nowrap">
-          Left from {friendlyDate(yesterday).toLowerCase()}
+          Left from {dayInSentence(yesterday)}
         </h3>
         <span className="text-[14px] tnum text-ink-3">{left.length}</span>
         {/* Wider apart on touch, so the two grown press areas do not overlap. */}

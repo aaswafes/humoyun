@@ -429,12 +429,12 @@ const FOOT = "col-span-12 min-[1180px]:col-span-8 min-[1180px]:col-start-1 min-[
  */
 function SlotHeader({ slot, first }: { slot: Slot; first: boolean }) {
   return (
-    <div
+    <GroupLabel
       title={SLOT_HINT[slot]}
       className={cn("pb-1.5", CARD_PX, first ? "pt-3" : "border-t border-line-soft pt-4")}
     >
-      <GroupLabel>{SLOT_LABEL[slot]}</GroupLabel>
-    </div>
+      {SLOT_LABEL[slot]}
+    </GroupLabel>
   );
 }
 

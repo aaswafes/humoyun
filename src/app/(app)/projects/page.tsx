@@ -171,7 +171,7 @@ export default function ProjectsPage() {
 function BoardSkeleton() {
   // The same grid as the board it stands in for: four, two, then one column.
   return (
-    <div className="grid grid-cols-1 gap-x-3 gap-y-8 md:max-[1179px]:grid-cols-2 min-[1180px]:grid-cols-4">
+    <div className="grid grid-cols-1 gap-x-3 gap-y-8 md:max-[1180px]:grid-cols-2 min-[1180px]:grid-cols-4">
       {[0, 1, 2, 3].map((column) => (
         <div key={column} className="min-w-0 space-y-2">
           <Skeleton className="mb-3 h-4 w-16" />

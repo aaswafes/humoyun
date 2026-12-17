@@ -40,17 +40,6 @@ export const DEFAULT_FILTERS: Filters = {
   group: "none",
 };
 
-export function filtersDirty(f: Filters): boolean {
-  return (
-    f.q.trim() !== "" ||
-    f.tags.length > 0 ||
-    f.priority !== null ||
-    f.status !== "any" ||
-    f.sort !== DEFAULT_FILTERS.sort ||
-    f.group !== DEFAULT_FILTERS.group
-  );
-}
-
 /** Human summary of a filter set — used on saved-view chips and in tooltips. */
 export function describeFilters(f: Filters, labels: {
   priority: (p: number) => string;

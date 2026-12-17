@@ -182,7 +182,6 @@ interface StoreState extends CollectionState {
   redo: () => void;
   /** Group everything `fn` changes into a single undo step. */
   batchUndo: <T>(label: string, fn: () => T) => T;
-  canUndo: () => boolean;
 
   // ---- generic crud ----
   insert: <K extends CollectionKey>(key: K, row: Partial<Collections[K]>) => Collections[K];
@@ -348,7 +347,7 @@ const UPSERT_ON: Partial<Record<CollectionKey, string>> = {
  * Collections whose rows a person authored and could regret deleting. These
  * soft-delete: the row stays, `deleted_at` is stamped, and hydrate stops
  * asking for it. Everything absent from this set is a log or a derived
- * record — a habit tick, a prayer, a focus session — where "delete" means
+ * record — a habit tick, a prayer, a day's log — where "delete" means
  * the entry was wrong and keeping it around would be the bug.
  */
 export const TRASHABLE = new Set<CollectionKey>([
@@ -1065,8 +1064,6 @@ export const useStore = create<StoreState>((set, get) => ({
     }
   },
 
-  canUndo: () => get().undoStack.length > 0,
-
   undo() {
     const stack = get().undoStack;
     const entry = stack[stack.length - 1];
@@ -1536,15 +1533,6 @@ export function overdueTasks(_tasks: Task[], _today = todayISO()): Task[] {
 export function completionOn(tasks: Task[], date: string): { done: number; total: number } {
   const list = tasks.filter((t) => t.date === date && !t.parent_id && t.status !== "dropped");
   return { done: list.filter((t) => t.status === "done").length, total: list.length };
-}
-
-export function habitStreak(logs: HabitLog[], habitId: string, upTo = todayISO()): number {
-  const set = new Set(logs.filter((l) => l.habit_id === habitId).map((l) => l.date));
-  let streak = 0;
-  let cursor = upTo;
-  if (!set.has(cursor)) cursor = addDays(cursor, -1); // today still open
-  while (set.has(cursor) && streak < 3650) { streak++; cursor = addDays(cursor, -1); }
-  return streak;
 }
 
 export function prayerStreak(prayers: Prayer[], upTo = todayISO()): number {

@@ -6,8 +6,8 @@ import { CalendarDays, ChevronRight, GripVertical, Plus } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useDragBody } from "@/components/ui/drag";
 import {
-  dayNameOf, dayNumber, formatDate, formatDuration, monthName, startOfWeek,
-  todayISO, weekday, yearOf,
+  dayInSentence, dayNameOf, dayNumber, dayWord, formatDate, formatDuration, monthName,
+  startOfWeek, todayISO, weekday, yearOf,
 } from "@/lib/date";
 import { overdueTasks, useStore } from "@/lib/store";
 import type { Task } from "@/lib/types";
@@ -17,7 +17,7 @@ import { TaskRow } from "@/components/tasks/task-row";
 import { InlineComposer } from "@/components/tasks/task-list";
 import { openQuickAdd } from "@/components/shell/quick-add";
 import {
-  bucketByDate, dayInSentence, dayWord, isTimed, spanOf, weekSummary, type DropPreview,
+  bucketByDate, isTimed, spanOf, weekSummary, type DropPreview,
 } from "./calendar-utils";
 
 const PAGE = 25;

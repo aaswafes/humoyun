@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
-import { addDays, formatDate, formatDuration, friendlyDate, startOfWeek, todayISO } from "@/lib/date";
+import { addDays, dayInSentence, formatDate, formatDuration, startOfWeek, todayISO } from "@/lib/date";
 import { MEDIA_KIND_LABELS, type Media, type Task } from "@/lib/types";
 import {
   AutoTextarea, Button, Checkbox, FIELD_FOCUS, InlineInput, Input, Segmented,
@@ -20,7 +20,7 @@ import {
 import { MediaCover } from "@/components/watch/media-cover";
 import {
   DateField, Field, InlineFacet, NumberField, RatingStars,
-} from "@/components/watch/watch-fields";
+} from "@/components/shelf/fields";
 import {
   computeWatchPlan, diffWatchPlan, projectWatchBlocks, shortDate, skipWeekdaysOf,
   watchDiffSummary,
@@ -425,7 +425,7 @@ function VideoSheetBody({ item, onClose }: { item: Media; onClose: () => void })
 
               {!watched && nextBlock?.date && (
                 <p className="mt-3 text-[13px] text-ink-3 tnum">
-                  On your calendar for {friendlyDate(nextBlock.date).toLowerCase()}.
+                  On your calendar for {dayInSentence(nextBlock.date)}.
                 </p>
               )}
             </>

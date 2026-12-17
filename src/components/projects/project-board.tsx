@@ -179,7 +179,7 @@ export function ProjectBoard({
           with. */}
       <div
         data-tour="projects.board"
-        className="grid grid-cols-1 gap-x-3 gap-y-8 pb-4 md:max-[1179px]:grid-cols-2 min-[1180px]:grid-cols-4"
+        className="grid grid-cols-1 gap-x-3 gap-y-8 pb-4 md:max-[1180px]:grid-cols-2 min-[1180px]:grid-cols-4"
       >
         {BOARD_STATUSES.map((status) => (
           <BoardColumn

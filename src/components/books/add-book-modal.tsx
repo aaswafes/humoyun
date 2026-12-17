@@ -2,24 +2,13 @@
 
 import * as React from "react";
 import { useStore } from "@/lib/store";
-import { addDays, todayISO } from "@/lib/date";
 import type { Book, Tint } from "@/lib/types";
 import { Button, Input } from "@/components/ui/primitives";
 import { Modal, TintPicker } from "@/components/ui/overlays";
-import { Field, NumberField, SuggestInput } from "./fields";
-import { PlanEditor } from "./plan-editor";
+import { Field, NumberField, SuggestInput } from "@/components/shelf/fields";
 import { BookCover } from "./book-cover";
-import { computePlan, skipWeekdaysOf, type PlanDraft } from "./plan";
 import { seriesNames, setSeries, useLibraryPrefs } from "./library-prefs";
 import { facetValues } from "./facets";
-
-const freshDraft = (): PlanDraft => ({
-  mode: "rate",
-  startDate: todayISO(),
-  pagesPerDay: 30,
-  endDate: addDays(todayISO(), 30),
-  skipWeekends: false,
-});
 
 /** Mounted only while open, so each visit starts from a clean sheet. */
 export function AddBookModal({
@@ -31,9 +20,7 @@ export function AddBookModal({
 }) {
   const books = useStore((s) => s.books);
   const insert = useStore((s) => s.insert);
-  const scheduleBook = useStore((s) => s.scheduleBook);
   const toast = useStore((s) => s.toast);
-  const weekStart = useStore((s) => s.profile?.week_start ?? 1);
   const library = useLibraryPrefs();
 
   const [title, setTitle] = React.useState("");
@@ -44,9 +31,6 @@ export function AddBookModal({
   const [genre, setGenre] = React.useState("");
   const [topic, setTopic] = React.useState("");
 
-  const [draft, setDraft] = React.useState<PlanDraft>(freshDraft);
-
-  const plan = computePlan(draft, totalPages, 0);
   const canSave = title.trim().length > 0 && totalPages >= 1;
 
   function save() {

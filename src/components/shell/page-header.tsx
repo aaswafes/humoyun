@@ -92,6 +92,11 @@ export function PageHeader({
  * The view-switcher row. Edge to edge on a phone, inside its own scroll, so
  * the last switcher is reachable without the page itself ever widening; the
  * edge that still has more beyond it fades out (.fade-x in globals.css).
+ *
+ * A box that scrolls sideways scrolls up and down too, and a segment's
+ * fingertip area reaches 8px past it above and below. So on a phone the row
+ * carries 8px of padding to hold that reach, and its margins give the room
+ * back: without it the row moved 6px under a thumb and cut the focus ring.
  */
 function SwitcherRow({ children }: { children: React.ReactNode }) {
   const ref = React.useRef<HTMLDivElement>(null);
@@ -102,7 +107,7 @@ function SwitcherRow({ children }: { children: React.ReactNode }) {
       ref={ref}
       className={cn(
         "mt-4 flex items-center gap-2",
-        "max-md:-mx-4 max-md:mt-3 max-md:overflow-x-auto max-md:overscroll-x-contain max-md:px-4 no-scrollbar fade-x",
+        "max-md:-mx-4 max-md:-mb-2 max-md:mt-1 max-md:overflow-x-auto max-md:overscroll-x-contain max-md:px-4 max-md:py-2 no-scrollbar fade-x",
       )}
     >
       {children}
