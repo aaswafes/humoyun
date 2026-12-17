@@ -12,6 +12,10 @@ import { groupNumber, setTotal, type ZikrCounts, type ZikrItem, type ZikrSet } f
  * One press records the whole count — the tasbih happens in the hand, this
  * only keeps the record of it. A set presses several at once, which is why
  * its tile shows what it is made of underneath the number it adds.
+ *
+ * The tiles are big grey buttons, the secondary-button fill at thumb size.
+ * A zikr's own colour stays small, an 8px dot beside its name: in B a tint
+ * never fills a surface.
  */
 export function ZikrBoard({
   items, sets, counts, onPressItem, onPressSet, onAddZikr, onAddSet,
@@ -43,7 +47,7 @@ export function ZikrBoard({
     <div className="flex flex-col gap-6">
       {sets.length > 0 && (
         <section>
-          <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">Sets</p>
+          <p className="text-[13px] font-medium text-ink-2">Sets</p>
           {/* grid-cols-1, not the implicit auto column: auto grows to fit the
               nowrap make-up line and pushed the tiles out past the card. */}
           <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -66,7 +70,7 @@ export function ZikrBoard({
 
       <section>
         {sets.length > 0 && (
-          <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">Zikr</p>
+          <p className="text-[13px] font-medium text-ink-2">Zikr</p>
         )}
         {/* Two across on a phone: every button stays a big thumb target and
             the whole board fits on one screen instead of a column to scroll. */}
@@ -119,24 +123,23 @@ function PressTile({
       onClick={onPress}
       aria-label={`${label}, add ${amount}`}
       className={cn(
-        `tint-${tint}`,
-        "flex min-h-[84px] cursor-pointer flex-col justify-between rounded-lg p-3 text-left",
-        "transition-transform duration-150 ease-[var(--ease-out-apple)] active:scale-[0.97]",
-        "hover:brightness-[0.98] dark:hover:brightness-110",
+        "flex min-h-[84px] cursor-pointer flex-col justify-between rounded-md bg-control p-3 text-left",
+        "transition-[background-color,transform] duration-150 ease-[var(--ease-out-apple)]",
+        "hover:bg-control-hover active:scale-[0.97]",
         // Pressed over and over by a thumb; a press held a beat too long must
         // not start a text selection or raise the iOS callout over the board.
         "touch:select-none touch:[-webkit-touch-callout:none]",
       )}
-      style={{ background: "var(--tint-soft)" }}
     >
-      <span className="text-[14px] font-medium leading-snug text-ink">{label}</span>
+      <span className="flex items-center gap-2">
+        <span aria-hidden className={`tint-${tint} size-2 shrink-0 rounded-full bg-[var(--tint)]`} />
+        <span className="min-w-0 text-[14px] font-medium leading-snug text-ink">{label}</span>
+      </span>
       {/* On a phone a set's make-up drops under its number when the two do
           not fit side by side, rather than being cut off mid-name. */}
       <span className="flex items-baseline justify-between gap-2 max-sm:flex-wrap max-sm:gap-y-0.5">
-        <span className="tnum text-[18px] font-semibold" style={{ color: "var(--tint-ink)" }}>
-          +{groupNumber(amount)}
-        </span>
-        {note && <span className="min-w-0 truncate text-[12px] text-ink-3 max-sm:whitespace-normal">{note}</span>}
+        <span className="tnum text-[18px] font-semibold text-ink">+{groupNumber(amount)}</span>
+        {note && <span className="min-w-0 truncate text-[13px] text-ink-3 max-sm:whitespace-normal">{note}</span>}
       </span>
     </button>
   );
@@ -148,9 +151,9 @@ function GhostTile({ label, onClick, className }: { label: string; onClick: () =
       type="button"
       onClick={onClick}
       className={cn(
-        "flex min-h-[84px] cursor-pointer items-center justify-center gap-1.5 rounded-lg",
-        "border border-dashed border-line text-[13.5px] text-ink-3",
-        "transition-colors duration-150 ease-[var(--ease-out-apple)] hover:border-line-strong hover:text-ink-2",
+        "flex min-h-[84px] cursor-pointer items-center justify-center gap-1.5 rounded-md",
+        "border border-dashed border-line-strong text-[14px] text-ink-3",
+        "transition-colors duration-150 ease-[var(--ease-out-apple)] hover:bg-hover hover:text-ink",
         className,
       )}
     >
@@ -180,23 +183,20 @@ export function ZikrToday({
     .filter((row) => row.count > 0);
 
   if (rows.length === 0) {
-    return <p className="text-[13.5px] text-ink-4">{emptyLabel}</p>;
+    return <p className="py-3 text-[13px] text-ink-3">{emptyLabel}</p>;
   }
 
+  // Rows on rules rather than chips: each one a name, the count right-aligned
+  // in tabular figures, and the minus that takes one press back.
   return (
-    // On touch each minus borrows 10px of press area; chips 6px apart let it
-    // reach the next chip, so a tap on that one's name took 33 off this one.
-    <ul className="flex flex-wrap gap-1.5 touch:gap-2.5">
+    <ul className="divide-y divide-line-soft">
       {rows.map(({ item, count }) => (
-        <li
-          key={item.id}
-          className={`tint-${item.tint} inline-flex h-8 items-center gap-2 rounded-full pl-3 pr-1`}
-          style={{ background: "var(--tint-soft)" }}
-        >
-          <span className="text-[13px] text-ink-2">{item.label}</span>
-          <span className="tnum text-[13px] font-medium text-ink">{groupNumber(count)}</span>
+        <li key={item.id} className="flex min-h-11 items-center gap-3 py-1">
+          <span aria-hidden className={`tint-${item.tint} size-2 shrink-0 rounded-full bg-[var(--tint)]`} />
+          <span className="min-w-0 flex-1 truncate text-[14px] text-ink">{item.label}</span>
+          <span className="tnum text-[14px] font-medium text-ink">{groupNumber(count)}</span>
           <IconButton
-            size="sm"
+            size="md"
             label={`Take ${item.step} off ${item.label}`}
             onClick={() => onAdjust(item, -item.step)}
           >

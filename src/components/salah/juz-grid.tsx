@@ -29,9 +29,9 @@ export function JuzGrid({
   return (
     <div className={className}>
       <div className="flex items-baseline justify-between gap-3">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">By juz</p>
-        <p className="text-[12.5px] text-ink-3">
-          <span className="tnum">{doneCount}</span> of <span className="tnum">{JUZ_COUNT}</span> complete
+        <p className="text-[13px] font-medium text-ink-2">By juz</p>
+        <p className="text-[13px] text-ink-3">
+          <span className="tnum font-medium text-ink">{doneCount}</span> of <span className="tnum">{JUZ_COUNT}</span> complete
         </p>
       </div>
 
@@ -54,24 +54,30 @@ export function JuzGrid({
               aria-pressed={isSelected}
               aria-label={`Juz ${cell.juz}, pages ${cell.from} to ${cell.to}, ${cell.pagesDone} of ${cell.pages} pages read`}
               onClick={() => setPicked(cell.juz)}
+              // Done is ink, in progress fills from the foot in grey, the rest
+              // wait on the track. The chosen cell is ringed in ink: in B a
+              // selection is never blue.
               className={cn(
-                "relative grid h-8 cursor-pointer place-items-center overflow-hidden rounded-md bg-hover touch:h-10",
-                "transition-[box-shadow,transform] duration-150 ease-[var(--ease-out-apple)] active:scale-95",
+                "relative grid h-8 cursor-pointer place-items-center overflow-hidden rounded-sm touch:h-10",
+                "transition-[box-shadow,transform] duration-150 ease-[var(--ease-out-apple)] active:translate-y-px",
+                cell.state === "done" ? "bg-ink" : "bg-hover",
                 opensThird && "max-md:mt-1.5",
-                isSelected && "ring-2 ring-accent-line",
+                isSelected && "ring-2 ring-ink ring-offset-1 ring-offset-raised",
               )}
             >
-              <span
-                aria-hidden
-                className="absolute inset-x-0 bottom-0 bg-accent-soft transition-[height] duration-500 ease-[var(--ease-out-apple)]"
-                style={{ height: `${Math.round(cell.fill * 100)}%` }}
-              />
+              {cell.state === "current" && (
+                <span
+                  aria-hidden
+                  className="absolute inset-x-0 bottom-0 bg-line-strong transition-[height] duration-500 ease-[var(--ease-out-apple)]"
+                  style={{ height: `${Math.round(cell.fill * 100)}%` }}
+                />
+              )}
               <span
                 className={cn(
-                  "tnum relative text-[12.5px]",
-                  cell.state === "done" ? "font-semibold text-accent"
+                  "tnum relative text-[13px]",
+                  cell.state === "done" ? "font-medium text-canvas"
                     : cell.state === "current" ? "font-semibold text-ink"
-                      : "text-ink-4",
+                      : "text-ink-3",
                 )}
               >
                 {cell.juz}
@@ -87,7 +93,7 @@ export function JuzGrid({
       </VisuallyHidden>
 
       <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        <p className="text-[13px] text-ink-2">
+        <p className="text-[13px] text-ink-3">
           <span className="font-medium text-ink">Juz {selected.juz}</span>
           <span className="text-ink-3">
             {" · pages "}
@@ -101,7 +107,7 @@ export function JuzGrid({
           </span>
         </p>
         {onLog && selected.state === "current" && selected.pages > selected.pagesDone && (
-          <Button size="sm" onClick={() => onLog(selected.pages - selected.pagesDone)}>
+          <Button size="sm" variant="secondary" onClick={() => onLog(selected.pages - selected.pagesDone)}>
             Log the remaining {selected.pages - selected.pagesDone}
           </Button>
         )}

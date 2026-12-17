@@ -5,14 +5,12 @@ import { useStore } from "@/lib/store";
 import { PageTour } from "@/components/tour/tour";
 import { SALAH_TAHAJJUD_TOUR } from "@/components/tour/tours/salah";
 import type { TimesTriple } from "@/components/salah/windows";
-import { NightCard } from "./night-card";
+import { NightBoard, NightRecord } from "./night-card";
+import { FULL, GRID, MAIN, SIDE } from "@/components/salah/card";
 import { NightMonth } from "./night-month";
 import { TahajjudStats } from "./tahajjud-stats";
 import { buildNightIndex, freshNight, nightClock, withTahajjud } from "./night-data";
 
-// The same rail as the Today tab beside it: minmax(0,1fr) below lg, so
-// nothing inside can push the page past a phone's edge.
-const RAIL = "grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_296px] lg:gap-8";
 
 /**
  * The Tahajjud tab on Salah. It borrows Salah's clock and nothing else: its
@@ -44,28 +42,29 @@ export function TahajjudView({ today, t, nowMin }: { today: string; t: TimesTrip
     setPicked(date === current ? null : date);
   }
 
+  // The same grid as the Today tab beside it: the night's board across the
+  // top, the record and the month under it, then the night's own numbers.
   return (
-    <div className="flex flex-col gap-8">
+    <div className={GRID}>
       <PageTour id="salah.tahajjud" steps={SALAH_TAHAJJUD_TOUR} />
-      <div className={RAIL}>
-        <NightCard
-          clock={clock}
-          ahead={ahead}
-          nowMin={nowMin}
-          picked={pickedNight}
-          index={index}
-          onBack={() => setPicked(null)}
-        />
-        <NightMonth
-          current={current}
-          picked={pickedNight}
-          index={index}
-          weekStart={weekStart}
-          onPick={pick}
-        />
-      </div>
-
-      <div data-tour="salah.tahajjud.stats" className="hairline-t pt-6">
+      <NightBoard className={FULL} clock={clock} ahead={ahead} nowMin={nowMin} />
+      <NightRecord
+        className={MAIN}
+        clock={clock}
+        nowMin={nowMin}
+        picked={pickedNight}
+        index={index}
+        onBack={() => setPicked(null)}
+      />
+      <NightMonth
+        className={SIDE}
+        current={current}
+        picked={pickedNight}
+        index={index}
+        weekStart={weekStart}
+        onPick={pick}
+      />
+      <div data-tour="salah.tahajjud.stats" className={FULL}>
         <TahajjudStats current={current} index={index} weekStart={weekStart} />
       </div>
     </div>

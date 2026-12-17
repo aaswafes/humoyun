@@ -18,7 +18,8 @@ const CARDINALS = [
 /**
  * A rose rather than a live compass: the app cannot read the phone's
  * magnetometer, so it draws the bearing honestly and says what to do with it.
- * No border of its own — it sits inside a folded section.
+ * No border of its own — it sits in the rail of a folded card. The needle is
+ * ink: the accent is kept for now and next.
  */
 export function QiblaCompass() {
   const profile = useStore((s) => s.profile);
@@ -34,11 +35,11 @@ export function QiblaCompass() {
   const summaryId = "salah-qibla-summary";
 
   return (
-    <div>
+    <div className="px-4 py-4 md:px-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <p className="text-[13px] text-ink-3">From {profile.city}</p>
+        <h3 className="text-[14px] font-medium text-ink">Qibla <span className="font-normal text-ink-3">from {profile.city}</span></h3>
         <p className="text-[13px] text-ink-3">
-          <span className="font-medium text-ink-2">{point}</span> ·{" "}
+          <span className="font-medium text-ink">{point}</span> ·{" "}
           <span className="tnum">{distance.toLocaleString()}</span> km
         </p>
       </div>
@@ -85,7 +86,7 @@ export function QiblaCompass() {
                 dominantBaseline="central"
                 fontSize={11}
                 fontWeight={600}
-                fill={c.deg === 0 ? "var(--ink-2)" : "var(--ink-4)"}
+                fill={c.deg === 0 ? "var(--ink)" : "var(--ink-3)"}
               >
                 {c.label}
               </text>
@@ -95,10 +96,10 @@ export function QiblaCompass() {
           {/* The needle: a long point towards Makkah, a short tail behind. */}
           <polygon
             points={`${tip.x},${tip.y} ${left.x},${left.y} ${tail.x},${tail.y} ${right.x},${right.y}`}
-            fill="var(--accent)"
+            fill="var(--ink)"
           />
-          <circle cx={C} cy={C} r={4} fill="var(--raised)" stroke="var(--accent)" strokeWidth={2} />
-          <circle cx={tip.x} cy={tip.y} r={3.5} fill="var(--accent)" />
+          <circle cx={C} cy={C} r={4} fill="var(--raised)" stroke="var(--ink)" strokeWidth={2} />
+          <circle cx={tip.x} cy={tip.y} r={3.5} fill="var(--ink)" />
         </svg>
 
         <p className="display-serif tnum text-[22px] leading-none text-ink">{Math.round(bearing)}°</p>
@@ -109,8 +110,8 @@ export function QiblaCompass() {
         roughly {compassPointName(bearing)} — and about {distance.toLocaleString()} kilometres away.
       </VisuallyHidden>
 
-      <p className="mt-3 text-[12.5px] leading-relaxed text-ink-4">
-        Measured clockwise from <span className="text-ink-3">true</span> north. A phone compass points at
+      <p className="mt-3 text-[13px] leading-relaxed text-ink-3">
+        Measured clockwise from <span className="text-ink">true</span> north. A phone compass points at
         magnetic north, which is a few degrees off in most places — worth allowing for before you draw a
         line on the floor.
       </p>

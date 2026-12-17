@@ -9,6 +9,7 @@ import {
 } from "@/lib/date";
 import { Button, IconButton } from "@/components/ui/primitives";
 import { currentStreak, longestStreak, type TahajjudNight } from "./night-data";
+import { Card, CardFooter, CardHeader } from "@/components/salah/card";
 
 /**
  * The month of nights, one square each, named by the morning it ends in.
@@ -17,8 +18,9 @@ import { currentStreak, longestStreak, type TahajjudNight } from "./night-data";
  * never erase. Un-marking is the card's tick.
  */
 export function NightMonth({
-  current, picked, index, weekStart, onPick,
+  current, picked, index, weekStart, onPick, className,
 }: {
+  className?: string;
   /** The night in play — nothing after it can have happened yet. */
   current: string;
   picked: string;
@@ -39,27 +41,49 @@ export function NightMonth({
   const isFuture = month > startOfMonth(current);
 
   return (
-    <div data-tour="salah.tahajjud.month">
-      <header className="flex items-center gap-1">
-        <p className="flex-1 text-[13.5px] font-medium text-ink-2">
-          {monthName(month)} <span className="tnum text-ink-3">{yearOf(month)}</span>
-        </p>
-        {!isCurrentMonth && (
-          <Button size="sm" variant="ghost" onClick={() => setMonth(startOfMonth(current))}>
-            This month
-          </Button>
-        )}
-        <IconButton label="Previous month" onClick={() => setMonth(addMonths(month, -1))}>
-          <ChevronLeft />
-        </IconButton>
-        <IconButton label="Next month" onClick={() => setMonth(addMonths(month, 1))}>
-          <ChevronRight />
-        </IconButton>
-      </header>
+    <Card data-tour="salah.tahajjud.month" className={className}>
+      <CardHeader
+        title={monthName(month)}
+        meta={<span className="tnum">{yearOf(month)}</span>}
+        end={
+          <>
+            {!isCurrentMonth && (
+              <Button size="sm" variant="ghost" onClick={() => setMonth(startOfMonth(current))}>
+                This month
+              </Button>
+            )}
+            <IconButton label="Previous month" onClick={() => setMonth(addMonths(month, -1))}>
+              <ChevronLeft />
+            </IconButton>
+            <IconButton label="Next month" onClick={() => setMonth(addMonths(month, 1))}>
+              <ChevronRight />
+            </IconButton>
+          </>
+        }
+      />
 
-      <div className="mt-3 grid grid-cols-7 gap-y-0.5">
+      <div className="px-4 pt-3 md:px-5">
+        <p className="flex items-baseline gap-2">
+          <span className="display-serif tnum text-[22px] leading-none text-ink">{kept}</span>
+          <span className="text-[14px] text-ink-3">
+            {kept === 1 ? "night" : "nights"} kept in {monthName(month)}
+          </span>
+        </p>
+        <p className="mt-2 text-[13px] leading-relaxed text-ink-3">
+          {isFuture ? (
+            <>This month has not started yet.</>
+          ) : (
+            <>
+              <span className="tnum font-medium text-ink">{streak}</span> in a row now · longest run{" "}
+              <span className="tnum font-medium text-ink">{best}</span>
+            </>
+          )}
+        </p>
+      </div>
+
+      <div className="mt-3 grid grid-cols-7 gap-y-0.5 px-2 pb-3 md:px-3">
         {headers.map((h, i) => (
-          <span key={i} aria-hidden className="pb-1 text-center text-[11px] font-medium text-ink-4">
+          <span key={i} aria-hidden className="flex h-8 items-center justify-center text-[12px] text-ink-3">
             {h}
           </span>
         ))}
@@ -85,16 +109,17 @@ export function NightMonth({
                 "grid h-9 cursor-pointer place-items-center rounded-md touch:h-11",
                 "transition-[background-color,transform] duration-150 ease-[var(--ease-out-apple)]",
                 "hover:bg-hover active:scale-90 disabled:pointer-events-none",
-                isPicked && "bg-selected",
+                isPicked && "bg-active",
               )}
             >
+              {/* A kept night is an ink square, as done is everywhere in B. */}
               <span
                 className={cn(
-                  "tnum grid size-7 place-items-center rounded-full text-[13px]",
+                  "tnum grid size-7 place-items-center rounded-sm text-[13px]",
                   night
-                    ? "bg-accent-soft font-semibold text-accent"
-                    : future ? "text-ink-4" : "text-ink-3",
-                  day === current && !night && "ring-1 ring-line-strong",
+                    ? "bg-ink font-medium text-canvas"
+                    : future ? "text-ink-4" : "text-ink-2",
+                  day === current && !night && "ring-1 ring-ink-3",
                 )}
               >
                 {dayNumber(day)}
@@ -104,25 +129,10 @@ export function NightMonth({
         })}
       </div>
 
-      <div className="hairline-t mt-4 pt-4">
-        <p className="display-serif tnum text-[32px] leading-none text-ink">{kept}</p>
-        <p className="mt-2 text-[13px] text-ink-3">
-          {kept === 1 ? "night" : "nights"} kept in {monthName(month)}
-        </p>
-        <p className="mt-3 text-[12.5px] leading-relaxed text-ink-3">
-          {isFuture ? (
-            <>This month has not started yet.</>
-          ) : (
-            <>
-              <span className="tnum">{streak}</span> in a row now · longest run{" "}
-              <span className="tnum">{best}</span>.
-            </>
-          )}
-        </p>
-        <p className="mt-2 text-[12.5px] leading-relaxed text-ink-4">
-          Each square is the night that ends that morning. Tap one to mark it kept; the card holds its rakat and time.
-        </p>
-      </div>
-    </div>
+      <CardFooter>
+        Each square is the night that ends that morning. Tap one to mark it kept; the record holds its rakat
+        and time.
+      </CardFooter>
+    </Card>
   );
 }

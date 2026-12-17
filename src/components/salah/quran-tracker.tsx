@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { BookOpen, CalendarPlus, Check, Minus } from "lucide-react";
+import { BookOpen, CalendarPlus, Minus } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import { addDays, formatDate } from "@/lib/date";
@@ -14,13 +14,16 @@ import {
 import { JuzGrid } from "./juz-grid";
 import { KhatmPlanner } from "./khatm-planner";
 import { useQuranPlan } from "./plan-actions";
+import { Card, CardFooter, CardHeader } from "./card";
+import { TickBox } from "./prayer-panel";
 
 const WINDOW_DAYS = 30;
 
 export function QuranTracker({
-  today, planning, onPlanning,
+  today, planning, onPlanning, className,
 }: {
   today: string;
+  className?: string;
   /** The planner is controlled from the page so the rail can open it too. */
   planning: boolean;
   onPlanning: (open: boolean) => void;
@@ -90,66 +93,73 @@ export function QuranTracker({
         : `Fewer than half a page a day over the last ${WINDOW_DAYS} days. The plan below can carry it for you.`;
 
   return (
-    <section className="surface p-5">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h2 className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">Quran</h2>
-          <p className="mt-1.5 flex items-baseline gap-2">
-            <span className="display-serif tnum text-[32px] leading-none text-ink">{todayPages}</span>
-            <span className="text-[13.5px] text-ink-3">{todayPages === 1 ? "page today" : "pages today"}</span>
-          </p>
-        </div>
+    <Card className={className}>
+      <CardHeader
+        title="Quran"
+        meta={
+          juz > 0 || khatms > 0 ? (
+            <>
+              {juz > 0 && <>in juz <span className="tnum">{juz}</span></>}
+              {juz > 0 && khatms > 0 && " · "}
+              {khatms > 0 && (
+                <><span className="tnum">{khatms}</span> khatm{khatms > 1 ? "s" : ""} completed</>
+              )}
+            </>
+          ) : undefined
+        }
+      />
 
+      {/* Today's pages are the hero of the tab: the one 32px figure. */}
+      <div className="flex flex-wrap items-end justify-between gap-3 px-4 pt-4 md:px-5">
+        <p className="flex items-baseline gap-2">
+          <span className="display-serif tnum text-[32px] leading-none text-ink">{todayPages}</span>
+          <span className="text-[14px] text-ink-3">{todayPages === 1 ? "page today" : "pages today"}</span>
+        </p>
         <div className="flex items-center gap-1">
           <IconButton label="Remove a page" onClick={() => step(-1)} disabled={todayPages === 0}>
             <Minus />
           </IconButton>
-          <Button size="sm" className="tnum w-10" onClick={() => step(1)}>+1</Button>
-          <Button size="sm" className="tnum w-10" onClick={() => step(5)}>+5</Button>
+          <Button size="sm" variant="secondary" className="tnum w-10" onClick={() => step(1)}>+1</Button>
+          <Button size="sm" variant="secondary" className="tnum w-10" onClick={() => step(5)}>+5</Button>
         </div>
       </div>
 
-      <div className="mt-5">
-        <div className="flex items-baseline justify-between gap-3 text-[12.5px]">
-          <span className="text-ink-2">
-            Khatm progress
-            {juz > 0 && <span className="text-ink-3"> · juz <span className="tnum">{juz}</span></span>}
-          </span>
+      <div className="px-4 pt-5 md:px-5">
+        <div className="flex items-baseline justify-between gap-3 text-[13px]">
+          <span className="text-ink-3">Khatm progress</span>
           <span className="tnum text-ink-3">
-            p.{intoKhatm} of {KHATM_PAGES}
+            p.<span className="font-medium text-ink">{intoKhatm}</span> of {KHATM_PAGES}
+            <span className="max-sm:hidden"> · {KHATM_PAGES - intoKhatm} to go</span>
           </span>
         </div>
-        <Progress value={intoKhatm} max={KHATM_PAGES} tint="emerald" height={6} className="mt-2" />
-        <p className="mt-2 text-[12.5px] text-ink-3">
-          <span className="tnum">{KHATM_PAGES - intoKhatm}</span> pages to go
-          {khatms > 0 && (
-            <> · <span className="tnum">{khatms}</span> khatm{khatms > 1 ? "s" : ""} completed</>
-          )}
-        </p>
+        <Progress value={intoKhatm} max={KHATM_PAGES} height={4} className="mt-2" />
       </div>
 
-      <JuzGrid className="hairline-t mt-4 pt-4" pagesRead={intoKhatm} onLog={(pages) => step(pages)} />
+      <JuzGrid className="mt-5 border-t border-line-soft px-4 pt-4 md:px-5" pagesRead={intoKhatm} onLog={(pages) => step(pages)} />
 
-      <p className="mt-4 text-[13px] leading-relaxed text-ink-3">{note}</p>
+      <p className="px-4 pb-4 pt-4 text-[13px] leading-relaxed text-ink-3 md:px-5">{note}</p>
 
       {plannedToday && (
-        <div className="mt-4 flex items-center gap-2.5 rounded-lg bg-hover px-2.5 py-2">
-          <BookOpen className="size-3.5 shrink-0 text-ink-3" aria-hidden />
-          <span
-            className={cn(
-              "min-w-0 flex-1 truncate text-[13.5px]",
-              plannedToday.status === "done" ? "text-ink-3 line-through decoration-ink-4" : "text-ink-2",
-            )}
-          >
-            {plannedToday.title}
+        <div className="flex min-h-14 items-center gap-3 border-t border-line-soft px-4 py-2 md:px-5">
+          <BookOpen className="size-4 shrink-0 text-ink-3" aria-hidden />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[12px] text-ink-3">Planned for today</span>
+            <span
+              className={cn(
+                "block truncate text-[14px] font-medium",
+                plannedToday.status === "done" ? "text-ink-3" : "text-ink",
+              )}
+            >
+              {plannedToday.title}
+            </span>
           </span>
           {plannedToday.status === "done" ? (
-            <span className="inline-flex shrink-0 items-center gap-1 text-[12.5px] text-success">
-              <Check className="size-3.5" aria-hidden />
+            <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px] text-ink-3">
+              <TickBox checked />
               Logged
             </span>
           ) : (
-            <Button size="sm" onClick={() => logPlanned(plannedToday)}>
+            <Button size="sm" variant="primary" onClick={() => logPlanned(plannedToday)}>
               Log {pagesOf(plannedToday)} pages
             </Button>
           )}
@@ -157,17 +167,17 @@ export function QuranTracker({
       )}
 
       {catchUp && (
-        <div className="mt-4 rounded-lg border border-line p-3">
+        <div className="border-t border-line-soft px-4 py-4 md:px-5">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-            <p className="text-[13.5px] font-medium text-ink">
+            <p className="text-[14px] font-medium text-ink">
               {catchUp.behindDays > 0 ? "Behind the plan" : "On the plan"}
             </p>
-            <p className="text-[12.5px] text-ink-3">
+            <p className="text-[13px] text-ink-3">
               finishes {formatDate(catchUp.endDate, { year: true })}
             </p>
           </div>
 
-          <p className="mt-1.5 text-[13px] leading-relaxed text-ink-2">
+          <p className="mt-1.5 text-[13px] leading-relaxed text-ink-3">
             {catchUp.behindDays > 0 ? (
               <>
                 <span className="tnum">{catchUp.behindDays}</span> reading{catchUp.behindDays > 1 ? "s" : ""} from
@@ -199,7 +209,7 @@ export function QuranTracker({
           </p>
 
           {catchUp.behindDays > 0 && (
-            <div className="mt-2.5 flex flex-wrap items-center gap-2">
+            <div className="mt-3 flex flex-wrap items-center gap-2">
               <Button size="sm" variant="primary" onClick={() => setConfirming(true)}>
                 Catch up at {catchUp.neededPerDay} a day
               </Button>
@@ -211,19 +221,19 @@ export function QuranTracker({
         </div>
       )}
 
-      <div className="hairline-t mt-4 flex flex-wrap items-center justify-between gap-3 pt-3">
-        <p className="text-[12.5px] text-ink-3">
+      <CardFooter className="flex flex-wrap items-center justify-between gap-3 py-3">
+        <p>
           {upcoming > 0 ? (
-            <><span className="tnum">{upcoming}</span> reading days scheduled ahead</>
+            <><span className="tnum font-medium text-ink">{upcoming}</span> reading days scheduled ahead</>
           ) : (
             "No khatm planned yet"
           )}
         </p>
-        <Button size="sm" onClick={() => onPlanning(true)}>
+        <Button size="sm" variant="secondary" onClick={() => onPlanning(true)}>
           <CalendarPlus className="size-3.5" />
           {upcoming > 0 ? "Re-plan" : "Plan a khatm"}
         </Button>
-      </div>
+      </CardFooter>
 
       {planning && (
         <KhatmPlanner
@@ -246,6 +256,6 @@ export function QuranTracker({
             : undefined
         }
       />
-    </section>
+    </Card>
   );
 }

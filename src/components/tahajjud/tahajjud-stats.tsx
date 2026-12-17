@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/primitives";
 import { MiniEmpty, VisuallyHidden } from "@/components/ui/form";
 import { Fold, useFold } from "@/components/salah/fold";
 import { currentStreak, summarize, type TahajjudNight } from "./night-data";
+import { Card, CardHeader } from "@/components/salah/card";
 
 const WEEKS = 53;
 const HISTORY_PAGE = 30;
@@ -76,10 +77,13 @@ export function TahajjudStats({
   // enough — a full empty state would only repeat that button.
   if (!lifetime) {
     return (
-      <MiniEmpty>
-        No nights recorded yet. Mark one above and the count starts here — how often, how many
-        rakat, and which nights you tend to wake.
-      </MiniEmpty>
+      <Card>
+        <CardHeader title="Your nights" />
+        <MiniEmpty className="px-4 pb-5 pt-2 text-left md:px-5">
+          No nights recorded yet. Mark one above and the count starts here — how often, how many
+          rakat, and which nights you tend to wake.
+        </MiniEmpty>
+      </Card>
     );
   }
 
@@ -110,22 +114,32 @@ export function TahajjudStats({
   const history = [...keys].reverse();
 
   return (
-    <div className="flex flex-col gap-8">
-      <section aria-label="Tahajjud at a glance" className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
+    <Card>
+      <CardHeader
+        title="Your nights"
+        meta={<>since {formatDate(first as string, { year: true })} · never counted into the five</>}
+      />
+
+      {/* Four figures on one band, split by rules like the timetable above.
+          Card stats, 22px: the board is the tab's one hero. */}
+      <section
+        aria-label="Tahajjud at a glance"
+        className="mt-4 grid grid-cols-2 gap-px border-y border-line bg-line md:grid-cols-4"
+      >
         {tiles.map((tile) => (
-          <div key={tile.label} className="min-w-0">
-            <p className="text-[12.5px] text-ink-3">{tile.label}</p>
-            <p className="display-serif tnum mt-1.5 text-[32px] leading-none text-ink">{tile.value}</p>
-            <p className="tnum mt-1.5 truncate text-[12.5px] text-ink-4">{tile.sub}</p>
+          <div key={tile.label} className="min-w-0 bg-raised px-4 pb-4 pt-3.5 md:px-5">
+            <p className="text-[14px] text-ink-2">{tile.label}</p>
+            <p className="display-serif tnum mt-2 text-[22px] leading-none text-ink">{tile.value}</p>
+            <p className="tnum mt-2 truncate text-[13px] text-ink-3">{tile.sub}</p>
           </div>
         ))}
       </section>
 
-      <section className="hairline-t pt-5">
-        <h2 className="text-[14px] font-medium text-ink">The last year</h2>
+      <section className="px-4 pt-5 md:px-5">
+        <h3 className="text-[14px] font-medium text-ink">The last year</h3>
         <p className="mt-1 text-[13px] text-ink-3">
-          <span className="tnum">{yearKept}</span> {yearKept === 1 ? "night" : "nights"} kept across{" "}
-          <span className="tnum">{WEEKS}</span> weeks.
+          <span className="tnum font-medium text-ink">{yearKept}</span> {yearKept === 1 ? "night" : "nights"} kept
+          across <span className="tnum">{WEEKS}</span> weeks.
         </p>
         <VisuallyHidden id={summaryId}>
           {yearKept} nights kept in the last {WEEKS} weeks, {lifetime.nights} since the first one on {formatDate(first as string)}.
@@ -136,7 +150,7 @@ export function TahajjudStats({
           <div role="img" aria-describedby={summaryId} className="flex w-max gap-[3px]">
             <div className="mr-1.5 flex flex-col gap-[3px] pt-[18px]">
               {Array.from({ length: 7 }, (_, i) => (
-                <span key={i} className="h-[11px] text-[11px] leading-[11px] text-ink-4">
+                <span key={i} className="h-[11px] text-[11px] leading-[11px] text-ink-3">
                   {i % 2 ? dayNameOf((i + weekStart) % 7, "short") : ""}
                 </span>
               ))}
@@ -145,7 +159,7 @@ export function TahajjudStats({
               const opensMonth = week.find((d) => d.endsWith("-01"));
               return (
                 <div key={week[0]} className="flex flex-col gap-[3px]">
-                  <span className="h-[15px] w-[11px] overflow-visible whitespace-nowrap text-[11px] leading-[15px] text-ink-4">
+                  <span className="h-[15px] w-[11px] overflow-visible whitespace-nowrap text-[11px] leading-[15px] text-ink-3">
                     {opensMonth ? monthName(opensMonth, true) : ""}
                   </span>
                   {week.map((day) => {
@@ -156,9 +170,9 @@ export function TahajjudStats({
                         key={day}
                         title={future ? undefined : `${formatDate(day)} · ${kept ? `kept${kept.rakat ? `, ${kept.rakat} rakat` : ""}` : "not kept"}`}
                         className={cn(
-                          "size-[11px] rounded-[3px]",
-                          kept ? "bg-accent" : future ? "bg-transparent" : "bg-hover",
-                          day === current && "ring-1 ring-line-strong",
+                          "size-[11px] rounded-xs",
+                          kept ? "bg-ink" : future ? "bg-transparent" : "bg-hover",
+                          day === current && "ring-1 ring-ink-3",
                         )}
                       />
                     );
@@ -170,8 +184,8 @@ export function TahajjudStats({
         </div>
       </section>
 
-      <section className="hairline-t pt-5">
-        <h2 className="text-[14px] font-medium text-ink">Which nights you rise</h2>
+      <section className="mt-5 border-t border-line-soft px-4 pt-5 md:px-5">
+        <h3 className="text-[14px] font-medium text-ink">Which nights you rise</h3>
         <p className="mt-1 text-[13px] text-ink-3">
           {strongest && strongest.kept > 0 ? (
             <>
@@ -182,17 +196,17 @@ export function TahajjudStats({
             <>Counting since {formatDate(first as string)}.</>
           )}
         </p>
-        <ul className="mt-4 flex max-w-[520px] flex-col gap-2">
+        <ul className="mt-3 max-w-[560px] divide-y divide-line-soft">
           {weekdayRows.map((row) => {
             const pct = row.of ? Math.round((row.kept / row.of) * 100) : 0;
             return (
-              <li key={row.wd} className="grid grid-cols-[40px_minmax(0,1fr)_88px] items-center gap-3">
-                <span className="text-[13px] text-ink-2">{dayNameOf(row.wd, "short")}</span>
-                <span className="h-2 overflow-hidden rounded-full bg-hover" aria-hidden>
-                  <span className="block h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
+              <li key={row.wd} className="grid min-h-10 grid-cols-[48px_minmax(0,1fr)_104px] items-center gap-3">
+                <span className="text-[14px] text-ink">{dayNameOf(row.wd, "short")}</span>
+                <span className="h-1 overflow-hidden rounded-full bg-active" aria-hidden>
+                  <span className="block h-full rounded-full bg-ink" style={{ width: `${pct}%` }} />
                 </span>
-                <span className="tnum text-right text-[13px] text-ink-3">
-                  {row.kept} of {row.of} <span className="text-ink-4">· {pct}%</span>
+                <span className="tnum text-right text-[14px] text-ink">
+                  {row.kept} of {row.of} <span className="text-[13px] text-ink-3">· {pct}%</span>
                 </span>
               </li>
             );
@@ -200,37 +214,41 @@ export function TahajjudStats({
         </ul>
       </section>
 
-      <Fold
-        id="tahajjud-history"
-        title="Every night recorded"
-        summary={
-          <>
-            <span className="tnum">{lifetime.nights}</span> since {formatDate(first as string, { year: true })}
-          </>
-        }
-        open={historyOpen}
-        onOpenChange={setHistoryOpen}
-      >
-        <ul className="flex max-w-[520px] flex-col">
-          {history.slice(0, shown).map((date) => {
-            const night = index.get(date) as TahajjudNight;
-            return (
-              <li key={date} className="hairline-b flex items-baseline justify-between gap-3 py-2 text-[13.5px]">
-                <span className="text-ink-2">{formatDate(date, { year: date.slice(0, 4) !== current.slice(0, 4) })}</span>
-                <span className="tnum text-ink-3">
-                  {night.rakat != null ? `${night.rakat} rakat` : "—"}
-                  {night.at != null && <span className="text-ink-4"> · {formatTime(night.at, hour12)}</span>}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-        {history.length > shown && (
-          <Button size="sm" variant="ghost" className="mt-2" onClick={() => setShown(shown + HISTORY_PAGE)}>
-            Show <span className="tnum">{Math.min(HISTORY_PAGE, history.length - shown)}</span> more
-          </Button>
-        )}
-      </Fold>
-    </div>
+      <div className="mt-5 px-4 pb-2 md:px-5">
+        <Fold
+          id="tahajjud-history"
+          title="Every night recorded"
+          summary={
+            <>
+              <span className="tnum">{lifetime.nights}</span> since {formatDate(first as string, { year: true })}
+            </>
+          }
+          open={historyOpen}
+          onOpenChange={setHistoryOpen}
+        >
+          <ul className="max-w-[560px] divide-y divide-line-soft">
+            {history.slice(0, shown).map((date) => {
+              const night = index.get(date) as TahajjudNight;
+              return (
+                <li key={date} className="flex min-h-11 items-center justify-between gap-3 text-[14px]">
+                  <span className="text-ink">{formatDate(date, { year: date.slice(0, 4) !== current.slice(0, 4) })}</span>
+                  <span className="tnum text-ink-3">
+                    {night.rakat != null ? `${night.rakat} rakat` : "—"}
+                    {night.at != null && (
+                      <> · <span className="font-mono">{formatTime(night.at, hour12)}</span></>
+                    )}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          {history.length > shown && (
+            <Button size="sm" variant="ghost" className="mt-2" onClick={() => setShown(shown + HISTORY_PAGE)}>
+              Show <span className="tnum">{Math.min(HISTORY_PAGE, history.length - shown)}</span> more
+            </Button>
+          )}
+        </Fold>
+      </div>
+    </Card>
   );
 }

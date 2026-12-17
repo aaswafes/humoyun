@@ -9,7 +9,7 @@ import {
   monthName, startOfMonth, weekday, yearOf,
 } from "@/lib/date";
 import { CALC_METHODS, prayerTimesFor } from "@/lib/prayer";
-import { Button, IconButton } from "@/components/ui/primitives";
+import { Button, FIELD_FOCUS, IconButton } from "@/components/ui/primitives";
 import { Modal } from "@/components/ui/overlays";
 import { formatHijri, hijriFor } from "./hijri";
 
@@ -97,11 +97,11 @@ export function TimesCalendar({ today, hijriOffset }: { today: string; hijriOffs
   }
 
   return (
-    <div>
-      <header className="flex flex-wrap items-center gap-2">
-        <p className="flex-1 text-[13.5px] font-medium text-ink-2">
-          {monthName(month)} <span className="tnum text-ink-3">{yearOf(month)}</span>
-        </p>
+    <div className="min-w-0 py-4">
+      <header className="flex flex-wrap items-center gap-x-2 gap-y-1 px-4 md:px-5">
+        <h3 className="flex-1 text-[14px] font-medium text-ink">
+          {monthName(month)} <span className="tnum font-normal text-ink-3">{yearOf(month)}</span>
+        </h3>
         {!isCurrentMonth && (
           <Button size="sm" variant="ghost" onClick={() => setMonth(startOfMonth(today))}>
             This month
@@ -113,41 +113,45 @@ export function TimesCalendar({ today, hijriOffset }: { today: string; hijriOffs
         <IconButton label="Next month" onClick={() => setMonth(addMonths(month, 1))}>
           <ChevronRight />
         </IconButton>
-        <Button size="sm" onClick={() => setExporting(true)}>
+        <Button size="sm" variant="secondary" onClick={() => setExporting(true)}>
           <FileText className="size-3.5" />
           Export
         </Button>
       </header>
 
-      <p className="mt-1 text-[12.5px] text-ink-3">
+      <p className="mt-1 px-4 text-[13px] text-ink-3 md:px-5">
         {methodLabel} · {config.madhab === "hanafi" ? "Hanafi" : "Shafi'i"} asr · calculated on this device
       </p>
 
-      {/* A month of six times is genuinely a table, so on a phone it scrolls
-          sideways inside its own box — and the Day column stays pinned, or
-          by Isha you no longer know which row is which day. */}
+      {/* A month of six times is genuinely a table — a ledger: clock times in
+          mono, right-aligned. On a phone it scrolls sideways inside its own
+          box, and the Day column stays pinned, or by Isha you no longer know
+          which row is which day. */}
       <div className="mt-3 overflow-x-auto overscroll-x-contain">
-        <table className="w-full min-w-[520px] border-collapse text-[13px]">
+        <table className="w-full min-w-[560px] border-collapse text-[14px]">
           <thead>
-            <tr className="hairline-b">
+            <tr className="h-9 border-b border-line">
               <th
                 scope="col"
                 className={cn(
-                  "py-1.5 pr-2 text-left text-[12px] font-medium text-ink-4",
-                  "max-md:sticky max-md:left-0 max-md:z-[1] max-md:bg-canvas",
-                  "max-md:shadow-[inset_-1px_0_0_var(--line),inset_0_-1px_0_var(--line)]",
+                  "pl-4 pr-2 text-left text-[12px] font-normal text-ink-3 md:pl-5",
+                  "max-md:sticky max-md:left-0 max-md:z-[1] max-md:bg-raised",
+                  "max-md:shadow-[inset_-1px_0_0_var(--line)]",
                 )}
               >
                 Day
               </th>
-              <th scope="col" className="py-1.5 pr-2 text-left text-[12px] font-medium text-ink-4">
+              <th scope="col" className="pr-2 text-left text-[12px] font-normal text-ink-3">
                 Hijri
               </th>
-              {COLUMNS.map((c) => (
+              {COLUMNS.map((c, i) => (
                 <th
                   key={c}
                   scope="col"
-                  className="py-1.5 text-right text-[12px] font-medium text-ink-4"
+                  className={cn(
+                    "text-right text-[12px] font-normal text-ink-3",
+                    i === COLUMNS.length - 1 ? "pr-4 md:pr-5" : "pr-3",
+                  )}
                 >
                   {c}
                 </th>
@@ -160,41 +164,45 @@ export function TimesCalendar({ today, hijriOffset }: { today: string; hijriOffs
               return (
                 <tr
                   key={row.date}
-                  className={cn(
-                    "transition-colors duration-150",
-                    isToday ? "bg-selected" : "hover:bg-hover",
-                  )}
+                  aria-current={isToday ? "date" : undefined}
+                  className="h-9 border-b border-line-soft transition-colors duration-150 last:border-b-0 hover:bg-hover"
                 >
                   <th
                     scope="row"
                     className={cn(
-                      "whitespace-nowrap py-1 pr-2 text-left font-medium",
-                      isToday ? "text-ink" : row.friday ? "text-ink-2" : "text-ink-3",
-                      // Pinned, the cell needs its own ground; today's row
-                      // tint is laid over it so the highlight stays one band.
-                      "max-md:sticky max-md:left-0 max-md:z-[1] max-md:bg-canvas",
-                      isToday
-                        ? "max-md:shadow-[inset_-1px_0_0_var(--line),inset_0_0_0_999px_var(--selected)]"
-                        : "max-md:shadow-[inset_-1px_0_0_var(--line)]",
+                      "whitespace-nowrap pl-4 pr-2 text-left font-normal md:pl-5",
+                      // Pinned, the cell needs the card's own ground under it.
+                      "max-md:sticky max-md:left-0 max-md:z-[1] max-md:bg-raised",
+                      "max-md:shadow-[inset_-1px_0_0_var(--line)]",
                     )}
                   >
-                    <span className="tnum">{String(dayNumber(row.date)).padStart(2, "0")}</span>{" "}
-                    <span className="text-ink-3">{dayNameOf(weekday(row.date), "short")}</span>
+                    {/* Today is the calendar's one accent: this tab has no
+                        timetable, so nothing else here is blue. */}
+                    <span className={cn("tnum", isToday ? "font-semibold text-accent" : "text-ink")}>
+                      {String(dayNumber(row.date)).padStart(2, "0")}
+                    </span>{" "}
+                    <span className={isToday ? "font-medium text-accent" : row.friday ? "text-ink-2" : "text-ink-3"}>
+                      {dayNameOf(weekday(row.date), "short")}
+                    </span>
                     {/* Inline it set the pinned column's width for all 31
                         rows; under the day it costs only the Fridays a line. */}
                     {row.friday && (
-                      <span className="ml-1 text-[11px] text-ink-4 max-md:ml-0 max-md:block max-md:leading-tight">
+                      <span className="ml-1 text-[12px] text-ink-3 max-md:ml-0 max-md:block max-md:leading-tight">
                         Jumu&rsquo;ah
                       </span>
                     )}
                   </th>
-                  <td className="tnum whitespace-nowrap py-1 pr-2 text-left text-[12.5px] text-ink-3">
+                  <td className="tnum whitespace-nowrap pr-2 text-left text-[13px] text-ink-3">
                     {row.hijri}
                   </td>
                   {row.values.map((value, i) => (
                     <td
                       key={COLUMNS[i]}
-                      className={cn("tnum py-1 text-right", i === 1 ? "text-ink-3" : "text-ink-2")}
+                      className={cn(
+                        "font-mono tnum whitespace-nowrap text-right",
+                        i === 1 ? "text-ink-3" : "text-ink",
+                        i === row.values.length - 1 ? "pr-4 md:pr-5" : "pr-3",
+                      )}
                     >
                       {formatTime(value, hour12)}
                     </td>
@@ -206,7 +214,7 @@ export function TimesCalendar({ today, hijriOffset }: { today: string; hijriOffs
         </table>
       </div>
 
-      <p className="mt-2.5 text-[12.5px] leading-relaxed text-ink-4">
+      <p className="mt-3 px-4 text-[13px] leading-relaxed text-ink-3 md:px-5">
         Sunrise is not a prayer — it is where the Fajr window closes. Fridays carry the Jumu&rsquo;ah mark
         because Dhuhr moves to the masjid that day.
       </p>
@@ -218,7 +226,7 @@ export function TimesCalendar({ today, hijriOffset }: { today: string; hijriOffs
         width={560}
       >
         <div className="p-4">
-          <p className="text-[13.5px] leading-relaxed text-ink-3">
+          <p className="text-[14px] leading-relaxed text-ink-3">
             Plain text, aligned in columns. Copy it, or select it here if your browser blocks the clipboard.
           </p>
           <textarea
@@ -227,16 +235,16 @@ export function TimesCalendar({ today, hijriOffset }: { today: string; hijriOffs
             aria-label={`${monthName(month)} prayer times as plain text`}
             onFocus={(e) => e.currentTarget.select()}
             className={cn(
-              "mt-3 h-[320px] w-full resize-none rounded-lg border border-line bg-sunken p-3",
-              "font-mono text-[12.5px] leading-relaxed text-ink-2",
+              "mt-3 h-[320px] w-full resize-none rounded-md border border-line-strong bg-raised p-3",
+              "font-mono text-[12.5px] leading-relaxed text-ink",
               // Touch fields are 16px (globals.css), at which the aligned
               // columns wrapped into nonsense; unwrapped, they scroll sideways.
               "touch:whitespace-pre",
-              "focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent-soft",
+              FIELD_FOCUS,
             )}
           />
           <div className="mt-3 flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => setExporting(false)}>Close</Button>
+            <Button variant="secondary" onClick={() => setExporting(false)}>Close</Button>
             <Button variant="primary" onClick={copy}>
               <ClipboardCopy className="size-3.5" />
               Copy

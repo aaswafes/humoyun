@@ -21,25 +21,29 @@ export function HijriCard({
   const note = hijriNote(hijri);
 
   return (
-    <div>
-      <p className="display-serif text-[22px] leading-tight text-ink">
-        <span className="tnum">{hijri.day}</span> {HIJRI_MONTHS[hijri.month - 1]}
+    <div className="px-4 py-4 md:px-5">
+      <h3 className="text-[14px] font-medium text-ink">Hijri date</h3>
+      {/* The day number in display numerals; the month is a word, and words
+          stay in the interface face. */}
+      <p className="mt-3 flex items-baseline gap-2">
+        <span className="display-serif tnum text-[22px] leading-none text-ink">{hijri.day}</span>
+        <span className="text-[16px] font-medium text-ink">{HIJRI_MONTHS[hijri.month - 1]}</span>
       </p>
-      <p className="mt-1 text-[13px] text-ink-3">
+      <p className="mt-1.5 text-[13px] text-ink-3">
         <span className="tnum">{hijri.year}</span> AH · {formatDate(date, { year: true })}
         {note && <span className="text-ink-2"> · {note}</span>}
       </p>
 
-      <p className="mt-3 text-[12.5px] leading-relaxed text-ink-4">
+      <p className="mt-3 text-[13px] leading-relaxed text-ink-3">
         {afterMaghrib
           ? "Maghrib has passed, so the Hijri date has already turned over to the next day."
           : "The Hijri day turns at maghrib — this date advances this evening."}
       </p>
 
-      <div className="hairline-t mt-4 flex items-center gap-2 pt-3">
+      <div className="mt-4 flex items-center gap-2 border-t border-line-soft pt-3">
         <div className="min-w-0 flex-1">
           <p className="text-[13px] font-medium text-ink-2">Sighting offset</p>
-          <p className="mt-0.5 text-[12.5px] leading-snug text-ink-4">
+          <p className="mt-0.5 text-[13px] leading-snug text-ink-3">
             Computed arithmetically. Shift it to match your local moon sighting.
           </p>
         </div>
@@ -51,7 +55,7 @@ export function HijriCard({
           >
             <Minus />
           </IconButton>
-          <span className="tnum w-7 text-center text-[13.5px] font-medium text-ink">
+          <span className="tnum w-7 text-center text-[14px] font-medium text-ink">
             {offset > 0 ? `+${offset}` : offset}
           </span>
           <IconButton

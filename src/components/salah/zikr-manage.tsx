@@ -38,7 +38,7 @@ export function ZikrManage({
   >(null);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5 px-4 pb-4 pt-3 md:px-5">
       <section>
         <div className="flex items-center justify-between gap-2">
           <p className="text-[13px] font-medium text-ink-2">Zikr</p>
@@ -50,17 +50,16 @@ export function ZikrManage({
         {items.length === 0 ? (
           <MiniEmpty className="py-5">Nothing yet.</MiniEmpty>
         ) : (
-          <ul className="mt-1">
+          <ul className="mt-1 divide-y divide-line-soft border-t border-line">
             {items.map((item) => (
-              <li key={item.id} className="hairline-t flex items-center gap-3 py-2.5">
-                <span
-                  aria-hidden
-                  className={`tint-${item.tint} size-2.5 shrink-0 rounded-full`}
-                  style={{ background: "var(--tint)" }}
-                />
+              <li key={item.id} className="flex min-h-11 items-center gap-3 py-1">
+                <span aria-hidden className={`tint-${item.tint} size-2 shrink-0 rounded-full bg-[var(--tint)]`} />
                 <span className="min-w-0 flex-1 truncate text-[14px] text-ink">{item.label}</span>
-                <span className="tnum shrink-0 text-[12.5px] text-ink-3">+{groupNumber(item.step)}</span>
-                <span className="tnum hidden w-20 shrink-0 text-right text-[12.5px] text-ink-4 sm:block">
+                <span className="tnum shrink-0 text-[13px] text-ink-3">+{groupNumber(item.step)}</span>
+                <span
+                  title="Recorded in all"
+                  className="tnum hidden w-20 shrink-0 text-right text-[13px] text-ink-3 sm:block"
+                >
                   {lifetime[item.id] ? groupNumber(lifetime[item.id]) : "—"}
                 </span>
                 <IconButton label={`Edit ${item.label}`} onClick={() => onEditingChange({ kind: "item", item })}>
@@ -101,16 +100,12 @@ export function ZikrManage({
               : "None yet. A set records several zikr in one press."}
           </MiniEmpty>
         ) : (
-          <ul className="mt-1">
+          <ul className="mt-1 divide-y divide-line-soft border-t border-line">
             {sets.map((set) => (
-              <li key={set.id} className="hairline-t flex items-center gap-3 py-2.5">
-                <span
-                  aria-hidden
-                  className={`tint-${set.tint} size-2.5 shrink-0 rounded-full`}
-                  style={{ background: "var(--tint)" }}
-                />
+              <li key={set.id} className="flex min-h-11 items-center gap-3 py-1">
+                <span aria-hidden className={`tint-${set.tint} size-2 shrink-0 rounded-full bg-[var(--tint)]`} />
                 <span className="min-w-0 flex-1 truncate text-[14px] text-ink">{set.label}</span>
-                <span className="tnum shrink-0 text-[12.5px] text-ink-3">+{groupNumber(setTotal(set))}</span>
+                <span className="tnum shrink-0 text-[13px] text-ink-3">+{groupNumber(setTotal(set))}</span>
                 <IconButton label={`Edit ${set.label}`} onClick={() => onEditingChange({ kind: "set", set })}>
                   <Pencil />
                 </IconButton>
@@ -219,7 +214,7 @@ function ItemModal({
         </fieldset>
 
         <div className="flex justify-end gap-2 pt-1">
-          <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
+          <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
           <Button type="submit" variant="primary" disabled={!valid}>{item ? "Save" : "Add"}</Button>
         </div>
       </form>
@@ -286,7 +281,7 @@ function SetModal({
                   inputMode="numeric"
                   onChange={(e) => update(index, { count: Number(e.target.value) || 0 })}
                   aria-label={`How many, line ${index + 1}`}
-                  className="tnum h-7 w-16 text-center text-[13px]"
+                  className="tnum h-8 w-16 text-center text-[13px]"
                 />
                 <IconButton
                   label={`Remove line ${index + 1}`}
@@ -311,7 +306,7 @@ function SetModal({
             <Plus aria-hidden className="size-3.5" />
             Add a line
           </Button>
-          <p className={cn("mt-2 text-[12.5px]", total > 0 ? "text-ink-3" : "text-ink-4")}>
+          <p className={cn("mt-2 text-[13px]", total > 0 ? "text-ink-2" : "text-ink-3")}>
             One press records <span className="tnum">{groupNumber(total)}</span> in all.
           </p>
         </div>
@@ -322,7 +317,7 @@ function SetModal({
         </fieldset>
 
         <div className="flex justify-end gap-2 pt-1">
-          <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
+          <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
           <Button type="submit" variant="primary" disabled={!valid}>{set ? "Save" : "Add"}</Button>
         </div>
       </form>

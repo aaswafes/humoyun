@@ -19,6 +19,7 @@ import { TahajjudView } from "@/components/tahajjud/tahajjud-view";
 import { QazoView } from "@/components/qazo/qazo-view";
 import { useSalahPrefs } from "@/components/salah/prefs";
 import { nextPrayer, openWindow, type TimesTriple } from "@/components/salah/windows";
+import { GRID, MAIN, SIDE } from "@/components/salah/card";
 
 type View = "today" | "tahajjud" | "qazo" | "rhythm" | "quran" | "zikr";
 
@@ -28,13 +29,9 @@ const VIEWS: { value: View; label: string; title: string }[] = [
   { value: "qazo", label: "Qazo", title: "The prayers missed before you prayed regularly, and paying them back" },
   { value: "rhythm", label: "Rhythm", title: "Jamaah, alone and qadha — with the month of times, the Hijri date and the qibla" },
   { value: "quran", label: "Quran", title: "Khatm progress, juz by juz, and the reading plan" },
-  { value: "zikr", label: "Zikr", title: "The counter, what this hour asks for, and a lifetime of counts" },
+  { value: "zikr", label: "Zikr", title: "The buttons you made, what they have recorded, and a lifetime of counts" },
 ];
 
-// The one column below lg is minmax(0,1fr), not the implicit auto: an auto
-// track grows to the widest nowrap line inside it (a sunnah row, the times
-// table), and on a phone that pushed the whole page past the screen edge.
-const RAIL = "grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_296px] lg:gap-8";
 
 const isView = (v: string | null): v is View => VIEWS.some((x) => x.value === v);
 
@@ -109,14 +106,13 @@ function SalahScreen() {
         title="Salah"
         subtitle={next ? <HeaderStatus open={open} next={next} /> : undefined}
       >
-        {/* The five views are this section's navigation, so on a phone they
+        {/* The six views are this section's navigation, so on a phone they
             span the row like an iOS segmented control: thumb-sized, and
             "Zikr" no longer a 38px sliver at the end. */}
         {/* The wrapper only carries the tour's anchor; Segmented takes no
             extra attributes. flex keeps it from adding a line box. */}
         <div data-tour="salah.tabs" className="flex max-md:w-full">
           <Segmented
-            size="sm"
             value={view}
             onChange={setView}
             options={VIEWS.map((v) => ({ value: v.value, label: v.label, title: v.title }))}
@@ -129,7 +125,7 @@ function SalahScreen() {
         {!ready || !times ? (
           <LoadingSalah />
         ) : view === "today" ? (
-          <div className={RAIL}>
+          <div className={GRID}>
             <TodayCard
               date={today}
               t={times}
@@ -138,7 +134,7 @@ function SalahScreen() {
               onToggleSunnah={() => setPrefs({ sunnah: !prefs.sunnah })}
               hijriOffset={prefs.hijriOffset}
             />
-            <MonthGrid today={today} />
+            <MonthGrid today={today} className={SIDE} />
           </div>
         ) : view === "tahajjud" ? (
           <TahajjudView today={today} t={times} nowMin={nowMin} />
@@ -153,9 +149,9 @@ function SalahScreen() {
             onHijriOffset={(hijriOffset) => setPrefs({ hijriOffset })}
           />
         ) : view === "quran" ? (
-          <div className={RAIL}>
-            <QuranTracker today={today} planning={planning} onPlanning={setPlanning} />
-            <UpcomingReadings today={today} onPlan={() => setPlanning(true)} />
+          <div className={GRID}>
+            <QuranTracker className={MAIN} today={today} planning={planning} onPlanning={setPlanning} />
+            <UpcomingReadings className={SIDE} today={today} onPlan={() => setPlanning(true)} />
           </div>
         ) : (
           <ZikrView today={today} />
@@ -166,26 +162,32 @@ function SalahScreen() {
 }
 
 function LoadingSalah() {
+  // The Today tab's shape — the board, the day and the month — so the page
+  // does not jump when the store arrives.
   return (
-    <div className={RAIL}>
-      <div className="flex flex-col gap-6">
-        <div className="surface p-5">
-          <div className="flex justify-between">
-            <Skeleton className="h-9 w-40" />
-            <Skeleton className="h-9 w-24" />
+    <div className={GRID} aria-hidden>
+      <div className="col-span-12 grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-line bg-line md:grid-cols-6">
+        {Array.from({ length: 6 }, (_, i) => (
+          <div key={i} className="bg-raised px-5 pb-5 pt-4 max-md:px-3">
+            <Skeleton className="h-4 w-12" />
+            <Skeleton className="mt-3 h-8 w-20 max-md:h-6 max-md:w-16" />
+            <Skeleton className="mt-3 h-4 w-16" />
           </div>
-          <div className="mt-5 space-y-2">
-            {Array.from({ length: 7 }, (_, i) => (
-              <Skeleton key={i} className="h-9 w-full" />
-            ))}
-          </div>
+        ))}
+      </div>
+      <div className={`${MAIN} rounded-lg border border-line bg-raised p-5`}>
+        <Skeleton className="h-5 w-40" />
+        <div className="mt-5 space-y-3">
+          {Array.from({ length: 6 }, (_, i) => (
+            <Skeleton key={i} className="h-9 w-full" />
+          ))}
         </div>
       </div>
-      <div className="surface p-4">
+      <div className={`${SIDE} rounded-lg border border-line bg-raised p-5`}>
         <Skeleton className="h-5 w-28" />
-        <Skeleton className="mt-4 h-8 w-full" />
+        <Skeleton className="mt-4 h-6 w-20" />
         <div className="mt-4 space-y-1.5">
-          {Array.from({ length: 12 }, (_, i) => (
+          {Array.from({ length: 10 }, (_, i) => (
             <Skeleton key={i} className="h-5 w-full" />
           ))}
         </div>

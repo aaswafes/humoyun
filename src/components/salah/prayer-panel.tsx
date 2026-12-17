@@ -12,9 +12,25 @@ import {
   toggleInList, withSalahData, type SunnahDef,
 } from "./day-data";
 
+/** The kit checkbox's look — an ink square when ticked — for a row that is itself the checkbox. */
+export function TickBox({ checked }: { checked: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "grid size-4 shrink-0 place-items-center rounded-sm border-[1.5px]",
+        "transition-[background-color,border-color] duration-150 ease-[var(--ease-out-apple)]",
+        checked ? "border-ink bg-ink text-canvas" : "border-ink-3",
+      )}
+    >
+      {checked && <Check className="size-2.5 stroke-[3.5]" />}
+    </span>
+  );
+}
+
 /**
  * One tick. A whole button rather than a checkbox next to a label, so the
- * row is a single 28px target and the name is the accessible name.
+ * row is a single target and the name is the accessible name.
  */
 export function TickRow({
   checked, onToggle, title, detail, className,
@@ -34,25 +50,15 @@ export function TickRow({
       className={cn(
         // The row is the target, so on touch it grows rather than borrowing
         // an invisible margin from the row beneath it.
-        "flex min-h-[28px] w-full cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-left touch:min-h-11",
-        "transition-[background-color,transform] duration-150 ease-[var(--ease-out-apple)] active:scale-[0.99]",
-        "hover:bg-hover",
+        "flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-left touch:min-h-11",
+        "transition-[background-color] duration-150 ease-[var(--ease-out-apple)] hover:bg-hover",
         className,
       )}
     >
-      <span
-        aria-hidden
-        className={cn(
-          "grid size-[15px] shrink-0 place-items-center rounded-[5px] border",
-          "transition-[background-color,border-color] duration-150 ease-[var(--ease-out-apple)]",
-          checked ? "border-transparent bg-accent text-accent-ink" : "border-line-strong",
-        )}
-      >
-        {checked && <Check className="size-2.5 stroke-[3.5]" />}
-      </span>
+      <TickBox checked={checked} />
       <span className="min-w-0 flex-1">
-        <span className={cn("block truncate text-[13.5px]", checked ? "text-ink" : "text-ink-2")}>{title}</span>
-        {detail && <span className="block truncate text-[12px] text-ink-4">{detail}</span>}
+        <span className={cn("block truncate text-[14px]", checked ? "text-ink-3" : "text-ink")}>{title}</span>
+        {detail && <span className="block truncate text-[13px] text-ink-3">{detail}</span>}
       </span>
     </button>
   );
@@ -95,8 +101,11 @@ export function PrayerPanel({
   const allDone = done.length === ADHKAR.length;
 
   return (
-    <div id={id} className="anim-fade mt-1 rounded-lg bg-sunken p-3">
-      <p className="text-[12.5px] font-medium text-ink-3">How it went</p>
+    // An inset region under its row, not a box: inside a card the parts are
+    // set apart by rules, never by a second surface. On a desktop it lines
+    // up with the prayer column, past the ledger's time column.
+    <div id={id} className="anim-fade border-t border-line-soft px-4 pb-4 pt-3 md:pl-[120px] md:pr-5">
+      <p className="text-[12px] text-ink-3">How it went</p>
       <StatusPicker
         className="mt-2"
         status={status}
@@ -105,10 +114,8 @@ export function PrayerPanel({
       />
 
       {showSunnah && sunnahDefs.length > 0 && (
-        <div className="hairline-t mt-3 pt-3">
-          <p className="text-[12.5px] font-medium text-ink-3">
-            Rawatib
-          </p>
+        <div className="mt-4 border-t border-line-soft pt-3">
+          <p className="text-[12px] text-ink-3">Rawatib</p>
           <div className="mt-1 -mx-2">
             {sunnahDefs.map((def) => (
               <TickRow
@@ -123,11 +130,9 @@ export function PrayerPanel({
         </div>
       )}
 
-      <div className="hairline-t mt-3 pt-3">
+      <div className="mt-4 border-t border-line-soft pt-3">
         <div className="flex items-center justify-between gap-3">
-          <p className="text-[12.5px] font-medium text-ink-3">
-            Adhkar after {label}
-          </p>
+          <p className="text-[12px] text-ink-3">Adhkar after {label}</p>
           <Button
             size="sm"
             variant="ghost"
@@ -149,7 +154,7 @@ export function PrayerPanel({
           ))}
         </div>
 
-        <p className="mt-1.5 px-0.5 text-[12.5px] text-ink-4">
+        <p className="mt-1.5 text-[13px] text-ink-3">
           Optional, and never counted against you — <span className="tnum">{done.length}</span> of{" "}
           <span className="tnum">{ADHKAR.length}</span> ticked today.
         </p>

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { CalendarPlus, Check } from "lucide-react";
+import { CalendarPlus } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import { friendlyDate } from "@/lib/date";
@@ -9,6 +9,8 @@ import type { Task } from "@/lib/types";
 import { Button } from "@/components/ui/primitives";
 import { MiniEmpty } from "@/components/ui/form";
 import { isQuranReading, juzOfPage, pagesOf } from "./quran";
+import { Card, CardFooter, CardHeader } from "./card";
+import { TickBox } from "./prayer-panel";
 
 const SHOWN = 8;
 
@@ -16,7 +18,13 @@ const SHOWN = 8;
  * The plan as a short queue rather than a calendar. Ticking here logs the
  * pages against today, which is the only place they can honestly go.
  */
-export function UpcomingReadings({ today, onPlan }: { today: string; onPlan: () => void }) {
+export function UpcomingReadings({
+  today, onPlan, className,
+}: {
+  today: string;
+  onPlan: () => void;
+  className?: string;
+}) {
   const tasks = useStore((s) => s.tasks);
   const dayLogs = useStore((s) => s.dayLogs);
   const setDayLog = useStore((s) => s.setDayLog);
@@ -41,19 +49,17 @@ export function UpcomingReadings({ today, onPlan }: { today: string; onPlan: () 
   }
 
   return (
-    <section className="surface p-4">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-[14px] font-semibold text-ink">Reading queue</h2>
-        {pending.length > 0 && (
-          <p className="tnum text-[12.5px] text-ink-3">{pending.length} left</p>
-        )}
-      </div>
+    <Card className={className}>
+      <CardHeader
+        title="Reading queue"
+        meta={pending.length > 0 ? <><span className="tnum">{pending.length}</span> left</> : undefined}
+      />
 
       {pending.length === 0 ? (
         <MiniEmpty
-          className="py-6"
+          className="px-4 py-6 md:px-5"
           action={
-            <Button size="sm" onClick={onPlan}>
+            <Button size="sm" variant="secondary" onClick={onPlan}>
               <CalendarPlus className="size-3.5" />
               Plan a khatm
             </Button>
@@ -63,14 +69,16 @@ export function UpcomingReadings({ today, onPlan }: { today: string; onPlan: () 
         </MiniEmpty>
       ) : (
         <>
+          {/* Held, not lost: information rather than an alarm, so it is set
+              in ink-3 with the count in ink, not in amber. */}
           {overdue.length > 0 && (
-            <p className="mt-2 rounded-md bg-warn-soft px-2 py-1.5 text-[12.5px] leading-snug text-warn">
-              <span className="tnum">{overdue.length}</span> reading
+            <p className="px-4 pt-2 text-[13px] leading-snug text-ink-3 md:px-5">
+              <span className="tnum font-medium text-ink">{overdue.length}</span> reading
               {overdue.length > 1 ? "s" : ""} from earlier days still open. They are held here, not lost.
             </p>
           )}
 
-          <ul className="-mx-2 mt-1.5">
+          <ul className="mt-2 divide-y divide-line-soft border-t border-line-soft">
             {shown.map((task) => {
               const late = (task.date as string) < today;
               const pages = pagesOf(task);
@@ -81,31 +89,21 @@ export function UpcomingReadings({ today, onPlan }: { today: string; onPlan: () 
                     onClick={() => log(task)}
                     aria-label={`Log ${pages} pages for ${task.title} and tick it off`}
                     className={cn(
-                      "group flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-left",
-                      "transition-[background-color,transform] duration-150 ease-[var(--ease-out-apple)]",
-                      "hover:bg-hover active:scale-[0.99]",
+                      "flex min-h-14 w-full cursor-pointer items-center gap-3 px-4 py-2 text-left md:px-5",
+                      "transition-[background-color] duration-150 ease-[var(--ease-out-apple)] hover:bg-hover",
                     )}
                   >
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "grid size-[17px] shrink-0 place-items-center rounded-[5px] border",
-                        "transition-colors duration-150",
-                        "border-line-strong text-transparent group-hover:border-accent group-hover:text-accent",
-                      )}
-                    >
-                      <Check className="size-3 stroke-[3.5]" />
-                    </span>
+                    <TickBox checked={false} />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13.5px] text-ink-2">
-                        p.<span className="tnum">{task.page_from}</span>–
-                        <span className="tnum">{task.page_to}</span>
-                        <span className="text-ink-4">
+                      <span className="block truncate text-[14px] font-medium text-ink">
+                        p.<span className="tnum">{task.page_from}</span>–<span className="tnum">{task.page_to}</span>
+                        <span className="font-normal text-ink-3">
                           {" · juz "}
                           <span className="tnum">{juzOfPage(task.page_from ?? 1)}</span>
                         </span>
                       </span>
-                      <span className={cn("block text-[12px]", late ? "text-warn" : "text-ink-4")}>
+                      <span className="block text-[13px] text-ink-3">
+                        {late && <span className="font-medium text-ink-2">Overdue · </span>}
                         {friendlyDate(task.date as string)} · <span className="tnum">{pages}</span> pages
                       </span>
                     </span>
@@ -115,17 +113,16 @@ export function UpcomingReadings({ today, onPlan }: { today: string; onPlan: () 
             })}
           </ul>
 
-          {pending.length > shown.length && (
-            <p className="mt-1.5 px-2 text-[12px] text-ink-4">
-              <span className="tnum">{pending.length - shown.length}</span> more further out.
-            </p>
-          )}
-
-          <p className="hairline-t mt-2.5 pt-2.5 text-[12px] leading-relaxed text-ink-4">
+          <CardFooter>
+            {pending.length > shown.length && (
+              <p className="mb-1">
+                <span className="tnum font-medium text-ink">{pending.length - shown.length}</span> more further out.
+              </p>
+            )}
             Ticking one logs its pages against today, wherever it was scheduled.
-          </p>
+          </CardFooter>
         </>
       )}
-    </section>
+    </Card>
   );
 }

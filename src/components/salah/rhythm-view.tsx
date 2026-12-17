@@ -11,10 +11,12 @@ import { QiblaCompass } from "./qibla-compass";
 import { qiblaBearing } from "./qibla";
 import { TimesCalendar } from "./times-calendar";
 import type { TimesTriple } from "./windows";
+import { FULL, GRID } from "./card";
 
-// minmax(0,1fr) below lg so the times table scrolls inside its own box
-// instead of widening the page to fit it.
-const RAIL = "grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_296px] lg:gap-8";
+// Inside the fold the month of times takes the room and the reference rail
+// sits beside it from 1180px. minmax(0,1fr) so the table scrolls inside its
+// own box instead of widening the page to fit it.
+const SPLIT = "grid grid-cols-[minmax(0,1fr)] min-[1180px]:grid-cols-[minmax(0,1fr)_320px]";
 
 /**
  * Rhythm — the shape of a week or a month, then what slips and when.
@@ -40,17 +42,19 @@ export function RhythmView({
   const bearing = profile ? Math.round(qiblaBearing(profile.latitude, profile.longitude)) : null;
 
   return (
-    <div className="flex flex-col gap-6">
-      <PatternView today={today} />
-      <PrayerInsights today={today} t={t} />
+    <div className={GRID}>
+      <PatternView className={FULL} today={today} />
+      <PrayerInsights className={FULL} today={today} t={t} />
 
       <Fold
+        card
         id="times"
+        className={FULL}
         title="Times, Hijri date and qibla"
         summary={
           <>
-            Fajr <span className="tnum">{formatTime(t.today.fajr, hour12)}</span> · Maghrib{" "}
-            <span className="tnum">{formatTime(t.today.maghrib, hour12)}</span>
+            Fajr <span className="font-mono tnum">{formatTime(t.today.fajr, hour12)}</span> · Maghrib{" "}
+            <span className="font-mono tnum">{formatTime(t.today.maghrib, hour12)}</span>
             {bearing !== null && (
               <>
                 {" "}· qibla <span className="tnum">{bearing}°</span>
@@ -61,9 +65,10 @@ export function RhythmView({
         open={timesOpen}
         onOpenChange={setTimesOpen}
       >
-        <div className={RAIL}>
+        <div className={SPLIT}>
           <TimesCalendar today={today} hijriOffset={hijriOffset} />
-          <div className="flex flex-col gap-6">
+          {/* The reference rail: rules between its parts, no card of its own. */}
+          <div className="flex flex-col divide-y divide-line-soft border-line-soft max-[1179px]:border-t min-[1180px]:border-l">
             <HijriCard
               date={today}
               afterMaghrib={nowMin >= t.today.maghrib}
@@ -71,7 +76,7 @@ export function RhythmView({
               onOffset={onHijriOffset}
             />
             <QiblaCompass />
-            <div className="surface p-4">
+            <div className="px-4 py-4 md:px-5">
               <LocationLine />
             </div>
           </div>

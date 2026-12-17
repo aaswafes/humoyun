@@ -11,14 +11,16 @@ import {
 import { PRAYER_LABELS, PRAYER_NAMES, type PrayerStatus } from "@/lib/types";
 import { Button, IconButton } from "@/components/ui/primitives";
 import { ALL_STATUSES, HANDLED_STATUSES, PRAYER_STATE, StateDot, StateLegend } from "./prayer-state";
+import { Card, CardFooter, CardHeader } from "./card";
 
-const COLUMNS = "grid-cols-[24px_repeat(5,minmax(0,1fr))]";
+const COLUMNS = "grid-cols-[32px_repeat(5,minmax(0,1fr))]";
 
 /**
- * The month as a grid of squares, each one tappable. No border of its own —
- * it lives inside a folded section, and a card inside a card is noise.
+ * The month as a grid of marks, each one a button that cycles that prayer —
+ * the way to fill in a day that went unrecorded. A card of its own in the
+ * page's side column; on a phone it stacks under the day.
  */
-export function MonthGrid({ today }: { today: string }) {
+export function MonthGrid({ today, className }: { today: string; className?: string }) {
   const prayers = useStore((s) => s.prayers);
   const cyclePrayer = useStore((s) => s.cyclePrayer);
   const [month, setMonth] = React.useState(() => startOfMonth(today));
@@ -46,55 +48,76 @@ export function MonthGrid({ today }: { today: string }) {
   const isFuture = month > startOfMonth(today);
 
   return (
-    <div data-tour="salah.month">
-      <header className="flex items-center gap-1">
-        <p className="flex-1 text-[13.5px] font-medium text-ink-2">
-          {monthName(month)} <span className="tnum text-ink-3">{yearOf(month)}</span>
+    <Card data-tour="salah.month" className={className}>
+      <CardHeader
+        title={monthName(month)}
+        meta={<span className="tnum">{yearOf(month)}</span>}
+        end={
+          <>
+            {!isCurrentMonth && (
+              <Button size="sm" variant="ghost" onClick={() => setMonth(startOfMonth(today))}>
+                This month
+              </Button>
+            )}
+            <IconButton label="Previous month" onClick={() => setMonth(addMonths(month, -1))}>
+              <ChevronLeft />
+            </IconButton>
+            <IconButton label="Next month" onClick={() => setMonth(addMonths(month, 1))}>
+              <ChevronRight />
+            </IconButton>
+          </>
+        }
+      />
+
+      {/* One number, then the same month in words. Never both twice over. */}
+      <div className="px-4 pt-3 md:px-5">
+        <p className="flex items-baseline gap-2">
+          <span className="display-serif tnum text-[22px] leading-none text-ink">
+            {rate === null ? "—" : `${rate}%`}
+          </span>
+          <span className="text-[14px] text-ink-3">recorded</span>
         </p>
-        {!isCurrentMonth && (
-          <Button size="sm" variant="ghost" onClick={() => setMonth(startOfMonth(today))}>
-            This month
-          </Button>
-        )}
-        <IconButton label="Previous month" onClick={() => setMonth(addMonths(month, -1))}>
-          <ChevronLeft />
-        </IconButton>
-        <IconButton label="Next month" onClick={() => setMonth(addMonths(month, 1))}>
-          <ChevronRight />
-        </IconButton>
-      </header>
+        <p className="mt-2 text-[13px] leading-relaxed text-ink-3">
+          {elapsed.length ? (
+            <>
+              <span className="tnum font-medium text-ink">{handled}</span> of{" "}
+              <span className="tnum">{elapsed.length * 5}</span> prayers,{" "}
+              <span className="tnum">{jamaah}</span> in jamaah · a{" "}
+              <span className="tnum font-medium text-ink">{streak}</span>-day streak, counting days where all five
+              were prayed.
+            </>
+          ) : isFuture ? (
+            <>This month has not started yet. The grid fills itself in as the days arrive.</>
+          ) : (
+            <>Nothing recorded this month yet — tap any mark and it starts filling in.</>
+          )}
+        </p>
+      </div>
 
-      {/* Stacked on a phone the grid takes the full width, so each square is
-          a thumb's width instead of 37px. An iPad keeps the side-by-side
-          layout but, below lg (where the grid is not squeezed into the rail),
-          gives it 24px more so a square is 41px across. */}
-      <div className="mt-4 grid gap-x-8 gap-y-5 sm:grid-cols-[208px_minmax(0,1fr)] touch:sm:max-lg:grid-cols-[232px_minmax(0,1fr)]">
-        <div className="w-full max-w-[208px] max-sm:max-w-none touch:sm:max-lg:max-w-[232px]">
-          <div className={cn("grid pb-1.5", COLUMNS)}>
-            <span />
-            {PRAYER_NAMES.map((name) => (
-              <span
-                key={name}
-                title={PRAYER_LABELS[name]}
-                className="text-center text-[11px] font-medium text-ink-4"
-              >
-                {PRAYER_LABELS[name].charAt(0)}
-              </span>
-            ))}
-          </div>
+      <div className="mt-3 px-2 md:px-3">
+        <div className={cn("grid h-9 items-center border-b border-line", COLUMNS)}>
+          <span />
+          {PRAYER_NAMES.map((name) => (
+            <span key={name} title={PRAYER_LABELS[name]} className="text-center text-[12px] text-ink-3">
+              {PRAYER_LABELS[name].charAt(0)}
+              <span className="sr-only">{PRAYER_LABELS[name].slice(1)}</span>
+            </span>
+          ))}
+        </div>
 
+        <div className="py-1.5">
           {days.map((day) => {
             const isToday = day === today;
             const future = day > today;
             const friday = weekday(day) === 5;
 
             return (
-              <div key={day} className={cn("grid items-center rounded-md", COLUMNS, isToday && "bg-selected")}>
+              <div key={day} className={cn("grid items-center rounded-md", COLUMNS, isToday && "bg-active")}>
                 <span
                   title={friday ? "Jumu'ah" : undefined}
                   className={cn(
-                    "tnum text-center text-[11px]",
-                    isToday ? "font-semibold text-ink" : friday ? "font-medium text-ink-3" : "text-ink-4",
+                    "tnum text-center text-[12px]",
+                    isToday ? "font-semibold text-ink" : friday ? "font-medium text-ink-2" : "text-ink-3",
                   )}
                 >
                   {dayNumber(day)}
@@ -111,7 +134,7 @@ export function MonthGrid({ today }: { today: string }) {
                       aria-label={`${PRAYER_LABELS[name]} on ${formatDate(day)}, ${PRAYER_STATE[status].label}`}
                       className={cn(
                         // Rows sit flush, so a borrowed touch-hit would land
-                        // on the next day — the square itself grows instead.
+                        // on the next day — the mark itself grows instead.
                         "grid h-7 cursor-pointer place-items-center rounded-md touch:h-10",
                         "transition-[background-color,transform] duration-150 ease-[var(--ease-out-apple)]",
                         "hover:bg-hover active:scale-90 disabled:pointer-events-none",
@@ -125,37 +148,12 @@ export function MonthGrid({ today }: { today: string }) {
             );
           })}
         </div>
-
-        {/* One number, then the same month in words. Never both twice over.
-            Stacked, it comes first: the month's answer and the legend belong
-            above thirty-one rows of squares, not after them. */}
-        <div className="min-w-0 max-sm:order-first">
-          <p className="display-serif tnum text-[32px] leading-none text-ink">
-            {rate === null ? "—" : `${rate}%`}
-          </p>
-          <p className="mt-2 text-[13px] text-ink-3">recorded in {monthName(month)}</p>
-
-          <p className="mt-3 text-[12.5px] leading-relaxed text-ink-3">
-            {elapsed.length ? (
-              <>
-                <span className="tnum">{handled}</span> of <span className="tnum">{elapsed.length * 5}</span>{" "}
-                prayers, <span className="tnum">{jamaah}</span> in jamaah ·{" "}
-                <span className="tnum">{streak}</span>-day streak, counting days where all five were prayed.
-              </>
-            ) : isFuture ? (
-              <>This month has not started yet. The grid fills itself in as the days arrive.</>
-            ) : (
-              <>Nothing recorded this month yet — tap any square and it starts filling in.</>
-            )}
-          </p>
-
-          <p className="mt-2 text-[12.5px] leading-relaxed text-ink-4">
-            Tap any square to record a past prayer. Qadha counts as handled.
-          </p>
-
-          <StateLegend className="hairline-t mt-3.5 pt-3" statuses={ALL_STATUSES} />
-        </div>
       </div>
-    </div>
+
+      <CardFooter>
+        <StateLegend statuses={ALL_STATUSES} />
+        <p className="mt-2">Tap any mark to record a past prayer. Qadha counts as handled.</p>
+      </CardFooter>
+    </Card>
   );
 }

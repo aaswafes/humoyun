@@ -1,11 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, History } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import { addDays, formatDate, friendlyDate } from "@/lib/date";
-import { IconButton } from "@/components/ui/primitives";
+import { Button, IconButton } from "@/components/ui/primitives";
 import { PageTour } from "@/components/tour/tour";
 import { SALAH_ZIKR_TOUR } from "@/components/tour/tours/salah";
 import { Fold, useFold } from "./fold";
@@ -15,10 +15,8 @@ import { ZikrManage, type Editing } from "./zikr-manage";
 import { buzz, useZikrLog, useZikrPrefs } from "./zikr-prefs";
 import { ZikrLifetime, ZikrReport } from "./zikr-report";
 import { buildZikrStats } from "./zikr-stats";
+import { Card, CardHeader, GRID, MAIN, SIDE } from "./card";
 
-// minmax(0,1fr) below lg so the year heatmap scrolls inside its own box
-// instead of widening the page to fit it.
-const RAIL = "grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_296px] lg:gap-8";
 
 /**
  * Zikr.
@@ -68,58 +66,58 @@ export function ZikrView({ today }: { today: string }) {
   }
 
   return (
-    <div className={RAIL}>
+    <div className={GRID}>
       <PageTour id="salah.zikr" steps={SALAH_ZIKR_TOUR} />
-      <div className="flex flex-col gap-6">
-        <section className="surface p-5">
-          <header className="flex flex-wrap items-center justify-between gap-2">
-            {/* touch:gap-2.5 is exactly the arrows' borrowed 10px, so on a
-                phone their press areas meet the date's instead of covering it. */}
-            <div data-tour="salah.zikr.day" className="flex min-w-0 items-center gap-0.5 touch:gap-2.5">
-              <IconButton label="Previous day" size="sm" onClick={() => setDate(addDays(date, -1))}>
-                <ChevronLeft />
-              </IconButton>
-              <button
-                type="button"
-                onClick={() => setDate(today)}
-                title={isToday ? formatDate(date, { weekday: true }) : "Back to today"}
-                className={cn(
-                  "relative h-7 rounded-md px-1.5 text-[14px] font-medium cursor-pointer transition-colors",
-                  "touch-hit [--touch-hit:-8px_0px]",
-                  isToday ? "text-ink" : "text-ink hover:bg-hover",
-                )}
-              >
-                {friendlyDate(date)}
-              </button>
-              <IconButton
-                label="Next day"
-                size="sm"
-                disabled={date >= today}
-                onClick={() => setDate(addDays(date, 1))}
-              >
-                <ChevronRight />
-              </IconButton>
-              <span className="ml-1 truncate text-[14px] text-ink-3">
-                · <span className="tnum">{groupNumber(dayTotal)}</span> recorded
-              </span>
-            </div>
-            {prefs.sets.length > 0 && (
-              <p className="text-[12.5px] text-ink-4">
-                a set records{" "}
-                <span className="tnum">{groupNumber(setTotal(prefs.sets[0]))}</span> in one press
+      {/* The main column holds the board and its two folds; the lifetime
+          card sits beside it from 1180px and under it below that. The year
+          heatmap inside the record scrolls in its own box at any width. */}
+      <div className={cn(MAIN, "flex flex-col gap-3")}>
+        <Card>
+          <div data-tour="salah.zikr.day">
+            <CardHeader
+              title={
+                <span title={formatDate(date, { weekday: true })}>{friendlyDate(date)}</span>
+              }
+              meta={
+                <>
+                  <span className="tnum font-medium text-ink">{groupNumber(dayTotal)}</span> recorded
+                  {prefs.sets.length > 0 && (
+                    <span className="max-sm:hidden">
+                      {" · a set records "}
+                      <span className="tnum">{groupNumber(setTotal(prefs.sets[0]))}</span> in one press
+                    </span>
+                  )}
+                </>
+              }
+              end={
+                <>
+                  {!isToday && (
+                    <Button size="sm" variant="ghost" onClick={() => setDate(today)}>
+                      Today
+                    </Button>
+                  )}
+                  <IconButton label="Previous day" onClick={() => setDate(addDays(date, -1))}>
+                    <ChevronLeft />
+                  </IconButton>
+                  <IconButton label="Next day" disabled={date >= today} onClick={() => setDate(addDays(date, 1))}>
+                    <ChevronRight />
+                  </IconButton>
+                </>
+              }
+            />
+
+            {/* A press on an older day is a deliberate act, so the surface says
+                so rather than letting it look like today's count. Said in ink,
+                with an icon: it needs noticing, not alarm. */}
+            {!isToday && (
+              <p className="mt-2 flex items-center gap-1.5 px-4 text-[13px] font-medium text-ink md:px-5">
+                <History aria-hidden className="size-3.5 shrink-0 text-ink-3" />
+                Recording against {formatDate(date, { weekday: true })} — not today.
               </p>
             )}
-          </header>
+          </div>
 
-          {/* A press on an older day is a deliberate act, so the surface says
-              so rather than letting it look like today's count. */}
-          {!isToday && (
-            <p className="mt-2 text-[12.5px] text-warn">
-              Recording against {formatDate(date, { weekday: true })} — not today.
-            </p>
-          )}
-
-          <div data-tour="salah.zikr.board" className="mt-4">
+          <div data-tour="salah.zikr.board" className="px-4 pb-4 pt-4 md:px-5 md:pb-5">
             <ZikrBoard
               items={prefs.items}
               sets={prefs.sets}
@@ -132,7 +130,10 @@ export function ZikrView({ today }: { today: string }) {
           </div>
 
           {prefs.items.length > 0 && (
-            <div data-tour="salah.zikr.today" className="hairline-t mt-5 pt-4">
+            <div data-tour="salah.zikr.today" className="border-t border-line-soft px-4 pb-2 pt-3 md:px-5">
+              <p className="text-[12px] text-ink-3">
+                {isToday ? "Recorded today" : `Recorded on ${formatDate(date, { weekday: true })}`}
+              </p>
               <ZikrToday
                 items={prefs.items}
                 counts={counts}
@@ -145,9 +146,10 @@ export function ZikrView({ today }: { today: string }) {
               />
             </div>
           )}
-        </section>
+        </Card>
 
         <Fold
+          card
           id="zikr-record"
           tour="salah.zikr.stats"
           title="Statistics and history"
@@ -163,6 +165,7 @@ export function ZikrView({ today }: { today: string }) {
         </Fold>
 
         <Fold
+          card
           id="zikr-manage"
           tour="salah.zikr.manage"
           title="Manage"
@@ -201,7 +204,7 @@ export function ZikrView({ today }: { today: string }) {
         </Fold>
       </div>
 
-      <div data-tour="salah.zikr.lifetime" className="flex flex-col gap-6">
+      <div data-tour="salah.zikr.lifetime" className={SIDE}>
         <ZikrLifetime stats={stats} today={today} />
       </div>
     </div>

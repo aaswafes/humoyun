@@ -1,14 +1,16 @@
 "use client";
 
 import * as React from "react";
-import { Check, Hourglass, Minus, Moon, MoonStar, Plus, Sparkles, Sunrise } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import { dayName, dayNumber, formatDate, formatTime, monthName } from "@/lib/date";
 import { Button, IconButton, Input } from "@/components/ui/primitives";
 import { Field } from "@/components/ui/form";
-import { WindowCountdown } from "@/components/salah/countdown";
 import { LocationLine } from "@/components/salah/location-line";
+import { Card, CardFooter, CardHeader } from "@/components/salah/card";
+import { TickBox } from "@/components/salah/prayer-panel";
+import { Timetable, inMinutes, type TimetableSlot } from "@/components/salah/timetable";
 import {
   MAX_RAKAT, freshNight, tahajjudOf, withTahajjud,
   type NightClock, type TahajjudNight,
@@ -23,22 +25,120 @@ function fromClockValue(value: string): number | null {
 }
 
 /**
- * The night, and the one question it asks: did you rise? The countdown is
- * the only 44px numeral on the page; the record underneath is whichever night
- * is picked — the one in play by default, or one tapped on the month beside it.
+ * The night as a timetable: Isha, midnight, the last third and Fajr, each a
+ * slot in display numerals, the way Salah's day is. The slot worth rising
+ * for — the last third, or Fajr once the third is open — carries the accent
+ * and its countdown. It is the tab's one hero; the record sits under it.
  */
-export function NightCard({
-  clock, ahead, nowMin, picked, index, onBack,
+export function NightBoard({
+  clock, ahead, nowMin, className,
 }: {
   /** The night that can be recorded now: in the day, the one that just ended. */
   clock: NightClock;
-  /** The night the top half plans for: in the day, the one still to come. */
+  /** The night the board plans for: in the day, the one still to come. */
   ahead: NightClock;
+  nowMin: number;
+  className?: string;
+}) {
+  const hour12 = useStore((s) => s.hour12);
+  const over = clock.phase === "over";
+  const inThird = ahead.phase === "lastThird";
+  const heroKey = inThird ? "fajr" : "lastThird";
+
+  const nightLength = Math.max(1, ahead.fajr - ahead.maghrib);
+  const pctOf = (min: number) => Math.max(0, Math.min(100, ((min - ahead.maghrib) / nightLength) * 100));
+
+  const rows = [
+    { key: "isha", label: "Isha", note: "The night opens", min: ahead.isha, until: ahead.midnight },
+    { key: "midnight", label: "Midnight", note: "Half the night gone", min: ahead.midnight, until: ahead.lastThird },
+    { key: "lastThird", label: "Last third", note: "The best of it", min: ahead.lastThird, until: ahead.fajr },
+    { key: "fajr", label: "Fajr", note: "Tahajjud closes", min: ahead.fajr, until: ahead.fajr },
+  ];
+
+  const slots: TimetableSlot[] = rows.map((row) => {
+    const isNow = !over && nowMin >= row.min && nowMin < row.until;
+    const isHero = row.key === heroKey;
+    return {
+      key: row.key,
+      name: row.label,
+      min: row.min,
+      next: isHero,
+      quiet: row.key === "fajr" && !isHero,
+      note: isHero ? (
+        inMinutes(row.min - nowMin)
+      ) : isNow ? (
+        <span className="font-medium text-ink">Now</span>
+      ) : (
+        row.note
+      ),
+    };
+  });
+
+  return (
+    <Card data-tour="salah.tahajjud.now" className={cn("overflow-hidden", className)}>
+      <CardHeader
+        title="Tonight"
+        meta={
+          <>
+            into {dayName(ahead.key)} <span className="tnum">{dayNumber(ahead.key)}</span> {monthName(ahead.key)}
+          </>
+        }
+      />
+      <p className="mt-1 px-4 text-[14px] leading-relaxed text-ink-3 md:px-5">
+        {inThird
+          ? "The last third is open. This is the hour."
+          : over
+            ? "Last night is behind you — mark it below if you rose."
+            : "Sleep first if you can, and rise for the last third."}
+      </p>
+
+      <Timetable data-tour="salah.tahajjud.night" framed={false} className="mt-4" slots={slots} hour12={hour12} />
+
+      {/* The whole night from Maghrib to Fajr, with its last third set apart
+          in a darker grey; what has passed is ink. */}
+      {!over && (
+        <div className="px-4 py-3.5 md:px-5">
+          <div
+            role="img"
+            aria-label={`${Math.round(pctOf(nowMin))}% of the night has passed. The last third runs from ${formatTime(ahead.lastThird, hour12)} to ${formatTime(ahead.fajr, hour12)}.`}
+            className="relative h-0.5 overflow-hidden bg-active"
+          >
+            <div className="absolute inset-y-0 right-0 bg-line-strong" style={{ left: `${pctOf(ahead.lastThird)}%` }} />
+            <div
+              className="absolute inset-y-0 left-0 bg-ink transition-[width] duration-500 ease-[var(--ease-out-apple)]"
+              style={{ width: `${pctOf(nowMin)}%` }}
+            />
+          </div>
+          <div className="mt-2 flex items-baseline justify-between gap-2 text-[13px] text-ink-3">
+            <span>
+              Maghrib <span className="font-mono tnum">{formatTime(ahead.maghrib, hour12)}</span>
+            </span>
+            <span>
+              Fajr <span className="font-mono tnum">{formatTime(ahead.fajr, hour12)}</span>
+            </span>
+          </div>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+/**
+ * The one question the night asks: did you rise? The record is whichever
+ * night is picked — the one in play by default, or one tapped on the month
+ * beside it — with its rakat and the time you rose.
+ */
+export function NightRecord({
+  clock, nowMin, picked, index, onBack, className,
+}: {
+  /** The night that can be recorded now: in the day, the one that just ended. */
+  clock: NightClock;
   nowMin: number;
   /** The night being recorded — the clock's own night unless one was tapped. */
   picked: string;
   index: Map<string, TahajjudNight>;
   onBack: () => void;
+  className?: string;
 }) {
   const dayLogs = useStore((s) => s.dayLogs);
   const setDayLog = useStore((s) => s.setDayLog);
@@ -57,19 +157,6 @@ export function NightCard({
     if (!isCurrent) recordRef.current?.scrollIntoView({ block: "nearest" });
   }, [picked, isCurrent]);
 
-  const inThird = ahead.phase === "lastThird";
-  const heroEnd = inThird ? ahead.fajr : ahead.lastThird;
-
-  const nightLength = Math.max(1, ahead.fajr - ahead.maghrib);
-  const pctOf = (min: number) => Math.max(0, Math.min(100, ((min - ahead.maghrib) / nightLength) * 100));
-
-  const rows = [
-    { key: "isha", label: "Isha", note: "the night opens", min: ahead.isha, until: ahead.midnight, icon: Moon },
-    { key: "midnight", label: "Midnight", note: "half the night gone", min: ahead.midnight, until: ahead.lastThird, icon: Hourglass },
-    { key: "lastThird", label: "Last third", note: "the best of it", min: ahead.lastThird, until: ahead.fajr, icon: Sparkles },
-    { key: "fajr", label: "Fajr", note: "tahajjud closes", min: ahead.fajr, until: ahead.fajr, icon: Sunrise },
-  ];
-
   function write(next: TahajjudNight | null) {
     setDayLog(picked, { data: withTahajjud(log, next) });
   }
@@ -83,87 +170,19 @@ export function NightCard({
     : `The night into ${formatDate(picked)}`;
 
   return (
-    <section className="surface p-5">
-      <header data-tour="salah.tahajjud.now" className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <p className="text-[14px] font-medium text-ink">
-            Tonight{" "}
-            <span className="font-normal text-ink-3">
-              · into {dayName(ahead.key)} <span className="tnum">{dayNumber(ahead.key)}</span> {monthName(ahead.key)}
-            </span>
-          </p>
-          <p className="mt-1 text-[13px] leading-relaxed text-ink-3">
-            {inThird
-              ? "The last third is open. This is the hour."
-              : over
-                ? "Last night is behind you — mark it below if you rose."
-                : "Sleep first if you can, and rise for the last third."}
-          </p>
-        </div>
-
-        <div className="shrink-0 text-right">
-          <p className="text-[12.5px] text-ink-3">{inThird ? "Left before Fajr" : "Last third in"}</p>
-          <p className="display-serif mt-1 text-[44px] leading-none text-ink">
-            <WindowCountdown end={heroEnd} />
-          </p>
-          <p className="tnum mt-1 text-[12.5px] text-ink-4">at {formatTime(heroEnd, hour12)}</p>
-        </div>
-      </header>
-
-      {!over && (
-        <div className="mt-5">
-          {/* The whole night from Maghrib to Fajr, with its last third set apart. */}
-          <div
-            role="img"
-            aria-label={`${Math.round(pctOf(nowMin))}% of the night has passed. The last third runs from ${formatTime(ahead.lastThird, hour12)} to ${formatTime(ahead.fajr, hour12)}.`}
-            className="relative h-1 overflow-hidden rounded-full bg-hover"
-          >
-            <div className="absolute inset-y-0 right-0 bg-accent-soft" style={{ left: `${pctOf(ahead.lastThird)}%` }} />
-            <div
-              className="absolute inset-y-0 left-0 rounded-full bg-accent transition-[width] duration-500 ease-[var(--ease-out-apple)]"
-              style={{ width: `${pctOf(nowMin)}%` }}
-            />
-          </div>
-          <div className="mt-1.5 flex items-baseline justify-between gap-2 text-[12px]">
-            <span className="tnum text-ink-4">Maghrib {formatTime(ahead.maghrib, hour12)}</span>
-            <span className="tnum text-ink-4">Fajr {formatTime(ahead.fajr, hour12)}</span>
-          </div>
-        </div>
-      )}
-
-      <ul data-tour="salah.tahajjud.night" className="-mx-2.5 mt-4">
-        {rows.map((row) => {
-          const Icon = row.icon;
-          const isNow = !over && nowMin >= row.min && nowMin < row.until;
-          return (
-            <li
-              key={row.key}
-              className={cn("flex items-center gap-3 rounded-lg px-2.5 py-1.5", isNow && "bg-selected")}
-            >
-              <span className={cn("grid size-[22px] shrink-0 place-items-center", isNow ? "text-ink-2" : "text-ink-4")}>
-                <Icon className="size-3.5" />
-              </span>
-              <span className="min-w-0 flex-1 truncate text-[13.5px]">
-                <span className={isNow ? "font-medium text-ink" : "text-ink-2"}>{row.label}</span>
-                <span className="text-ink-4"> · {row.note}</span>
-              </span>
-              <span className={cn("tnum shrink-0 text-[13.5px]", isNow ? "font-medium text-ink" : "text-ink-3")}>
-                {formatTime(row.min, hour12)}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-
-      <div ref={recordRef} data-tour="salah.tahajjud.record" className="hairline-t mt-4 scroll-mt-4 pt-4">
-        <div className="flex min-h-7 items-center justify-between gap-3">
-          <p className="text-[13px] text-ink-3">{recordTitle}</p>
-          {!isCurrent && (
-            <Button size="sm" variant="ghost" onClick={onBack}>
-              Back to {over ? "last night" : "tonight"}
-            </Button>
-          )}
-        </div>
+    <Card className={className}>
+      <div ref={recordRef} data-tour="salah.tahajjud.record" className="scroll-mt-4">
+        <CardHeader
+          title={recordTitle}
+          meta={isCurrent ? "your record" : undefined}
+          end={
+            !isCurrent && (
+              <Button size="sm" variant="ghost" onClick={onBack}>
+                Back to {over ? "last night" : "tonight"}
+              </Button>
+            )
+          }
+        />
 
         <button
           type="button"
@@ -171,28 +190,16 @@ export function NightCard({
           aria-checked={!!night}
           onClick={toggle}
           className={cn(
-            "-mx-2.5 mt-1 flex w-[calc(100%+1.25rem)] cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2.5 text-left touch:min-h-11",
-            "transition-[background-color,transform] duration-150 ease-[var(--ease-out-apple)]",
-            "hover:bg-hover active:scale-[0.99]",
+            "mt-3 flex min-h-14 w-full cursor-pointer items-center gap-3 border-t border-line-soft px-4 py-2.5 text-left md:px-5",
+            "transition-[background-color] duration-150 ease-[var(--ease-out-apple)] hover:bg-hover",
           )}
         >
-          <span
-            aria-hidden
-            className={cn(
-              "grid size-7 shrink-0 place-items-center rounded-full border",
-              "transition-[background-color,border-color,color] duration-150",
-              night
-                ? "border-transparent bg-accent-soft text-accent"
-                : "border-dashed border-line-strong text-ink-4",
-            )}
-          >
-            {night ? <Check className="size-3.5 stroke-[2.75]" /> : <MoonStar className="size-3.5" />}
-          </span>
+          <TickBox checked={!!night} />
           <span className="min-w-0 flex-1">
             <span className="block text-[14px] font-medium text-ink">
               {night ? "Prayed tahajjud" : "Mark tahajjud prayed"}
             </span>
-            <span className="mt-px block truncate text-[12.5px] text-ink-3 max-md:whitespace-normal">
+            <span className="block truncate text-[13px] text-ink-3 max-md:whitespace-normal">
               {night
                 ? [
                     night.rakat != null ? `${night.rakat} rakat` : "count not written down",
@@ -204,10 +211,10 @@ export function NightCard({
         </button>
 
         {night && (
-          <div className="mt-3 grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-4 border-t border-line-soft px-4 py-4 md:px-5">
             <div role="group" aria-labelledby={rakatId} className="min-w-0">
-              <p id={rakatId} className="mb-1 text-[13px] font-medium text-ink-2">Rakat</p>
-              <div className="flex h-8 items-center gap-1 touch:h-10">
+              <p id={rakatId} className="mb-1.5 text-[13px] font-medium text-ink-2">Rakat</p>
+              <div className="flex h-9 items-center gap-1 touch:h-10">
                 <IconButton
                   label="Two fewer rakat"
                   disabled={(night.rakat ?? 0) <= 2}
@@ -215,7 +222,7 @@ export function NightCard({
                 >
                   <Minus />
                 </IconButton>
-                <span aria-live="polite" className="tnum w-9 text-center text-[14px] text-ink">
+                <span aria-live="polite" className="tnum w-9 text-center text-[16px] font-medium text-ink">
                   {night.rakat ?? "—"}
                 </span>
                 <IconButton
@@ -231,6 +238,7 @@ export function NightCard({
             <Field label="Rose at" hint="optional">
               <Input
                 type="time"
+                className="font-mono tnum"
                 value={toClockValue(night.at)}
                 onChange={(e) => write({ ...night, at: fromClockValue(e.target.value) })}
               />
@@ -239,9 +247,9 @@ export function NightCard({
         )}
       </div>
 
-      <div className="hairline-t mt-5 pt-3">
+      <CardFooter>
         <LocationLine />
-      </div>
-    </section>
+      </CardFooter>
+    </Card>
   );
 }

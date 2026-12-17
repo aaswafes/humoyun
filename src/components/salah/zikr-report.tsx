@@ -7,6 +7,7 @@ import { addDays, formatDate } from "@/lib/date";
 import { Button, IconButton, Progress, Segmented } from "@/components/ui/primitives";
 import { MiniEmpty, VisuallyHidden } from "@/components/ui/form";
 import { groupNumber, shortNumber, type ZikrItem } from "./zikr-data";
+import { Card, CardHeader } from "./card";
 import {
   heatGrid, historyRows, PERIOD_LABELS, perZikrBetween, rangeFor,
   type Period, type ZikrStats,
@@ -68,7 +69,7 @@ export function ZikrReport({
 
   if (stats.total === 0) {
     return (
-      <MiniEmpty className="py-10">
+      <MiniEmpty className="px-4 py-10 md:px-5">
         Press a button and the record starts here — the week, the month, the year, and what it all comes to.
       </MiniEmpty>
     );
@@ -78,17 +79,16 @@ export function ZikrReport({
   const perDay = scoped.days ? Math.round(scoped.total / scoped.days) : 0;
 
   return (
-    <div>
+    <div className="px-4 pb-5 pt-4 md:px-5">
       <header className="flex flex-wrap items-center gap-2">
         <Segmented
-          size="sm"
           value={period}
           onChange={(next) => { setPeriod(next); setOffset(0); setShown(HISTORY_PAGE); }}
           options={PERIODS.map((p) => ({ value: p, label: PERIOD_LABELS[p] }))}
         />
         {/* Beside four segments and two arrows a phone has ~60px left for the
             range, so there it takes its own line under the controls. */}
-        <p className="min-w-0 flex-1 truncate text-[13.5px] text-ink-3 max-sm:order-last max-sm:basis-full">
+        <p className="min-w-0 flex-1 truncate text-[14px] text-ink-3 max-sm:order-last max-sm:basis-full">
           {range.label}
         </p>
         {period !== "all" && (
@@ -106,15 +106,15 @@ export function ZikrReport({
         )}
       </header>
 
-      <div className="mt-4 flex flex-wrap items-end gap-x-6 gap-y-2">
-        <div>
-          <p className="display-serif tnum text-[32px] leading-none text-ink">
+      <div className="mt-4 flex flex-wrap items-end gap-x-4 gap-y-1">
+        <p className="flex items-baseline gap-2">
+          <span className="display-serif tnum text-[32px] leading-none text-ink">
             {groupNumber(scoped.total)}
-          </p>
-          <p className="mt-2 text-[13px] text-ink-3">recorded</p>
-        </div>
-        <p className="flex-1 pb-1 text-[12.5px] leading-relaxed text-ink-3">
-          across <span className="tnum">{groupNumber(scoped.days)}</span>{" "}
+          </span>
+          <span className="text-[14px] text-ink-3">recorded</span>
+        </p>
+        <p className="flex-1 pb-0.5 text-[13px] leading-relaxed text-ink-3">
+          across <span className="tnum font-medium text-ink">{groupNumber(scoped.days)}</span>{" "}
           {scoped.days === 1 ? "day" : "days"}
           {perDay > 0 && (
             <> · <span className="tnum">{groupNumber(perDay)}</span> on a day you counted</>
@@ -124,51 +124,77 @@ export function ZikrReport({
 
       <Bars buckets={range.buckets} period={period} />
 
-      <section className="hairline-t mt-6 pt-4">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">Which ones</p>
+      {/* Which ones: a ledger, the bar in ink and the zikr's own colour kept
+          to the dot by its name — the dot is how the board names it too. */}
+      <section className="mt-6 border-t border-line-soft pt-4">
+        <p className="text-[13px] font-medium text-ink-2">Which ones</p>
         {ranked.length === 0 ? (
           <MiniEmpty className="py-6">Nothing recorded in this stretch.</MiniEmpty>
         ) : (
-          <ul className="mt-3 space-y-2.5">
-            {ranked.map((row) => (
-              <li key={row.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3">
-                <span className="truncate text-[13.5px] text-ink-2">{labelOf(row.id)}</span>
-                <span className="tnum text-[13px] text-ink-3">
-                  {groupNumber(row.count)}
-                  <span className="ml-1.5 text-ink-4">
+          <>
+            <div
+              aria-hidden
+              className="mt-2 grid h-9 grid-cols-[minmax(0,1fr)_72px_48px] items-center gap-x-3 border-b border-line text-[12px] text-ink-3 sm:grid-cols-[minmax(0,180px)_minmax(0,1fr)_88px_56px]"
+            >
+              <span>Zikr</span>
+              <span className="max-sm:hidden">Share</span>
+              <span className="text-right">Count</span>
+              <span className="text-right">%</span>
+            </div>
+            <ul className="divide-y divide-line-soft">
+              {ranked.map((row) => (
+                <li
+                  key={row.id}
+                  className="grid min-h-11 grid-cols-[minmax(0,1fr)_72px_48px] items-center gap-x-3 py-2 sm:grid-cols-[minmax(0,180px)_minmax(0,1fr)_88px_56px]"
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span aria-hidden className={`tint-${tintOf(row.id)} size-2 shrink-0 rounded-full bg-[var(--tint)]`} />
+                    <span className="truncate text-[14px] text-ink">{labelOf(row.id)}</span>
+                  </span>
+                  <span className="max-sm:hidden">
+                    <Progress value={row.count} max={top || 1} height={4} />
+                  </span>
+                  <span className="tnum text-right text-[14px] text-ink">{groupNumber(row.count)}</span>
+                  <span className="tnum text-right text-[13px] text-ink-3">
                     {Math.round((row.count / (scoped.total || 1)) * 100)}%
                   </span>
-                </span>
-                <span className="col-span-2 mt-1">
-                  <Progress value={row.count} max={top || 1} tint={tintOf(row.id)} height={6} />
-                </span>
-              </li>
-            ))}
-          </ul>
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </section>
 
       <Heatmap perDay={stats.perDay} today={today} weekStart={weekStart} />
 
-      <section className="hairline-t mt-6 pt-4">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">History</p>
+      <section className="mt-6 border-t border-line-soft pt-4">
+        <p className="text-[13px] font-medium text-ink-2">History</p>
         {history.length === 0 ? (
           <MiniEmpty className="py-6">No day in this stretch holds anything.</MiniEmpty>
         ) : (
           <>
-            <ul className="mt-1">
+            <div
+              aria-hidden
+              className="mt-2 flex h-9 items-center gap-3 border-b border-line text-[12px] text-ink-3"
+            >
+              <span className="flex-1">Day</span>
+              <span>Total</span>
+            </div>
+            <ul className="divide-y divide-line-soft">
               {history.slice(0, shown).map((row) => (
-                <li key={row.date} className="hairline-t py-2.5">
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="text-[13.5px] text-ink-2">{formatDate(row.date, { year: true })}</span>
-                    <span className="tnum text-[13.5px] font-medium text-ink">{groupNumber(row.total)}</span>
-                  </div>
-                  <p className="mt-0.5 text-[12.5px] leading-relaxed text-ink-4">
-                    {Object.entries(row.counts)
-                      .sort((a, b) => b[1] - a[1])
-                      .map(([id, n]) => `${labelOf(id)} ${groupNumber(n)}`)
-                      .join(" · ")}
-                  </p>
+                <li key={row.date} className="flex min-h-14 items-center gap-3 py-2">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[14px] font-medium text-ink">
+                      {formatDate(row.date, { year: true })}
+                    </span>
+                    <span className="block text-[13px] leading-relaxed text-ink-3">
+                      {Object.entries(row.counts)
+                        .sort((a, b) => b[1] - a[1])
+                        .map(([id, n]) => `${labelOf(id)} ${groupNumber(n)}`)
+                        .join(" · ")}
+                    </span>
+                  </span>
+                  <span className="tnum shrink-0 text-[14px] font-medium text-ink">{groupNumber(row.total)}</span>
                 </li>
               ))}
             </ul>
@@ -205,20 +231,20 @@ function Bars({
         {buckets.map((bucket, i) => (
           <div key={bucket.key} className="flex min-w-0 flex-1 flex-col items-center gap-1">
             {!crowded && (
-              <span className="tnum text-[11px] text-ink-4">
+              <span className="tnum text-[12px] text-ink-3">
                 {bucket.count > 0 ? shortNumber(bucket.count) : ""}
               </span>
             )}
             <span
               title={`${bucket.label} — ${groupNumber(bucket.count)}`}
-              className="flex h-20 w-full items-end overflow-hidden rounded-[3px] bg-hover"
+              className="flex h-20 w-full items-end overflow-hidden rounded-xs bg-hover"
             >
               <span
-                className="w-full bg-accent transition-[height] duration-300 ease-[var(--ease-out-apple)]"
+                className="w-full bg-ink transition-[height] duration-300 ease-[var(--ease-out-apple)]"
                 style={{ height: `${(bucket.count / peak) * 100}%` }}
               />
             </span>
-            <span className="tnum truncate text-[11px] text-ink-4">
+            <span className="tnum truncate text-[12px] text-ink-3">
               {crowded && i % 2 === 1 ? "" : bucket.label}
             </span>
           </div>
@@ -247,8 +273,9 @@ function levelOf(count: number, busy: number): number {
   return 1;
 }
 
-// The same ladder the focus heatmap uses: one painted token at four opacities,
-// so both themes are handled by the token rather than by a second palette.
+// One painted token at four opacities, so both themes are handled by the
+// token rather than by a second palette. Ink, not accent: a year of counts is
+// history, and the accent is kept for now and next.
 const LEVEL_OPACITY = [0, 0.22, 0.45, 0.72, 1] as const;
 
 function Swatch({ level, className }: { level: number; className?: string }) {
@@ -256,7 +283,7 @@ function Swatch({ level, className }: { level: number; className?: string }) {
     <span
       aria-hidden
       className={cn("block size-[11px] rounded-[2px]", level === 0 && "bg-hover", className)}
-      style={level ? { background: "var(--accent)", opacity: LEVEL_OPACITY[level] } : undefined}
+      style={level ? { background: "var(--ink)", opacity: LEVEL_OPACITY[level] } : undefined}
     />
   );
 }
@@ -281,8 +308,8 @@ function Heatmap({
   const summaryId = "zikr-heat-summary";
 
   return (
-    <section className="hairline-t mt-6 pt-4">
-      <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">The last year</p>
+    <section className="mt-6 border-t border-line-soft pt-4">
+      <p className="text-[13px] font-medium text-ink-2">The last year</p>
       {/* A year is wider than a phone or an iPad's column, so it scrolls
           inside its own box. RTL on that box makes the scroll start at the
           right-hand end — this week, not last November — with the weeks inside
@@ -306,7 +333,7 @@ function Heatmap({
                 >
                   <Swatch
                     level={day ? levelOf(day.count, busy) : 0}
-                    className={day?.date === today ? "ring-1 ring-ink-3" : undefined}
+                    className={day?.date === today ? "ring-1 ring-ink ring-offset-1 ring-offset-raised" : undefined}
                   />
                 </span>
               ))}
@@ -315,7 +342,7 @@ function Heatmap({
         </div>
       </div>
 
-      <div className="mt-2 flex items-center gap-1.5 text-[12px] text-ink-4">
+      <div className="mt-2 flex items-center gap-1.5 text-[12px] text-ink-3">
         <span>Less</span>
         {LEVEL_OPACITY.map((_, level) => (
           <Swatch key={level} level={level} />
@@ -334,53 +361,52 @@ function Heatmap({
 // The rail
 // ---------------------------------------------------------
 
-/** The long view. The one 32px numeral in the rail, and no second copy of it. */
+/**
+ * The long view, as a key–value card: the one big figure, then each fact a
+ * row with its value on the right.
+ */
 export function ZikrLifetime({ stats, today }: { stats: ZikrStats; today: string }) {
   const last30 = React.useMemo(
     () => perZikrBetween(stats, addDays(today, -29), today).total,
     [stats, today],
   );
   const perDay = stats.activeDays ? Math.round(stats.total / stats.activeDays) : 0;
+  const days = (n: number) => `${groupNumber(n)} ${n === 1 ? "day" : "days"}`;
 
   return (
-    <section className="surface p-4">
-      <h2 className="text-[14px] font-medium text-ink">Lifetime</h2>
+    <Card>
+      <CardHeader title="Lifetime" />
+      <div className="px-4 pt-3 md:px-5">
+        <p className="display-serif tnum text-[32px] leading-none text-ink">{groupNumber(stats.total)}</p>
+        <p className="mt-2 text-[13px] leading-relaxed text-ink-3">
+          recorded in all
+          {stats.firstDate && <> since {formatDate(stats.firstDate, { year: true })}</>}
+        </p>
+      </div>
 
-      <p className="display-serif tnum mt-3 text-[32px] leading-none text-ink">
-        {groupNumber(stats.total)}
-      </p>
-      <p className="mt-2 text-[12.5px] leading-relaxed text-ink-3">
-        recorded in all
-        {stats.firstDate && <> since {formatDate(stats.firstDate, { year: true })}</>}
-      </p>
-
-      <dl className="hairline-t mt-4 grid grid-cols-2 gap-x-3 gap-y-3 pt-4">
-        <Stat label="Streak" value={groupNumber(stats.streak)} suffix={stats.streak === 1 ? "day" : "days"} />
-        <Stat
-          label="Longest"
-          value={groupNumber(stats.longestStreak)}
-          suffix={stats.longestStreak === 1 ? "day" : "days"}
-        />
-        <Stat label="Days counted" value={groupNumber(stats.activeDays)} />
-        <Stat label="Usual day" value={groupNumber(perDay)} />
-        <Stat label="Last 30 days" value={groupNumber(last30)} />
-        <Stat
+      <dl className="mt-3 divide-y divide-line-soft border-t border-line-soft">
+        <Row label="Streak" value={days(stats.streak)} />
+        <Row label="Longest" value={days(stats.longestStreak)} />
+        <Row label="Days counted" value={groupNumber(stats.activeDays)} />
+        <Row label="Usual day" value={groupNumber(perDay)} />
+        <Row label="Last 30 days" value={groupNumber(last30)} />
+        <Row
           label="Best day"
           value={stats.bestDay ? groupNumber(stats.bestDay.count) : "—"}
-          suffix={stats.bestDay ? formatDate(stats.bestDay.date) : undefined}
+          note={stats.bestDay ? formatDate(stats.bestDay.date) : undefined}
         />
       </dl>
-    </section>
+    </Card>
   );
 }
 
-function Stat({ label, value, suffix }: { label: string; value: string; suffix?: string }) {
+function Row({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <div className="min-w-0">
-      <dt className="text-[12px] text-ink-4">{label}</dt>
-      <dd className="mt-0.5 flex flex-wrap items-baseline gap-x-1">
-        <span className="tnum text-[16px] font-medium text-ink">{value}</span>
-        {suffix && <span className="truncate text-[12px] text-ink-4">{suffix}</span>}
+    <div className="flex min-h-11 items-center gap-3 px-4 py-2 md:px-5">
+      <dt className="min-w-0 flex-1 text-[14px] text-ink-2">{label}</dt>
+      <dd className="text-right">
+        <span className="tnum block text-[14px] font-medium text-ink">{value}</span>
+        {note && <span className="block text-[12px] text-ink-3">{note}</span>}
       </dd>
     </div>
   );

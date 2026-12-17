@@ -14,6 +14,7 @@ import { MiniEmpty, VisuallyHidden } from "@/components/ui/form";
 import {
   CompositionBar, CompositionLegend, PRAYER_STATE, StateMark,
 } from "./prayer-state";
+import { Card, CardHeader } from "./card";
 import {
   COMPOSITION, countsFor, countsTotal, dailyHandled, handledOf,
   perPrayerCounts, statusAt, statusIndex,
@@ -23,10 +24,10 @@ type Range = "week" | "month";
 
 /**
  * The shape of a stretch of days: how much was jamaah, how much was alone,
- * how much was made up afterwards. No target, no grade — just the pattern.
- * Borderless: the fold above it is the only frame it needs.
+ * how much was made up afterwards. No target, no grade — just the pattern,
+ * drawn in ink and greys.
  */
-export function PatternView({ today }: { today: string }) {
+export function PatternView({ today, className }: { today: string; className?: string }) {
   const prayers = useStore((s) => s.prayers);
   const cyclePrayer = useStore((s) => s.cyclePrayer);
   const weekStart = useStore((s) => s.profile?.week_start ?? 1);
@@ -65,64 +66,69 @@ export function PatternView({ today }: { today: string }) {
   const summaryId = "salah-pattern-summary";
 
   return (
-    <div>
-      <header className="flex flex-wrap items-center gap-2">
-        <p className="flex-1 text-[13.5px] text-ink-3">{label}</p>
-        <Segmented
-          size="sm"
-          value={range}
-          onChange={(v) => { setRange(v); setOffset(0); }}
-          options={[{ value: "week", label: "Week" }, { value: "month", label: "Month" }]}
-        />
-        <div className="flex items-center gap-0.5">
-          <IconButton label={range === "week" ? "Previous week" : "Previous month"} onClick={() => setOffset(offset - 1)}>
-            <ChevronLeft />
-          </IconButton>
-          <IconButton
-            label={range === "week" ? "Next week" : "Next month"}
-            disabled={offset >= 0}
-            onClick={() => setOffset(offset + 1)}
-          >
-            <ChevronRight />
-          </IconButton>
-        </div>
-        {offset !== 0 && (
-          <Button size="sm" variant="ghost" onClick={() => setOffset(0)}>
-            {range === "week" ? "This week" : "This month"}
-          </Button>
-        )}
-      </header>
+    <Card className={className}>
+      <CardHeader
+        title="Pattern"
+        meta={label}
+        end={
+          <>
+            {offset !== 0 && (
+              <Button size="sm" variant="ghost" onClick={() => setOffset(0)}>
+                {range === "week" ? "This week" : "This month"}
+              </Button>
+            )}
+            <Segmented
+              value={range}
+              onChange={(v) => { setRange(v); setOffset(0); }}
+              options={[{ value: "week", label: "Week" }, { value: "month", label: "Month" }]}
+            />
+            <IconButton label={range === "week" ? "Previous week" : "Previous month"} onClick={() => setOffset(offset - 1)}>
+              <ChevronLeft />
+            </IconButton>
+            <IconButton
+              label={range === "week" ? "Next week" : "Next month"}
+              disabled={offset >= 0}
+              onClick={() => setOffset(offset + 1)}
+            >
+              <ChevronRight />
+            </IconButton>
+          </>
+        }
+      />
 
       {elapsed.length === 0 ? (
-        <MiniEmpty className="py-8">Nothing has happened in this stretch yet.</MiniEmpty>
+        <MiniEmpty className="px-4 py-8 md:px-5">Nothing has happened in this stretch yet.</MiniEmpty>
       ) : (
-        <>
-          <div className="mt-4 flex items-end gap-4">
-            <div>
-              <p className="display-serif tnum text-[32px] leading-none text-ink">{rate}%</p>
-              <p className="mt-2 text-[13px] text-ink-3">recorded</p>
-            </div>
-            <p className="flex-1 pb-1 text-[12.5px] leading-relaxed text-ink-3">
-              <span className="tnum">{handled}</span> of <span className="tnum">{total}</span> prayers across{" "}
-              <span className="tnum">{elapsed.length}</span> {elapsed.length === 1 ? "day" : "days"}.
+        <div className="px-4 pb-5 pt-4 md:px-5">
+          {/* The tab's headline: one 32px figure, then the same stretch in words. */}
+          <div className="flex flex-wrap items-end gap-x-4 gap-y-1">
+            <p className="flex items-baseline gap-2">
+              <span className="display-serif tnum text-[32px] leading-none text-ink">{rate}%</span>
+              <span className="text-[14px] text-ink-3">recorded</span>
+            </p>
+            <p className="pb-0.5 text-[13px] text-ink-3">
+              <span className="tnum font-medium text-ink">{handled}</span> of <span className="tnum">{total}</span>{" "}
+              prayers across <span className="tnum">{elapsed.length}</span> {elapsed.length === 1 ? "day" : "days"}
             </p>
           </div>
 
-          <CompositionBar className="mt-3" counts={counts} order={COMPOSITION} height={10} />
+          <CompositionBar className="mt-4" counts={counts} order={COMPOSITION} height={8} />
           <CompositionLegend className="mt-2.5" counts={counts} order={COMPOSITION} />
 
           <VisuallyHidden id={summaryId}>
             {label}: {COMPOSITION.map((k) => `${counts[k]} ${PRAYER_STATE[k].label}`).join(", ")}.
           </VisuallyHidden>
 
-          {/* Day by day — the height is what was recorded, the darker foot is jamaah. */}
-          <div className="hairline-t mt-6 pt-4">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">Day by day</p>
+          {/* Day by day — the height is what was recorded, the ink foot is jamaah. */}
+          <div className="mt-6 border-t border-line-soft pt-4">
+            <p className="text-[13px] font-medium text-ink-2">
+              Day by day <span className="font-normal text-ink-3">· ink is jamaah, grey the rest</span>
+            </p>
             <div
               role="group"
               aria-label="Prayers recorded each day"
               aria-describedby={summaryId}
-              className="mt-2.5 flex items-end gap-[3px]"
+              className="mt-3 flex items-end gap-[3px]"
             >
               {daily.map((day) => {
                 const future = day.date > today;
@@ -135,26 +141,35 @@ export function PatternView({ today }: { today: string }) {
                     aria-pressed={isSelected}
                     aria-label={`${formatDate(day.date)} — ${day.handled} of 5 recorded, ${day.jamaah} in jamaah`}
                     onClick={() => setPicked(isSelected ? null : day.date)}
+                    // The whole column is the target; the bar inside stays a
+                    // slim column, so a week of seven is not seven slabs.
                     className={cn(
-                      "flex h-12 flex-1 cursor-pointer flex-col justify-end overflow-hidden rounded-[3px] bg-hover",
-                      "transition-[box-shadow,opacity] duration-150 ease-[var(--ease-out-apple)]",
+                      "group flex h-14 flex-1 cursor-pointer justify-center rounded-xs",
+                      "transition-opacity duration-150 ease-[var(--ease-out-apple)]",
                       future && "opacity-40",
-                      isSelected && "ring-2 ring-accent-line",
                     )}
                   >
-                    <span className="w-full bg-accent" style={{ height: `${(other / 5) * 100}%` }} />
-                    <span className="w-full bg-success" style={{ height: `${(day.jamaah / 5) * 100}%` }} />
+                    <span
+                      className={cn(
+                        "flex h-full w-full max-w-7 flex-col justify-end overflow-hidden rounded-xs bg-hover",
+                        "transition-[box-shadow] duration-150 group-hover:bg-active",
+                        isSelected && "ring-2 ring-ink ring-offset-1 ring-offset-raised",
+                      )}
+                    >
+                      <span className="w-full bg-ink-4" style={{ height: `${(other / 5) * 100}%` }} />
+                      <span className="w-full bg-ink" style={{ height: `${(day.jamaah / 5) * 100}%` }} />
+                    </span>
                   </button>
                 );
               })}
             </div>
-            <div className="mt-1 flex gap-[3px]">
+            <div className="mt-1.5 flex gap-[3px]">
               {daily.map((day, i) => (
                 <span
                   key={day.date}
                   className={cn(
-                    "tnum flex-1 text-center text-[11px]",
-                    day.date === today ? "font-semibold text-ink-2" : "text-ink-4",
+                    "tnum flex-1 text-center text-[12px]",
+                    day.date === today ? "font-semibold text-ink" : "text-ink-3",
                   )}
                 >
                   {range === "week"
@@ -169,33 +184,57 @@ export function PatternView({ today }: { today: string }) {
 
           {selected && <DayDetail date={selected} index={index} onCycle={cyclePrayer} />}
 
-          {/* Per prayer — the row that shows which one carries the qadha. */}
-          <div className="hairline-t mt-6 pt-4">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">By prayer</p>
-            <ul className="mt-2.5 space-y-2.5">
-              {PRAYER_NAMES.map((name) => {
-                const c = per[name];
-                const t = countsTotal(c);
-                return (
-                  <li key={name} className="grid grid-cols-[68px_minmax(0,1fr)] items-center gap-3">
-                    <span className="text-[13.5px] font-medium text-ink-2">{PRAYER_LABELS[name]}</span>
-                    <span>
-                      <CompositionBar counts={c} order={COMPOSITION} height={8} />
-                      <span className="mt-1 block text-[12px] text-ink-4">
-                        <span className="tnum text-ink-3">{c.jamaah}</span> jamaah ·{" "}
-                        <span className="tnum text-ink-3">{c.prayed + c.late}</span> alone ·{" "}
-                        <span className="tnum text-ink-3">{c.qadha}</span> qadha ·{" "}
-                        <span className="tnum text-ink-3">{t - handledOf(c)}</span> not recorded
+          {/* Per prayer — the ledger that shows which one carries the qadha. */}
+          <div className="mt-6 border-t border-line-soft pt-4">
+            <p className="text-[13px] font-medium text-ink-2">By prayer</p>
+            <div className="mt-2">
+              <div
+                aria-hidden
+                className="grid h-9 grid-cols-[72px_minmax(0,1fr)] items-center gap-x-3 border-b border-line text-[12px] text-ink-3 md:grid-cols-[88px_minmax(0,1fr)_repeat(3,72px)_104px]"
+              >
+                <span>Prayer</span>
+                <span>Share</span>
+                <span className="text-right max-md:hidden">Jamaah</span>
+                <span className="text-right max-md:hidden">Alone</span>
+                <span className="text-right max-md:hidden">Qadha</span>
+                <span className="text-right max-md:hidden">Not recorded</span>
+              </div>
+              <ul className="divide-y divide-line-soft">
+                {PRAYER_NAMES.map((name) => {
+                  const c = per[name];
+                  const t = countsTotal(c);
+                  const words = `${c.jamaah} jamaah, ${c.prayed + c.late} alone, ${c.qadha} qadha, ${t - handledOf(c)} not recorded`;
+                  return (
+                    <li
+                      key={name}
+                      className="grid min-h-11 grid-cols-[72px_minmax(0,1fr)] items-center gap-x-3 py-2 md:grid-cols-[88px_minmax(0,1fr)_repeat(3,72px)_104px]"
+                    >
+                      <span className="text-[14px] font-medium text-ink">
+                        {PRAYER_LABELS[name]}
+                        <span className="sr-only">: {words}</span>
                       </span>
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
+                      <span aria-hidden className="min-w-0">
+                        <CompositionBar counts={c} order={COMPOSITION} height={6} />
+                        <span className="mt-1.5 block text-[13px] text-ink-3 md:hidden">
+                          <span className="tnum text-ink">{c.jamaah}</span> jamaah ·{" "}
+                          <span className="tnum text-ink">{c.prayed + c.late}</span> alone ·{" "}
+                          <span className="tnum text-ink">{c.qadha}</span> qadha ·{" "}
+                          <span className="tnum text-ink">{t - handledOf(c)}</span> not recorded
+                        </span>
+                      </span>
+                      <span aria-hidden className="tnum text-right text-[14px] text-ink max-md:hidden">{c.jamaah}</span>
+                      <span aria-hidden className="tnum text-right text-[14px] text-ink max-md:hidden">{c.prayed + c.late}</span>
+                      <span aria-hidden className="tnum text-right text-[14px] text-ink max-md:hidden">{c.qadha}</span>
+                      <span aria-hidden className="tnum text-right text-[14px] text-ink-3 max-md:hidden">{t - handledOf(c)}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
           </div>
-        </>
+        </div>
       )}
-    </div>
+    </Card>
   );
 }
 
@@ -208,8 +247,9 @@ function DayDetail({
   onCycle: (date: string, name: PrayerName) => void;
 }) {
   return (
-    <div className="anim-fade mt-3 rounded-lg bg-sunken p-3">
-      <p className="text-[13px] font-medium text-ink-2">{formatDate(date, { year: true })}</p>
+    // Set apart by a rule, not a box: a card holds rows, never another surface.
+    <div className="anim-fade mt-4 border-t border-line-soft pt-3">
+      <p className="text-[14px] font-medium text-ink">{formatDate(date, { year: true })}</p>
       <div className="mt-2 flex flex-wrap gap-1.5 touch:gap-2">
         {PRAYER_NAMES.map((name) => {
           const status = statusAt(index, date, name);
@@ -220,20 +260,20 @@ function DayDetail({
               onClick={() => onCycle(date, name)}
               aria-label={`${PRAYER_LABELS[name]} on ${formatDate(date)}, ${PRAYER_STATE[status].label}. Activate to cycle.`}
               className={cn(
-                "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-line px-2 text-[12.5px]",
+                "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-line px-2.5 text-[13px]",
                 "touch:h-10 touch:px-3 touch:text-[14px]",
-                "transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out-apple)]",
-                "hover:border-line-strong active:scale-[0.97]",
+                "transition-[background-color,transform] duration-150 ease-[var(--ease-out-apple)]",
+                "hover:bg-hover active:translate-y-px",
               )}
             >
               <StateMark status={status} size={16} />
-              <span className="text-ink-2">{PRAYER_LABELS[name]}</span>
-              <span className={PRAYER_STATE[status].text}>{PRAYER_STATE[status].label}</span>
+              <span className="font-medium text-ink">{PRAYER_LABELS[name]}</span>
+              <span className={status === "missed" ? "text-danger" : "text-ink-3"}>{PRAYER_STATE[status].label}</span>
             </button>
           );
         })}
       </div>
-      <p className="mt-2 text-[12px] text-ink-4">Tap to cycle. Qadha counts as handled.</p>
+      <p className="mt-2 text-[13px] text-ink-3">Tap to cycle. Qadha counts as handled.</p>
     </div>
   );
 }

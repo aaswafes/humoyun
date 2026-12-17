@@ -56,8 +56,11 @@ export function QazoSetup({
   }
 
   return (
-    <section data-tour="salah.qazo.setup" className="surface mx-auto w-full max-w-[560px] p-5 sm:p-6">
-      <h2 className="text-[18px] font-semibold text-ink">When did salah become fard on you?</h2>
+    <section
+      data-tour="salah.qazo.setup"
+      className="mx-auto w-full max-w-[560px] rounded-lg border border-line bg-raised p-4 md:p-6"
+    >
+      <h2 className="text-[18px] font-semibold tracking-[-0.01em] text-ink">When did salah become fard on you?</h2>
       <p className="mt-1 text-[14px] leading-relaxed text-ink-3">
         Sizga namoz qachon farz bo&lsquo;lgan? Everything from that day until you started praying
         regularly is counted as qazo, and this tab helps you pay it back.
@@ -112,7 +115,7 @@ export function QazoSetup({
         description="Witr is wajib in the Hanafi madhab, so it is made up like the five."
       />
 
-      <div className="hairline-t mt-5 pt-4" aria-live="polite">
+      <div className="mt-5 border-t border-line-soft pt-4" aria-live="polite">
         {error ? (
           <p role="alert" className="text-[14px] text-danger">{error}</p>
         ) : ready ? (
@@ -122,13 +125,13 @@ export function QazoSetup({
             <b className="tnum font-semibold text-ink">{(days * prayers).toLocaleString()}</b> prayers to make up.
           </p>
         ) : (
-          <p className="text-[14px] text-ink-4">Fill in the dates and the count shows here.</p>
+          <p className="text-[14px] text-ink-3">Fill in the dates and the count shows here.</p>
         )}
       </div>
 
       <div className="mt-5 flex justify-end gap-2">
         {onCancel && (
-          <Button variant="ghost" onClick={onCancel}>
+          <Button variant="secondary" onClick={onCancel}>
             Cancel
           </Button>
         )}
