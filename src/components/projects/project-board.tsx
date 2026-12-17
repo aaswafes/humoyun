@@ -10,6 +10,7 @@ import { GripVertical, Plus } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { Project, ProjectStatus } from "@/lib/types";
 import { IconButton } from "@/components/ui/primitives";
+import { GroupLabel } from "@/components/ui/card";
 import { useAppSensors, useDragBody } from "@/components/ui/drag";
 import { ProjectCard } from "./project-card";
 import { useProjectActions } from "./use-project-actions";
@@ -68,20 +69,24 @@ function BoardColumn({
 
   return (
     <section className="group/col relative min-w-0">
-      {/* A column header reads like a card header: the stage, its count, and
-          a quiet + that starts a project already filed there. */}
-      <div className="mb-2 flex h-7 items-center gap-2 px-1">
-        <h2 className="text-[14px] font-medium text-ink">{STATUS_LABEL[status]}</h2>
-        <span className="text-[14px] text-ink-3 tnum">{projects.length}</span>
-        <div className="flex-1" />
-        <IconButton
-          label={`New ${STATUS_LABEL[status].toLowerCase()} project`}
-          className="opacity-0 transition-opacity duration-150 focus-visible:opacity-100 group-hover/col:opacity-100 touch:opacity-100"
-          onClick={() => onCreate(status)}
-        >
-          <Plus />
-        </IconButton>
-      </div>
+      {/* A column header is a group label (B.md: 12px regular ink-3, count in
+          tnum), so the cards under it stay the loudest thing in the column;
+          the quiet + starts a project already filed there. */}
+      <GroupLabel
+        className="mb-2 h-7 px-1"
+        count={projects.length}
+        end={
+          <IconButton
+            label={`New ${STATUS_LABEL[status].toLowerCase()} project`}
+            className="opacity-0 transition-opacity duration-150 focus-visible:opacity-100 group-hover/col:opacity-100 touch:opacity-100"
+            onClick={() => onCreate(status)}
+          >
+            <Plus />
+          </IconButton>
+        }
+      >
+        {STATUS_LABEL[status]}
+      </GroupLabel>
 
       <div
         ref={setNodeRef}

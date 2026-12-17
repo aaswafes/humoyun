@@ -398,7 +398,7 @@ export default function StatsPage() {
             title="Nothing to measure yet"
             description="Stats reads everything else you do here — tasks you tick, habits you keep, prayers you log, pages you read. Start with one task and this page fills itself in."
             action={
-              <Button variant="primary" size="sm" onClick={openQuickAdd}>
+              <Button variant="primary" onClick={openQuickAdd}>
                 Add your first task
               </Button>
             }

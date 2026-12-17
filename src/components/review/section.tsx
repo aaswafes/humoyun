@@ -2,8 +2,11 @@
 
 import * as React from "react";
 import { ChevronRight } from "lucide-react";
-import Link from "next/link";
 import { cn } from "@/lib/cn";
+import {
+  Card as KitCard, CARD_PX, CARD_ROW_PX, CARD_ROWS,
+  CardFooter as KitCardFooter, EndLink as KitEndLink,
+} from "@/components/ui/card";
 import { useStoredString, writeStored } from "@/lib/use-stored";
 
 // =========================================================
@@ -39,16 +42,16 @@ export function useHeadless() {
   return React.useContext(HeadlessContext);
 }
 
+// The kit's card parts under the names this page already uses.
+
 /** Card padding: 16px on the phone, 20px from md up — B's card rhythm. */
-export const PAD_X = "px-4 md:px-5";
+export const PAD_X = CARD_PX;
 
 /** For TaskRow: its hover and rules run edge to edge, its text lines up with the card title. */
-export const ROW_PX = "[--row-px:16px] md:[--row-px:20px]";
+export const ROW_PX = CARD_ROW_PX;
 
 /** Rows inside a card: soft rules between them, none after the last. */
-export const ROWS = "divide-y divide-line-soft";
-
-const CARD = "min-w-0 rounded-lg border border-line bg-raised";
+export const ROWS = CARD_ROWS;
 
 /**
  * One part of the review. The cards inside carry their own titles, so the
@@ -107,8 +110,11 @@ export function Card({
   footer?: React.ReactNode;
   className?: string;
 }) {
+  // The kit's card, but this header keeps its own markup: the kit's meta is
+  // cut to one line, and the review's metas ("First 4 days — measured
+  // against…") are facts that must wrap whole on a phone.
   return (
-    <section id={id} className={cn(CARD, "scroll-mt-20", className)}>
+    <KitCard id={id} className={cn("scroll-mt-20", className)}>
       <div className={cn("flex items-start gap-3 pb-3 pt-4", PAD_X)}>
         <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
           <Heading className={TITLE}>{title}</Heading>
@@ -118,33 +124,16 @@ export function Card({
       </div>
       {children}
       {footer}
-    </section>
+    </KitCard>
   );
 }
 
 /** B's card footer: quiet words, with its counts in ink. */
-export function CardFooter({ children, className }: { children: React.ReactNode; className?: string }) {
-  return (
-    <div className={cn("border-t border-line-soft py-3.5 text-[13px] leading-5 text-ink-3 tnum", PAD_X, className)}>
-      {children}
-    </div>
-  );
-}
+export const CardFooter = KitCardFooter;
 
 /** The card header's end link: "Habits ›". */
 export function EndLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <Link
-      href={href}
-      className={cn(
-        "relative inline-flex h-7 items-center gap-0.5 rounded-md px-1.5 text-[14px] font-medium text-ink touch-hit",
-        "cursor-pointer transition-colors duration-150 hover:bg-hover",
-      )}
-    >
-      {children}
-      <ChevronRight className="size-3.5 text-ink-3" />
-    </Link>
-  );
+  return <KitEndLink href={href}>{children}</KitEndLink>;
 }
 
 // =========================================================
@@ -191,7 +180,7 @@ export function FoldCard({
   const panelId = React.useId();
 
   return (
-    <section id={id} className={cn(CARD, "scroll-mt-20", className)}>
+    <KitCard id={id} className={cn("scroll-mt-20", className)}>
       <Heading>
         <button
           type="button"
@@ -225,7 +214,7 @@ export function FoldCard({
           <div style={{ animation: "hm-fade-in 200ms var(--ease-out-apple) both" }}>{children}</div>
         )}
       </div>
-    </section>
+    </KitCard>
   );
 }
 

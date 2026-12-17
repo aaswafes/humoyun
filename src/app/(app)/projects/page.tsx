@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import {
-  Boxes, Check, ChartNoAxesGantt, Columns3, Plus, Rows3,
+  Boxes, Check, Plus,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
@@ -20,24 +20,12 @@ import { PROJECTS_TOUR } from "@/components/tour/tours/projects";
 
 type View = "board" | "list" | "timeline";
 
-// The words stay on a phone too: the switcher has the header's second row to
-// itself there, and three bare glyphs are a guessing game for a thumb.
+// Words only, as on every other page's switcher (B shows words). They stay on
+// a phone too: the switcher has the header's second row to itself there.
 const VIEW_OPTIONS = [
-  {
-    value: "board" as const,
-    label: <><Columns3 className="size-3.5" /><span className="ml-1.5">Board</span></>,
-    title: "Projects by what stage they are at",
-  },
-  {
-    value: "list" as const,
-    label: <><Rows3 className="size-3.5" /><span className="ml-1.5">List</span></>,
-    title: "Everything on one screen",
-  },
-  {
-    value: "timeline" as const,
-    label: <><ChartNoAxesGantt className="size-3.5" /><span className="ml-1.5">Timeline</span></>,
-    title: "Projects across the year",
-  },
+  { value: "board" as const, label: "Board", title: "Projects by what stage they are at" },
+  { value: "list" as const, label: "List", title: "Everything on one screen" },
+  { value: "timeline" as const, label: "Timeline", title: "Projects across the year" },
 ];
 
 export default function ProjectsPage() {
@@ -77,8 +65,9 @@ export default function ProjectsPage() {
   }, [createProject]);
 
   // Two facts, not five: how many are running, and how much work that is.
+  // The lead count goes in ink, as B asks of every subtitle's key number.
   const subtitle = projects.length
-    ? `${active.length} active · ${openTasks} open ${openTasks === 1 ? "task" : "tasks"}`
+    ? <><b className="font-medium text-ink">{active.length} active</b> · {openTasks} open {openTasks === 1 ? "task" : "tasks"}</>
     : "Idea · Active · Paused · Done";
 
   return (
@@ -87,9 +76,17 @@ export default function ProjectsPage() {
         title="Projects"
         subtitle={ready ? subtitle : undefined}
         actions={
-          <Button variant="primary" onClick={() => create("active")} data-tour="projects.new" className="max-md:h-8 max-md:px-3 max-md:text-[13px]">
+          // The header's create action is the same quiet secondary button on
+          // every page; on a phone it shrinks to the bare + square, as Habits.
+          <Button
+            variant="secondary"
+            onClick={() => create("active")}
+            data-tour="projects.new"
+            aria-label="New project"
+            className="max-md:w-9 max-md:px-0"
+          >
             <Plus className="size-4" />
-            New project
+            <span className="max-md:hidden">New project</span>
           </Button>
         }
       >

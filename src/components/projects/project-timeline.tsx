@@ -12,6 +12,7 @@ import type { Project, Task } from "@/lib/types";
 import { Button, EmptyState, IconButton, Segmented } from "@/components/ui/primitives";
 import { Fold, useFold } from "./fold";
 import { ProjectDot } from "./project-card";
+import { TodayMarker } from "./today-marker";
 import {
   formatRange, pct, STATUS_LABEL, type ProjectIndex,
 } from "./project-model";
@@ -233,26 +234,9 @@ export function ProjectTimeline({
                   {line.label}
                 </span>
               ))}
-              {todayLeft != null && (
-                <>
-                  {/* Today is "now", so it is one of the two things on this
-                      screen allowed the accent: a label and the line under it.
-                      Not below md: a phone's month is 30px and the label would
-                      blot out its own month and half the next. There a dot
-                      above the labels marks today. */}
-                  <span
-                    className="absolute top-1.5 z-[2] -translate-x-1/2 rounded-sm bg-raised px-1 text-[11px] font-medium text-accent max-md:hidden"
-                    style={{ left: `${todayLeft}%` }}
-                  >
-                    Today
-                  </span>
-                  <span
-                    aria-hidden
-                    className="absolute top-0.5 hidden size-1.5 -translate-x-1/2 rounded-full bg-accent max-md:block"
-                    style={{ left: `${todayLeft}%` }}
-                  />
-                </>
-              )}
+              {/* Today is "now": one of the two accents on this screen, with
+                  the line under it. */}
+              {todayLeft != null && <TodayMarker left={todayLeft} />}
             </div>
           </div>
 

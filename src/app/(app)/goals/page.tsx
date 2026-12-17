@@ -132,8 +132,9 @@ export default function GoalsPage() {
 
   // Two facts, not four — how many are running, and how they are doing. What
   // needs attention is already counted on the Review tab.
+  // The lead count goes in ink, as B asks of every subtitle's key number.
   const subtitle = goals.length
-    ? `${active.length} active · ${pct(average)} average`
+    ? <><b className="font-medium text-ink">{active.length} active</b> · {pct(average)} average</>
     : "Give it a date and it files itself";
 
   return (
@@ -145,14 +146,22 @@ export default function GoalsPage() {
         // summary never has to share the title line with them.
         subtitle={ready ? subtitle : undefined}
         actions={
-          <Button data-tour="goals.new" variant="primary" size="sm" onClick={() => setCreating({ date: null })}>
-            <Plus className="size-3.5" />
-            New goal
+          // The header's create action is the same quiet secondary button on
+          // every page; on a phone it shrinks to the bare + square, as Habits.
+          <Button
+            data-tour="goals.new"
+            variant="secondary"
+            aria-label="New goal"
+            onClick={() => setCreating({ date: null })}
+            className="max-md:w-9 max-md:px-0"
+          >
+            <Plus className="size-4" />
+            <span className="max-md:hidden">New goal</span>
           </Button>
         }
       >
         <div data-tour="goals.views" className="flex">
-          <Segmented value={view} options={viewOptions} onChange={setView} size="sm" className="mr-1" />
+          <Segmented value={view} options={viewOptions} onChange={setView} className="mr-1" />
         </div>
       </PageHeader>
 
@@ -166,8 +175,8 @@ export default function GoalsPage() {
             description="Give a goal a date and it files itself — this month, this quarter, this year, or further out. The ladder is for nesting one goal inside another once you have a few."
             className="py-20"
             action={
-              <Button variant="primary" size="sm" onClick={() => setCreating({ date: null })}>
-                <Plus className="size-3.5" />
+              <Button variant="primary" onClick={() => setCreating({ date: null })}>
+                <Plus className="size-4" />
                 New goal
               </Button>
             }

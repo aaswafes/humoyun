@@ -3,6 +3,7 @@
 import * as React from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { Card } from "@/components/ui/card";
 import { VisuallyHidden } from "@/components/ui/form";
 import { isSectionOpen, toggleSection, useSectionState } from "./sections";
 
@@ -442,11 +443,9 @@ export function Panel({
   const hasTable = !!table && table.rows.length > 0;
 
   return (
-    <section
-      id={id}
-      aria-label={title}
-      className={cn("min-w-0 scroll-mt-3 rounded-lg border border-line bg-raised", className)}
-    >
+    // The kit's card; the header stays a fold toggle of its own, which
+    // CardHeader is not.
+    <Card id={id} aria-label={title} className={cn("scroll-mt-3", className)}>
       <h2 data-tour={tour}>
         <button
           type="button"
@@ -522,7 +521,7 @@ export function Panel({
           {table && hasTable && showTable && <DataTable spec={table} />}
         </div>
       )}
-    </section>
+    </Card>
   );
 }
 

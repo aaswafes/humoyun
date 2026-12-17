@@ -7,6 +7,7 @@ import { useStore } from "@/lib/store";
 import { diffDays, formatDate, monthName, yearOf } from "@/lib/date";
 import type { Goal } from "@/lib/types";
 import { Button, EmptyState, IconButton } from "@/components/ui/primitives";
+import { GroupLabel } from "@/components/ui/card";
 import { Fold, useFold } from "./goal-fold";
 import {
   finishedOn, formatTarget, HORIZON_LABEL, STATUS_LABEL, type GoalIndex,
@@ -109,8 +110,7 @@ export function GoalFinished({
             {groups.map((group) => (
               <section key={group.key} className="border-line [&:not(:first-of-type)]:border-t">
                 <div className="flex h-10 items-center gap-2 border-b border-line-soft px-5 max-md:px-4">
-                  <h2 className="text-[13px] font-medium text-ink-2">{group.label}</h2>
-                  <span className="text-[12px] text-ink-3 tnum">{group.goals.length}</span>
+                  <GroupLabel count={group.goals.length}>{group.label}</GroupLabel>
                 </div>
                 <div className="divide-y divide-line-soft">
                   {group.goals.map((goal) => (

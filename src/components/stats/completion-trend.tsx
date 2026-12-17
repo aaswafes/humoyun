@@ -6,7 +6,7 @@ import { formatDate, isToday } from "@/lib/date";
 import { Button, EmptyState } from "@/components/ui/primitives";
 import { openQuickAdd } from "@/components/shell/quick-add";
 import {
-  AxisText, Chart, Crosshair, GridY, HoverSurface, Legend, Panel, UnitLabel,
+  AxisText, Chart, Crosshair, GridY, HoverSurface, Legend, Panel, StatCells, UnitLabel,
   areaPath, axisTicks, fmt, linePath, niceMax, pctOf, signedPct,
   type LegendItem, type TableSpec, type TipState,
 } from "./chart-kit";
@@ -140,7 +140,7 @@ export function CompletionTrend({
           icon={CheckCircle2}
           title="No completed tasks in this window"
           description="Every tick you make lands on this curve. Add something you plan to finish today and the line starts."
-          action={<Button variant="primary" size="sm" onClick={openQuickAdd}>Add a task</Button>}
+          action={<Button variant="primary" onClick={openQuickAdd}>Add a task</Button>}
         />
       ) : (
         <>
@@ -249,6 +249,24 @@ export function CompletionTrend({
           </Chart>
 
           <Legend className="mt-3" items={legend} />
+
+          {/* The facts the sentence carries, printed for sighted readers too:
+              the chart draws them but labels none of them. */}
+          <StatCells
+            className="mt-5"
+            cells={[
+              { label: "Per day", value: fmt(totals.perDay, 1), sub: "on average" },
+              { label: "Best day", value: String(totals.best.done), sub: formatDate(totals.best.date) },
+              { label: "7-day average", value: fmt(totals.now, 1), sub: "a day, now" },
+              ...(ghost
+                ? [{
+                    label: previousLabel ?? "Previous window",
+                    value: String(totals.before),
+                    sub: `this one is ${signedPct(totals.before > 0 ? ((totals.done - totals.before) / totals.before) * 100 : null)}`,
+                  }]
+                : []),
+            ]}
+          />
         </>
       )}
     </Panel>

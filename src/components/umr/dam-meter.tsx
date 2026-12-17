@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "@/lib/cn";
+import { Card } from "@/components/ui/card";
 import { UMR_META, ratioPhrase, talimNeededFor, type DamBalance, type UmrPrefs } from "@/lib/umr";
 import { KindDot } from "./category-bar";
 import { fmtMin } from "./derive";
@@ -33,8 +34,8 @@ export function DamMeter({
   const words = over ? "over budget" : budget > 0 ? "left to spend" : "nothing earned yet";
 
   return (
-    <section
-      className={cn("rounded-lg border border-line bg-raised", className)}
+    <Card
+      className={className}
       aria-label={`${meta.label} budget`}
       data-tour="umr.dam"
     >
@@ -77,7 +78,7 @@ export function DamMeter({
       </div>
 
       {/* Key and value, like every small ledger in B: the label on the left,
-          the figure in mono on the right. */}
+          the figure on the right in tnum (mono is for clock times only). */}
       <dl className="divide-y divide-line-soft border-t border-line-soft">
         {[
           ["Earned", fmtMin(budget)],
@@ -86,7 +87,7 @@ export function DamMeter({
         ].map(([term, value]) => (
           <div key={term} className="flex h-10 items-center justify-between px-5 max-md:px-4">
             <dt className="text-[14px] text-ink-2">{term}</dt>
-            <dd className="font-mono text-[14px] text-ink tnum">{value}</dd>
+            <dd className="text-[14px] text-ink tnum">{value}</dd>
           </div>
         ))}
       </dl>
@@ -101,7 +102,7 @@ export function DamMeter({
               : "The budget resets when the window does — it does not roll over."}
         </p>
       )}
-    </section>
+    </Card>
   );
 }
 

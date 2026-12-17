@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, ChevronRight, Settings2 } from "lucide-react";
+import { Settings2 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import { addDays, formatDate, friendlyDate, startOfWeek, todayISO } from "@/lib/date";
@@ -11,6 +11,8 @@ import {
 } from "@/lib/umr";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
 import { IconButton, Skeleton } from "@/components/ui/primitives";
+import { Card, CardFooter, CardHeader, GRID, MAIN as KIT_MAIN, SIDE } from "@/components/ui/card";
+import { PeriodStepper } from "@/components/review/period-nav";
 import { CategoryLedger } from "@/components/umr/category-bar";
 import { DamMeter } from "@/components/umr/dam-meter";
 import { QuickLog } from "@/components/umr/quick-log";
@@ -33,9 +35,11 @@ import { UMR_TOUR } from "@/components/tour/tours/umr";
 // the totals, follow underneath.
 // =========================================================
 
-const CARD = "rounded-lg border border-line bg-raised";
-/** At ≥1180px the side column takes 4 of 12; below that everything stacks. */
-const MAIN = "col-span-12 min-[1180px]:col-span-8 min-[1180px]:col-start-1";
+/**
+ * The kit's columns. The main cards are pinned to the first track because the
+ * side column spans their rows from the top.
+ */
+const MAIN = cn(KIT_MAIN, "min-[1180px]:col-start-1");
 
 export default function UmrPage() {
   const router = useRouter();
@@ -99,63 +103,63 @@ export default function UmrPage() {
           </div>
         }
       >
-        <div className="flex items-center gap-0.5" data-tour="umr.day">
-          <IconButton label="Previous day" onClick={() => setDate(addDays(date, -1))}>
-            <ChevronLeft />
-          </IconButton>
-          <button
-            type="button"
-            onClick={() => setDate(today)}
-            title="Jump to today"
-            className={cn(
-              "relative h-7 rounded-md px-2 text-[14px] font-medium cursor-pointer transition-colors touch-hit",
-              isToday ? "text-ink-3" : "text-ink hover:bg-hover",
-            )}
-          >
-            {friendlyDate(date)}
-          </button>
-          <IconButton
-            label="Next day"
-            disabled={date >= today}
-            onClick={() => setDate(addDays(date, 1))}
-          >
-            <ChevronRight />
-          </IconButton>
+        {/* The same stepper as Review's: label, ‹ ›, then Today once you have left it. */}
+        <div className="flex" data-tour="umr.day">
+          <PeriodStepper
+            label={friendlyDate(date)}
+            jumpLabel={`${formatDate(date, { weekday: true })} — jump to another day`}
+            value={date}
+            weekStart={weekStart}
+            // Nothing is recorded ahead of today, so a later pick lands on today.
+            onJump={(iso) => setDate(iso > today ? today : iso)}
+            prevLabel="Previous day"
+            nextLabel={date >= today ? "Nothing is recorded after today" : "Next day"}
+            onPrev={() => setDate(addDays(date, -1))}
+            onNext={() => setDate(addDays(date, 1))}
+            canGoForward={date < today}
+            currentLabel="Today"
+            atCurrent={isToday}
+            onCurrent={() => setDate(today)}
+          />
         </div>
       </PageHeader>
 
       <PageBody wide>
         {!ready ? (
-          <div className="grid grid-cols-12 gap-3">
+          <div className={GRID}>
             <Skeleton className={cn(MAIN, "h-[420px] rounded-lg")} />
-            <Skeleton className="col-span-12 h-[420px] rounded-lg min-[1180px]:col-span-4" />
+            <Skeleton className={cn(SIDE, "h-[420px] rounded-lg")} />
           </div>
         ) : (
-          <div className="grid grid-cols-12 content-start gap-3">
+          <div className={cn(GRID, "content-start")}>
             {/* ---- the day, by kind: the one place the six are listed ---- */}
-            <section className={cn(CARD, MAIN)} aria-labelledby="umr-day-title" data-tour="umr.split">
-              <header className="flex items-baseline gap-2 px-5 pb-3 pt-4 max-md:px-4">
-                <h2 id="umr-day-title" className="text-[16px] font-medium tracking-[-0.01em] text-ink">
-                  {formatDate(date, { weekday: true })}
-                </h2>
-                <span className="text-[14px] text-ink-3">by kind of living</span>
-              </header>
+            <Card className={MAIN} aria-labelledby="umr-day-title" data-tour="umr.split">
+              <CardHeader
+                titleId="umr-day-title"
+                title={formatDate(date, { weekday: true })}
+                meta="by kind of living"
+                className="pb-3"
+              />
 
               <CategoryLedger totals={day.totals} unassigned={day.unassigned} />
 
               {/* The gap, said out loud: the hours no row records stay a number
                   on the page rather than being spread across the kinds. */}
-              <p className="border-t border-line-soft px-5 py-3.5 text-[14px] text-ink-3 max-md:px-4">
-                <span className="font-mono font-medium text-ink tnum">{fmtMin(unaccounted)}</span>{" "}
+              <CardFooter>
+                {/* A duration, not a clock time: Geist with tnum, as on Today. */}
+                <span className="font-medium text-ink">{fmtMin(unaccounted)}</span>{" "}
                 unaccounted · nothing records it
-              </p>
-            </section>
+              </CardFooter>
+            </Card>
 
             {/* ---- the rule, and the way to feed it ---- */}
+            {/* min-w-0 and a minmax track: the Log form's select must not
+                widen the column past its gutter on a phone. */}
             <div
               className={cn(
-                "col-span-12 grid content-start gap-3",
-                "min-[1180px]:col-span-4 min-[1180px]:col-start-9 min-[1180px]:row-span-4 min-[1180px]:row-start-1",
+                SIDE,
+                "grid grid-cols-[minmax(0,1fr)] content-start gap-3",
+                "min-[1180px]:col-start-9 min-[1180px]:row-span-4 min-[1180px]:row-start-1",
               )}
             >
               <DamMeter balance={balance} prefs={prefs} />
@@ -165,21 +169,19 @@ export default function UmrPage() {
             <UmrTriage entries={dayEntries} className={MAIN} />
 
             {/* ---- what the day was made of ---- */}
-            <section className={cn(CARD, MAIN)} aria-labelledby="umr-entries-title" data-tour="umr.entries">
-              <header className="flex items-baseline gap-2 px-5 pb-3 pt-4 max-md:px-4">
-                <h2 id="umr-entries-title" className="shrink-0 text-[16px] font-medium tracking-[-0.01em] text-ink">
-                  Where it went
-                </h2>
-                <span className="min-w-0 flex-1 truncate text-[14px] text-ink-3">
-                  prayers, habits, sleep and what you logged
-                </span>
-              </header>
+            <Card className={MAIN} aria-labelledby="umr-entries-title" data-tour="umr.entries">
+              <CardHeader
+                titleId="umr-entries-title"
+                title="Where it went"
+                meta="prayers, habits, sleep and what you logged"
+                className="pb-3"
+              />
               <UmrEntryList
                 entries={dayEntries}
                 hour12={hour12}
                 emptyLabel="Nothing recorded on this day. Add it with Log time."
               />
-            </section>
+            </Card>
 
             <p className={cn(MAIN, "px-1 pb-2 text-[13px] leading-relaxed text-ink-3")}>
               {ratioPhrase(prefs)}, settled {prefs.damWindow === "day" ? "each day" : "across the week"}.

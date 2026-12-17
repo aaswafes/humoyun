@@ -14,6 +14,7 @@ import { ATTENTION_ICON, GoalDot } from "./goal-card";
 import { Fold, useFold } from "./goal-fold";
 import { MilestoneMark } from "./goal-milestones";
 import { sortMilestones, type Milestone } from "./goal-meta";
+import { TodayMarker } from "@/components/projects/today-marker";
 import {
   formatGoalRange, HORIZON_LABEL, horizonIndex, pct, periodLabel, quarterEnd,
   quarterStart, type GoalIndex,
@@ -211,9 +212,6 @@ export function GoalTimeline({
                     className={cn(
                       "text-center text-[12px] text-ink-3",
                       zoom === "quarter" ? "pb-4 pt-2.5" : "py-2.5",
-                      // A phone's months are ~28px wide, too narrow to share
-                      // with the Today pill, so the pill gets a line above them.
-                      todayLeft != null && "max-md:pt-6",
                       i > 0 && "hairline-l",
                     )}
                   >
@@ -235,15 +233,8 @@ export function GoalTimeline({
                   </span>
                 ))}
                 {/* Today is "now": one of the screen's two accents (the
-                    line under it is the other). */}
-                {todayLeft != null && (
-                  <span
-                    className="absolute top-1.5 z-[2] -translate-x-1/2 rounded-sm bg-accent px-1.5 py-[1px] text-[11px] font-medium text-accent-ink"
-                    style={{ left: `${todayLeft}%` }}
-                  >
-                    Today
-                  </span>
-                )}
+                    line under it is the other), drawn as Projects draws it. */}
+                {todayLeft != null && <TodayMarker left={todayLeft} />}
               </div>
             </div>
 

@@ -130,7 +130,7 @@ function RowBar({
 
 /**
  * The day as a ledger: one row per kind, always in the same order, with its
- * minutes in mono on the right. This is the only place on the Umr page the six
+ * minutes on the right in tnum. This is the only place on the Umr page the six
  * kinds are listed — the bar, the key and the figures that used to say the
  * same thing three times are this one table now.
  *
@@ -186,7 +186,7 @@ export function CategoryLedger({
               </span>
               <span
                 className={cn(
-                  "text-right font-mono text-[14px] tnum",
+                  "text-right text-[14px] tnum",
                   minutes > 0 ? "text-ink" : "text-ink-3",
                 )}
               >
@@ -210,7 +210,7 @@ export function CategoryLedger({
             <span className="text-right text-[13px] text-ink-3 tnum max-md:hidden">
               {pct(unassigned / Math.max(1, accounted))}
             </span>
-            <span className="text-right font-mono text-[14px] text-ink tnum">{fmtMin(unassigned)}</span>
+            <span className="text-right text-[14px] text-ink tnum">{fmtMin(unassigned)}</span>
           </li>
         )}
       </ul>

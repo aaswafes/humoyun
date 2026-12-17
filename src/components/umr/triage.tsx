@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { Card } from "@/components/ui/card";
 import { useStore } from "@/lib/store";
 import { UMR_CATEGORIES, UMR_META, type UmrCategory, type UmrEntry } from "@/lib/umr";
 import { Button } from "@/components/ui/primitives";
@@ -129,8 +130,8 @@ export function UmrTriage({
   }
 
   return (
-    <section
-      className={cn("rounded-lg border border-line bg-raised", className)}
+    <Card
+      className={className}
       aria-labelledby="umr-triage-title"
       data-tour="umr.triage"
     >
@@ -149,7 +150,7 @@ export function UmrTriage({
             <div className="min-w-0 flex-1">
               <p className="truncate text-[14px] font-medium text-ink">{row.label}</p>
               <p className="text-[13px] text-ink-3 tnum">
-                <span className="font-mono">{fmtMin(row.minutes)}</span> · {row.entries.length}{" "}
+                <span className="tnum">{fmtMin(row.minutes)}</span> · {row.entries.length}{" "}
                 {row.entries.length === 1 ? "entry" : "entries"}
               </p>
             </div>
@@ -165,6 +166,6 @@ export function UmrTriage({
           </Button>
         </div>
       )}
-    </section>
+    </Card>
   );
 }

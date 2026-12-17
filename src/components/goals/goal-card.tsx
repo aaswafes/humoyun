@@ -599,13 +599,21 @@ export function GoalRow({
         )}
         {/* The second line: what is wrong, and below lg (a phone, or an iPad
             beside the sidebar) the due date that has no column of its own
-            there. A quiet goal stays one line. */}
-        {(flagged || due) && (
-          <span className={cn("mt-0.5 flex min-w-0 items-center gap-2.5 text-[13px] leading-[18px] text-ink-3", !flagged && "lg:hidden")}>
-            {due && <span className="shrink-0 tnum lg:hidden">{due}</span>}
-            {flagged && <GoalFlags stats={stats} />}
+            there. On a phone the progress moves here too, so the title gets
+            the row's whole width. A quiet goal on a wide screen stays one line. */}
+        <span
+          className={cn(
+            "mt-0.5 flex min-w-0 items-center gap-2.5 text-[13px] leading-[18px] text-ink-3",
+            !flagged && (due ? "lg:hidden" : "md:hidden"),
+          )}
+        >
+          {due && <span className="shrink-0 tnum lg:hidden">{due}</span>}
+          <span className="flex shrink-0 items-center gap-1.5 md:hidden">
+            <Progress value={progress * 100} height={3} className="w-10" />
+            <span className="text-[12px] text-ink-2 tnum">{pct(progress)}</span>
           </span>
-        )}
+          {flagged && <GoalFlags stats={stats} />}
+        </span>
       </div>
 
       <span className={cn(BOARD_COLS.due, "text-[13px] tnum", due ? "text-ink-3" : "text-ink-4")}>
@@ -633,9 +641,10 @@ export function GoalRow({
  * Column widths for the board ledger, so the header row and every goal row
  * agree. Below lg the date folds into the row's second line and the bar
  * narrows: beside an iPad's sidebar the full columns left titles 5 letters.
+ * Below md the bar folds into the second line as well.
  */
 export const BOARD_COLS = {
   due: "w-24 shrink-0 text-right max-lg:hidden",
-  progress: "w-44 shrink-0 max-lg:w-[92px]",
+  progress: "w-44 shrink-0 max-lg:w-[92px] max-md:hidden",
   menu: "-mr-1.5",
 } as const;

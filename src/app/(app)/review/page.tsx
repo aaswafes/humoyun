@@ -5,7 +5,7 @@ import { Check, FileText } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { useHotkeys } from "@/hooks/use-hotkeys";
 import { todayISO } from "@/lib/date";
-import { Button, IconButton, Segmented } from "@/components/ui/primitives";
+import { IconButton, Segmented } from "@/components/ui/primitives";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
 import { PeriodNav } from "@/components/review/period-nav";
 import { Recap } from "@/components/review/recap";
@@ -170,7 +170,6 @@ export default function ReviewPage() {
           <>
             <div data-tour="review.layout" className="flex">
               <Segmented
-                size="sm"
                 value={prefs.layout}
                 onChange={(layout) => setPrefs({ layout })}
                 options={[
@@ -192,7 +191,6 @@ export default function ReviewPage() {
       >
         <div data-tour="review.periods" className="flex shrink-0 items-center gap-3">
           <Segmented
-            size="sm"
             value={scope}
             onChange={setScope}
             options={SCOPES.map((s) => ({
@@ -208,12 +206,12 @@ export default function ReviewPage() {
             onPrev={() => goto(shiftPeriod(scope, period.start, -1))}
             onNext={() => goto(shiftPeriod(scope, period.start, 1))}
             onJump={goto}
+            // Stepping back to now belongs with the stepping, not with the
+            // page's tools; it shows only once you have left this period.
+            atCurrent={atCurrent}
+            onCurrent={() => goto(currentStart)}
           />
         </div>
-        {/* Stepping back to now belongs with the stepping, not with the page's tools. */}
-        <Button size="sm" variant="secondary" className="shrink-0" disabled={atCurrent} onClick={() => goto(currentStart)}>
-          This {SCOPE_NOUN[scope]}
-        </Button>
       </PageHeader>
 
       <PageBody wide>

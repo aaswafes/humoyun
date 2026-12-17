@@ -16,6 +16,7 @@ import {
   type Timeframe,
 } from "@/lib/timeframe";
 import { IconButton } from "@/components/ui/primitives";
+import { GroupLabel } from "@/components/ui/card";
 import { useAppSensors, useDragBody } from "@/components/ui/drag";
 import { BOARD_COLS, GoalDot, GoalRow } from "./goal-card";
 import type { GoalIndex } from "./goal-model";
@@ -141,8 +142,11 @@ function BoardGroup({
             "hover:bg-hover touch:h-11",
           )}
         >
-          <span className="shrink-0 text-[13px] text-ink-3">{label}</span>
-          {range && <span className="shrink-0 text-[12px] text-ink-3 tnum">{range}</span>}
+          {/* A button can't hold GroupLabel's heading, so it borrows its type. */}
+          <span className="shrink-0 text-[12px] leading-4 text-ink-3">
+            {label}
+            {range && <span className="ml-1.5 tnum">{range}</span>}
+          </span>
           <span className="min-w-0 flex-1 truncate text-[12px] text-ink-3 max-md:hidden">
             · {target ? dropLine : TIMEFRAME_BLURB[frame]}
           </span>
@@ -155,9 +159,10 @@ function BoardGroup({
       ) : (
         <>
           <div data-tour={tour} className="flex h-10 items-center gap-2 px-5 max-md:px-4">
-            <h2 className="shrink-0 text-[13px] font-medium text-ink-2">{label}</h2>
-            {range && <span className="shrink-0 text-[12px] text-ink-3 tnum">{range}</span>}
-            <span className="shrink-0 text-[12px] text-ink-3 tnum">{goals.length}</span>
+            <GroupLabel className="shrink-0" count={goals.length}>
+              {label}
+              {range && <span className="ml-1.5 tnum">{range}</span>}
+            </GroupLabel>
             {target && <span className="min-w-0 truncate text-[12px] text-ink-3 max-md:hidden">· {dropLine}</span>}
             <div className="flex-1" />
             <IconButton

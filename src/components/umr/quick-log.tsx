@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Plus } from "lucide-react";
-import { cn } from "@/lib/cn";
+import { Card } from "@/components/ui/card";
 import { useStore } from "@/lib/store";
 import { nowMinutes } from "@/lib/date";
 import {
@@ -34,10 +34,12 @@ const PRESETS = [15, 30, 60, 90];
 const KIND_OPTIONS = UMR_CATEGORIES.map((c) => ({
   value: c,
   label: (
-    <span className="inline-flex items-center gap-2">
+    // A block flex row, so the gloss can end in an ellipsis in a narrow
+    // trigger instead of setting the form's minimum width.
+    <span className="flex min-w-0 items-center gap-2">
       <KindDot category={c} />
-      {UMR_META[c].label}
-      <span className="text-ink-3">{UMR_META[c].gloss}</span>
+      <span className="shrink-0">{UMR_META[c].label}</span>
+      <span className="min-w-0 truncate text-ink-3">{UMR_META[c].gloss}</span>
     </span>
   ),
 }));
@@ -94,8 +96,8 @@ export function QuickLog({
   }
 
   return (
-    <section
-      className={cn("rounded-lg border border-line bg-raised", className)}
+    <Card
+      className={className}
       aria-labelledby="umr-log-title"
       data-tour="umr.log"
     >
@@ -126,7 +128,7 @@ export function QuickLog({
             placeholder="Min"
             value={minutes}
             onChange={(e) => setMinutes(e.target.value.replace(/[^\d]/g, ""))}
-            className="w-[76px] shrink-0 font-mono tnum touch:h-10"
+            className="w-[76px] shrink-0 tnum touch:h-10"
           />
         </div>
         <div className="flex gap-2">
@@ -156,7 +158,7 @@ export function QuickLog({
             variant="secondary"
             aria-label={`Log ${fmtMin(n)} of ${UMR_META[category].label}`}
             onClick={() => submit(n)}
-            className="font-mono tnum"
+            className="tnum"
           >
             +{fmtMin(n)}
           </Button>
@@ -175,6 +177,6 @@ export function QuickLog({
             : `No Taʼlim has been recorded ${prefs.damWindow === "day" ? "today" : "this week"}, so the Dam budget is zero. Logging it is still the right thing to do — the ledger should say what happened.`
         }
       />
-    </section>
+    </Card>
   );
 }

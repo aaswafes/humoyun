@@ -125,7 +125,7 @@ export function UmrEntryList({
 
               <span className="min-w-0 text-[13px] text-ink-2 max-md:hidden">{kind}</span>
 
-              <span className="text-right font-mono text-[14px] text-ink tnum">{fmtMin(e.minutes)}</span>
+              <span className="text-right text-[14px] text-ink tnum">{fmtMin(e.minutes)}</span>
 
               <span className="flex justify-end">
                 <Popover
