@@ -30,7 +30,8 @@ export const REVIEW_TOUR: TourStep[] = [
     title: "Guided or everything",
     body: (
       <>
-        Guided walks through one part at a time. Everything puts the whole review on one page.
+        Guided walks through one part at a time. Everything (All on a phone) puts the whole review
+        on one page.
         Press <b>V</b> to switch.
       </>
     ),
@@ -40,7 +41,7 @@ export const REVIEW_TOUR: TourStep[] = [
     title: "The five parts",
     body: (
       <>
-        Recap, Evidence, the log, Reflection and past reviews. <b>Click</b> a chip to jump, or
+        Recap, Evidence, the log, Reflection and past reviews. <b>Click</b> a step to jump, or
         press <b>J</b> and <b>K</b>; a tick means that part is settled.
       </>
     ),

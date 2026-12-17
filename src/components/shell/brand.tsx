@@ -38,6 +38,12 @@ export function useModKey(): string {
   return mac ? "⌘" : "Ctrl";
 }
 
+/** A shortcut with the platform's modifier, for text: "⌘K" on a Mac, "Ctrl K" elsewhere. */
+export function ModShortcut({ keyName }: { keyName: string }) {
+  const mod = useModKey();
+  return <>{mod === "⌘" ? `⌘${keyName}` : `${mod} ${keyName}`}</>;
+}
+
 /**
  * Every row in the sidebar, nav or not, shares one shape so the column reads
  * as a single list. On touch a row grows to a fingertip instead of borrowing

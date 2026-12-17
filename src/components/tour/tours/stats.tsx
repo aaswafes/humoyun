@@ -36,8 +36,8 @@ export const STATS_TOUR: TourStep[] = [
     title: "Tap a number",
     body: (
       <>
-        Hover a number for the detail behind it. <b>Click</b> it to jump to the section that
-        explains it, opening that section if it was folded.
+        The line under a number gives the detail behind it. <b>Click</b> it to jump to the section
+        that explains it, opening that section if it was folded.
       </>
     ),
   },
@@ -46,8 +46,8 @@ export const STATS_TOUR: TourStep[] = [
     title: "The page in sentences",
     body: (
       <>
-        Plain-language findings. A reading without enough data behind it is held back, with a note
-        saying what it still needs.
+        The Findings card says what the numbers mean, in plain words. A reading without enough data
+        behind it is held back, with a note saying what it still needs.
       </>
     ),
   },

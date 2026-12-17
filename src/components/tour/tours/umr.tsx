@@ -7,7 +7,7 @@ export const UMR_TOUR: TourStep[] = [
     body: (
       <>
         Umr sorts your time into six kinds of living. Nothing is estimated: a minute shows up only
-        because a timer measured it, a row records it, or you logged it.
+        because a row records it or you logged it.
       </>
     ),
   },
@@ -25,8 +25,8 @@ export const UMR_TOUR: TourStep[] = [
     title: "The day, six ways",
     body: (
       <>
-        The bar is drawn against the full 24 hours, so time nothing recorded stays visible as
-        unaccounted rather than being hidden.
+        One row per kind, each bar drawn against the full 24 hours, so time nothing recorded stays
+        visible as unaccounted rather than being hidden.
       </>
     ),
   },
@@ -45,7 +45,7 @@ export const UMR_TOUR: TourStep[] = [
     title: "Log what the app can't see",
     body: (
       <>
-        Pick a kind, type the minutes or <b>tap</b> a preset like +30m. Sleep, meals, a walk, an hour on
+        Choose a kind, type the minutes or <b>tap</b> a preset like +30m. Sleep, meals, a walk, an hour on
         the phone all go here.
       </>
     ),
@@ -55,7 +55,7 @@ export const UMR_TOUR: TourStep[] = [
     title: "Answer once",
     body: (
       <>
-        Recorded time with no kind waits here. <b>Pick</b> a kind and it is written onto that task or
+        Recorded time with no kind waits here. <b>Choose</b> a kind and it is written onto that task or
         habit, so you are never asked about it again.
       </>
     ),
@@ -65,8 +65,8 @@ export const UMR_TOUR: TourStep[] = [
     title: "Fix the record",
     body: (
       <>
-        Every entry has a menu. If a timer was left running, open its menu and <b>fix the length</b>{" "}
-        here, on any day.
+        Every entry has a menu: <b>delete</b> what you logged by hand, or open the page that owns a
+        prayer, a habit or your sleep.
       </>
     ),
   },

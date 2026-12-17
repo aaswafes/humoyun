@@ -1,4 +1,5 @@
 import type { TourStep } from "@/components/tour/tour";
+import { ModShortcut } from "@/components/shell/brand";
 
 export const SETTINGS_TOUR: TourStep[] = [
   {
@@ -33,7 +34,7 @@ export const SETTINGS_TOUR: TourStep[] = [
   {
     anchor: "settings.shortcuts",
     title: "Keyboard shortcuts",
-    body: <><b>Click</b> to unfold the full list. ⌘K opens the command palette anywhere, and G then a letter jumps to a page, like G then C for Calendar.</>,
+    body: <><b>Click</b> to unfold the full list. <ModShortcut keyName="K" /> opens the command palette anywhere, and G then a letter jumps to a page, like G then C for Calendar.</>,
     side: "top",
   },
 ];
