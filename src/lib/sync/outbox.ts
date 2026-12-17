@@ -16,6 +16,10 @@
 // write the server rejects (a constraint, a policy) is dropped and reported,
 // because sending it again would fail the same way forever and block every
 // write behind it.
+//
+// The saved queue also outlives the code that filled it. When it is read
+// back, anything that is not a well-formed write, or that the app says it no
+// longer sends (`keep`), is dropped before a single write goes out.
 // =========================================================
 
 import type { OutboxOp } from "./merge";
@@ -39,6 +43,13 @@ export interface OutboxHooks {
   onChange?: (pending: number) => void;
   /** Wait before the next retry of a write that hit a network failure. */
   wait?: (attempt: number) => Promise<void>;
+  /**
+   * Whether a write saved by an earlier session should still be sent. A write
+   * queued offline for a feature that has since been removed is still on the
+   * device after the update; one that fails this is dropped as the queue is
+   * read back, so it reaches neither the server nor `applyPending`.
+   */
+  keep?: (op: OutboxOp) => boolean;
 }
 
 export function isNetworkFailure(message: string | undefined | null): boolean {
@@ -61,14 +72,22 @@ export class Outbox {
     this.storage = storage;
     this.exec = exec;
     this.hooks = hooks;
+    let parsed: unknown = null;
     try {
       const raw = storage.read();
-      const parsed = raw ? (JSON.parse(raw) as OutboxOp[]) : [];
-      if (Array.isArray(parsed)) this.ops = parsed;
+      parsed = raw ? JSON.parse(raw) : null;
     } catch {
-      this.ops = [];
+      parsed = null;
     }
+    // Only entries shaped like a write are kept. Taking the list as it came
+    // meant a single null in it threw here, inside `hydrate`, and the app
+    // never finished opening.
+    const keep = hooks.keep ?? (() => true);
+    const saved = Array.isArray(parsed) ? parsed.filter(isOp) : [];
+    this.ops = saved.filter((op) => keep(op));
     this.seq = this.ops.reduce((m, op) => Math.max(m, op.seq), 0);
+    // What was dropped leaves the device now, not at the next write.
+    if (Array.isArray(parsed) && this.ops.length < parsed.length) this.save();
   }
 
   /** Unconfirmed writes, oldest first. */
@@ -123,12 +142,29 @@ export class Outbox {
   }
 
   private persist() {
+    this.save();
+    this.hooks.onChange?.(this.ops.length);
+  }
+
+  private save() {
     try {
       this.storage.write(JSON.stringify(this.ops));
     } catch {
       /* storage full or private mode: the in-memory queue still works */
     }
-    this.hooks.onChange?.(this.ops.length);
+  }
+}
+
+/** Is a value read back from storage a write this queue could have saved? */
+function isOp(value: unknown): value is OutboxOp {
+  if (!value || typeof value !== "object") return false;
+  const op = value as Record<string, unknown>;
+  if (typeof op.seq !== "number" || typeof op.table !== "string" || typeof op.rowId !== "string") return false;
+  switch (op.kind) {
+    case "upsert": return !!op.row && typeof op.row === "object" && typeof op.onConflict === "string";
+    case "update": return !!op.changes && typeof op.changes === "object";
+    case "delete": return typeof op.soft === "boolean" && typeof op.at === "string";
+    default: return false;
   }
 }
 

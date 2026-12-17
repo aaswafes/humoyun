@@ -29,7 +29,6 @@ const GO_TO: Shortcut[] = [
   { label: "Calendar", keys: ["C"] },
   { label: "Inbox", keys: ["I"] },
   { label: "Projects", keys: ["P"] },
-  { label: "Umr", keys: ["U"] },
   { label: "Consumption", keys: ["B"] },
   { label: "Habits", keys: ["H"] },
   { label: "Salah", keys: ["S"] },

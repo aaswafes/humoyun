@@ -14,11 +14,10 @@ const KEY = "humoyun.stats.sections";
 /**
  * Open on a first visit. Everything else starts folded behind its summary.
  *
- * Umr's two lead panels are here for the same reason the Stats page's are: a
- * page whose every panel is folded reads as empty, and these two carry the
- * question each page exists to answer.
+ * A page whose every panel is folded reads as empty, so the panels that
+ * answer the question the page exists for start open.
  */
-const DEFAULT_OPEN = ["panel-completion", "panel-estimates", "umr-flow", "umr-dam"];
+const DEFAULT_OPEN = ["panel-completion", "panel-estimates"];
 
 type State = Readonly<Record<string, boolean>>;
 

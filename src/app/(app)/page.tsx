@@ -16,7 +16,6 @@ import { RestOfToday } from "@/components/today/rest-of-today";
 import { HabitsCard } from "@/components/today/habits-card";
 import { TomorrowCard } from "@/components/today/tomorrow-card";
 import { ReadingCard } from "@/components/today/reading-card";
-import { UmrCard } from "@/components/today/umr-card";
 import { WeekCard } from "@/components/today/week-card";
 import { useTodayTimes } from "@/components/today/prayer-times";
 import { PageTour } from "@/components/tour/tour";
@@ -25,8 +24,8 @@ import { TODAY_TOUR } from "@/components/tour/tours/today";
 /**
  * Today, as design B lays it out (docs/design/b/today.html): the prayer
  * timetable is the one hero; under it the Rest of today ledger takes 8 of 12
- * columns, with habits, tomorrow, reading and Umr beside it; This week runs
- * the full width at the foot. Below 1180px the side column stacks under the
+ * columns, with habits, tomorrow and reading beside it; This week runs the
+ * full width at the foot. Below 1180px the side column stacks under the
  * ledger, so on a phone the order is timetable, tasks, then the rest: the
  * tasks still come straight after the board.
  */
@@ -97,7 +96,6 @@ export default function TodayPage() {
             <HabitsCard date={today} />
             <TomorrowCard date={today} times={times} />
             <ReadingCard date={today} />
-            <UmrCard date={today} />
           </div>
 
           <WeekCard className={FULL} date={today} />

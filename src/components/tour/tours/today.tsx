@@ -1,4 +1,5 @@
 import type { TourStep } from "@/components/tour/tour";
+import { ModShortcut } from "@/components/shell/brand";
 
 export const TODAY_TOUR: TourStep[] = [
   {
@@ -51,10 +52,12 @@ export const TODAY_TOUR: TourStep[] = [
     title: "Habits and the rest",
     body: (
       <>
-        Tap a habit to log it. Reading and Umr fold away: <b>click</b> a title to open one.
+        Tap a habit to log it. Reading folds away: <b>click</b> its title to open it.
       </>
     ),
-    side: "left",
+    // No forced side. Below 1180px the rail runs the full width under the
+    // tasks, and a card forced to its left landed on top of it; from 1180px
+    // the rail is the right-hand column and the card finds the room on its left.
   },
   {
     anchor: "today.tomorrow",
@@ -71,8 +74,9 @@ export const TODAY_TOUR: TourStep[] = [
     body: (
       <>
         Press <b>N</b> anywhere to add a task, <b>G</b> then <b>C</b> for the calendar, <b>G</b> then <b>I</b>{" "}
-        for the Inbox, and <b>⌘K</b> to search every command.
+        for the Inbox, and <b><ModShortcut keyName="K" /></b> to search every command.
       </>
     ),
+    keyboard: true,
   },
 ];

@@ -53,9 +53,13 @@ export function WeekCard({ date, className }: { date: string; className?: string
 
       {/* Seven columns of about 64px on a phone, as in the reference, so Mon
           to Fri fit in view; the rest scroll inside the card, and the box is
-          scrolled on mount to keep today in view. From md up, 104px each. */}
-      <div ref={scroller} className="relative mt-3 overflow-x-auto pb-5 [scrollbar-width:thin]">
-        <ol className={cn("grid min-w-[490px] grid-cols-7 md:min-w-[728px]", CARD_PX)}>
+          scrolled on mount to keep today in view. From md up the seven share
+          the card, which is never narrower than about 700px there, so nothing
+          scrolls. Five squares at the full gap need a column of about 105px;
+          in a card narrower than 776px (a tablet, or a laptop window with the
+          sidebar open) their gap tightens to the phone's, so they still fit. */}
+      <div ref={scroller} className="@container relative mt-3 overflow-x-auto pb-5 [scrollbar-width:thin]">
+        <ol className={cn("grid min-w-[490px] grid-cols-7", CARD_PX)}>
           {days.map((day, i) => {
             const future = day.iso > date;
             const today = day.iso === date;
@@ -76,7 +80,7 @@ export function WeekCard({ date, className }: { date: string; className?: string
                 <div
                   role="img"
                   aria-label={`${prayedCount} of 5 prayers recorded`}
-                  className="mt-2.5 flex gap-1 max-md:gap-0.5"
+                  className="mt-2.5 flex gap-1 @max-[776px]:gap-0.5"
                 >
                   {day.prayed.map((on, k) => (
                     <span

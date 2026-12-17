@@ -23,14 +23,10 @@ import {
   type Tag,
   type Task,
   type Tint,
-  type UmrCategory,
-  type UmrLog,
 } from "./types";
 import { addDays, todayISO, startOfWeek, weekday } from "./date";
 import { horizonForDate } from "./timeframe";
-import { MINUTES_IN_DAY } from "./umr";
 import { SOLO, SOLO_PROFILE, loadLocal, saveLocal } from "./local-db";
-import { recordOpen } from "./recents";
 import { Outbox, type OutboxStorage, type WriteResult } from "./sync/outbox";
 import { loadSnapshot, saveSnapshot, clearSnapshot } from "./sync/cache";
 import {
@@ -53,18 +49,12 @@ export const uid = () =>
 const nowIso = () => new Date().toISOString();
 
 /**
- * Turn a Postgres complaint into something a person can act on.
- *
- * The one that actually happens: a kind of living the app knows about but the
- * database has not been told about yet. A CHECK constraint cannot be widened
- * from here, so the message has to say where the fix lives instead of printing
- * "violates check constraint" and leaving it there.
+ * Turn a failed write into something a person can act on. A lost connection
+ * says what happened to the change; anything else is passed on as the server
+ * worded it.
  */
 function writeFailure(message: string | undefined): string {
   const text = message ?? "";
-  if (/umr/i.test(text) && /check constraint/i.test(text)) {
-    return "This kind of living is not in the database yet. Run docs/sql/umr-isrof.sql in the Supabase SQL editor once, and it will save from then on.";
-  }
   if (/failed to fetch|networkerror|load failed|network request failed|fetch failed/i.test(text)) {
     return "No internet connection, so the change was undone. Try again once you're back online.";
   }
@@ -242,17 +232,6 @@ interface StoreState extends CollectionState {
   // ---- day log ----
   setDayLog: (date: string, changes: Partial<DayLog>) => DayLog;
 
-  // ---- umr ----
-  logUmr: (input: {
-    date?: string;
-    category: UmrCategory;
-    minutes: number;
-    label?: string | null;
-    startMin?: number | null;
-  }) => void;
-  setTaskUmr: (taskId: string, category: UmrCategory | null) => void;
-  setHabitUmr: (habitId: string, category: UmrCategory | null) => void;
-
   // ---- reviews ----
   setReview: (weekStart: string, changes: Partial<Review>) => Review;
 
@@ -314,9 +293,23 @@ async function fetchAll(table: string, liveOnly: boolean) {
 
 const COLLECTION_KEYS: CollectionKey[] = [
   "tasks", "books", "media", "habits", "habitLogs", "goals",
-  "projects", "prayers", "dayLogs",
-  "umrLogs", "reviews", "tags",
+  "projects", "prayers", "dayLogs", "reviews", "tags",
 ];
+
+/**
+ * Every table this version writes to. When the outbox reads its saved queue
+ * back, a write for any other table is dropped: it belongs to a feature the
+ * app no longer has, and nothing here would ever read what it wrote.
+ *
+ * The database keeps more than this. Umr, removed on 2026-12-17, left its
+ * `umr_logs` table and the `umr` column on `tasks` and `habits` in place,
+ * data and all. Nothing here reads them or lets anyone change them; a row
+ * fetched from the server still carries its `umr` and passes it on unchanged
+ * when the row is restored or copied. A write queued offline for `umr_logs`
+ * is dropped here; a queued task or habit edit that carries `umr` still goes
+ * out as it was made, because the column is still there.
+ */
+const SYNCED_TABLES = new Set<string>([...COLLECTION_KEYS.map((k) => TABLE_OF[k]), "profiles"]);
 
 /**
  * Which collections actually carry an `updated_at` column. Five of them do not
@@ -331,7 +324,7 @@ const COLLECTION_KEYS: CollectionKey[] = [
  */
 const HAS_UPDATED_AT: Record<CollectionKey, boolean> = {
   tasks: true, books: true, media: true, habits: true,
-  goals: true, projects: true, dayLogs: true, reviews: true, umrLogs: true,
+  goals: true, projects: true, dayLogs: true, reviews: true,
   habitLogs: false, prayers: false, tags: false,
 };
 
@@ -398,7 +391,7 @@ function defaultsFor(key: CollectionKey, userId: string): Record<string, unknown
         order_index: 0, parent_id: null, book_id: null, habit_id: null, goal_id: null,
         project_id: null, template_id: null, page_from: null, page_to: null,
         media_id: null, episode_from: null, episode_to: null,
-        recurrence: null, series_id: null, someday: false, umr: null, deleted_at: null,
+        recurrence: null, series_id: null, someday: false, deleted_at: null,
       };
     case "books":
       return {
@@ -420,7 +413,7 @@ function defaultsFor(key: CollectionKey, userId: string): Record<string, unknown
       return {
         ...base, name: "New habit", icon: "check", color: "emerald", cadence: "daily",
         weekdays: [0, 1, 2, 3, 4, 5, 6], times_per_week: 3, target_count: 1,
-        unit: null, umr: null, archived: false, order_index: 0, deleted_at: null,
+        unit: null, archived: false, order_index: 0, deleted_at: null,
       };
     case "habitLogs":
       return { id: base.id, user_id: userId, habit_id: "", date: todayISO(), count: 1, note: null, logged_at: nowIso() };
@@ -443,11 +436,6 @@ function defaultsFor(key: CollectionKey, userId: string): Record<string, unknown
         ...base, date: todayISO(), mood: null, energy: null, focus_score: null, gratitude: null,
         highlight: null, note: null, quran_pages: 0, water: 0, sleep_hours: null, steps: null, data: {},
       };
-    case "umrLogs":
-      return {
-        ...base, date: todayISO(), category: "xordiq", minutes: 0, label: null,
-        start_min: null,
-      };
     case "reviews":
       return { ...base, week_start: startOfWeek(todayISO()), went_well: null, went_bad: null, learned: null, next_week: null, rating: null, data: {} };
     case "tags":
@@ -455,6 +443,15 @@ function defaultsFor(key: CollectionKey, userId: string): Record<string, unknown
     default:
       return base;
   }
+}
+
+/**
+ * The columns this version writes for a collection: those of a fresh row.
+ * The backup import keeps only these, so a file from an older version brings
+ * its rows back without bringing back a column whose feature has gone.
+ */
+export function columnsOf(key: CollectionKey): ReadonlySet<string> {
+  return new Set(Object.keys(defaultsFor(key, "")));
 }
 
 /**
@@ -500,8 +497,7 @@ let batchLabel = "";
 const SINGULAR: Partial<Record<CollectionKey, string>> = {
   tasks: "task", books: "book", media: "title", habits: "habit",
   habitLogs: "habit log", goals: "goal", projects: "project",
-  prayers: "prayer", dayLogs: "day",
-  umrLogs: "Umr entry", reviews: "review", tags: "tag",
+  prayers: "prayer", dayLogs: "day", reviews: "review", tags: "tag",
 };
 
 function singular(key: CollectionKey): string {
@@ -747,6 +743,7 @@ export const useStore = create<StoreState>((set, get) => ({
     // ---- account mode: device copy first, server second ----
     teardownSync();
     outbox = new Outbox(localStorageSlot(outboxKey(userId)), execOp, {
+      keep: (op) => SYNCED_TABLES.has(op.table),
       // A write from an earlier session has nobody waiting to roll it back,
       // so it is reported here; a fresh one is reported by its caller.
       onRejected: (_op, message, hadWaiter) => {
@@ -1099,12 +1096,7 @@ export const useStore = create<StoreState>((set, get) => ({
   setCalendarView: (v) => set({ calendarView: v }),
   toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
   setCommandOpen: (open) => set({ commandOpen: open }),
-  openInspector: (taskId) => {
-    // Every surface opens the inspector through here, so this is the one
-    // place "recently opened" can be recorded without touching all of them.
-    if (taskId) recordOpen("task", taskId);
-    set({ inspectorTaskId: taskId });
-  },
+  openInspector: (taskId) => set({ inspectorTaskId: taskId }),
 
   toast(t) {
     const id = uid();
@@ -1314,33 +1306,6 @@ export const useStore = create<StoreState>((set, get) => ({
     const existing = get().dayLogs.find((d) => d.date === date);
     if (existing) { get().patch("dayLogs", existing.id, changes); return { ...existing, ...changes }; }
     return get().insert("dayLogs", { date, ...changes });
-  },
-
-  // -------------------------------------------------------
-  // Umr
-  //
-  // Only the minutes nothing else records go through here; everything Umr can
-  // derive from a session, a task, a prayer or a habit stays derived, so there
-  // is never a second copy of the same minute to keep in step.
-  // -------------------------------------------------------
-  logUmr({ date, category, minutes, label, startMin }) {
-    const rounded = Math.round(minutes);
-    if (!(rounded > 0)) return;
-    get().insert("umrLogs", {
-      date: date ?? todayISO(),
-      category,
-      minutes: Math.min(MINUTES_IN_DAY, rounded),
-      label: label?.trim() || null,
-      start_min: startMin ?? null,
-    });
-  },
-
-  setTaskUmr(taskId, category) {
-    get().patch("tasks", taskId, { umr: category });
-  },
-
-  setHabitUmr(habitId, category) {
-    get().patch("habits", habitId, { umr: category });
   },
 
   setReview(weekStart, changes) {
@@ -1598,7 +1563,7 @@ export function prayerStreak(prayers: Prayer[], upTo = todayISO()): number {
 
 export type {
   Task, Book, Media, Habit, HabitLog, Goal,
-  Prayer, DayLog, UmrLog, Review, Tag, Profile, Tint,
+  Prayer, DayLog, Review, Tag, Profile, Tint,
 };
 
 // A handle for end-to-end tests and console debugging. It exposes nothing the

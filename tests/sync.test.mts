@@ -28,6 +28,22 @@ test("applyPending: an update to a row that is not there is a no-op", () => {
   assert.deepEqual(out, [row("a")]);
 });
 
+test("applyPending: writes queued for a table the app no longer has never touch this one", () => {
+  // Same row id, other table: a retired feature's delete must not delete a task.
+  const out = applyPending(T, [row("a")], [
+    { seq: 1, kind: "upsert", table: "retired_logs", rowId: "r", row: row("r"), onConflict: "id" },
+    { seq: 2, kind: "delete", table: "retired_logs", rowId: "a", soft: false, at: "" },
+  ]);
+  assert.deepEqual(out, [row("a")]);
+});
+
+test("applyPending: a queued edit carrying a field the app no longer reads still applies", () => {
+  const out = applyPending(T, [row("a")], [
+    { seq: 1, kind: "update", table: T, rowId: "a", changes: { title: "A!", retired_field: "kept as sent" } },
+  ]);
+  assert.deepEqual(out, [{ id: "a", title: "A!", retired_field: "kept as sent" }]);
+});
+
 test("mergeSnapshot: server wins unless the row was touched locally", () => {
   const local = [row("a", { title: "local-a" }), row("b", { title: "local-b" }), row("new")];
   const server = [row("a", { title: "server-a" }), row("b", { title: "server-b" }), row("s")];
@@ -145,4 +161,44 @@ test("outbox survives a reload: writes persisted by one instance are sent by the
 test("outbox ignores corrupt storage instead of crashing the app", () => {
   const box = new Outbox(memory("{not json"), async () => ({ error: null }), noWait);
   assert.equal(box.pending().length, 0);
+});
+
+test("outbox drops saved writes the app no longer sends and sends the rest in order", async () => {
+  const saved: OutboxOp[] = [
+    { seq: 1, kind: "update", table: T, rowId: "a", changes: { title: "A" } },
+    { seq: 2, kind: "upsert", table: "retired_logs", rowId: "r", row: row("r"), onConflict: "id" },
+    // A live table still gets its write, whatever fields it carries.
+    { seq: 3, kind: "update", table: T, rowId: "b", changes: { retired_field: "x" } },
+    { seq: 4, kind: "delete", table: "retired_logs", rowId: "r", soft: false, at: "" },
+  ];
+  const store = memory(JSON.stringify(saved));
+  const sent: number[] = [];
+  const box = new Outbox(store, async (op) => { sent.push(op.seq); return { error: null }; }, {
+    ...noWait, keep: (op) => op.table !== "retired_logs",
+  });
+  assert.deepEqual(box.pending().map((op) => op.seq), [1, 3]);
+  // Off the device at once, not only once some later write rewrites the queue.
+  assert.deepEqual((JSON.parse(store.value ?? "[]") as OutboxOp[]).map((op) => op.seq), [1, 3]);
+  await box.drain();
+  assert.deepEqual(sent, [1, 3]);
+  assert.equal(box.pending().length, 0);
+});
+
+test("outbox skips saved entries that are not writes instead of failing to open", async () => {
+  const good: OutboxOp = { seq: 5, kind: "update", table: T, rowId: "a", changes: {} };
+  const store = memory(JSON.stringify([
+    null, 7, "text", [],
+    { seq: 1, kind: "update", table: T },                     // no row id, no changes
+    { seq: 2, kind: "rename", table: T, rowId: "x" },          // not a kind this queue makes
+    { seq: 3, kind: "upsert", table: T, rowId: "y", row: null, onConflict: "id" },
+    good,
+  ]));
+  const sent: string[] = [];
+  const box = new Outbox(store, async (op) => { sent.push(op.rowId); return { error: null }; }, noWait);
+  assert.deepEqual(box.pending(), [good]);
+  await box.drain();
+  assert.deepEqual(sent, ["a"]);
+  // Numbering carries on from the write that survived.
+  await box.push({ kind: "update", table: T, rowId: "b", changes: {} });
+  assert.deepEqual(sent, ["a", "b"]);
 });

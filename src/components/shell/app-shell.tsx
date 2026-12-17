@@ -171,7 +171,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       "g then c": () => router.push("/calendar"),
       "g then i": () => router.push("/inbox"),
       "g then p": () => router.push("/projects"),
-      "g then u": () => router.push("/umr"),
       "g then b": () => router.push("/consumption/books"),
       "g then w": () => router.push("/consumption/films"),
       "g then y": () => router.push("/consumption/youtube"),

@@ -15,8 +15,8 @@ import type { Period } from "./period";
  * you have left the current period; a disabled "This week" beside the current
  * week was a control with nothing to do.
  *
- * Review and Umr use it. It belongs in the kit (src/components/ui) so Calendar
- * can share it; until then it lives here.
+ * Review uses it. It belongs in the kit (src/components/ui) so Calendar can
+ * share it; until then it lives here.
  */
 export function PeriodStepper({
   label, jumpLabel, value, weekStart, onJump,

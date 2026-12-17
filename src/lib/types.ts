@@ -21,13 +21,6 @@ export type TaskKind =
   | "habit" | "prayer" | "block" | "milestone";
 export type Horizon = "life" | "year" | "quarter" | "month" | "week";
 
-/**
- * The kinds of living Umr divides time into. Names, colours, rules and
- * every calculation live in `@/lib/umr`; only the column type is here, so a
- * row can name one without dragging the whole module in.
- */
-export type UmrCategory = "talim" | "ibodat" | "xordiq" | "dam" | "inson" | "isrof";
-export const UMR_CATEGORIES: UmrCategory[] = ["talim", "ibodat", "xordiq", "dam", "inson", "isrof"];
 export type PrayerName = "fajr" | "dhuhr" | "asr" | "maghrib" | "isha";
 export type PrayerStatus = "none" | "prayed" | "jamaah" | "late" | "qadha" | "missed";
 
@@ -112,11 +105,6 @@ export interface Task {
    * silently becoming the place tasks go to be forgotten.
    */
   someday: boolean;
-  /**
-   * Which kind of living this time is. Null means nobody has said yet — which
-   * is not the same as "none", and is what the Umr page lists for triage.
-   */
-  umr: UmrCategory | null;
   deleted_at: string | null;
   created_at: string;
   updated_at: string;
@@ -213,8 +201,6 @@ export interface Habit {
   /** Completions needed within a single day. */
   target_count: number;
   unit: string | null;
-  /** Which kind of living a tick of this habit is. */
-  umr: UmrCategory | null;
   archived: boolean;
   order_index: number;
   deleted_at: string | null;
@@ -311,25 +297,6 @@ export interface DayLog {
   updated_at: string;
 }
 
-
-/**
- * A minute of life nothing else in the app records: sleep, a meal, a commute,
- * an hour on the phone. Everything Umr can derive from tasks, sessions,
- * prayers and habits is derived — this table is only the remainder.
- */
-export interface UmrLog {
-  id: string;
-  user_id: string;
-  date: string;
-  category: UmrCategory;
-  minutes: number;
-  label: string | null;
-  /** minutes past midnight, when it is known */
-  start_min: number | null;
-  created_at: string;
-  updated_at: string;
-}
-
 export interface Review {
   id: string;
   user_id: string;
@@ -365,7 +332,6 @@ export interface Collections {
   projects: Project;
   prayers: Prayer;
   dayLogs: DayLog;
-  umrLogs: UmrLog;
   reviews: Review;
   tags: Tag;
 }
@@ -382,7 +348,6 @@ export const TABLE_OF: Record<CollectionKey, string> = {
   projects: "projects",
   prayers: "prayers",
   dayLogs: "day_logs",
-  umrLogs: "umr_logs",
   reviews: "reviews",
   tags: "tags",
 };

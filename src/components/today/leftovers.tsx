@@ -23,9 +23,10 @@ import { Button, IconButton } from "@/components/ui/primitives";
 
 const KEY = "humoyun.today.leftovers.dismissed";
 
-// A one-line external store, same shape as `lib/recents.ts`. Reading through
-// useSyncExternalStore rather than an effect means no render happens with the
-// wrong answer, and a second tab dismissing the strip dismisses it here too.
+// A one-line external store: a cached value, its listeners and a subscribe.
+// Reading through useSyncExternalStore rather than an effect means no render
+// happens with the wrong answer, and a second tab dismissing the strip
+// dismisses it here too.
 let cache: string | null = null;
 const listeners = new Set<() => void>();
 

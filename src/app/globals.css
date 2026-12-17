@@ -382,9 +382,10 @@ button:focus:not(:focus-visible) { outline: none; }
 
 /* A row that scrolls sideways fades out at the edge that has more beyond
    it, so it says it scrolls (a hidden scrollbar says nothing). The element
-   sets data-more-start / data-more-end itself; the page header's switcher
-   row does. Only below md, where those rows scroll; the mask reads alpha
-   only, so black here is not a colour anyone sees. */
+   sets data-more-start / data-more-end itself (useScrollEdges, in
+   shell/scroll-edges.ts); the page header's switcher row does. Only below
+   md, where those rows scroll; the mask reads alpha only, so black here is
+   not a colour anyone sees. */
 @utility fade-x {
   @media (width < 48rem) {
     &[data-more-end] {
@@ -396,6 +397,22 @@ button:focus:not(:focus-visible) { outline: none; }
     &[data-more-start][data-more-end] {
       mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent);
     }
+  }
+}
+
+/* The same for a column that scrolls up and down: the sidebar's nav between
+   the search box and its pinned foot, and the whole column in the phone's
+   drawer. At every width, because a short window cuts the last groups off,
+   and a list cut off with nothing to say so reads as a list that ends. */
+@utility fade-y {
+  &[data-more-end] {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
+  }
+  &[data-more-start] {
+    mask-image: linear-gradient(to bottom, transparent, #000 32px);
+  }
+  &[data-more-start][data-more-end] {
+    mask-image: linear-gradient(to bottom, transparent, #000 32px, #000 calc(100% - 32px), transparent);
   }
 }
 

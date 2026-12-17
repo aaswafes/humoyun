@@ -4,9 +4,7 @@ A calendar-first personal operating system. Notion's structure, Apple's manners.
 
 Tasks and events live on one timeline. Books, films and videos share one
 Consumption shelf, and a book drags onto the calendar and schedules itself.
-Umr divides every recorded minute into kinds of living — taʼlim, ibodat,
-xordiq, dam, inson — and caps amusement at a share of study. Habits, salah
-and a weekly review all feed the same day.
+Habits, salah and a weekly review all feed the same day.
 
 It is a personal app: one owner, English only, no public signup.
 
@@ -84,7 +82,7 @@ Then open Settings -> Notifications -> Telegram, generate a code and send
 ```
 src/
   app/
-    (app)/            the signed-in shell: today, calendar, inbox, projects, umr,
+    (app)/            the signed-in shell: today, calendar, inbox, projects,
                       consumption, habits, salah, goals, stats, review, settings
     login/            sign in (no signup)
   components/
@@ -140,5 +138,5 @@ adding a surface.
 | `N` | quick add — one line of natural language |
 | `T` | jump to today |
 | `⇧←` `⇧→` | previous / next day |
-| `G` then `C` | calendar (also `T` today, `I` inbox, `P` projects, `U` Umr, `B` consumption, `H` habits, `S` salah, `G` goals, `R` review, `A` stats) |
+| `G` then `C` | calendar (also `T` today, `I` inbox, `P` projects, `B` consumption, `H` habits, `S` salah, `G` goals, `R` review, `A` stats) |
 | `⌘\` | toggle sidebar |

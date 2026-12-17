@@ -9,6 +9,9 @@ Reference, the Today screen as designed:
 - `docs/design/b/today-desktop.png` (1440 wide)
 - `docs/design/b/today-phone.png` (390 wide, the whole page)
 
+The mock was drawn before Umr was removed on 2026-12-17, so its sidebar still
+lists Umr under Plan. The app has no Umr: leave it out when matching the mock.
+
 ## The idea
 
 The app is calm and exact, in the manner of Linear and Vercel. Its one face
@@ -262,7 +265,6 @@ Nothing the old Today did is lost. Fold it instead:
 - the day log
 - plan tomorrow
 - reading
-- Umr
 - coming up
 
 ## The phone

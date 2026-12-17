@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   CalendarDays, Sun, Inbox, Flame, Moon, Target,
-  BarChart3, ClipboardCheck, Settings, Search, Library, Hourglass,
+  BarChart3, ClipboardCheck, Settings, Search, Library,
   Boxes, ChevronDown, ChevronRight, LogOut, Monitor, SunMedium, MoonStar, Check,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -17,8 +17,8 @@ import { ACCENTS, type Accent } from "@/lib/types";
 import { Popover, MenuItem, MenuSeparator, MenuLabel } from "@/components/ui/overlays";
 import { Ring } from "@/components/ui/primitives";
 import { MiniCalendar } from "@/components/ui/mini-calendar";
-import { SidebarRecents } from "./sidebar-recents";
 import { BrandMark, SIDEBAR_ROW, useModKey } from "./brand";
+import { useScrollEdges } from "./scroll-edges";
 import { supabase } from "@/lib/supabase/client";
 import { useT } from "@/lib/i18n";
 
@@ -58,12 +58,18 @@ export function Sidebar() {
  * Everything the sidebar holds: the account menu behind the brand row,
  * search, navigation, the month and today's progress. `onNavigate` lets the
  * phone drawer close itself when a row opens something that is not a route
- * change (a task opens in place).
+ * change (search opens the palette in place).
  */
 export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const { t } = useT();
   const mod = useModKey();
+  // Whichever of the two scrolls (the nav on a desktop, the whole column in
+  // the phone's drawer) marks its edges for fade-y; the other never overflows.
+  const columnRef = React.useRef<HTMLDivElement>(null);
+  const navRef = React.useRef<HTMLElement>(null);
+  useScrollEdges(columnRef, "y");
+  useScrollEdges(navRef, "y");
   // Read through useSyncExternalStore (lib/use-stored): the server and the
   // first client render see nothing stored, so hydration always matches.
   const calendarOpen = useStoredString(CAL_KEY) === "1";
@@ -113,7 +119,6 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         { href: "/calendar", label: t("nav.calendar"), icon: CalendarDays },
         { href: "/inbox", label: t("nav.inbox"), icon: Inbox, badge: inboxCount },
         { href: "/projects", label: t("nav.projects"), icon: Boxes },
-        { href: "/umr", label: t("nav.umr"), icon: Hourglass },
       ],
     },
     {
@@ -139,10 +144,10 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   /**
    * Exactly one entry lights up: the longest href the path starts with.
    *
-   * A plain `startsWith` per item lit both Umr and Umr stats on /umr/stats,
-   * because one route sits under the other. Picking the longest match is the
-   * general answer and needs no per-item flag. Settings, at the foot of the
-   * column, takes part like any other entry.
+   * A plain `startsWith` per item lights two entries at once as soon as one
+   * route sits under another. Picking the longest match is the general answer
+   * and needs no per-item flag. Settings, at the foot of the column, takes
+   * part like any other entry.
    */
   const activeHref = (() => {
     let best = "";
@@ -157,7 +162,14 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   })();
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col px-3.5 pb-4 pt-5">
+    // In the phone's drawer (below lg) the whole column scrolls as one. The
+    // nav then gets the height a pinned foot would take, and when it does not
+    // fit it is cut at the screen's edge, where a list is expected to go on.
+    // The desktop column keeps the foot pinned and scrolls only the nav.
+    <div
+      ref={columnRef}
+      className="flex min-h-0 flex-1 scroll-py-8 flex-col px-3.5 pb-4 pt-5 max-lg:fade-y max-lg:overflow-y-auto max-lg:overscroll-contain"
+    >
       {/* ---- brand, which is also the account menu ---- */}
       <Popover
         align="start"
@@ -263,10 +275,14 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
       {/* ---- nav ---- */}
       {/* The -mx/px pair gives focus rings room inside the scroll box, which
-          would otherwise clip them at its edges. */}
-      <nav className="-mx-1 mt-6 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-2">
-        <SidebarRecents onOpen={onNavigate} />
-
+          would otherwise clip them at its edges. In a short window the last
+          groups sit below the box: fade-y fades the edge with more beyond it,
+          and the scroll padding keeps a row reached with Tab clear of that
+          fade. In the drawer the nav is not a scroll box of its own. */}
+      <nav
+        ref={navRef}
+        className="fade-y -mx-1 mt-6 min-h-0 flex-1 scroll-py-8 overflow-y-auto overscroll-contain px-1 pb-2 max-lg:flex-none max-lg:overflow-visible"
+      >
         {groups.map((group, gi) => {
           const shut = collapsed.has(group.id);
           return (
@@ -310,7 +326,9 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       </nav>
 
       {/* ---- the foot: the month, today's tally, settings ---- */}
-      <div className="shrink-0 space-y-0.5 pt-2">
+      {/* mt-auto: in the drawer, where the nav does not stretch, the foot
+          still sits at the bottom whenever everything fits. */}
+      <div className="mt-auto shrink-0 space-y-0.5 pt-2">
         {/* Folded by default: at 1080p an always-open month pushed the last
             two nav groups off the bottom, which read as the app hiding half
             its navigation. */}

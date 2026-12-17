@@ -6,11 +6,11 @@ import {
   CircleAlert, Download, RotateCcw, Sparkles, Table, Trash2, TriangleAlert, Upload,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { useStore } from "@/lib/store";
+import { columnsOf, useStore } from "@/lib/store";
 import { SOLO } from "@/lib/local-db";
 import { toISO, todayISO } from "@/lib/date";
 import {
-  PRAYER_NAMES, TABLE_OF, UMR_CATEGORIES,
+  PRAYER_NAMES, TABLE_OF,
   type Accent, type CollectionKey, type Profile,
 } from "@/lib/types";
 import { Badge, Button, Checkbox, Input, Segmented } from "@/components/ui/primitives";
@@ -31,7 +31,6 @@ const LABELS: Record<CollectionKey, string> = {
   prayers: "Prayers",
   dayLogs: "Day logs",
   reviews: "Reviews",
-  umrLogs: "Umr entries",
   tags: "Tags",
 };
 
@@ -90,11 +89,6 @@ const VALIDATORS: Record<CollectionKey, (r: AnyRow) => string | null> = {
           : null,
   dayLogs: (r) => (ISO_DATE.test(String(r.date)) ? null : "date is not yyyy-mm-dd"),
   reviews: (r) => (ISO_DATE.test(String(r.week_start)) ? null : "week_start is not yyyy-mm-dd"),
-  umrLogs: (r) =>
-    !ISO_DATE.test(String(r.date)) ? "date is not yyyy-mm-dd"
-      : !oneOf(r.category, UMR_CATEGORIES as unknown as string[]) ? "unknown category"
-        : typeof r.minutes !== "number" ? "minutes is not a number"
-          : null,
   tags: (r) => (str(r.name) ? null : "no name"),
 };
 
@@ -114,6 +108,7 @@ function buildPlan(data: Backup): KeyPlan[] {
     const rows = data.collections[key];
     if (!Array.isArray(rows) || rows.length === 0) continue;
 
+    const columns = columnsOf(key);
     const known = new Set((s[key] as unknown as { id: string }[]).map((r) => r.id));
     const seen = new Set<string>();
     const fresh: AnyRow[] = [];
@@ -137,8 +132,12 @@ function buildPlan(data: Backup): KeyPlan[] {
         continue;
       }
       if (id) seen.add(id);
-      if (id && known.has(id)) existing.push({ id, row });
-      else fresh.push(row);
+      // Only the columns this version writes. A file from an older one can
+      // carry a column whose feature has since been removed; that column is
+      // left as the database has it rather than written from the file.
+      const kept = Object.fromEntries(Object.entries(row).filter(([field]) => columns.has(field)));
+      if (id && known.has(id)) existing.push({ id, row: kept });
+      else fresh.push(kept);
     }
 
     plans.push({
@@ -151,6 +150,19 @@ function buildPlan(data: Backup): KeyPlan[] {
   }
 
   return plans;
+}
+
+/**
+ * Rows a backup holds for a collection Qalamchi no longer has, which only an
+ * older version's file can carry. They are left out, and the plan says how
+ * many, rather than the file being refused.
+ */
+function rowsLeftOut(data: Backup): number {
+  let n = 0;
+  for (const [key, rows] of Object.entries(data.collections)) {
+    if (!KEYS.includes(key as CollectionKey) && Array.isArray(rows)) n += rows.length;
+  }
+  return n;
 }
 
 function isBackup(value: unknown): value is Backup {
@@ -259,7 +271,9 @@ export function DataSection() {
 
   const fileRef = React.useRef<HTMLInputElement>(null);
   const [selected, setSelected] = React.useState<Set<CollectionKey>>(() => new Set(KEYS));
-  const [pending, setPending] = React.useState<{ name: string; data: Backup; plan: KeyPlan[] } | null>(null);
+  const [pending, setPending] = React.useState<
+    { name: string; data: Backup; plan: KeyPlan[]; leftOut: number } | null
+  >(null);
   const [mode, setMode] = React.useState<ImportMode>("add");
   const [exportPrefs, setExportPrefs] = React.useState(true);
   const [importPrefs, setImportPrefs] = React.useState(true);
@@ -323,9 +337,14 @@ export function DataSection() {
       const parsed: unknown = JSON.parse(await file.text());
       if (!isBackup(parsed)) throw new Error("That file is not a Qalamchi backup — it has no `app` marker.");
       const plan = buildPlan(parsed);
-      if (!plan.length) throw new Error("The file parsed, but there is not a single row in it.");
+      const leftOut = rowsLeftOut(parsed);
+      if (!plan.length) {
+        throw new Error(leftOut
+          ? "Everything in it belongs to a part of Qalamchi that has been removed, so there is nothing to bring back."
+          : "The file parsed, but there is not a single row in it.");
+      }
       setMode("add");
-      setPending({ name: file.name, data: parsed, plan });
+      setPending({ name: file.name, data: parsed, plan, leftOut });
     } catch (err) {
       toast({
         title: "Could not read that file",
@@ -697,6 +716,13 @@ export function DataSection() {
               {planTotals.skip > 0 && <Badge tint="slate">{planTotals.skip} left alone</Badge>}
               {planTotals.invalid > 0 && <Badge tint="slate">{planTotals.invalid} dropped</Badge>}
             </div>
+
+            {pending.leftOut > 0 && (
+              <p className="mt-2 text-[13px] leading-relaxed text-ink-3">
+                <span className="tnum">{pending.leftOut}</span> {pending.leftOut === 1 ? "row belongs" : "rows belong"} to
+                a part of Qalamchi that has been removed, so {pending.leftOut === 1 ? "it is" : "they are"} left out.
+              </p>
+            )}
 
             {pending.data.profile && (
               <div className="mt-4 flex items-start gap-2.5 border-y border-line-soft py-3">

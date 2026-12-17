@@ -8,7 +8,7 @@ import { Card, CARD_PX, CARD_ROW_PX, EndLink } from "@/components/ui/card";
 import { useFold } from "./fold";
 
 /**
- * A side card that folds: Today's Reading and Umr. It is a B card whose
+ * A side card that folds, as Today's Reading does. It is a B card whose
  * header is the toggle: the title, a meta line that always states the
  * section's value (so a folded card still answers its question), and a
  * chevron. Open, it shows its rows and an end link to the full page. The

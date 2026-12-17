@@ -13,6 +13,10 @@ const nextConfig: NextConfig = {
       { source: "/youtube", destination: "/consumption/youtube", permanent: true },
       // Tahajjud had its own page for a day before it became a tab on Salah.
       { source: "/tahajjud", destination: "/salah?view=tahajjud", permanent: false },
+      // Umr was removed on 2026-12-17. Bookmarks and a home-screen app that
+      // reopens where it was left still ask for it, so they land on Today.
+      { source: "/umr", destination: "/", permanent: false },
+      { source: "/umr/:path*", destination: "/", permanent: false },
     ];
   },
 };

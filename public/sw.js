@@ -16,7 +16,13 @@
 // lives in IndexedDB and unsent writes in a persistent outbox (src/lib/sync).
 // =========================================================
 
-const VERSION = "v2";
+// Bump VERSION when a page is removed. Activating a new version deletes every
+// cache an older one filled. Without that, the removed page's last copy keeps
+// opening offline, and boots the old build it came from: the redirect that
+// replaces it online is never stored over it, because only a page that loaded
+// (`res.ok`) is.
+// v3: Umr was removed on 2026-12-17, and /umr now redirects to Today.
+const VERSION = "v3";
 const STATIC = `qalamchi-static-${VERSION}`;
 const PAGES = `qalamchi-pages-${VERSION}`;
 

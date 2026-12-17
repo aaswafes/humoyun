@@ -8,7 +8,13 @@ re-invent it, do not edit the files listed under "Do not touch".
 A calendar-first personal operating system. Notion's structure (checkboxes, inline
 editing, tints, templates) with Apple's manners (hairlines, springs, restraint,
 tabular numerals). One user, their whole life: tasks, events, reading plans, habits,
-salah, goals, the Umr time ledger, and weekly review. One owner, English only.
+salah, goals and weekly review. One owner, English only.
+
+Umr, the time ledger, and the sidebar's Pinned and Recent were removed at the
+owner's request on 2026-12-17. The `umr_logs` table and the `tasks.umr` and
+`habits.umr` columns were left in the database untouched, data and all;
+nothing in the app reads or changes them. The Focus timer, removed earlier
+that day, left its `focus_sessions` table behind in the same way.
 
 ## Stack
 
@@ -27,7 +33,8 @@ The app is **design B, the timetable ledger**, chosen by the owner on 2026-12-17
 **`docs/design/B.md` is the authority on every visual decision**; where anything
 in this file disagrees with it about looks, B.md wins. The reference screen is
 `docs/design/b/today.html` (with `today-desktop.png` and `today-phone.png`).
-The summary: calm and exact, like Linear or Vercel. A light grey ground, white
+Its sidebar still lists Umr, which was removed after the mock was drawn; leave
+it out. The summary: calm and exact, like Linear or Vercel. A light grey ground, white
 cards on 1px borders, black type, clock times in Geist Mono like a mosque
 timetable, and one Samarkand blue that means *now* and *next* and nothing else.
 
@@ -107,7 +114,7 @@ actions confirm via `ConfirmDialog`. Empty states always offer the action that f
 
 ```ts
 const { tasks, books, media, habits, habitLogs, goals, projects,
-        prayers, dayLogs, umrLogs, reviews, tags,
+        prayers, dayLogs, reviews, tags,
         profile, ready, selectedDate, calendarView, hour12 } = useStore();
 ```
 
@@ -123,7 +130,7 @@ removeWhere(collectionKey, predicate)
 ```
 
 Collection keys: `tasks books media habits habitLogs goals projects
-prayers dayLogs umrLogs reviews tags`.
+prayers dayLogs reviews tags`.
 
 Semantic actions already written — call these instead of hand-rolling:
 
@@ -133,8 +140,6 @@ addSubtask(parentId, title) createSeries(base, recurrence) deleteSeries(seriesId
 logHabit(habitId, date, count?) toggleHabit(habitId, date)
 setPrayer(date, name, status) cyclePrayer(date, name)
 setDayLog(date, changes) setReview(weekStart, changes)
-logUmr({date?, category, minutes, label?, startMin?})
-setTaskUmr(taskId, category|null) setHabitUmr(habitId, category|null)
 scheduleBook(bookId, { startDate, pagesPerDay, endDate, skipWeekdays, replace })
 unscheduleBook(bookId, from?) logReading(bookId, page)
 startTimer({taskId,label,mode,targetMinutes}) pauseTimer() resumeTimer() stopTimer(save)
@@ -174,8 +179,7 @@ Never call `toISOString()` on a user-facing date.
 ### `@/lib/types`
 
 All entity interfaces plus `TINTS`, `ACCENTS`, `PRAYER_NAMES`, `PRAYER_LABELS`,
-`PRIORITY_LABELS`, `TABLE_OF`, `UMR_CATEGORIES`. The Umr *category type* is here
-because it is a column type; everything else about Umr is in `@/lib/umr`.
+`PRIORITY_LABELS`, `TABLE_OF`.
 
 ### `@/lib/parse`
 
@@ -365,91 +369,6 @@ what they share.
   the bookmark to the last page, pausing one asks for a resume date. If those
   ever disagree, the drag is wrong, not the menu.
 
-## Umr — the time ledger
-
-Umr is a lifetime, counted. Every minute the app knows about belongs to one of
-six kinds of living: **taʼlim** (learning), **ibodat** (worship), **xordiq**
-(restoring yourself), **dam** (amusement), **inson** (people) and **isrof**
-(waste). The section is `/umr` in the Plan group. (A separate `/umr/stats` page and the
-Focus timer that fed most of the ledger were both removed on 2026-12-17.)
-
-**Isrof is not Dam.** Dam is amusement you chose and budgeted for; Isrof is
-time that left nothing behind. Keeping them apart is the point — one bucket
-called "not work" would hide the difference. Isrof is deliberately **uncapped**:
-you do not ration waste, you drive it to zero, so it has no ratio and does not
-spend the Dam budget.
-
-**Adding a kind means SQL.** Six CHECK constraints name the allowed words
-(`tasks`, `habits`, `focus_sessions.umr` + `.umr_kinds` — the table stays though nothing reads it — `umr_logs`), and a
-CHECK can only be widened by dropping and re-adding it. `docs/sql/umr-isrof.sql`
-is the worked example. Everything in TypeScript derives from `UMR_CATEGORIES`,
-so a seventh kind is one line there plus one SQL file — never a hand-written
-`{ talim: 0, ibodat: 0, … }` map, which is why `ZERO_TOTALS` builds itself.
-Until the SQL runs, the write fails and `writeFailure` in the store turns the
-constraint violation into a sentence that names the file to run.
-
-**The rule the section exists for.** Dam is capped at a share of taʼlim —
-ten minutes of study buys one minute of games, by default. That cap is the
-reason everything funnels through **one** module: if study time and game time
-were counted by two different pieces of code the cap would drift and mean
-nothing.
-
-### `@/lib/umr` is the only place any of this is decided
-
-`UMR_CATEGORIES`, `UMR_META` (label, gloss, examples, tint), `parseUmrPrefs` /
-`writeUmrPrefs`, `buildUmrIndex`, `taskCategory`,
-`habitCategory`, `buildLedger`, `totalsOf`, `damBalance`, `ratioPhrase`.
-**No surface re-derives a category or a budget.** `@/components/umr/use-umr`
-wraps it for React (`useUmrLedger`, `useDamBalance`, `useSetUmrPrefs`) and
-`@/components/umr/derive` holds every statistic, as pure functions.
-
-### What is stored, and what is not
-
-Almost nothing is stored. Prayers, habit ticks and sleep are already rows; Umr
-reads them. Focus sessions and timer minutes on tasks are **not** counted any
-more: the timer was removed, and the owner chose to let its history go too. Only two things were added:
-
-- `tasks.umr` and `habits.umr` — nullable text, checked against the five names.
-  **Null means nobody has said yet**, which is not the same as "none": the Umr
-  page lists exactly those rows for triage, and answering once writes the
-  category onto the task or habit so it never has to be answered again.
-- `umr_logs` — the minutes nothing else records: sleep, meals, a commute, an
-  hour on the phone. One user, their own rows, the same four `own_*` policies
-  every other table carries. `docs/sql/umr.sql`, applied.
-
-Everything else — the ratio, the budget window, the minutes a prayer is worth,
-the kind and tag rules, the minutes a habit tick is worth, where sleep goes —
-lives in `profiles.prefs.umr`, so retuning a rule never needs a migration.
-
-### Fixing the record, on any day
-
-`UmrEntryList` gives every row a menu: a hand-logged minute offers delete; a
-prayer, a habit and sleep each open the page that owns them rather than
-pretending this list does.
-
-### The honesty rules, which must not be softened
-
-- **Nothing is estimated.** A minute is in the ledger because a row records it
-  or the user said so. Prayers are the single declared
-  figure, at a length the user sets, and every surface that shows them says so.
-- **The gap stays visible.** Bars are drawn against the whole 24 hours, not
-  against what was recorded, so the hours nothing knows about read as empty
-  space instead of being normalised away.
-- **The cap warns, never blocks.** Logging Dam past the budget asks once and
-  then goes through. A ledger you lie to in order to stay under a self-imposed
-  cap is worth nothing, and every other number on the page depends on it.
-- **The budget does not roll over.** An unspent hour on Monday buys nothing on
-  Tuesday — the only version of the rule that cannot be gamed.
-- **Balance is a description, not a score.** The panel says so out loud: a week
-  spent almost entirely on taʼlim reads low, and may be exactly the right week.
-
-### Drawing a category
-
-Tints are theme-aware and tint-set aware, so a hex value in a chart is wrong in
-dark mode and wrong again under "vivid". Custom properties inherit through SVG:
-put `tint-<name>` on a `<g>` and every shape inside reads `var(--tint)`. That is
-why no chart in this section names a colour.
-
 ## Accessibility floor
 
 - Anything clickable is a `<button>` (or has `role`, `tabIndex={0}` and a key handler).
@@ -602,9 +521,11 @@ language without asking the owner.
 ## Storage keys stay `humoyun.*`
 
 The product is Qalamchi; the localStorage prefix is not. Renaming the keys
-would silently drop saved views, pinned items and every folded section for no
-user-visible gain. The backup file's `app: "humoyun"` marker stays for the
-same reason — old exports must keep importing.
+would silently drop saved views and every folded section for no user-visible
+gain. The backup file's `app: "humoyun"` marker stays for the same reason —
+old exports must keep importing. One made before a feature was removed still
+does: the import keeps only the collections and columns this version writes
+(`columnsOf` in the store) and says how many rows it left out.
 
 
 ---
@@ -624,6 +545,14 @@ Added 2026-12-17. Code in `src/lib/sync/` (pure, unit-tested in
   dropped, rolled back and toasted. Writes keep their order (foreign keys).
   Never call `supabase.from(...).insert/update/delete` from a component for
   store-owned tables — go through `insert/patch/remove`.
+- **A saved queue is checked when it is read back.** An entry that is not a
+  well-formed write is skipped, and a write for a table this version no longer
+  syncs (anything outside `SYNCED_TABLES` in the store: the collection tables
+  and `profiles`) is dropped before anything is sent. A write queued offline
+  for a feature that has since been removed can neither wedge the queue nor
+  reach `applyPending`. The device copy and the solo copy are read and written
+  through `COLLECTION_KEYS` alone, so a retired table's rows are ignored on the
+  way in and gone after the next save.
 - **Local wins while it is unconfirmed.** A refresh replays pending outbox ops
   over the server copy (`applyPending`) and keeps any row touched locally after
   the fetch began. Realtime events for a row with a pending outbox write are

@@ -6,6 +6,7 @@ import { useStore } from "@/lib/store";
 import { cn } from "@/lib/cn";
 import { IconButton, Button } from "@/components/ui/primitives";
 import { openQuickAdd } from "./quick-add";
+import { useScrollEdges } from "./scroll-edges";
 import { TourButton } from "@/components/tour/tour";
 
 /**
@@ -94,27 +95,7 @@ export function PageHeader({
  */
 function SwitcherRow({ children }: { children: React.ReactNode }) {
   const ref = React.useRef<HTMLDivElement>(null);
-
-  React.useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const sync = () => {
-      const max = el.scrollWidth - el.clientWidth;
-      el.toggleAttribute("data-more-start", max > 1 && el.scrollLeft > 1);
-      el.toggleAttribute("data-more-end", max > 1 && el.scrollLeft < max - 1);
-    };
-    sync();
-    el.addEventListener("scroll", sync, { passive: true });
-    const ro = new ResizeObserver(sync);
-    ro.observe(el);
-    // A switcher that changes its own width (a count arriving, a label
-    // swapping) changes the overflow without resizing the row itself.
-    for (const child of Array.from(el.children)) ro.observe(child);
-    return () => {
-      el.removeEventListener("scroll", sync);
-      ro.disconnect();
-    };
-  }, []);
+  useScrollEdges(ref, "x");
 
   return (
     <div
@@ -159,7 +140,12 @@ export function PageBody({
   return (
     // overscroll-contain: the page's own scroll ends at the page. Without it a
     // fling past the bottom on iOS rubber-bands the whole shell, tab bar and all.
-    <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+    // relative: whatever a page positions absolutely without a positioned
+    // parent of its own (a visually hidden summary, say) is placed and clipped
+    // here. Otherwise it belongs to the document, which then scrolls whenever
+    // one sits below the fold, and a wheel turn over the sidebar or a tour
+    // step's scrollIntoView lifts the whole shell off the top of the window.
+    <div ref={scrollRef} className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain">
       {/* The header above holds the page's top padding (32px, 20px on the
           phone). Its bottom padding plus this pt-1 is the 24px between the
           title block and the first card. */}

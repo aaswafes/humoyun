@@ -19,7 +19,7 @@
  * treat it like a password and revoke it from the dashboard if it ever leaks.
  *
  * Usage:
- *   node scripts/db.mjs docs/sql/umr-isrof.sql
+ *   node scripts/db.mjs docs/sql/books-source-url.sql
  *   node scripts/db.mjs --check            # credentials and connectivity only
  *
  * Node 24 on Windows sometimes prints "Assertion failed: !(handle->flags &

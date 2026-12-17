@@ -10,6 +10,8 @@
 //     A step whose anchor is missing or hidden when the tour starts — an
 //     empty state, a fold that is shut, a rail the phone does not show — is
 //     dropped rather than pointing at nothing.
+//   · A step about keyboard shortcuts (`keyboard: true`) is dropped on a
+//     touch screen, which has no keys to press.
 //   · Seen-ness lives on the account (`profiles.prefs.tours`), so a tour
 //     shows once per person, not once per browser.
 //   · Only accounts made after tours shipped get them unprompted. Everyone
@@ -32,6 +34,8 @@ export interface TourStep {
   body: React.ReactNode;
   /** Force a side; otherwise whichever has room. */
   side?: Side;
+  /** The step is about keyboard shortcuts, so a touch screen skips it. */
+  keyboard?: boolean;
 }
 
 type Side = "top" | "bottom" | "left" | "right";
@@ -102,7 +106,10 @@ export function PageTour({ id, steps }: { id: string; steps: TourStep[] }) {
 
   const start = React.useCallback(() => {
     if (showing) return;
-    const usable = steps.filter((s) => !s.anchor || visibleAnchor(s.anchor));
+    // The same test as the `touch:` variant, so a skipped step and a hidden
+    // Kbd agree about which screens have no keyboard.
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    const usable = steps.filter((s) => (!s.anchor || visibleAnchor(s.anchor)) && !(touch && s.keyboard));
     if (usable.length === 0) return;
     showing = true;
     setLive(usable);
