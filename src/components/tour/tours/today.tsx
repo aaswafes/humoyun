@@ -10,15 +10,31 @@ export const TODAY_TOUR: TourStep[] = [
     title: "The day at a glance",
     body: (
       <>
-        The date and a one-line read of how the day is going. From 8 pm, or once every task is done,{" "}
-        <b>Close the day</b> appears here for a short reflection.
+        The date, the Hijri date and how many tasks are open. From 8 pm, or once every task is done,{" "}
+        <b>Close the day</b> appears beside it for a short reflection.
       </>
     ),
   },
   {
-    anchor: "today.now",
-    title: "What is next",
-    body: "The next prayer and your next timed task. Tap the task to open it.",
+    anchor: "today.salah",
+    title: "The prayer timetable",
+    body: (
+      <>
+        Today&apos;s times, with the next prayer marked and counted down. <b>Tap</b> a prayer to cycle it
+        through Prayed, Jamaah and Qadha.
+      </>
+    ),
+  },
+  {
+    anchor: "today.tasks",
+    title: "Rest of today",
+    body: (
+      <>
+        What is running now, the coming prayer, then timed and anytime tasks, in the order you will live
+        them. <b>Drag</b> a row onto the tray that appears to send it to Tomorrow, Next week or the Inbox. On
+        a phone, hold it first. What is done folds into the last line.
+      </>
+    ),
   },
   {
     anchor: "today.plan",
@@ -31,22 +47,11 @@ export const TODAY_TOUR: TourStep[] = [
     ),
   },
   {
-    anchor: "today.tasks",
-    title: "Today's tasks",
-    body: (
-      <>
-        Overdue, timed and anytime tasks. <b>Drag</b> a row to reorder it, or onto the tray that appears to
-        send it to Tomorrow, Next week or the Inbox. On a phone, hold it first.
-      </>
-    ),
-  },
-  {
     anchor: "today.rail",
-    title: "Folded sections",
+    title: "Habits and the rest",
     body: (
       <>
-        Salah, habits, reading and more. <b>Click</b> a header to open it. In Salah, tap a prayer to cycle
-        it through Prayed, Jamaah and Qadha.
+        Tap a habit to log it. Reading and Umr fold away: <b>click</b> a title to open one.
       </>
     ),
     side: "left",
@@ -54,7 +59,12 @@ export const TODAY_TOUR: TourStep[] = [
   {
     anchor: "today.tomorrow",
     title: "Plan tomorrow",
-    body: "Opens tomorrow in the calendar's day view, so you can line it up before you finish tonight.",
+    body: "Plan opens tomorrow in the calendar's day view, so you can line it up before you finish tonight. Show lists the next three days.",
+  },
+  {
+    anchor: "today.week",
+    title: "This week",
+    body: "Tasks done each day, and a square for each prayer recorded. Weekly review is one click away.",
   },
   {
     title: "Handy keys",

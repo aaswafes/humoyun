@@ -129,18 +129,17 @@ export function Leftovers({ today }: { today: string }) {
     });
   }
 
+  // A quiet group inside the Rest of today ledger: a 44px header row with its
+  // count and answers, then one row per task with the three answers on it.
   return (
-    <section
-      aria-label={`${left.length} unfinished from ${friendlyDate(yesterday)}`}
-      className="surface mb-6 overflow-hidden"
-    >
+    <section aria-label={`${left.length} unfinished from ${friendlyDate(yesterday)}`}>
       {/* At 320px the actions do not fit beside the title; they wrap to a
           line of their own instead of breaking the title in two. */}
-      <header className="flex items-center gap-2 px-3 py-2.5 hairline-b max-md:flex-wrap max-md:gap-y-1">
-        <h2 className="text-[14px] font-semibold tracking-[-0.008em] text-ink max-md:whitespace-nowrap">
+      <header className="flex min-h-11 items-center gap-2 px-[var(--row-px,12px)] py-1.5 max-md:flex-wrap max-md:gap-y-1">
+        <h3 className="text-[14px] font-medium text-ink max-md:whitespace-nowrap">
           Left from {friendlyDate(yesterday).toLowerCase()}
-        </h2>
-        <span className="text-[12.5px] tnum text-ink-3">{left.length}</span>
+        </h3>
+        <span className="text-[14px] tnum text-ink-3">{left.length}</span>
         {/* Wider apart on touch, so the two grown press areas do not overlap. */}
         <div className="ml-auto flex items-center gap-1 touch:gap-2">
           <Button size="xs" variant="ghost" onClick={moveAll} className="[--touch-hit:-10px_-4px]">
@@ -157,12 +156,12 @@ export function Leftovers({ today }: { today: string }) {
           <li
             key={task.id}
             className={cn(
-              "flex items-center gap-2 px-3 py-1.5 hairline-b last:border-b-0",
+              "flex min-h-11 items-center gap-2 border-t border-line-soft px-[var(--row-px,12px)] py-1.5",
               // A phone gives the title its own line and the answers the next.
               "max-md:flex-wrap max-md:gap-y-2 max-md:py-2.5",
             )}
           >
-            <span className="min-w-0 flex-1 truncate text-[14px] text-ink max-md:basis-full max-md:whitespace-normal max-md:[overflow-wrap:anywhere]">
+            <span className="min-w-0 flex-1 truncate text-[14px] text-ink-2 max-md:basis-full max-md:whitespace-normal max-md:[overflow-wrap:anywhere]">
               {task.title || "Untitled"}
             </span>
             <div className="flex shrink-0 items-center gap-0.5 touch:gap-1.5">

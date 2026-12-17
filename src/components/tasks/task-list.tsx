@@ -20,7 +20,7 @@ import { useStore, orderBetween, subtasksOf } from "@/lib/store";
 import { parseTask } from "@/lib/parse";
 import { addDays, friendlyDate, todayISO } from "@/lib/date";
 import { PRIORITY_LABELS, type Task, type Tint } from "@/lib/types";
-import { TaskRow, TaskDatePicker, timeOfDayOf } from "./task-row";
+import { TaskRow, TaskDatePicker, timeOfDayOf, type TaskRowProps } from "./task-row";
 import { Button, EmptyState, IconButton, Badge } from "@/components/ui/primitives";
 import { Popover, MenuItem, MenuLabel, MenuSeparator, TintPicker, useMounted } from "@/components/ui/overlays";
 import { useAppSensors, useDragBody } from "@/components/ui/drag";
@@ -271,13 +271,17 @@ function SelectionShell({
   );
 }
 
+/** The row props a list may set per task: the ledger layout and the running row. */
+export type ListRowProps = Pick<TaskRowProps, "ledger" | "now">;
+
 function SortableTaskRow({
-  task, showDate, chrome, reorderable, className,
+  task, showDate, chrome, reorderable, className, extra,
 }: {
   task: Task;
   showDate?: boolean;
   chrome: RowChrome;
   reorderable: boolean;
+  extra?: ListRowProps;
   /** the rule above the row rides on the element that moves, so rows slide with their rules */
   className?: string;
 }) {
@@ -294,6 +298,7 @@ function SortableTaskRow({
         className={cn(className, isDragging && "opacity-40")}
       >
         <TaskRow
+          {...extra}
           task={task}
           showDate={showDate}
           selected={chrome.selected}
@@ -843,13 +848,15 @@ export interface TaskListProps {
    * own the drag itself (an outer DndContext cannot see an inner one's drags).
    */
   dnd?: boolean;
+  /** Per-row layout: Today's ledger sets `ledger`, and `now` on the running row. */
+  rowProps?: (task: Task) => ListRowProps | undefined;
 }
 
 export function TaskList({
   tasks, showDate, sortable = true, composer, composerDate, composerDefaults,
   emptyTitle = "Nothing here yet", emptyDescription, className,
   selectable = true, controls, defaultGroupBy = "none", defaultSortBy = "manual",
-  insertBetween, pageSize = 60, dnd = true,
+  insertBetween, pageSize = 60, dnd = true, rowProps,
 }: TaskListProps) {
   const patch = useStore((s) => s.patch);
   const remove = useStore((s) => s.remove);
@@ -1109,11 +1116,13 @@ export function TaskList({
                 showDate={showDate}
                 chrome={chromeFor(task)}
                 reorderable={reorderable}
+                extra={rowProps?.(task)}
                 className={cn(i > 0 && "border-t border-line-soft")}
               />
             ) : (
               <SelectionShell task={task} chrome={chromeFor(task)} className={cn(i > 0 && "border-t border-line-soft")}>
                 <TaskRow
+                  {...rowProps?.(task)}
                   task={task}
                   draggable={ownsDnd}
                   showDate={showDate}

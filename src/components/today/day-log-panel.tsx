@@ -27,7 +27,7 @@ function Scale({
     <div className="min-w-0 flex-1">
       <div className="mb-1.5 flex items-baseline gap-2">
         <span id={id} className="text-[13px] font-medium text-ink-2">{label}</span>
-        <span className="text-[12.5px] text-ink-4">{value ? options[value - 1] : "not set"}</span>
+        <span className="text-[13px] text-ink-3">{value ? options[value - 1] : "not set"}</span>
       </div>
       <div role="group" aria-labelledby={id} className="flex gap-1">
         {options.map((option, i) => {
@@ -47,7 +47,7 @@ function Scale({
                 // Five side by side leave no room to grow sideways, so on touch they grow down.
                 "touch:h-11 touch:text-[14px]",
                 active
-                  ? "bg-accent-soft font-semibold text-accent"
+                  ? "bg-active font-medium text-ink"
                   : "bg-hover text-ink-3 hover:bg-active hover:text-ink",
               )}
             >
@@ -97,7 +97,7 @@ export function DayLogPanel({ date, className }: { date: string; className?: str
       onToggle={toggle}
       className={className}
     >
-      <div className="pb-1 pt-3">
+      <div className="pb-4 pt-1">
         <div className="flex flex-col gap-3 sm:flex-row sm:gap-5">
           <Scale
             label="Mood"
@@ -119,7 +119,7 @@ export function DayLogPanel({ date, className }: { date: string; className?: str
             hint={
               status === "saved" ? (
                 <span className="inline-flex items-center gap-1 text-ink-3">
-                  <Check className="size-3 text-success" aria-hidden />
+                  <Check className="size-3 text-ink-3" aria-hidden />
                   Saved
                 </span>
               ) : status === "pending" ? (
@@ -133,7 +133,7 @@ export function DayLogPanel({ date, className }: { date: string; className?: str
               <div
                 className={cn(
                   "rounded-md border border-line px-2.5 py-2 transition-[border-color,box-shadow] duration-150",
-                  "hover:border-line-strong focus-within:border-accent focus-within:ring-2 focus-within:ring-accent-soft",
+                  "hover:border-line-strong focus-within:border-accent",
                 )}
               >
                 <AutoTextarea
@@ -151,7 +151,7 @@ export function DayLogPanel({ date, className }: { date: string; className?: str
         </div>
 
         {yesterdayLine && (
-          <p className="mt-2 text-[12.5px] text-ink-4">Yesterday: {yesterdayLine}</p>
+          <p className="mt-2 text-[13px] text-ink-3">Yesterday: {yesterdayLine}</p>
         )}
       </div>
     </Fold>

@@ -1,47 +1,24 @@
 "use client";
 
 import * as React from "react";
-import { Flame } from "lucide-react";
+import { Check } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import { dayName, weekDates } from "@/lib/date";
 import {
   buildLogIndex, habitScheduledOn, habitStreakOn, isHabitComplete, weeklyTarget, NO_COUNTS,
-  type HabitCounts,
 } from "@/lib/habits";
-import type { Habit } from "@/lib/types";
-import { Checkbox, Progress } from "@/components/ui/primitives";
-import { RailCard, RailEmpty, RailItem, RailLink, RailMeta } from "./rail-card";
+import { Card, CardFooter, CardHeader, CARD_ROW_PX, EndLink } from "@/components/ui/card";
+import { RailEmpty, RailLink } from "./rail-card";
 
-type DotState = "done" | "partial" | "due" | "ahead" | "off";
-
-function weekOf(habit: Habit, counts: HabitCounts, week: string[], today: string, weekStart: number) {
-  return week.map((iso) => {
-    const count = counts.get(iso) ?? 0;
-    const scheduled = habitScheduledOn(habit, iso, counts, weekStart);
-    const state: DotState = isHabitComplete(habit, count)
-      ? "done"
-      : count > 0
-        ? "partial"
-        : !scheduled
-          ? "off"
-          : iso > today
-            ? "ahead"
-            : "due";
-    return { iso, state, today: iso === today };
-  });
-}
-
-// Shape carries the state as much as colour does: filled, half, ring, hairline.
-const DOT_CLASS: Record<DotState, string> = {
-  done: "size-[7px] rounded-full",
-  partial: "size-[7px] rounded-full border-[1.5px]",
-  due: "size-[7px] rounded-full border border-line-strong",
-  ahead: "size-[7px] rounded-full bg-hover",
-  off: "size-[3px] rounded-full bg-line-strong",
-};
-
-export function HabitsCard({ date }: { date: string }) {
+/**
+ * Today's habits as a key–value card: a check or an empty box, the habit,
+ * and its value on the right: the streak once it is kept ("21 days"), the
+ * count for a counted habit ("10/20"), or "Not yet". The whole row logs one,
+ * as the old rail's checkbox did. The week's dots stepped down to a number:
+ * each row's tooltip and label carry its week, and the footer the total.
+ */
+export function HabitsCard({ date, className }: { date: string; className?: string }) {
   const habits = useStore((s) => s.habits);
   const habitLogs = useStore((s) => s.habitLogs);
   const toggleHabit = useStore((s) => s.toggleHabit);
@@ -69,117 +46,97 @@ export function HabitsCard({ date }: { date: string }) {
     { hit: 0, target: 0 },
   );
 
-  const summary = due.length
-    ? `${completed}/${due.length} done${weekTotals.target ? ` · ${weekTotals.hit}/${weekTotals.target} this week` : ""}`
-    : habits.length
-      ? `none due on ${dayName(date)}`
-      : "no habits yet";
-
   return (
-    <RailCard
-      icon={Flame}
-      title="Habits"
-      foldKey="rail.habits"
-      summary={summary}
-      href="/habits"
-      hrefLabel="Open Habits"
-      accessory={
-        due.length > 0 ? (
-          <span className="text-[12.5px] font-medium text-ink-3 tnum">
-            {completed}/{due.length}
-          </span>
-        ) : undefined
-      }
-      footer={
-        live.length > 0 ? (
-          <div>
-            <RailMeta value={`${weekTotals.hit}/${weekTotals.target}`}>This week</RailMeta>
-            <Progress value={weekTotals.hit} max={weekTotals.target || 1} tint="slate" height={3} className="mt-1.5" />
-          </div>
-        ) : undefined
-      }
-    >
-      {due.length === 0 ? (
-        <RailEmpty action={<RailLink href="/habits">{habits.length ? "Open habits" : "Create a habit"}</RailLink>}>
-          {habits.length
-            ? `None of your habits fall on ${dayName(date)}.`
-            : "Habits you keep here appear every morning they are due, with the streak you have going."}
-        </RailEmpty>
-      ) : (
-        due.map((habit) => {
-          const counts = logIndex.get(habit.id) ?? NO_COUNTS;
-          const count = countOf(habit.id);
-          const complete = isHabitComplete(habit, count);
-          const streak = habitStreakOn(habit, counts, date, weekStart);
-          const dots = weekOf(habit, counts, week, date, weekStart);
-          const hitThisWeek = dots.filter((d) => d.state === "done").length;
-          const target = weeklyTarget(habit);
+    <Card className={className} data-tour="today.habits">
+      <CardHeader
+        title="Habits"
+        meta={due.length ? `${completed} of ${due.length}` : undefined}
+        end={<EndLink href="/habits" aria-label="All habits">All</EndLink>}
+      />
 
-          return (
-            <RailItem key={habit.id} className={`tint-${habit.color} items-start`}>
-              <span className="mt-[3px]">
-                <Checkbox
-                  checked={complete}
-                  indeterminate={!complete && count > 0}
-                  tint={habit.color}
-                  onChange={() => toggleHabit(habit.id, date)}
-                  label={
-                    `${habit.name} — ${count} of ${habit.target_count} today, ` +
-                    `${hitThisWeek} of ${target} this week` +
-                    (streak > 0 ? `, ${streak} day streak` : "") +
-                    ". Log one."
-                  }
-                />
-              </span>
+      <div className={cn("pb-2 pt-1.5", CARD_ROW_PX)}>
+        {due.length === 0 ? (
+          <RailEmpty action={<RailLink href="/habits">{habits.length ? "Open habits" : "Create a habit"}</RailLink>}>
+            {habits.length
+              ? `None of your habits fall on ${dayName(date)}.`
+              : "Habits you keep here appear every morning they are due, with the streak you have going."}
+          </RailEmpty>
+        ) : (
+          <ul>
+            {due.map((habit, i) => {
+              const counts = logIndex.get(habit.id) ?? NO_COUNTS;
+              const count = countOf(habit.id);
+              const complete = isHabitComplete(habit, count);
+              const streak = habitStreakOn(habit, counts, date, weekStart);
+              const hitThisWeek = week.filter((iso) => isHabitComplete(habit, counts.get(iso))).length;
+              const target = weeklyTarget(habit);
+              const counted = habit.target_count > 1;
 
-              <span className="min-w-0 flex-1">
-                <span className="flex items-baseline gap-1.5">
-                  <span className={cn("min-w-0 flex-1 truncate text-[14px]", complete ? "text-ink-3" : "text-ink")}>
-                    {habit.name}
-                  </span>
-                  {habit.target_count > 1 && (
-                    <span className="shrink-0 text-[12.5px] text-ink-3 tnum">
-                      {count}/{habit.target_count}
-                    </span>
-                  )}
-                  {streak > 0 && (
-                    <span className="inline-flex shrink-0 items-center gap-0.5 text-[12.5px] text-ink-3 tnum">
-                      <Flame className="size-3 text-ink-4" />
-                      {streak}
-                    </span>
-                  )}
-                </span>
+              const value = counted
+                ? `${count}/${habit.target_count}`
+                : complete
+                  ? streak > 0 ? `${streak} day${streak === 1 ? "" : "s"}` : "Done"
+                  : "Not yet";
 
-                <span className="mt-1 flex items-center gap-1">
-                  <span aria-hidden className="flex items-center gap-1">
-                    {dots.map((dot) => (
-                      <span
-                        key={dot.iso}
-                        title={dot.iso}
-                        className={cn(
-                          "block shrink-0",
-                          DOT_CLASS[dot.state],
-                          dot.today && dot.state !== "done" && "ring-1 ring-offset-1 ring-[var(--tint)] ring-offset-[var(--raised)]",
+              return (
+                <li key={habit.id}>
+                  <button
+                    type="button"
+                    role="checkbox"
+                    aria-checked={complete ? true : count > 0 ? "mixed" : false}
+                    onClick={() => toggleHabit(habit.id, date)}
+                    title={`${hitThisWeek} of ${target} this week${streak > 0 ? ` · ${streak} day streak` : ""}`}
+                    aria-label={
+                      `${habit.name} — ${count} of ${habit.target_count} today, ` +
+                      `${hitThisWeek} of ${target} this week` +
+                      (streak > 0 ? `, ${streak} day streak` : "") +
+                      ". Log one."
+                    }
+                    className={cn(
+                      // The rules sit inside the row's inset, as in the
+                      // reference: the hover runs edge to edge, the rule does not.
+                      "group flex min-h-11 w-full cursor-pointer items-center px-[var(--row-px,8px)] text-left",
+                      "transition-colors duration-150 ease-[var(--ease-out-apple)] hover:bg-hover active:bg-active",
+                      "touch:select-none",
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "flex min-h-11 min-w-0 flex-1 items-center gap-3",
+                        i > 0 && "border-t border-line-soft",
+                      )}
+                    >
+                      <span aria-hidden className="grid size-[18px] shrink-0 place-items-center">
+                        {complete ? (
+                          <Check className="size-4 text-ink" strokeWidth={2} />
+                        ) : (
+                          <span className="block size-[18px] rounded-sm border-[1.5px] border-ink-3" />
                         )}
-                        style={
-                          dot.state === "done"
-                            ? { background: "var(--tint)" }
-                            : dot.state === "partial"
-                              ? { borderColor: "var(--tint)", background: "var(--tint-soft)" }
-                              : undefined
-                        }
-                      />
-                    ))}
-                  </span>
-                  <span className="ml-auto shrink-0 text-[12px] text-ink-4 tnum">
-                    {hitThisWeek}/{target}
-                  </span>
-                </span>
-              </span>
-            </RailItem>
-          );
-        })
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-[14px] text-ink">{habit.name}</span>
+                      <span
+                        className={cn(
+                          "shrink-0 text-[14px] tnum",
+                          counted && "font-mono tracking-[-0.01em]",
+                          !complete && !counted ? "text-ink-3" : "text-ink",
+                        )}
+                      >
+                        {value}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+
+      {live.length > 0 && weekTotals.target > 0 && (
+        <CardFooter>
+          <span className="font-medium text-ink">{weekTotals.hit}/{weekTotals.target}</span> this week
+        </CardFooter>
       )}
-    </RailCard>
+    </Card>
   );
 }

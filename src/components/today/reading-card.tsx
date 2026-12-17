@@ -113,7 +113,7 @@ export function ReadingCard({ date }: { date: string }) {
       hrefLabel="Open Books"
       accessory={
         blocks.length > 0 ? (
-          <span className="text-[12.5px] font-medium text-ink-3 tnum">
+          <span className="text-[14px] text-ink-3 tnum">
             {doneBlocks}/{blocks.length}
           </span>
         ) : undefined
@@ -162,13 +162,13 @@ export function ReadingCard({ date }: { date: string }) {
                         <span
                           className={cn(
                             "block truncate text-[14px]",
-                            complete ? "text-ink-3 line-through decoration-ink-4/60" : "text-ink",
+                            complete ? "text-ink-3" : "text-ink",
                           )}
                         >
                           {book.title}
                         </span>
                         {(pages || book.author) && (
-                          <span className="mt-0.5 block truncate text-[12.5px] text-ink-3 tnum">
+                          <span className="mt-0.5 block truncate text-[13px] text-ink-3 tnum">
                             {pages}
                             {pages && book.author ? " · " : ""}
                             {book.author}
@@ -184,14 +184,14 @@ export function ReadingCard({ date }: { date: string }) {
                     <span aria-hidden className="mt-1.5 size-[7px] shrink-0 rounded-full" style={{ background: "var(--tint)" }} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[14px] text-ink">{book.title}</span>
-                      <span className="mt-0.5 block truncate text-[12.5px] text-ink-3 tnum">
+                      <span className="mt-0.5 block truncate text-[13px] text-ink-3 tnum">
                         No block scheduled · target p. {group.from}–{group.to}
                       </span>
                     </span>
                   </RailItem>
                 )}
 
-                <div className="px-2 pb-2 pt-1">
+                <div className="px-[var(--row-px,8px)] pb-3 pt-1">
                   <div className="flex items-center gap-2">
                     <Progress
                       value={book.current_page}
@@ -212,7 +212,7 @@ export function ReadingCard({ date }: { date: string }) {
                       </Button>
                     )}
                   </div>
-                  <p className="mt-1 flex items-baseline justify-between text-[12px] text-ink-4 tnum">
+                  <p className="mt-1 flex items-baseline justify-between text-[13px] text-ink-3 tnum">
                     <span>
                       {book.current_page} / {book.total_pages} pages
                     </span>
@@ -234,7 +234,7 @@ export function ReadingCard({ date }: { date: string }) {
               <span
                 className={cn(
                   "min-w-0 flex-1 truncate text-[14px]",
-                  block.status === "done" ? "text-ink-3 line-through decoration-ink-4/60" : "text-ink",
+                  block.status === "done" ? "text-ink-3" : "text-ink",
                 )}
               >
                 {block.title}

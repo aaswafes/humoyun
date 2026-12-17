@@ -24,7 +24,7 @@ function Stat({ value, label }: { value: string; label: string }) {
 }
 
 /**
- * The masthead's end-of-day state: an offer to close the day once the last task
+ * The header's end-of-day state: an offer to close the day once the last task
  * is done or the evening has arrived, and a two-field reflection written to the
  * day log. Reopening is always possible — a closed day is a note, not a lock.
  */
@@ -92,20 +92,22 @@ export function CloseDay({ date, now, className }: { date: string; now: number; 
     <>
       {closedAt ? (
         <div className={cn("flex items-center gap-1", className)}>
-          <span className="inline-flex h-7 items-center gap-1.5 rounded-full px-2 text-[13px] text-ink-3 tnum">
-            <Check className="size-3.5 text-success" aria-hidden />
+          {/* On a phone the header's actions sit beside the title, so the
+              words step aside for the date line; the icons and labels stay. */}
+          <span className="inline-flex h-7 items-center gap-1.5 px-2 text-[13px] text-ink-3 tnum max-md:hidden">
+            <Check className="size-3.5 text-ink-3" aria-hidden />
             Closed
             {closedTime && formatTime(closedTime.getHours() * 60 + closedTime.getMinutes(), hour12)}
           </span>
-          <Button size="sm" variant="ghost" onClick={start}>
-            <Pencil className="size-3.5" />
-            Reflection
+          <Button size="sm" variant="ghost" onClick={start} aria-label="Closed — edit the reflection">
+            <Pencil className="size-3.5" aria-hidden />
+            <span className="max-md:hidden">Reflection</span>
           </Button>
         </div>
       ) : (
-        <Button size="sm" variant="ghost" className={cn("text-ink-3", className)} onClick={start}>
-          <Moon className="size-3.5" />
-          Close the day
+        <Button size="sm" variant="ghost" className={cn("text-ink-3", className)} onClick={start} aria-label="Close the day">
+          <Moon className="size-3.5" aria-hidden />
+          <span className="max-md:hidden">Close the day</span>
         </Button>
       )}
 

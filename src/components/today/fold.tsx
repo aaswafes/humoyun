@@ -30,9 +30,11 @@ export function useFold(key: string, defaultOpen = false) {
 }
 
 /**
- * A folded section is one row: a quiet title, a summary that states what is
- * inside, and a chevron. Open is 200ms. Nothing here is a card — the content
- * sits on spacing, so a panel inside the fold never doubles a border.
+ * A folded section is one ledger row: an icon, a 14px title, a summary in
+ * ink-3 that states what is inside, and a chevron. It sits among a card's
+ * rows and reads `--row-px` for its inset like they do, so its hover runs
+ * edge to edge and its words line up with the card's title. Open is 200ms.
+ * Nothing here is a card: a card inside a card is banned.
  */
 export function Fold({
   title, summary, open, onToggle, icon: Icon, accessory, children, className, bodyClassName, tour,
@@ -55,37 +57,36 @@ export function Fold({
 
   return (
     <section data-tour={tour} className={cn("min-w-0", className)}>
-      <div className="flex min-w-0 items-center gap-1">
+      <div
+        className={cn(
+          "flex min-h-11 min-w-0 items-center gap-2 px-[var(--row-px,0px)]",
+          "transition-colors duration-150 ease-[var(--ease-out-apple)] hover:bg-hover",
+        )}
+      >
         <button
           type="button"
           onClick={onToggle}
           aria-expanded={open}
           aria-controls={bodyId}
           className={cn(
-            "group -mx-2 flex h-8 min-w-0 flex-1 items-center gap-1.5 rounded-md px-2 text-left",
-            "cursor-pointer transition-colors duration-150 ease-[var(--ease-out-apple)] hover:bg-hover",
-            // The whole row is the target, so on touch the row is a fingertip
-            // tall — and below md it may take a second line (below), so there
-            // its height follows the content.
-            "touch:h-auto touch:min-h-11 max-md:h-auto max-md:py-1.5",
+            "flex min-h-11 min-w-0 flex-1 items-center gap-2.5 py-2 text-left cursor-pointer",
           )}
         >
           <ChevronRight
             aria-hidden
             className={cn(
-              "size-3 shrink-0 text-ink-4 transition-transform duration-200 ease-[var(--ease-out-apple)]",
-              "group-hover:text-ink-3",
+              "size-3.5 shrink-0 text-ink-3 transition-transform duration-200 ease-[var(--ease-out-apple)]",
               open && "rotate-90",
             )}
           />
-          {Icon && <Icon className="size-3.5 shrink-0 text-ink-4" />}
+          {Icon && <Icon className="size-4 shrink-0 text-ink-3" />}
           {/* On a phone a summary that does not fit beside the title drops
               under it rather than losing its end — "over by 3h" is the part of
               Plan the day's line that matters, and it is the part cut first. */}
-          <span className="flex min-w-0 items-center gap-1.5 max-md:flex-wrap max-md:gap-y-0">
-            <span className="shrink-0 text-[13.5px] font-medium text-ink-2">{title}</span>
+          <span className="flex min-w-0 items-baseline gap-2 max-md:flex-wrap max-md:gap-y-0">
+            <span className="shrink-0 text-[14px] font-medium text-ink">{title}</span>
             {!open && summary && (
-              <span className="min-w-0 truncate text-[13.5px] text-ink-3 tnum max-md:whitespace-normal">{summary}</span>
+              <span className="min-w-0 truncate text-[13px] text-ink-3 tnum max-md:whitespace-normal">{summary}</span>
             )}
           </span>
         </button>
@@ -96,11 +97,11 @@ export function Fold({
         id={bodyId}
         inert={!open}
         className={cn(
-          "grid transition-[grid-template-rows] duration-200 ease-[var(--ease-out-apple)]",
+          "grid transition-[grid-template-rows] duration-200 ease-[var(--ease-out-apple)] motion-reduce:transition-none",
           open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
         )}
       >
-        <div className={cn("min-h-0 overflow-hidden", bodyClassName)}>{children}</div>
+        <div className={cn("min-h-0 overflow-hidden px-[var(--row-px,0px)]", bodyClassName)}>{children}</div>
       </div>
     </section>
   );

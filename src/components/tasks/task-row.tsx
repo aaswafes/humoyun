@@ -140,8 +140,8 @@ const ASIDE =
   "touch-hit [--touch-hit:-8px_-2px]";
 
 /** The quiet dot between two facts on the secondary line. */
-function MetaDot() {
-  return <span aria-hidden className="select-none text-[13px] leading-[18px] text-ink-4">·</span>;
+function MetaDot({ className }: { className?: string }) {
+  return <span aria-hidden className={cn("select-none text-[13px] leading-[18px] text-ink-4", className)}>·</span>;
 }
 
 /**
@@ -158,6 +158,19 @@ interface MetaChip {
   node: React.ReactNode;
   /** used inside the overflow popover, where there is room to show everything */
   expandedNode?: React.ReactNode;
+  /**
+   * Drawn on a phone only. A ledger row's time has its own column from md
+   * up, and says it again under the title where that column does not fit.
+   */
+  phoneOnly?: boolean;
+}
+
+/**
+ * The ledger's time column, shared by the rows and the header above them so
+ * the two line up. A 12-hour range ("10:15 AM–10:30 AM") needs the wider one.
+ */
+export function ledgerTimeCol(hour12: boolean) {
+  return hour12 ? "w-[156px]" : "w-[112px]";
 }
 
 const TIME_PRESETS: { label: string; min: number }[] = [
@@ -469,6 +482,18 @@ export interface TaskRowProps {
   onSelectToggle?: (opts: { shift: boolean; mod: boolean }) => void;
   /** "add a task under this one" — the keyboard twin of the between-rows affordance */
   onInsertBelow?: (task: Task) => void;
+  /**
+   * The ledger layout (Today's "Rest of today"): from md up the time stands
+   * in a fixed first column in mono, and the done box moves to the row's end.
+   * On a phone the time drops under the title and the box stays at the end.
+   */
+  ledger?: boolean;
+  /**
+   * The row that is running now. Its time and its note go accent, its done
+   * box becomes a primary Done button, and a 2px accent line under it fills
+   * with the time spent. Only meaningful with `ledger`.
+   */
+  now?: { note: React.ReactNode; progress: number };
 }
 
 export function TaskRow(props: TaskRowProps) {
@@ -512,6 +537,7 @@ function DraggableTaskRow(props: TaskRowProps) {
 function TaskRowBase({
   task, showDate, showSubtasks = true, dragHandle, dragProps, compact, className, onOpen,
   quickBar = "auto", hotkeys = true, selected, selectionActive, onSelectToggle, onInsertBelow,
+  ledger = false, now,
 }: TaskRowProps) {
   const tasks = useStore((s) => s.tasks);
   const books = useStore((s) => s.books);
@@ -820,15 +846,18 @@ function TaskRowBase({
   }
 
   if (task.start_min != null) {
-    metas.push({
+    // In the ledger the time leads the phone's secondary line, ahead of the
+    // facts it would otherwise follow, as the reference sets it.
+    metas[ledger ? "unshift" : "push"]({
       key: "time",
       label: formatRange(task.start_min, task.end_min, hour12),
+      phoneOnly: ledger,
       node: (
         <Popover
           className="w-[236px]"
           trigger={
             <button
-              className={cn(CHIP, "font-mono tnum")}
+              className={cn(CHIP, "font-mono tnum", now && "text-accent")}
               aria-label={`Edit time — currently ${formatRange(task.start_min, task.end_min, hour12)}`}
             >
               {formatRange(task.start_min, task.end_min, hour12)}
@@ -957,8 +986,25 @@ function TaskRowBase({
     });
   }
 
-  const metaShown = metas.slice(0, META_VISIBLE);
-  const metaRest = metas.slice(META_VISIBLE);
+  // What is left of the running row, right after its time: the one line on
+  // the page that says "now" in words.
+  if (ledger && now) {
+    const at = metas[0]?.phoneOnly ? 1 : 0;
+    metas.splice(at, 0, {
+      key: "now",
+      label: typeof now.note === "string" ? now.note : "running now",
+      node: <span className={cn(CHIP_STATIC, "font-medium text-accent")}>{now.note}</span>,
+    });
+  }
+
+  // A ledger row spends one of its facts on the phone-only time, so it may
+  // show one more: the desktop still gets three.
+  const visible = META_VISIBLE + (ledger && metas[0]?.phoneOnly ? 1 : 0);
+  const metaShown = metas.slice(0, visible);
+  const metaRest = metas.slice(visible);
+  // The first fact a wide screen draws: its leading dot would hang on the
+  // hidden time, so it goes too from md up.
+  const firstWide = metaShown.findIndex((m) => !m.phoneOnly);
   // Any activator useDragBody produced — with useAppSensors that is
   // onMouseDown + onTouchStart, and no onPointerDown at all.
   const grabbable = !!(dragProps?.onPointerDown || dragProps?.onMouseDown || dragProps?.onTouchStart);
@@ -1078,6 +1124,10 @@ function TaskRowBase({
   }
 
   const twoLine = metas.length > 0;
+  const span0 =
+    task.start_min != null && task.end_min != null && task.end_min > task.start_min
+      ? formatRange(task.start_min, task.end_min, hour12)
+      : task.start_min != null ? formatTime(task.start_min, hour12) : null;
 
   return (
     <div
@@ -1094,7 +1144,11 @@ function TaskRowBase({
       <div
         {...dragProps}
         className={cn(
-          "relative flex items-start gap-3 px-[var(--row-px,6px)] transition-colors duration-120",
+          "relative flex gap-3 px-[var(--row-px,6px)] transition-colors duration-120",
+          // A ledger row centres its columns on the row, and from md up is
+          // always the 56px of a two-line row, so a one-line title sits level
+          // with the times beside and above it.
+          ledger ? "items-center md:min-h-14" : "items-start",
           compact
             ? twoLine ? "py-1.5" : "py-2"
             : twoLine ? "py-2 touch:pb-2.5" : "py-3",
@@ -1132,14 +1186,62 @@ function TaskRowBase({
             it), so on a phone the inert done box steps aside for the tick.
             The box is the kit's plain square: done is ink, never the task's
             colour, which has its own dot after the title. */}
-        <div className={cn("flex h-5 shrink-0 items-center", selectionActive && onSelectToggle && "max-md:hidden")}>
-          <Checkbox
-            checked={done}
-            indeterminate={doing}
-            onChange={() => toggleTask(task.id)}
-            size={compact ? "sm" : "md"}
-            label={done ? `Mark ${task.title} as not done` : `Mark ${task.title} as done`}
-          />
+        {/* The ledger's first column. It opens the same time editor as the
+            time on the secondary line; "Anytime" opens it to give one. */}
+        {ledger && (
+          <div className={cn(ledgerTimeCol(hour12), "shrink-0 max-md:hidden")}>
+            <Popover
+              className="w-[236px]"
+              trigger={
+                <button
+                  className={cn(
+                    "-mx-1 inline-flex h-7 max-w-full items-center rounded-sm px-1 text-[14px] cursor-pointer",
+                    "transition-colors duration-120 hover:bg-hover",
+                    span0 ? "font-mono tnum tracking-[-0.01em]" : "",
+                    now ? "text-accent" : done || dropped ? "text-ink-3" : span0 ? "text-ink" : "text-ink-2",
+                  )}
+                  aria-label={span0 ? `Edit time — currently ${span0}` : "Anytime — give it a start time"}
+                >
+                  {span0 ?? "Anytime"}
+                </button>
+              }
+            >
+              {(close) => <TimeEditor task={task} onDone={close} />}
+            </Popover>
+          </div>
+        )}
+
+        <div
+          className={cn(
+            "flex h-5 shrink-0 items-center",
+            selectionActive && onSelectToggle && "max-md:hidden",
+            // The ledger keeps the box at the row's end, after the menu, where
+            // the reference puts it: the first column is the time.
+            // A fixed width from md up, so the length column lines up down
+            // the ledger whether the row ends in a box or in Done.
+            ledger && "order-last md:w-[76px] md:justify-end",
+            ledger && now && "h-auto",
+          )}
+        >
+          {ledger && now && !done ? (
+            <Button
+              size="sm"
+              variant="primary"
+              onClick={() => toggleTask(task.id)}
+              aria-label={`Mark ${task.title || "Untitled"} as done`}
+            >
+              <Check className="size-3.5" aria-hidden />
+              Done
+            </Button>
+          ) : (
+            <Checkbox
+              checked={done}
+              indeterminate={doing}
+              onChange={() => toggleTask(task.id)}
+              size={compact ? "sm" : "md"}
+              label={done ? `Mark ${task.title} as not done` : `Mark ${task.title} as done`}
+            />
+          )}
         </div>
 
         {/* relative on touch: it is what the title's stretched ::after measures */}
@@ -1246,12 +1348,20 @@ function TaskRowBase({
 
           {/* meta line — three facts, the rest one click away */}
           {twoLine && (
-            <div className="mt-0.5 -ml-1 flex min-h-[18px] flex-wrap items-center gap-x-0.5 gap-y-1.5 touch:mt-1">
+            <div
+              className={cn(
+                "mt-0.5 -ml-1 flex min-h-[18px] flex-wrap items-center gap-x-0.5 gap-y-1.5 touch:mt-1",
+                firstWide === -1 && metaRest.length === 0 && "md:hidden",
+              )}
+            >
               {/* Each dot travels with the fact after it, so a line that wraps
                   never ends on a dangling dot. */}
               {metaShown.map((m, i) => (
-                <span key={m.key} className="inline-flex min-w-0 max-w-full items-center gap-x-0.5">
-                  {i > 0 && <MetaDot />}
+                <span
+                  key={m.key}
+                  className={cn("inline-flex min-w-0 max-w-full items-center gap-x-0.5", m.phoneOnly && "md:hidden")}
+                >
+                  {i > 0 && <MetaDot className={i === firstWide ? "md:hidden" : undefined} />}
                   {m.node}
                 </span>
               ))}
@@ -1291,6 +1401,9 @@ function TaskRowBase({
               "flex shrink-0 items-center gap-2 self-center touch:relative touch:z-[1]",
               // only the length, which a phone does not draw: no empty column
               asides.length === 1 && span != null && "max-md:hidden",
+              // A phone's ledger row is two lines and the title gets the
+              // width; the length and date stay a tap away in the inspector.
+              ledger && "max-md:hidden",
             )}
           >
             {asides}
@@ -1331,6 +1444,16 @@ function TaskRowBase({
           </div>
         )}
       </div>
+
+      {/* The running row's 2px accent line, filling with the time spent. */}
+      {ledger && now && (
+        <div aria-hidden className="relative -mt-0.5 h-0.5">
+          <span
+            className="block h-full bg-accent transition-[width] duration-500 ease-[var(--ease-out-apple)]"
+            style={{ width: `${Math.max(0, Math.min(1, now.progress)) * 100}%` }}
+          />
+        </div>
+      )}
 
       {/* Subtasks hang under their parent, indented to its title and ruled
           like any other rows. */}

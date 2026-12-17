@@ -1,165 +1,102 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { ArrowRight, CalendarPlus, Sun } from "lucide-react";
-import { useStore, overdueTasks, tasksOn } from "@/lib/store";
-import { addDays, formatDate, toISO } from "@/lib/date";
+import { Plus } from "lucide-react";
+import { useStore, completionOn } from "@/lib/store";
+import { dayName, dayNumber, monthName, toISO } from "@/lib/date";
 import { useNow } from "@/hooks/use-hotkeys";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
 import { openQuickAdd } from "@/components/shell/quick-add";
-import { TaskList, TaskSection } from "@/components/tasks/task-list";
-import { Button, EmptyState } from "@/components/ui/primitives";
-import { Masthead } from "@/components/today/masthead";
-import { NowStrip } from "@/components/today/now-strip";
-import { PlanStrip } from "@/components/today/plan-strip";
-import { DayLogPanel } from "@/components/today/day-log-panel";
-import { SalahCard } from "@/components/today/salah-card";
+import { Button } from "@/components/ui/primitives";
+import { FULL, GRID, MAIN, SIDE } from "@/components/ui/card";
+import { formatHijri, hijriFor, hijriNote } from "@/components/salah/hijri";
+import { useSalahPrefs } from "@/components/salah/prefs";
+import { CloseDay } from "@/components/today/close-day";
+import { TodayBoard } from "@/components/today/today-board";
+import { RestOfToday } from "@/components/today/rest-of-today";
 import { HabitsCard } from "@/components/today/habits-card";
+import { TomorrowCard } from "@/components/today/tomorrow-card";
 import { ReadingCard } from "@/components/today/reading-card";
-import { ComingUpCard } from "@/components/today/coming-up-card";
 import { UmrCard } from "@/components/today/umr-card";
-import { Leftovers } from "@/components/today/leftovers";
+import { WeekCard } from "@/components/today/week-card";
+import { useTodayTimes } from "@/components/today/prayer-times";
 import { PageTour } from "@/components/tour/tour";
 import { TODAY_TOUR } from "@/components/tour/tours/today";
 
+/**
+ * Today, as design B lays it out (docs/design/b/today.html): the prayer
+ * timetable is the one hero; under it the Rest of today ledger takes 8 of 12
+ * columns, with habits, tomorrow, reading and Umr beside it; This week runs
+ * the full width at the foot. Below 1180px the side column stacks under the
+ * ledger, so on a phone the order is timetable, tasks, then the rest: the
+ * tasks still come straight after the board.
+ */
 export default function TodayPage() {
-  const router = useRouter();
   const now = useNow(30000);
-
   const tasks = useStore((s) => s.tasks);
-  const moveTask = useStore((s) => s.moveTask);
-  const toast = useStore((s) => s.toast);
-  const setSelectedDate = useStore((s) => s.setSelectedDate);
-  const setCalendarView = useStore((s) => s.setCalendarView);
+  const [salahPrefs] = useSalahPrefs();
 
   // Derived from the ticking clock so the page rolls over at midnight on its own.
   const clock = new Date(now);
   const today = toISO(clock);
-  const minutesNow = clock.getHours() * 60 + clock.getMinutes();
-  const tomorrow = addDays(today, 1);
+  const nowMin = clock.getHours() * 60 + clock.getMinutes();
+  const times = useTodayTimes(today);
 
-  const overdue = overdueTasks(tasks, today);
-  const list = tasksOn(tasks, today);
-  const timed = list.filter((t) => t.start_min != null);
-  const anytime = list.filter((t) => t.start_min == null);
-  const open = list.filter((t) => t.status !== "done" && t.status !== "dropped").length;
+  const { done, total } = completionOn(tasks, today);
+  const open = total - done;
 
-  function rescheduleOverdue() {
-    const snapshot = overdue.map((t) => ({ id: t.id, date: t.date }));
-    snapshot.forEach((s) => moveTask(s.id, today));
-    toast({
-      title: `Moved ${snapshot.length} task${snapshot.length === 1 ? "" : "s"} to today`,
-      tone: "success",
-      action: { label: "Undo", run: () => snapshot.forEach((s) => moveTask(s.id, s.date)) },
-    });
-  }
-
-  function planTomorrow() {
-    setSelectedDate(tomorrow);
-    setCalendarView("day");
-    router.push("/calendar");
-  }
+  // The Hijri day turns at Maghrib, as the Salah page counts it.
+  const hijri = hijriFor(today, salahPrefs.hijriOffset, nowMin >= times.today.maghrib);
+  const note = hijriNote(hijri);
 
   return (
     <>
-      {/* One fact in the chrome — the hours and the overdue count have their own homes below. */}
       <PageTour id="today" steps={TODAY_TOUR} />
-      <PageHeader title="Today" subtitle={open ? `${open} open` : "All clear"} />
+      <PageHeader
+        title="Today"
+        subtitle={
+          // The header truncates its subtitle to one line; on a phone, beside Close
+          // the day, the open count is the part that would be cut, so it wraps.
+          <span data-tour="today.masthead" className="block whitespace-normal">
+            {dayName(today)} <span className="tnum">{dayNumber(today)}</span> {monthName(today)}
+            {" · "}
+            <span className="tnum">{formatHijri(hijri)}</span>
+            {note && <> · {note}</>}
+            {" · "}
+            {total === 0 ? (
+              "Nothing planned"
+            ) : (
+              <>
+                <span className="font-medium text-ink tnum">{open} open</span>, <span className="tnum">{done}</span> done
+              </>
+            )}
+          </span>
+        }
+        actions={
+          <>
+            <CloseDay date={today} now={now} />
+            {/* The tab bar's + is the phone's New task. */}
+            <Button variant="secondary" onClick={openQuickAdd} className="max-md:hidden">
+              <Plus className="size-4" />
+              New task
+            </Button>
+          </>
+        }
+      />
 
-      {/* On a phone the tasks come straight after the date. The status strip
-          and the rail follow them: on a 390px screen the strip alone is three
-          full rows, and above the tasks it pushed every one of them below the
-          first screen. CSS order, not a second render — the grid dissolves
-          (`contents`) so its two columns can be ordered around the strip. */}
-      <PageBody wide className="max-md:flex max-md:flex-col">
-        <Masthead date={today} now={now} />
+      <PageBody wide>
+        <div className={GRID}>
+          <TodayBoard className={FULL} date={today} nowMin={nowMin} times={times} />
 
-        <div data-tour="today.now" className="mt-6 max-md:order-2 max-md:mt-10">
-          <NowStrip date={today} now={now} />
-        </div>
+          <RestOfToday className={MAIN} date={today} nowMin={nowMin} times={times} />
 
-        <div className="mt-8 grid grid-cols-1 gap-x-10 gap-y-10 min-[1100px]:grid-cols-[minmax(0,1fr)_300px] max-md:contents">
-          {/* ---- the day itself: the tasks are the page ---- */}
-          <div className="min-w-0 max-md:order-1 max-md:mt-8">
-            <Leftovers today={today} />
-
-            {list.length > 0 && <PlanStrip date={today} minutesNow={minutesNow} />}
-
-            <div data-tour="today.tasks" className="mt-6">
-              {overdue.length > 0 && (
-                <TaskSection
-                  title="Overdue"
-                  count={overdue.length}
-                  tone="danger"
-                  accessory={
-                    <Button size="xs" variant="ghost" onClick={rescheduleOverdue} className="[--touch-hit:-10px_-4px]">
-                      Reschedule all to today
-                    </Button>
-                  }
-                >
-                  <TaskList tasks={overdue} showDate sortable={false} />
-                </TaskSection>
-              )}
-
-              {list.length === 0 ? (
-                <EmptyState
-                  icon={Sun}
-                  title="Nothing planned for today"
-                  description="Write down the one thing that would make today count, then build the rest around it."
-                  action={
-                    <Button variant="primary" size="sm" onClick={openQuickAdd}>
-                      Add a task
-                    </Button>
-                  }
-                  className="rounded-lg border border-line py-12"
-                />
-              ) : (
-                <>
-                  {timed.length > 0 && (
-                    <TaskSection title="Timed" count={timed.length}>
-                      <TaskList tasks={timed} sortable={false} />
-                    </TaskSection>
-                  )}
-
-                  <TaskSection title={timed.length ? "Anytime" : "Tasks"} count={anytime.length}>
-                    <TaskList
-                      tasks={anytime}
-                      composer
-                      composerDate={today}
-                      emptyDescription="Everything today has a time on it."
-                    />
-                  </TaskSection>
-                </>
-              )}
-            </div>
-
-            <div className="mt-8">
-              <DayLogPanel key={today} date={today} />
-
-              <button
-                type="button"
-                onClick={planTomorrow}
-                data-tour="today.tomorrow"
-                className="-mx-2 mt-1 flex w-[calc(100%+1rem)] items-center gap-1.5 rounded-md px-2 py-2 text-left cursor-pointer transition-colors duration-150 ease-[var(--ease-out-apple)] hover:bg-hover touch:min-h-11"
-              >
-                <CalendarPlus className="size-3.5 shrink-0 text-ink-4" />
-                <span className="text-[13.5px] font-medium text-ink-2">Plan tomorrow</span>
-                <span className="ml-auto flex items-center gap-1.5 text-[13px] text-ink-3 tnum">
-                  {formatDate(tomorrow)}
-                  <ArrowRight className="size-3" />
-                </span>
-              </button>
-            </div>
-          </div>
-
-          {/* ---- rail: folded sections on hairlines, not a stack of cards ---- */}
-          <aside data-tour="today.rail" className="flex min-w-0 flex-col divide-y divide-line min-[1100px]:hairline-l min-[1100px]:pl-8 max-md:order-3 max-md:mt-8">
-            <SalahCard date={today} minutesNow={minutesNow} />
+          <div data-tour="today.rail" className={`${SIDE} flex flex-col gap-3`}>
             <HabitsCard date={today} />
+            <TomorrowCard date={today} times={times} />
             <ReadingCard date={today} />
             <UmrCard date={today} />
-            <ComingUpCard date={today} />
-          </aside>
+          </div>
+
+          <WeekCard className={FULL} date={today} />
         </div>
       </PageBody>
     </>

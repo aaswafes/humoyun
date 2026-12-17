@@ -153,7 +153,7 @@ function Chip({
               Next free slot · {formatTime(suggestion, hour12)}
             </MenuItem>
           ) : (
-            <p className="px-2 pb-1 text-[12.5px] text-ink-4">No free slot left today.</p>
+            <p className="px-2 pb-1 text-[13px] text-ink-3">No free slot left today.</p>
           )}
 
           {slots.length > 0 && (
@@ -163,7 +163,7 @@ function Chip({
                 return (
                   <MenuItem key={m} onClick={() => { onSchedule(task, m); close(); }}>
                     <span className="tnum">{formatTime(m, hour12)}</span>
-                    {busy && <span className="ml-1.5 text-[12.5px] text-ink-4">busy</span>}
+                    {busy && <span className="ml-1.5 text-[13px] text-ink-3">busy</span>}
                   </MenuItem>
                 );
               })}
@@ -186,7 +186,7 @@ function Chip({
                     "transition-[background-color,color,transform] duration-150 ease-[var(--ease-out-apple)] active:scale-[0.95]",
                     // These wrap 4px apart, so they grow rather than borrow.
                     "touch:h-11 touch:min-w-11 touch:px-3 touch:text-[14px]",
-                    active ? "bg-accent-soft text-accent" : "bg-hover text-ink-2 hover:bg-active hover:text-ink",
+                    active ? "bg-active text-ink" : "bg-hover text-ink-2 hover:bg-active hover:text-ink",
                   )}
                 >
                   {formatDuration(m)}
@@ -465,7 +465,7 @@ export function PlanStrip({ date, minutesNow }: { date: string; minutesNow: numb
         ) : undefined
       }
     >
-      <div className="pb-1 pt-3">
+      <div className="pb-4 pt-1">
         <TimeBudget budget={budget} hour12={hour12} id={budgetId} />
 
         <DndContext
@@ -511,7 +511,7 @@ export function PlanStrip({ date, minutesNow }: { date: string; minutesNow: numb
                 truncate to "1…". There a long day labels every other hour and
                 lets each label run into the blank slot beside it; the last
                 hour has no slot beside it to run into, so it stays blank. */}
-            <div aria-hidden className="flex text-[11px] text-ink-4 tnum">
+            <div aria-hidden className="flex text-[11px] text-ink-3 tnum">
               {hours.map((h, i) => (
                 <span
                   key={h}
@@ -627,7 +627,7 @@ export function PlanStrip({ date, minutesNow }: { date: string; minutesNow: numb
 
             <VisuallyHidden id={ribbonId}>{ribbonSummary}</VisuallyHidden>
 
-            <p className="mt-2 flex items-center gap-1.5 text-[12px] leading-snug text-ink-4">
+            <p className="mt-2 flex items-center gap-1.5 text-[12px] leading-snug text-ink-3">
               <Clock className="size-3 shrink-0" aria-hidden />
               {/* A finger has no M, no Alt and no arrow keys — it gets its own sentence. */}
               <span className="touch:hidden">
@@ -644,7 +644,7 @@ export function PlanStrip({ date, minutesNow }: { date: string; minutesNow: numb
 
           <DragOverlay dropAnimation={null}>
             {dragging && (
-              <span className="inline-flex h-7 items-center gap-1.5 rounded-md border border-accent-line bg-raised px-2 text-[13.5px] text-ink shadow-md">
+              <span className="inline-flex h-7 items-center gap-1.5 rounded-md border border-line bg-raised px-2 text-[13.5px] text-ink shadow-md">
                 {dragging.title || "Untitled"}
                 <span className="text-[12.5px] text-ink-3 tnum">{formatDuration(blockLength(dragging))}</span>
               </span>

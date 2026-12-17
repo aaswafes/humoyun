@@ -39,18 +39,18 @@ export function TimeBudget({
         <span className="text-[13px] text-ink-3">
           {over > 0 ? `over by ${formatDuration(over)}` : `${formatDuration(left)} left`}
         </span>
-        <span className="text-[12.5px] text-ink-4">before {formatTime(dayEnd, hour12)}</span>
+        <span className="text-[13px] text-ink-3">before {formatTime(dayEnd, hour12)}</span>
         {/* On a phone these two take a line of their own: wrapped in among
             the rest, the line they started on began with a stray "·". */}
         {(spent > 0 || unestimated > 0) && (
           <span className="contents max-md:block max-md:basis-full">
             {spent > 0 && (
-              <span className="text-[12.5px] text-ink-4">
+              <span className="text-[13px] text-ink-3">
                 <span className="max-md:hidden">· </span>{formatDuration(spent)} already done
               </span>
             )}
             {unestimated > 0 && (
-              <span className={cn("text-[12.5px] text-ink-4", spent > 0 && "max-md:ml-1")}>
+              <span className={cn("text-[13px] text-ink-3", spent > 0 && "max-md:ml-1")}>
                 <span className={cn(spent === 0 && "max-md:hidden")}>· </span>{unestimated} without an estimate
               </span>
             )}
@@ -64,7 +64,7 @@ export function TimeBudget({
         className="relative mt-2 h-1.5 w-full overflow-visible rounded-full bg-hover"
       >
         <div
-          className="h-full rounded-full bg-accent transition-[width] duration-500 ease-[var(--ease-out-apple)]"
+          className="h-full rounded-full bg-ink transition-[width] duration-500 ease-[var(--ease-out-apple)]"
           style={{ width: `${plannedPct}%` }}
         />
         {/* where the day actually runs out */}
@@ -79,7 +79,7 @@ export function TimeBudget({
       <VisuallyHidden id={id}>{summary}</VisuallyHidden>
 
       {over > 0 && (
-        <p className="mt-1.5 text-[12.5px] leading-snug text-ink-4">
+        <p className="mt-1.5 text-[13px] leading-snug text-ink-3">
           Something has to move. Drop an estimate, push a task to tomorrow, or accept the late finish.
         </p>
       )}
