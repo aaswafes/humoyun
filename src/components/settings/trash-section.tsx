@@ -7,7 +7,7 @@ import { SOLO } from "@/lib/local-db";
 import type { CollectionKey } from "@/lib/types";
 import { Button, IconButton, Spinner } from "@/components/ui/primitives";
 import { ConfirmDialog } from "@/components/ui/overlays";
-import { Callout, Pane } from "./ui";
+import { Callout, Card, Group, Pane } from "./ui";
 
 // =========================================================
 // Trash.
@@ -84,14 +84,16 @@ export function TrashSection() {
   if (SOLO) {
     return (
       <Pane title="Trash" description="Deleted things wait here before they go for good.">
-        <Callout
-          tone="info"
-          title="Not available in local preview"
-          // Being straight about it beats an empty list that looks broken.
-        >
-          Local preview keeps everything in this browser and has no server to hold a
-          deleted row on, so deleting here is immediate. Sign in to get a trash.
-        </Callout>
+        <Card>
+          <Callout
+            tone="info"
+            title="Not available in local preview"
+            // Being straight about it beats an empty list that looks broken.
+          >
+            Local preview keeps everything in this browser and has no server to hold a
+            deleted row on, so deleting here is immediate. Sign in to get a trash.
+          </Callout>
+        </Card>
       </Pane>
     );
   }
@@ -102,24 +104,33 @@ export function TrashSection() {
       description="Deleted tasks, books, goals and projects wait here instead of going straight out. Nothing leaves on its own — empty the trash yourself when you are sure."
     >
       {rows === null ? (
-        <div className="flex items-center gap-2 py-6 text-[14px] text-ink-3">
+        <Card className="flex items-center gap-2 py-5 text-[14px] text-ink-3">
           <Spinner /> Loading…
-        </div>
+        </Card>
       ) : rows.length === 0 ? (
-        <p className="py-6 text-[14px] text-ink-2">
+        <Card className="py-5 text-[14px] text-ink-3">
           Nothing in the trash. Anything you delete from now on lands here first.
-        </p>
+        </Card>
       ) : (
-        <>
-          <ul className="flex flex-col rounded-lg border border-line">
+        <Group
+          title="Deleted"
+          meta={`${rows.length} ${rows.length === 1 ? "item" : "items"}`}
+          action={
+            <Button variant="secondary" size="sm" onClick={() => setEmptyOpen(true)}>
+              <Trash2 className="size-3.5" />
+              Empty trash
+            </Button>
+          }
+        >
+          <ul>
             {rows.map((entry) => (
               <li
                 key={`${entry.key}:${entry.id}`}
-                className="flex items-center gap-3 px-3 py-2 hairline-b last:border-b-0"
+                className="flex min-h-14 items-center gap-3 border-b border-line-soft py-2 last:border-b-0"
               >
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[14px] text-ink">{entry.label}</span>
-                  <span className="block text-[12.5px] text-ink-3">
+                  <span className="block truncate text-[14px] font-medium text-ink">{entry.label}</span>
+                  <span className="block text-[13px] text-ink-3">
                     {TYPE_LABEL[entry.key] ?? entry.key} · deleted {ago(entry.deleted_at)}
                   </span>
                 </span>
@@ -127,7 +138,7 @@ export function TrashSection() {
                 {busy === entry.id ? (
                   <Spinner />
                 ) : (
-                  <span className="flex shrink-0 items-center gap-0.5">
+                  <span className="-mr-1.5 flex shrink-0 items-center gap-0.5">
                     <IconButton
                       label={`Restore ${entry.label}`}
                       title="Put it back"
@@ -147,17 +158,7 @@ export function TrashSection() {
               </li>
             ))}
           </ul>
-
-          <div className="mt-4 flex items-center gap-3">
-            <Button variant="secondary" size="sm" onClick={() => setEmptyOpen(true)}>
-              <Trash2 className="size-3.5" />
-              Empty trash
-            </Button>
-            <span className="text-[13px] text-ink-3 tnum">
-              {rows.length} {rows.length === 1 ? "item" : "items"}
-            </span>
-          </div>
-        </>
+        </Group>
       )}
 
       <ConfirmDialog

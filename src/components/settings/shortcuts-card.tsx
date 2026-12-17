@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { ChevronRight, Keyboard } from "lucide-react";
-import { cn } from "@/lib/cn";
+import { Keyboard } from "lucide-react";
 import { Kbd } from "@/components/ui/primitives";
-import { FoldRegion, useFold } from "./ui";
+import { useModKey } from "@/components/shell/brand";
+import { CARD, FoldHeader, FoldRegion, useFold } from "./ui";
 
 interface Shortcut {
   label: string;
@@ -34,22 +34,33 @@ const GO_TO: Shortcut[] = [
   { label: "Habits", keys: ["H"] },
   { label: "Salah", keys: ["S"] },
   { label: "Goals", keys: ["G"] },
-  { label: "Weekly Review", keys: ["R"] },
+  { label: "Weekly review", keys: ["R"] },
   { label: "Stats", keys: ["A"] },
 ];
 
 const TOTAL = GLOBAL.length + GO_TO.length;
 
-function ShortcutRow({ item }: { item: Shortcut }) {
+/**
+ * The tables are written with ⌘ and ⇧; they are shown as the user's own keys,
+ * "⌘" or "Ctrl" as the sidebar prints it, and Shift as a word, because the
+ * interface face has no ⇧ glyph.
+ */
+function keyLabel(k: string, mod: string) {
+  if (k === "⌘") return mod;
+  if (k === "⇧") return "Shift";
+  return k;
+}
+
+function ShortcutRow({ item, mod }: { item: Shortcut; mod: string }) {
   return (
-    <li className="flex items-center gap-3 py-[3.5px]">
-      <span className="min-w-0 flex-1 truncate text-[13.5px] text-ink-3">{item.label}</span>
+    <li className="flex h-10 items-center gap-3 border-b border-line-soft last:border-b-0">
+      <span className="min-w-0 flex-1 truncate text-[14px] text-ink">{item.label}</span>
       <span className="flex shrink-0 items-center gap-1">
-        {item.keys.map((k, i) => <Kbd key={`${k}-${i}`}>{k}</Kbd>)}
+        {item.keys.map((k, i) => <Kbd key={`${k}-${i}`}>{keyLabel(k, mod)}</Kbd>)}
         {item.alt && (
           <>
-            <span className="px-0.5 text-[11px] text-ink-4">or</span>
-            {item.alt.map((k, i) => <Kbd key={`alt-${k}-${i}`}>{k}</Kbd>)}
+            <span className="px-0.5 text-[12px] text-ink-3">or</span>
+            {item.alt.map((k, i) => <Kbd key={`alt-${k}-${i}`}>{keyLabel(k, mod)}</Kbd>)}
           </>
         )}
       </span>
@@ -57,57 +68,42 @@ function ShortcutRow({ item }: { item: Shortcut }) {
   );
 }
 
-/** The whole reference, resting as one line. Nothing here is a setting — it is a reminder. */
+/** The whole reference, resting as one card header. Nothing here is a setting — it is a reminder. */
 export function ShortcutsCard() {
   const [open, setOpen] = useFold("humoyun.settings.shortcutsOpen", false);
+  const mod = useModKey();
 
   return (
-    <section aria-labelledby="shortcuts-heading" className="mt-12" data-tour="settings.shortcuts">
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-        className={cn(
-          "-mx-1.5 flex min-h-[28px] w-full cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 text-left",
-          "transition-colors duration-150 hover:bg-hover",
-        )}
-      >
-        <ChevronRight
-          className={cn(
-            "size-3.5 shrink-0 text-ink-4 transition-transform duration-200 ease-[var(--ease-out-apple)]",
-            open && "rotate-90",
-          )}
-          aria-hidden
-        />
-        <Keyboard className="size-3.5 shrink-0 text-ink-4" aria-hidden />
-        <span id="shortcuts-heading" className="shrink-0 text-[13.5px] font-semibold text-ink-2">
-          Keyboard shortcuts
-        </span>
-        <span className="min-w-0 flex-1 truncate text-[13px] text-ink-3 tnum">
-          {TOTAL} of them · ⌘K opens the palette
-        </span>
-      </button>
+    <section aria-labelledby="shortcuts-heading" className={`${CARD} mt-10`} data-tour="settings.shortcuts">
+      <FoldHeader
+        id="shortcuts-heading"
+        icon={Keyboard}
+        title="Keyboard shortcuts"
+        summary={`${TOTAL} of them · ${mod} K opens the palette`}
+        open={open}
+        onToggle={() => setOpen(!open)}
+      />
 
       <FoldRegion open={open}>
-        <div className="grid gap-x-12 gap-y-7 pl-[22px] pt-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+        <div className="grid gap-x-10 gap-y-5 px-5 pb-4 pt-1 max-md:px-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
           <div>
-            <p className="text-[13px] font-medium text-ink-2">Anywhere</p>
-            <ul className="mt-2">
-              {GLOBAL.map((s) => <ShortcutRow key={s.label} item={s} />)}
+            <p className="flex h-9 items-center border-b border-line text-[12px] text-ink-3">Anywhere</p>
+            <ul>
+              {GLOBAL.map((s) => <ShortcutRow key={s.label} item={s} mod={mod} />)}
             </ul>
           </div>
 
           <div>
-            <p className="text-[13px] font-medium text-ink-2">
-              Go to <span className="font-normal text-ink-4">— press G, then</span>
+            <p className="flex h-9 items-center border-b border-line text-[12px] text-ink-3">
+              Go to: press G, then
             </p>
-            <ul className="mt-2 grid gap-x-8 sm:grid-cols-2">
-              {GO_TO.map((s) => <ShortcutRow key={s.label} item={s} />)}
+            <ul>
+              {GO_TO.map((s) => <ShortcutRow key={s.label} item={s} mod={mod} />)}
             </ul>
           </div>
 
-          <p className="text-[12.5px] leading-relaxed text-ink-4 md:col-span-2">
-            ⌘ is Ctrl on Windows and Linux. Shortcuts pause while you are typing in a field.
+          <p className="text-[13px] leading-relaxed text-ink-3 md:col-span-2">
+            Shortcuts pause while you are typing in a field.
           </p>
         </div>
       </FoldRegion>

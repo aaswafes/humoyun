@@ -15,7 +15,7 @@ import {
 } from "@/lib/types";
 import { Badge, Button, Checkbox, Input, Segmented } from "@/components/ui/primitives";
 import { ConfirmDialog, Modal } from "@/components/ui/overlays";
-import { Callout, DANGER_SOLID, FoldGroup, Pane, Row } from "./ui";
+import { Callout, Card, FoldGroup, Pane, Row } from "./ui";
 import { loadSampleData, resetSampleData, sampleDataPresent } from "./sample-data";
 
 const KEYS = Object.keys(TABLE_OF) as CollectionKey[];
@@ -218,12 +218,12 @@ function TypedConfirm({
   return (
     <Modal open={open} onClose={dismiss} width={420} title={title}>
       <div className="p-5">
-        <div className="flex items-start gap-3 rounded-lg bg-danger-soft p-3">
-          <TriangleAlert className="mt-px size-4 shrink-0 text-danger" />
-          <p className="text-[13.5px] leading-relaxed text-ink-2">{description}</p>
+        <div className="flex items-start gap-3 rounded-md bg-danger-soft p-3">
+          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-danger" />
+          <p className="text-[14px] leading-relaxed text-ink-2">{description}</p>
         </div>
 
-        <label htmlFor="typed-confirm" className="mt-4 block text-[13.5px] text-ink-3">
+        <label htmlFor="typed-confirm" className="mt-4 block text-[13px] text-ink-3">
           Type <span className="font-semibold text-ink">{word}</span> to confirm
         </label>
         <Input
@@ -238,8 +238,9 @@ function TypedConfirm({
 
         <div className="mt-5 flex justify-end gap-2">
           <Button onClick={dismiss}>Cancel</Button>
-          {/* Same treatment ConfirmDialog paints, from the one shared constant. */}
-          <Button disabled={!matches} onClick={() => { setValue(""); onConfirm(); }} className={DANGER_SOLID}>
+          {/* The danger button ConfirmDialog paints, so the two red buttons in
+              this product move together. */}
+          <Button variant="danger" disabled={!matches} onClick={() => { setValue(""); onConfirm(); }}>
             {confirmLabel}
           </Button>
         </div>
@@ -461,21 +462,23 @@ export function DataSection() {
       description="Everything you put into Qalamchi stays yours. Take it out one collection at a time, put it back, or start over."
     >
       {total === 0 && (
-        <Callout
-          tone="info"
-          title="This workspace is empty"
-          className="mb-5"
-          action={
-            <Button variant="primary" size="sm" onClick={seed}>
-              <Sparkles className="size-3.5" />
-              Load sample data
-            </Button>
-          }
-        >
-          Ninety-one days of a believable life — tasks, four books on reading plans, six habits with two
-          months of history, prayers and goals. It is
-          real data: edit it, or delete all of it in one click.
-        </Callout>
+        <Card>
+          <Callout
+            tone="info"
+            title="This workspace is empty"
+            className="py-4"
+            action={
+              <Button variant="primary" size="sm" onClick={seed}>
+                <Sparkles className="size-3.5" />
+                Load sample data
+              </Button>
+            }
+          >
+            Ninety-one days of a believable life — tasks, four books on reading plans, six habits with two
+            months of history, prayers and goals. It is
+            real data: edit it, or delete all of it in one click.
+          </Callout>
+        </Card>
       )}
 
       {/* ---------- export ---------- */}
@@ -489,14 +492,17 @@ export function DataSection() {
         }
         description="A Qalamchi backup is plain JSON — every row, exactly as stored. Importing one rebuilds the workspace."
       >
-        <div className="mt-1 overflow-hidden rounded-lg border border-line">
-          <div className="flex items-center gap-3 border-b border-line bg-sunken px-3 py-2">
-            <span className="flex-1 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">
-              Collections
-            </span>
+        {/* A ledger: the column headers, then one row per collection with its
+            count right-aligned. It sits in the card's own rows, not a box. */}
+        <div>
+          <div className="flex h-9 items-center gap-3 border-b border-line">
+            <span className="w-4 shrink-0" aria-hidden />
+            <span className="flex-1 text-[12px] text-ink-3">Collection</span>
+            <span className="text-[12px] text-ink-3">Rows</span>
             <Button
-              size="sm"
+              size="xs"
               variant="ghost"
+              className="-mr-2.5 w-[86px] justify-end"
               onClick={() => setSelected(new Set(chosen.length === populated.length ? [] : populated))}
               disabled={!populated.length}
             >
@@ -507,7 +513,7 @@ export function DataSection() {
           {populated.length ? (
             <ul>
               {populated.map((key) => (
-                <li key={key} className="flex items-center gap-3 border-b border-line px-3 py-1.5 last:border-b-0">
+                <li key={key} className="flex h-11 items-center gap-3 border-b border-line-soft">
                   <Checkbox
                     checked={selected.has(key)}
                     onChange={() => toggle(key)}
@@ -515,8 +521,8 @@ export function DataSection() {
                     label={`Include ${LABELS[key]} in the export`}
                   />
                   <span className="min-w-0 flex-1 truncate text-[14px] text-ink">{LABELS[key]}</span>
-                  <span className="shrink-0 text-[13px] text-ink-3 tnum">{byKey[key]}</span>
-                  <Button size="sm" variant="ghost" onClick={() => exportCsv(key)}>
+                  <span className="shrink-0 text-right text-[14px] text-ink tnum">{byKey[key]}</span>
+                  <Button size="xs" variant="ghost" className="-mr-2.5 w-[86px] justify-end" onClick={() => exportCsv(key)}>
                     <Table className="size-3.5" />
                     CSV
                   </Button>
@@ -524,16 +530,16 @@ export function DataSection() {
               ))}
             </ul>
           ) : (
-            <p className="px-3 py-4 text-[13.5px] text-ink-4">Nothing to export yet.</p>
+            <p className="border-b border-line-soft py-4 text-[14px] text-ink-3">Nothing to export yet.</p>
           )}
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 py-3.5">
           <Button variant="primary" size="sm" onClick={exportSelected} disabled={!chosen.length}>
             <Download className="size-3.5" />
             Download {chosenRows} row{chosenRows === 1 ? "" : "s"}
           </Button>
-          <span className="flex items-center gap-2 text-[13.5px] text-ink-2">
+          <span className="flex items-center gap-2 text-[14px] text-ink-2">
             <Checkbox
               checked={exportPrefs}
               onChange={setExportPrefs}
@@ -608,6 +614,7 @@ export function DataSection() {
       {/* ---------- danger ---------- */}
       <FoldGroup
         title="Danger zone"
+        tone="danger"
         storageKey="humoyun.settings.dangerOpen"
         summary="Delete every row in this workspace"
       >
@@ -650,8 +657,8 @@ export function DataSection() {
               </p>
             </div>
 
-            <div className="mt-4 overflow-hidden rounded-lg border border-line">
-              <div className="grid grid-cols-[minmax(0,1fr)_54px_54px_54px] gap-2 border-b border-line bg-sunken px-3 py-1.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">
+            <div className="mt-4">
+              <div className="grid h-9 grid-cols-[minmax(0,1fr)_54px_54px_54px] items-center gap-2 border-b border-line text-[12px] text-ink-3">
                 <span>Collection</span>
                 <span className="text-right">{mode === "replace" ? "In" : "Add"}</span>
                 <span className="text-right">{mode === "merge" ? "Update" : mode === "add" ? "Skip" : "Out"}</span>
@@ -663,15 +670,15 @@ export function DataSection() {
                   const second = mode === "replace" ? byKey[p.key] : p.existing.length;
                   const first = mode === "replace" ? p.fresh.length + p.existing.length : p.fresh.length;
                   return (
-                    <li key={p.key} className="border-b border-line px-3 py-1.5 last:border-b-0">
-                      <div className="grid grid-cols-[minmax(0,1fr)_54px_54px_54px] items-center gap-2 text-[13.5px]">
+                    <li key={p.key} className="border-b border-line-soft py-2.5 last:border-b-0">
+                      <div className="grid grid-cols-[minmax(0,1fr)_54px_54px_54px] items-center gap-2 text-[14px]">
                         <span className="truncate text-ink">{LABELS[p.key]}</span>
-                        <span className={cn("text-right tnum", first ? "text-success" : "text-ink-4")}>{first || "—"}</span>
+                        <span className={cn("text-right tnum", first ? "text-ink" : "text-ink-4")}>{first || "—"}</span>
                         <span className={cn("text-right tnum", second ? "text-ink-2" : "text-ink-4")}>{second || "—"}</span>
                         <span className={cn("text-right tnum", invalid ? "text-danger" : "text-ink-4")}>{invalid || "—"}</span>
                       </div>
                       {p.invalid.length > 0 && (
-                        <p className="mt-1 text-[12.5px] leading-snug text-ink-4">
+                        <p className="mt-1 text-[12px] leading-snug text-ink-3">
                           dropped: {p.invalid.map((i) => `${i.count} × ${i.reason}`).join(", ")}
                         </p>
                       )}
@@ -682,15 +689,17 @@ export function DataSection() {
             </div>
 
             <div className="mt-3 flex flex-wrap items-center gap-1.5">
-              {planTotals.add > 0 && <Badge tint="emerald">{planTotals.add} added</Badge>}
-              {planTotals.update > 0 && <Badge tint="blue">{planTotals.update} updated</Badge>}
+              {/* Grey facts; only the rows that will be deleted keep a colour,
+                  because that is the one that needs a second look. */}
+              {planTotals.add > 0 && <Badge tint="slate">{planTotals.add} added</Badge>}
+              {planTotals.update > 0 && <Badge tint="slate">{planTotals.update} updated</Badge>}
               {planTotals.replace > 0 && <Badge tint="red">{planTotals.replace} deleted first</Badge>}
               {planTotals.skip > 0 && <Badge tint="slate">{planTotals.skip} left alone</Badge>}
-              {planTotals.invalid > 0 && <Badge tint="orange">{planTotals.invalid} dropped</Badge>}
+              {planTotals.invalid > 0 && <Badge tint="slate">{planTotals.invalid} dropped</Badge>}
             </div>
 
             {pending.data.profile && (
-              <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-line p-3">
+              <div className="mt-4 flex items-start gap-2.5 border-y border-line-soft py-3">
                 <Checkbox
                   checked={importPrefs}
                   onChange={setImportPrefs}
@@ -698,7 +707,7 @@ export function DataSection() {
                   label="Also import preferences"
                   className="mt-px"
                 />
-                <span className="min-w-0 flex-1 text-[13.5px] leading-relaxed text-ink-2">
+                <span className="min-w-0 flex-1 text-[14px] leading-relaxed text-ink-2">
                   Also take the preferences — theme, accent, city, working hours and calculation method.
                 </span>
               </div>
@@ -714,8 +723,7 @@ export function DataSection() {
             <div className="mt-5 flex justify-end gap-2">
               <Button onClick={() => setPending(null)}>Cancel</Button>
               <Button
-                variant={mode === "replace" ? "secondary" : "primary"}
-                className={mode === "replace" ? DANGER_SOLID : undefined}
+                variant={mode === "replace" ? "danger" : "primary"}
                 onClick={applyImport}
                 disabled={planTotals.add + planTotals.update === 0}
               >
@@ -729,9 +737,9 @@ export function DataSection() {
       {/* ---------- seeding on top of real data ---------- */}
       <Modal open={seedOpen} onClose={() => setSeedOpen(false)} width={420} title="Add the sample on top?">
         <div className="p-5">
-          <div className="flex items-start gap-3 rounded-lg border border-line bg-sunken p-3">
-            <CircleAlert className="mt-px size-4 shrink-0 text-ink-3" />
-            <p className="text-[13.5px] leading-relaxed text-ink-2">
+          <div className="flex items-start gap-3">
+            <CircleAlert className="mt-0.5 size-4 shrink-0 text-ink-3" />
+            <p className="text-[14px] leading-relaxed text-ink-2">
               You already have <span className="tnum font-medium text-ink">{total}</span> rows. The sample is
               added alongside them — nothing you have is touched, but ninety-one days of someone else&apos;s
               life will land on your calendar.

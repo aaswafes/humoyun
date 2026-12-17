@@ -123,13 +123,15 @@ export default function SettingsPage() {
         }
       />
 
-      <PageBody>
-        <div className="grid gap-8 md:grid-cols-[164px_minmax(0,1fr)] md:gap-12">
+      {/* 1040 rather than the 880 default: the pane nav takes 196px of it,
+          and a settings row needs room for its words and its control. */}
+      <PageBody className="max-w-[1040px]">
+        <div className="grid gap-6 md:grid-cols-[196px_minmax(0,1fr)] md:gap-8">
           <div
             role="tablist"
             aria-label="Settings sections"
             data-tour="settings.tabs"
-            className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto px-1 pb-1 md:sticky md:top-6 md:mx-0 md:block md:space-y-px md:self-start md:overflow-visible md:px-0 md:pb-0"
+            className="no-scrollbar -mx-4 flex gap-1 overflow-x-auto px-4 md:sticky md:top-0 md:mx-0 md:flex-col md:gap-px md:self-start md:overflow-visible md:px-0"
           >
             {TABS.map(({ id, labelKey, icon: Icon }, i) => {
               const label = t(labelKey);
@@ -146,8 +148,11 @@ export default function SettingsPage() {
                   tabIndex={active ? 0 : -1}
                   onClick={(e) => selectTab(id, e.detail > 0)}
                   onKeyDown={(e) => onTabKeyDown(e, i)}
+                  // The shape of a sidebar row: h-8, a 16px icon, 14px ink-2,
+                  // and the current one grey (bg-active), never blue.
                   className={cn(
-                    "flex h-[30px] shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-md px-2 text-[14px] md:w-full touch:h-10 touch:px-3",
+                    "flex h-8 shrink-0 cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-md px-2.5 text-[14px] md:w-full",
+                    "touch:h-11 touch:gap-3 touch:px-3",
                     "transition-colors duration-150",
                     active
                       ? "bg-active font-medium text-ink"
@@ -161,36 +166,40 @@ export default function SettingsPage() {
             })}
           </div>
 
-          <div
-            ref={panelRef}
-            id="settings-panel"
-            role="tabpanel"
-            aria-labelledby={`settings-tab-${tab}`}
-            tabIndex={-1}
-            className="min-w-0 outline-none"
-          >
-            {tab === "profile" && <ProfileSection />}
-            {tab === "appearance" && <AppearanceSection />}
-            {tab === "calendar" && <CalendarSection />}
-            {tab === "salah" && <SalahSection />}
-            {tab === "umr" && <UmrSection />}
-            {tab === "notifications" && (
-              <>
-                <NotificationsSection />
-                <TelegramSection />
-                <ClaudeSection />
-              </>
-            )}
-            {tab === "data" && (
-              <>
-                <DataSection />
-                <TrashSection />
-              </>
-            )}
+          <div className="min-w-0">
+            <div
+              ref={panelRef}
+              id="settings-panel"
+              role="tabpanel"
+              aria-labelledby={`settings-tab-${tab}`}
+              tabIndex={-1}
+              // Two panes share a tab on Notifications and Data; they stand
+              // apart by space, not by a rule.
+              className="flex min-w-0 flex-col gap-10 outline-none"
+            >
+              {tab === "profile" && <ProfileSection />}
+              {tab === "appearance" && <AppearanceSection />}
+              {tab === "calendar" && <CalendarSection />}
+              {tab === "salah" && <SalahSection />}
+              {tab === "umr" && <UmrSection />}
+              {tab === "notifications" && (
+                <>
+                  <NotificationsSection />
+                  <TelegramSection />
+                  <ClaudeSection />
+                </>
+              )}
+              {tab === "data" && (
+                <>
+                  <DataSection />
+                  <TrashSection />
+                </>
+              )}
+            </div>
+
+            <ShortcutsCard />
           </div>
         </div>
-
-        <ShortcutsCard />
       </PageBody>
 
       <PageTour id="settings" steps={SETTINGS_TOUR} />

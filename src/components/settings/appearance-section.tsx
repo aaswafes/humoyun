@@ -5,11 +5,15 @@ import { Check, Monitor, MoonStar, SunMedium } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import { formatTime } from "@/lib/date";
-import { ACCENTS, TINTS, type Accent, type Tint } from "@/lib/types";
-import { Badge, Button, Checkbox, Progress, Segmented } from "@/components/ui/primitives";
+import { isHex } from "@/lib/color";
+import { ACCENTS, type Accent, type Tint } from "@/lib/types";
+import { Button, Checkbox, Segmented } from "@/components/ui/primitives";
 import { SwatchCheck } from "@/components/ui/form";
-import { FoldGroup, Group, Pane, Row } from "./ui";
-import { AppearanceExtras } from "./appearance-extras";
+import { Group, Pane, Row } from "./ui";
+import {
+  CustomAccentRow, MotionRow, PaletteRow, ResetCard, ShapeGroup, TILE, TILE_OFF, TILE_ON,
+  TintsGroup, TypeGroup,
+} from "./appearance-extras";
 
 type Theme = "light" | "dark" | "system";
 
@@ -23,17 +27,13 @@ const ACCENT_TINT: Record<Accent, Tint> = {
 };
 
 const ACCENT_LABEL: Record<Accent, string> = {
-  blue: "Blue",
+  // The "blue" preset is design B's Samarkand blue, so it is called that.
+  blue: "Samarkand blue",
   violet: "Violet",
   emerald: "Emerald",
   amber: "Amber",
   rose: "Rose",
   graphite: "Graphite",
-};
-
-const TINT_LABEL: Record<Tint, string> = {
-  slate: "Slate", red: "Red", orange: "Orange", amber: "Amber", emerald: "Emerald",
-  teal: "Teal", blue: "Blue", violet: "Violet", pink: "Pink", brown: "Brown",
 };
 
 interface RovingProps {
@@ -88,7 +88,7 @@ function Chrome({ variant }: { variant: "light" | "dark" }) {
   return (
     <div className={cn("absolute inset-0", base)}>
       <div className={cn("absolute inset-y-0 left-0 w-[32px] border-r", rail, edge)}>
-        <div className="absolute left-2 top-2.5 size-2 rounded-[3px] bg-accent" />
+        <div className={cn("absolute left-2 top-2.5 size-2 rounded-[3px]", strong)} />
         <div className={cn("absolute left-2 top-[26px] h-1 w-[15px] rounded-full", faint)} />
         <div className={cn("absolute left-2 top-[34px] h-1 w-[11px] rounded-full", faint)} />
         <div className={cn("absolute left-2 top-[42px] h-1 w-[17px] rounded-full", faint)} />
@@ -103,7 +103,7 @@ function Chrome({ variant }: { variant: "light" | "dark" }) {
           rail, edge,
         )}
       >
-        <div className="absolute left-1.5 top-1.5 size-[7px] rounded-[2px] bg-accent" />
+        <div className={cn("absolute left-1.5 top-1.5 size-[7px] rounded-[2px]", strong)} />
         <div className={cn("absolute left-[18px] top-[7px] h-1 w-[54%] rounded-full", faint)} />
       </div>
     </div>
@@ -127,16 +127,9 @@ function ThemeCard({
       aria-checked={active}
       onClick={onSelect}
       {...roving}
-      className={cn(
-        "group flex flex-1 cursor-pointer flex-col gap-2 rounded-lg border p-1.5 text-left",
-        "transition-[border-color,background-color,transform] duration-200 ease-[var(--ease-out-apple)]",
-        "active:scale-[0.985]",
-        active
-          ? "border-accent-line bg-accent-soft"
-          : "border-line hover:border-line-strong hover:bg-hover",
-      )}
+      className={cn(TILE, "group min-w-0 flex-1 flex-col items-stretch gap-2 p-1.5 text-left", active ? TILE_ON : TILE_OFF)}
     >
-      <div className="relative h-[76px] w-full overflow-hidden rounded-md">
+      <div className="relative h-[76px] w-full overflow-hidden rounded-sm">
         {theme === "dark" ? (
           <Chrome variant="dark" />
         ) : theme === "light" ? (
@@ -152,48 +145,41 @@ function ThemeCard({
       </div>
 
       <div className="flex items-center gap-1.5 px-1 pb-0.5">
-        <Icon className={cn("size-3.5 shrink-0", active ? "text-accent" : "text-ink-3")} />
-        <span className={cn("flex-1 text-[13.5px] font-medium", active ? "text-accent" : "text-ink-2")}>
+        <Icon className={cn("size-3.5 shrink-0", active ? "text-ink" : "text-ink-3")} />
+        <span className={cn("flex-1 truncate text-[14px]", active ? "font-medium text-ink" : "text-ink-2")}>
           {label}
         </span>
-        {active && <Check className="size-3.5 shrink-0 text-accent" strokeWidth={3} />}
+        {/* On a phone the tile is too narrow for the word and a tick; the
+            ink ring and the weight still say which one it is. */}
+        {active && <Check className="size-3.5 shrink-0 text-ink max-md:hidden" aria-hidden />}
       </div>
     </button>
   );
 }
 
 /**
- * The accent, shown doing its actual job. Everything in here is a live
- * primitive, so what you see is exactly what the rest of the app renders.
+ * The accent, shown doing its one job: marking what is happening now. The
+ * row is the current task as Today draws it, its time and a 2px progress
+ * line in the accent, beside the ink primary button, so the choice is judged
+ * where it will actually appear. Everything in here is a live primitive.
  */
 function AccentPreview() {
   const [done, setDone] = React.useState(false);
 
   return (
-    <div className="rounded-lg bg-sunken p-3">
-      <div className="flex items-center gap-2.5 rounded-md bg-selected px-2 py-1.5">
-        <Checkbox checked={done} onChange={setDone} label="Preview task" size="sm" />
-        <span className={cn("min-w-0 flex-1 truncate text-[14px]", done ? "text-ink-4 line-through" : "text-ink")}>
+    <div className="relative flex min-h-14 max-w-[480px] items-center gap-3 border-y border-line-soft py-2">
+      <Checkbox checked={done} onChange={setDone} label="Preview task" size="sm" />
+      <span className="w-[44px] shrink-0 font-mono text-[14px] text-accent tnum">17:05</span>
+      <span className="min-w-0 flex-1">
+        <span className={cn("block truncate text-[14px] font-medium", done ? "text-ink-3" : "text-ink")}>
           Deep work — hardest thing first
         </span>
-        <span className="shrink-0 text-[12.5px] text-ink-3 tnum">8:00</span>
-      </div>
-
-      <div className="mt-2 flex flex-wrap items-center gap-2 px-2">
-        <Button variant="primary" size="xs">Primary</Button>
-        <Button size="xs">Secondary</Button>
-        <span className="rounded-md bg-accent-soft px-2 py-1 text-[12.5px] font-medium leading-none text-accent">
-          Selected
-        </span>
-        <span className="rounded-md border border-accent-line px-2 py-1 text-[12.5px] font-medium leading-none text-ink-2">
-          Outline
-        </span>
-      </div>
-
-      <div className="mt-3 flex items-center gap-3 px-2">
-        <Progress value={68} className="flex-1" />
-        <span className="shrink-0 text-[12.5px] text-ink-3 tnum">68%</span>
-      </div>
+        <span className="block text-[13px] text-ink-3 tnum">49 min left</span>
+      </span>
+      <Button variant="primary" size="xs" onClick={() => setDone(!done)}>
+        {done ? "Undo" : "Done"}
+      </Button>
+      <span className="absolute bottom-0 left-0 h-0.5 w-[38%] bg-accent" aria-hidden />
     </div>
   );
 }
@@ -204,6 +190,7 @@ export function AppearanceSection() {
   const setTheme = useStore((s) => s.setTheme);
   const setAccent = useStore((s) => s.setAccent);
   const updateProfile = useStore((s) => s.updateProfile);
+  const readAppearance = useStore((s) => s.appearance);
 
   const theme = (profile?.theme ?? "system") as Theme;
   const accent = (profile?.accent ?? "blue") as Accent;
@@ -218,90 +205,85 @@ export function AppearanceSection() {
     updateProfile({ prefs: { ...(profile?.prefs ?? {}), hour12: next } });
   }
 
+  // A custom colour lives in prefs only (the column holds preset names), so
+  // it is read through the appearance model; then no preset is the chosen one.
+  // `profile` is in the deps so this follows each save.
+  const custom = React.useMemo(() => isHex(readAppearance().accent), [readAppearance, profile]);
+
   return (
     <Pane
       title="Appearance"
       description="How the app looks and how it writes the time. Changes apply the moment you pick them."
     >
-      <Group title="Theme">
-        <Row
-          label="Light, dark, or whatever the system says"
-          hint="System follows your device between light and dark on its own."
-          stacked
-        >
-          <div role="radiogroup" aria-label="Theme" className="flex gap-2.5">
+      <Group title="Theme and colour">
+        <Row label="Theme" hint="System follows your device between light and dark on its own." stacked>
+          <div role="radiogroup" aria-label="Theme" className="flex gap-2.5 max-md:gap-2">
             <ThemeCard theme="light" label="Light" icon={SunMedium} active={theme === "light"} onSelect={() => setTheme("light")} roving={themeRoving(0)} />
             <ThemeCard theme="dark" label="Dark" icon={MoonStar} active={theme === "dark"} onSelect={() => setTheme("dark")} roving={themeRoving(1)} />
             <ThemeCard theme="system" label="System" icon={Monitor} active={theme === "system"} onSelect={() => setTheme("system")} roving={themeRoving(2)} />
           </div>
         </Row>
-      </Group>
 
-      <Group
-        title="Accent"
-        description="One colour, used sparingly — selection, primary buttons, the day you are on."
-      >
-        <Row label="Pick one" hint={`Currently ${ACCENT_LABEL[accent]}. Arrow keys move between them.`} stacked>
-          <div>
-            <div role="radiogroup" aria-label="Accent colour" className="flex flex-wrap gap-2.5">
-              {ACCENTS.map((a, i) => {
-                const active = accent === a;
-                return (
-                  <button
-                    key={a}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    aria-label={ACCENT_LABEL[a]}
-                    title={ACCENT_LABEL[a]}
-                    onClick={() => setAccent(a)}
-                    {...accentRoving(i)}
-                    className={cn(
-                      `tint-${ACCENT_TINT[a]}`,
-                      "grid size-7 cursor-pointer place-items-center rounded-full touch:size-9",
-                      "transition-transform duration-200 ease-[var(--ease-out-apple)] hover:scale-110 active:scale-95",
-                      active && "ring-2 ring-accent ring-offset-2 ring-offset-[var(--canvas)]",
-                    )}
-                    style={{ background: "var(--tint)" }}
-                  >
-                    {/* A bare white tick washes out on Amber and Slate; SwatchCheck
-                        carries its own scrim so it reads on every tint. */}
-                    {active && <SwatchCheck />}
-                  </button>
-                );
-              })}
-            </div>
+        <PaletteRow />
 
-            <div className="mt-4 max-w-[420px]">
-              <AccentPreview />
-            </div>
+        <Row
+          label="Accent"
+          hint={`One colour, for now and next: the current task, the next prayer, today, and focus. ${
+            custom ? "A custom colour is in use." : `Currently ${ACCENT_LABEL[accent]}.`
+          }`}
+          stacked
+        >
+          <div role="radiogroup" aria-label="Accent colour" className="flex flex-wrap gap-2.5">
+            {ACCENTS.map((a, i) => {
+              const active = accent === a && !custom;
+              return (
+                <button
+                  key={a}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  aria-label={ACCENT_LABEL[a]}
+                  title={ACCENT_LABEL[a]}
+                  onClick={() => setAccent(a)}
+                  {...accentRoving(i)}
+                  className={cn(
+                    `tint-${ACCENT_TINT[a]}`,
+                    "relative grid size-7 cursor-pointer place-items-center rounded-md touch:size-9 touch-hit",
+                    "transition-transform duration-150 ease-[var(--ease-out-apple)] active:translate-y-px",
+                    active && "ring-2 ring-ink ring-offset-2 ring-offset-[var(--raised)]",
+                  )}
+                  // The chosen preset shows the live accent, so Samarkand
+                  // blue is its real self rather than the nearest tint.
+                  style={{ background: active ? "var(--accent)" : "var(--tint)" }}
+                >
+                  {/* A bare white tick washes out on Amber and Slate; SwatchCheck
+                      carries its own scrim so it reads on every tint. */}
+                  {active && <SwatchCheck />}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-4">
+            <AccentPreview />
           </div>
         </Row>
+
+        <CustomAccentRow />
       </Group>
 
-      <AppearanceExtras />
+      <TypeGroup />
 
-      <FoldGroup
-        title="Entity colours"
-        storageKey="humoyun.settings.tintsOpen"
-        summary="Ten tints, named — the reference for tasks, books, habits and tags"
-        description="They are tuned separately for light and dark, so a task keeps its identity when the theme flips."
-      >
-        <Row label="The palette" hint="Not editable — this is the reference, so you can name a colour when you pick one." stacked>
-          <div className="flex flex-wrap gap-1.5">
-            {TINTS.map((t) => (
-              <Badge key={t} tint={t} dot className="h-[22px] px-2 text-[12.5px]">
-                {TINT_LABEL[t]}
-              </Badge>
-            ))}
-          </div>
-        </Row>
-      </FoldGroup>
-
-      <Group title="Time">
+      <Group title="Time and motion">
         <Row
           label="Clock"
-          hint={`Every time in the app follows this — currently ${formatTime(14 * 60 + 5, hour12)} and ${formatTime(8 * 60, hour12)}.`}
+          hint={
+            <>
+              Every time in the app follows this — currently{" "}
+              <span className="font-mono text-ink-2">{formatTime(14 * 60 + 5, hour12)}</span> and{" "}
+              <span className="font-mono text-ink-2">{formatTime(8 * 60, hour12)}</span>.
+            </>
+          }
         >
           <Segmented
             value={hour12 ? "12" : "24"}
@@ -312,7 +294,13 @@ export function AppearanceSection() {
             ]}
           />
         </Row>
+
+        <MotionRow />
       </Group>
+
+      <ShapeGroup />
+      <TintsGroup />
+      <ResetCard />
     </Pane>
   );
 }

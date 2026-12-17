@@ -11,7 +11,7 @@ import { Button, Input, Progress } from "@/components/ui/primitives";
 import { Field } from "@/components/ui/form";
 import { accountLabel, isUsernameAccount } from "@/lib/username";
 import { resetTours } from "@/components/tour/tour";
-import { Callout, FoldGroup, Group, Pane, Row, StaticField } from "./ui";
+import { Callout, Card, FoldGroup, Group, Pane, Row, StaticField } from "./ui";
 
 const AVATAR_PRESETS = ["H", "🌙", "📓", "🕌", "☕", "🏔", "✍️", "🌿"];
 
@@ -108,7 +108,7 @@ function PasswordForm({ email }: { email: string | null }) {
                 onClick={() => setVisible((v) => !v)}
                 aria-label={visible ? "Hide password" : "Show password"}
                 className={cn(
-                  "absolute right-0 top-0 grid h-8 w-9 cursor-pointer place-items-center rounded-r-md",
+                  "absolute right-0 top-0 grid h-9 w-9 cursor-pointer place-items-center rounded-r-md touch:h-10",
                   "text-ink-3 transition-colors hover:text-ink",
                 )}
               >
@@ -121,9 +121,9 @@ function PasswordForm({ email }: { email: string | null }) {
         {password.length > 0 && (
           <div className="-mt-1.5">
             <div className="flex items-baseline justify-between gap-3">
-              <span className="text-[12.5px] font-medium text-ink-2">{strength.label}</span>
+              <span className="text-[12px] font-medium text-ink-2">{strength.label}</span>
               {strength.missing.length > 0 && (
-                <span className="truncate text-[12.5px] text-ink-4">
+                <span className="truncate text-[12px] text-ink-3">
                   add {strength.missing.slice(0, 2).join(", ")}
                 </span>
               )}
@@ -201,21 +201,23 @@ export function ProfileSection() {
   return (
     <Pane
       title="Account"
-      description="Who this workspace belongs to, and the key that opens it. Your name shows on the account chip in the sidebar."
+      description="Who this workspace belongs to, and the key that opens it. Your name heads the account menu that opens from the top of the sidebar."
     >
-      <div className="mb-6 flex items-center gap-3.5 rounded-lg bg-sunken px-4 py-3.5">
-        <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-ink text-canvas">
-          <span className="display-serif text-[22px] leading-none">{initial.toUpperCase()}</span>
+      <Card className="flex items-center gap-3.5 py-4">
+        {/* An avatar is a word, not a figure, so it is set in the interface
+            face rather than the display numerals. */}
+        <div className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-canvas">
+          <span className="text-[18px] font-semibold leading-none">{initial.toUpperCase()}</span>
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px] font-semibold leading-tight text-ink">
+          <p className="truncate text-[16px] font-medium leading-tight tracking-[-0.01em] text-ink">
             {nameDraft.trim() || "Unnamed"}
           </p>
-          <p className="mt-0.5 truncate text-[13.5px] text-ink-3">{accountLabel(email) ?? "Not signed in"}</p>
+          <p className="mt-1 truncate text-[14px] text-ink-3">{accountLabel(email) ?? "Not signed in"}</p>
         </div>
         <span
           className={cn(
-            "inline-flex items-center gap-1 text-[12.5px] font-medium text-success",
+            "inline-flex items-center gap-1 text-[13px] font-medium text-ink-3",
             "transition-opacity duration-200 ease-[var(--ease-out-apple)]",
             saved ? "opacity-100" : "opacity-0",
           )}
@@ -223,10 +225,10 @@ export function ProfileSection() {
           <Check className="size-3.5" />
           Saved
         </span>
-      </div>
+      </Card>
 
       <Group title="Profile">
-        <Row label="Display name" hint="Used in the sidebar and on your weekly review.">
+        <Row label="Display name" hint="Shown in the account menu and on your weekly review.">
           <Input
             value={nameDraft}
             aria-label="Display name"
@@ -273,9 +275,10 @@ export function ProfileSection() {
                     aria-label={`Use ${p} as the avatar`}
                     onClick={() => commitAvatar(p)}
                     className={cn(
-                      "grid size-8 cursor-pointer place-items-center rounded-md text-[16px] leading-none touch:size-10",
-                      "transition-[background-color,transform] duration-150 ease-[var(--ease-out-apple)] active:scale-[0.94]",
-                      active ? "bg-accent-soft text-accent ring-1 ring-accent-line" : "bg-hover text-ink-2 hover:bg-active",
+                      "grid size-9 cursor-pointer place-items-center rounded-md text-[16px] leading-none touch:size-11",
+                      "transition-[background-color,transform] duration-150 ease-[var(--ease-out-apple)] active:translate-y-px",
+                      // Chosen is grey with an ink ring, like a selected segment: blue is kept for now and next.
+                      active ? "bg-active text-ink ring-1 ring-ink" : "bg-hover text-ink-2 hover:bg-active",
                     )}
                   >
                     {p}
@@ -291,7 +294,7 @@ export function ProfileSection() {
             label="Member since"
             hint={daysHere > 0 ? `${daysHere} days of your life in here so far.` : "Day one."}
           >
-            <span className="text-[14px] text-ink-2 tnum">{formatDate(createdISO, { year: true })}</span>
+            <span className="text-[14px] text-ink tnum">{formatDate(createdISO, { year: true })}</span>
           </Row>
         )}
       </Group>
@@ -321,16 +324,16 @@ export function ProfileSection() {
         description="Changing this signs you back in everywhere with the new password. Nothing else about the account moves."
       >
         {SOLO ? (
-          <Callout tone="info" title="This is a local preview" className="mt-1">
+          <Callout tone="info" title="This is a local preview">
             Everything lives in this browser and there is no account to hold a password. Connect Supabase
             and sign in, and the change-password control appears here.
           </Callout>
         ) : email ? (
-          <div className="pt-1">
+          <div className="py-4">
             <PasswordForm email={email} />
           </div>
         ) : (
-          <Callout tone="warn" title="Not signed in" className="mt-1">
+          <Callout tone="warn" title="Not signed in" className="my-3.5">
             The password can only be changed while you are signed in. Sign in, then come back to this pane.
           </Callout>
         )}

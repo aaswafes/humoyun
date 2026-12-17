@@ -9,9 +9,9 @@ import { prayerTimesFor } from "@/lib/prayer";
 import { PRAYER_LABELS, PRAYER_NAMES } from "@/lib/types";
 import { buildLogIndex, habitScheduledOn, isHabitComplete } from "@/lib/habits";
 import { useNow } from "@/hooks/use-hotkeys";
-import { Badge, Button } from "@/components/ui/primitives";
+import { Button } from "@/components/ui/primitives";
 import { Select } from "@/components/ui/form";
-import { Callout, FoldGroup, Group, Pane, Row, TimeField, ToggleRow } from "./ui";
+import { Callout, Card, FoldGroup, Group, Pane, Row, TimeField, ToggleRow } from "./ui";
 import {
   DEFAULT_NOTIFICATION_PREFS,
   inQuietHours,
@@ -171,84 +171,82 @@ export function NotificationsSection() {
       title="Notifications"
       description="Reminders come from your browser and are worked out on this device — no server, no push service, nothing sent anywhere. They run in the tab you are in, so nothing arrives while Qalamchi is closed."
     >
-      {/* ---- permission ---- */}
-      <div
-        className={cn(
-          "mb-6 flex items-start gap-3.5 rounded-lg p-4",
-          live ? "bg-accent-soft" : "bg-sunken",
-        )}
-      >
-        <div
-          className={cn(
-            "mt-px grid size-8 shrink-0 place-items-center rounded-lg",
-            live ? "bg-accent text-accent-ink" : "bg-hover text-ink-3",
-          )}
-        >
-          {live ? <BellRing className="size-4" /> : <BellOff className="size-4" />}
-        </div>
+      {/* ---- permission ----
+          Its state is told by the words and the bell's shape. It stays grey:
+          blue is kept for now and next, and "on" is not news. */}
+      <Card>
+        <div className={cn("flex items-start gap-3.5 py-4", granted && "border-b border-line-soft")}>
+          {live
+            ? <BellRing className="mt-0.5 size-4 shrink-0 text-ink" aria-hidden />
+            : <BellOff className="mt-0.5 size-4 shrink-0 text-ink-3" aria-hidden />}
 
-        <div className="min-w-0 flex-1">
-          <p className="text-[14px] font-medium text-ink">
-            {permission === "unsupported"
-              ? "This browser cannot show notifications"
-              : permission === "denied"
-                ? "Notifications are blocked for this site"
-                : live
-                  ? "Reminders are on"
-                  : granted
-                    ? "Permission granted — reminders are switched off"
-                    : "Reminders are off"}
-          </p>
-          <p className="mt-1 max-w-[52ch] text-[13.5px] leading-relaxed text-ink-3">
-            {permission === "unsupported"
-              ? "Everything else on this page still works — you just will not get anything popping up outside the tab."
-              : permission === "denied"
-                ? "Open your browser's site settings for this page, set notifications back to Ask or Allow, then reload."
-                : live
-                  ? quietRightNow
-                    ? "Quiet hours are running right now, so nothing will fire until they end."
-                    : "They fire from this tab, background or not, and keep firing as you move around the app."
-                  : "Turn them on to be told before a timed task, before each prayer, and when the day still has habits open."}
-          </p>
+          <div className="min-w-0 flex-1">
+            <p className="text-[16px] font-medium tracking-[-0.01em] text-ink">
+              {permission === "unsupported"
+                ? "This browser cannot show notifications"
+                : permission === "denied"
+                  ? "Notifications are blocked for this site"
+                  : live
+                    ? "Reminders are on"
+                    : granted
+                      ? "Permission granted — reminders are switched off"
+                      : "Reminders are off"}
+            </p>
+            <p className="mt-1 max-w-[60ch] text-[14px] leading-relaxed text-ink-3">
+              {permission === "unsupported"
+                ? "Everything else on this page still works — you just will not get anything popping up outside the tab."
+                : permission === "denied"
+                  ? "Open your browser's site settings for this page, set notifications back to Ask or Allow, then reload."
+                  : live
+                    ? quietRightNow
+                      ? "Quiet hours are running right now, so nothing will fire until they end."
+                      : "They fire from this tab, background or not, and keep firing as you move around the app."
+                    : "Turn them on to be told before a timed task, before each prayer, and when the day still has habits open."}
+            </p>
 
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            {!granted && permission !== "denied" && permission !== "unsupported" && (
-              <Button variant="primary" size="sm" onClick={enable}>
-                <Bell className="size-3.5" />
-                Turn reminders on
-              </Button>
-            )}
-            {granted && (
-              <Button
-                size="sm"
-                onClick={() => {
-                  if (sendTestNotification()) toast({ title: "Sent", description: "Check the corner of your screen.", tone: "success" });
-                  else toast({ title: "Nothing came through", description: "Your browser refused to show it.", tone: "danger" });
-                }}
-              >
-                <BellRing className="size-3.5" />
-                Send a test
-              </Button>
-            )}
-            {live && (
-              <span className="inline-flex items-center gap-1.5 text-[13px] text-success">
-                <CheckCircle2 className="size-3.5" />
-                Running in this tab
-              </span>
-            )}
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              {!granted && permission !== "denied" && permission !== "unsupported" && (
+                <Button variant="primary" size="sm" onClick={enable}>
+                  <Bell className="size-3.5" />
+                  Turn reminders on
+                </Button>
+              )}
+              {granted && (
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    if (sendTestNotification()) toast({ title: "Sent", description: "Check the corner of your screen.", tone: "success" });
+                    else toast({ title: "Nothing came through", description: "Your browser refused to show it.", tone: "danger" });
+                  }}
+                >
+                  <BellRing className="size-3.5" />
+                  Send a test
+                </Button>
+              )}
+              {live && (
+                <span className="inline-flex items-center gap-1.5 text-[13px] text-ink-3">
+                  <CheckCircle2 className="size-3.5" />
+                  Running in this tab
+                </span>
+              )}
+            </div>
           </div>
         </div>
-      </div>
 
-      {granted && (
-        <>
+        {/* The master switch belongs to the permission it depends on, so it
+            sits in the same card rather than a card of its own. */}
+        {granted && (
           <ToggleRow
             checked={prefs.enabled}
             onChange={(v) => set({ enabled: v })}
             label="Reminders"
             description="The master switch. Everything below is ignored while this is off."
           />
+        )}
+      </Card>
 
+      {granted && (
+        <>
           {prefs.enabled && (
             <>
               <Group title="What to remind me about">
@@ -345,7 +343,7 @@ export function NotificationsSection() {
                   hint={
                     quietRightNow
                       ? "Quiet hours are running right now."
-                      : `Currently ${formatTime(minutesNow, hour12)} — outside the quiet window.`
+                      : <>Currently <span className="font-mono tnum">{formatTime(minutesNow, hour12)}</span> — outside the quiet window.</>
                   }
                 >
                   <div className="flex items-center gap-2">
@@ -356,7 +354,7 @@ export function NotificationsSection() {
                       hour12={hour12}
                       label="Quiet hours start"
                     />
-                    <span className="text-[14px] text-ink-4">to</span>
+                    <span className="text-[14px] text-ink-3">to</span>
                     <TimeField
                       key={`qt-${prefs.quietTo}-${hour12}`}
                       value={prefs.quietTo}
@@ -386,22 +384,30 @@ export function NotificationsSection() {
                 description="Exactly what these settings would send between now and midnight."
               >
                 {upcoming.length ? (
-                  <ul className="mt-1 space-y-px">
+                  // A small timetable: the time in mono in a fixed first
+                  // column, what fires, and why it fires on the right. The
+                  // kind's tint is a dot, not a coloured pill.
+                  <ul>
                     {upcoming.map((u, i) => (
                       <li
                         key={`${u.at}-${u.title}-${i}`}
-                        className="flex items-center gap-3 rounded-md px-2 py-2 hover:bg-hover"
+                        className="flex min-h-11 items-center gap-3 border-b border-line-soft py-2 last:border-b-0 max-md:flex-wrap max-md:gap-y-0.5"
                       >
-                        <span className="w-[68px] shrink-0 text-[13.5px] text-ink-2 tnum">
+                        <span className="w-[72px] shrink-0 font-mono text-[14px] text-ink tnum">
                           {formatTime(u.at, hour12)}
                         </span>
-                        <span className="min-w-0 flex-1 truncate text-[14px] text-ink">{u.title}</span>
-                        <Badge tint={u.tint}>{u.detail}</Badge>
+                        <span className="flex min-w-0 flex-1 items-center gap-2">
+                          <span className={`tint-${u.tint} size-2 shrink-0 rounded-full bg-[var(--tint)]`} aria-hidden />
+                          <span className="truncate text-[14px] font-medium text-ink">{u.title}</span>
+                        </span>
+                        <span className="shrink-0 text-[13px] text-ink-3 tnum max-md:basis-full max-md:pl-[84px]">
+                          {u.detail}
+                        </span>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <Callout tone="info" className="mt-1">
+                  <Callout tone="info">
                     Nothing left today. Either everything has already fired, the rest falls inside quiet
                     hours, or there is nothing on the calendar with a time on it.
                   </Callout>
@@ -413,17 +419,16 @@ export function NotificationsSection() {
       )}
 
       {!granted && permission !== "unsupported" && (
-        <Callout
-          tone="info"
-          title="Why the browser has to ask"
-          className="mt-1"
-        >
-          A page cannot show a notification until you say yes once. Nothing is configured, stored or sent
-          before that — the settings below appear as soon as permission is granted.
-        </Callout>
+        <Card>
+          <Callout tone="info" title="Why the browser has to ask">
+            A page cannot show a notification until you say yes once. Nothing is configured, stored or sent
+            before that — the settings below appear as soon as permission is granted.
+          </Callout>
+        </Card>
       )}
 
-      <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-4 text-[13px] text-ink-3">
+      {/* How the engine behaves: small print under the cards, not a card. */}
+      <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-ink-3">
         <span className="inline-flex items-center gap-1.5">
           <Clock className="size-3.5" />
           Checked every 30 seconds
@@ -438,7 +443,7 @@ export function NotificationsSection() {
         </span>
       </div>
 
-      <p className="mt-2 max-w-[62ch] text-[12.5px] leading-relaxed text-ink-4">
+      <p className="-mt-1 max-w-[62ch] text-[13px] leading-relaxed text-ink-3">
         Moving between pages keeps the loop running; reloading the page stops it until you open this
         pane again.
       </p>

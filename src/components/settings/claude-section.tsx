@@ -6,7 +6,7 @@ import { useStore } from "@/lib/store";
 import { SOLO } from "@/lib/local-db";
 import { Button } from "@/components/ui/primitives";
 import { ConfirmDialog } from "@/components/ui/overlays";
-import { Callout, Pane, Row } from "./ui";
+import { Block, Callout, Card, Pane, Row } from "./ui";
 
 // =========================================================
 // Claude connector.
@@ -66,18 +66,18 @@ export function ClaudeSection() {
   }
 
   return (
-    <div className="mt-10">
-      <Pane
-        title="Claude"
-        description="Talk to Qalamchi from the Claude app — by voice, in any language. Claude can add events and tasks, tick things off, and log Quran pages, salah, habits and books for you."
-      >
+    <Pane
+      title="Claude"
+      description="Talk to Qalamchi from the Claude app — by voice, in any language. Claude can add events and tasks, tick things off, and log Quran pages, salah, habits and books for you."
+    >
+      <Card>
         {url ? (
-          <div className="flex flex-col gap-3">
+          <Block className="flex flex-col gap-3">
             <Callout tone="warn" title="Copy it now — it's shown only once">
               Anyone with this link can read and change your planner. Keep it private.
             </Callout>
             <div className="flex flex-wrap items-center gap-2">
-              <code className="max-w-full overflow-x-auto rounded-md border border-line bg-sunken px-3 py-2 text-[13px] text-ink">
+              <code className="max-w-full overflow-x-auto rounded-md border border-line-strong px-3 py-1.5 font-mono text-[13px] text-ink">
                 {url}
               </code>
               <Button variant="secondary" size="sm" onClick={() => copy(url)}>
@@ -90,43 +90,46 @@ export function ClaudeSection() {
               <li>Name it <b>Qalamchi</b>, paste the link, and click Add.</li>
               <li>On your iPhone, the Claude app picks it up automatically. Just say what you did.</li>
             </ol>
-          </div>
+          </Block>
         ) : connected ? (
-          <Row label="Connected" hint="Claude can use your planner through your connector link.">
-            <span className="inline-flex items-center gap-1.5 text-[14px] text-success">
-              <Check className="size-3.5" aria-hidden />
-              Active
-            </span>
-          </Row>
+          <>
+            <Row label="Connected" hint="Claude can use your planner through your connector link.">
+              <span className="inline-flex items-center gap-1.5 text-[14px] text-ink-2">
+                <Check className="size-3.5" aria-hidden />
+                Active
+              </span>
+            </Row>
+            <Row label="The link" hint="A new link replaces the old one. Disconnecting stops it at once.">
+              <div className="flex flex-wrap gap-2">
+                <Button variant="secondary" size="sm" onClick={() => void generate()}>
+                  <KeyRound className="size-3.5" />
+                  Make a new link
+                </Button>
+                <Button variant="secondary" size="sm" onClick={() => setRevokeOpen(true)}>
+                  <Unlink className="size-3.5" />
+                  Disconnect
+                </Button>
+              </div>
+            </Row>
+          </>
         ) : (
-          <Button variant="primary" size="sm" onClick={() => void generate()}>
-            <Sparkles className="size-3.5" />
-            Connect Claude
-          </Button>
-        )}
-
-        {connected && !url && (
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Button variant="secondary" size="sm" onClick={() => void generate()}>
-              <KeyRound className="size-3.5" />
-              Make a new link
+          <Row label="Not connected" hint="Makes a private connector link for the Claude app, shown once.">
+            <Button variant="primary" size="sm" onClick={() => void generate()}>
+              <Sparkles className="size-3.5" />
+              Connect Claude
             </Button>
-            <Button variant="secondary" size="sm" onClick={() => setRevokeOpen(true)}>
-              <Unlink className="size-3.5" />
-              Disconnect
-            </Button>
-          </div>
+          </Row>
         )}
+      </Card>
 
-        <ConfirmDialog
-          open={revokeOpen}
-          onClose={() => setRevokeOpen(false)}
-          onConfirm={revoke}
-          title="Disconnect Claude?"
-          description="The connector link stops working right away. Nothing Claude already added is removed."
-          confirmLabel="Disconnect"
-        />
-      </Pane>
-    </div>
+      <ConfirmDialog
+        open={revokeOpen}
+        onClose={() => setRevokeOpen(false)}
+        onConfirm={revoke}
+        title="Disconnect Claude?"
+        description="The connector link stops working right away. Nothing Claude already added is removed."
+        confirmLabel="Disconnect"
+      />
+    </Pane>
   );
 }

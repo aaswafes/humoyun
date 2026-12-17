@@ -6,9 +6,8 @@ import { useStore } from "@/lib/store";
 import { supabase } from "@/lib/supabase/client";
 import { SOLO } from "@/lib/local-db";
 import { Button, Spinner } from "@/components/ui/primitives";
-import { Toggle } from "@/components/ui/form";
 import { ConfirmDialog } from "@/components/ui/overlays";
-import { Callout, Pane, Row } from "./ui";
+import { Block, Callout, Card, Pane, Row, ToggleRow } from "./ui";
 
 // =========================================================
 // Telegram capture.
@@ -126,7 +125,7 @@ export function TelegramSection() {
       description="Your plan every morning at 9:00 and a recap at 21:00. You can also text the bot and it lands in your Inbox — “gym friday 7am for 45m #health !high” works like quick add."
     >
       {!BOT && (
-        <Callout tone="warn" title="Bot not configured yet" className="mb-5">
+        <Callout tone="warn" title="Bot not configured yet">
           Set <code>NEXT_PUBLIC_TELEGRAM_BOT_USERNAME</code> to your bot&rsquo;s handle, and
           <code> TELEGRAM_BOT_TOKEN</code> plus <code>TELEGRAM_WEBHOOK_SECRET</code> on the
           server, then point the bot&rsquo;s webhook at <code>/api/telegram/webhook</code>.
@@ -134,65 +133,68 @@ export function TelegramSection() {
         </Callout>
       )}
 
-      {row === undefined ? (
-        <div className="flex items-center gap-2 py-4 text-[14px] text-ink-3"><Spinner /> Loading…</div>
-      ) : row?.linked_at ? (
-        <>
-          <Row label="Connected" hint={row.username ? `@${row.username}` : `Chat ${row.chat_id}`}>
-            <span className="inline-flex items-center gap-1.5 text-[14px] text-success">
-              <Check className="size-3.5" aria-hidden />
-              Linked
-            </span>
-          </Row>
-          <Toggle
-            className="mt-4"
-            checked={briefsOn}
-            onChange={(next) => profile && updateProfile({ prefs: { ...(profile.prefs ?? {}), telegram_briefs: next } })}
-            label="Daily briefs"
-            description="Today's plan at 9:00, and what you got done at 21:00."
-          />
-          <div className="mt-4">
-            <Button variant="secondary" size="sm" onClick={() => setUnlinkOpen(true)} disabled={busy}>
-              <Unlink className="size-3.5" />
-              Unlink this chat
-            </Button>
-          </div>
-        </>
-      ) : live ? (
-        <div className="flex flex-col gap-3">
-          <p className="text-[14px] text-ink-2">
-            Send this to the bot — it expires in {CODE_MINUTES} minutes.
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
-            <code className="rounded-md border border-line bg-sunken px-3 py-2 text-[16px] font-semibold tracking-[0.14em] tnum text-ink">
-              /start {row.code}
-            </code>
-            <Button variant="secondary" size="sm" onClick={() => copy(`/start ${row!.code}`)}>
-              {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
-              {copied ? "Copied" : "Copy"}
-            </Button>
-            {startUrl && (
-              <Button variant="primary" size="sm" onClick={() => window.open(startUrl, "_blank", "noopener")}>
-                <Send className="size-3.5" />
-                Open Telegram
+      <Card>
+        {row === undefined ? (
+          <div className="flex items-center gap-2 py-4 text-[14px] text-ink-3"><Spinner /> Loading…</div>
+        ) : row?.linked_at ? (
+          <>
+            <Row label="Connected" hint={row.username ? `@${row.username}` : `Chat ${row.chat_id}`}>
+              <span className="inline-flex items-center gap-1.5 text-[14px] text-ink-2">
+                <Check className="size-3.5" aria-hidden />
+                Linked
+              </span>
+            </Row>
+            <ToggleRow
+              checked={briefsOn}
+              onChange={(next) => profile && updateProfile({ prefs: { ...(profile.prefs ?? {}), telegram_briefs: next } })}
+              label="Daily briefs"
+              description="Today's plan at 9:00, and what you got done at 21:00."
+            />
+            <Row label="Unlink" hint="The bot stops listening to that chat. What it captured stays.">
+              <Button variant="secondary" size="sm" onClick={() => setUnlinkOpen(true)} disabled={busy}>
+                <Unlink className="size-3.5" />
+                Unlink this chat
               </Button>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={() => void generate()}
-            disabled={busy}
-            className="self-start text-[13.5px] text-ink-3 underline underline-offset-2 cursor-pointer hover:text-ink"
-          >
-            Make a new code
-          </button>
-        </div>
-      ) : (
-        <Button variant="primary" size="sm" onClick={() => void generate()} disabled={busy}>
-          <Link2 className="size-3.5" />
-          {busy ? "Working…" : "Connect Telegram"}
-        </Button>
-      )}
+            </Row>
+          </>
+        ) : live ? (
+          <Block className="flex flex-col gap-3">
+            <p className="text-[14px] text-ink-2">
+              Send this to the bot. It expires in {CODE_MINUTES} minutes.
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <code className="rounded-md border border-line-strong px-3 py-1.5 font-mono text-[16px] font-medium tracking-[0.08em] tnum text-ink">
+                /start {row.code}
+              </code>
+              <Button variant="secondary" size="sm" onClick={() => copy(`/start ${row!.code}`)}>
+                {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+                {copied ? "Copied" : "Copy"}
+              </Button>
+              {startUrl && (
+                <Button variant="primary" size="sm" onClick={() => window.open(startUrl, "_blank", "noopener")}>
+                  <Send className="size-3.5" />
+                  Open Telegram
+                </Button>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => void generate()}
+              disabled={busy}
+              className="relative touch-hit self-start text-[13px] text-ink-3 underline underline-offset-2 cursor-pointer hover:text-ink"
+            >
+              Make a new code
+            </button>
+          </Block>
+        ) : (
+          <Row label="Not connected" hint="Make a one-time code, then send it to the bot from your phone.">
+            <Button variant="primary" size="sm" onClick={() => void generate()} disabled={busy}>
+              <Link2 className="size-3.5" />
+              {busy ? "Working…" : "Connect Telegram"}
+            </Button>
+          </Row>
+        )}
+      </Card>
 
       <ConfirmDialog
         open={unlinkOpen}

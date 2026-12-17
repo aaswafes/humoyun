@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Crosshair, Globe2, MapPin, MoonStar, Sunrise } from "lucide-react";
+import { Crosshair, Globe2, MapPin } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import { addDays, dayName, formatDuration, formatTime, todayISO } from "@/lib/date";
@@ -11,7 +11,7 @@ import { useNow } from "@/hooks/use-hotkeys";
 import { Button, Input, Segmented } from "@/components/ui/primitives";
 import { Field } from "@/components/ui/form";
 import { MenuItem, Popover } from "@/components/ui/overlays";
-import { Callout, FoldGroup, Group, Pane, Row, SelectField, StaticField } from "./ui";
+import { CARD, CardHeader, Callout, FoldGroup, Group, Pane, Row, SelectField, StaticField } from "./ui";
 
 const COORD = /^-?\d{1,3}(\.\d+)?$/;
 const COMPARE_METHODS = ["MuslimWorldLeague", "Egyptian", "Karachi", "UmmAlQura", "NorthAmerica", "Turkey"];
@@ -147,59 +147,55 @@ export function SalahSection() {
       title="Salah"
       description="Prayer times are calculated on your device from your coordinates. Nothing is sent anywhere and nothing is looked up online."
     >
-      <div className="mb-6 rounded-lg bg-sunken p-4">
-        <div className="flex items-baseline justify-between gap-3">
-          <p className="text-[13.5px] font-semibold text-ink-2">
-            Today in {city.trim() || "your location"}
-          </p>
-          <p className="text-[13px] text-ink-3">
-            {PRAYER_LABELS[cursor.next]} in{" "}
-            <span className="tnum text-ink-2">{formatDuration(Math.max(0, cursor.minutesUntil))}</span>
-          </p>
-        </div>
-
-        <div className="mt-3 grid grid-cols-5 gap-1">
-          {PRAYER_NAMES.map((name) => {
-            const active = cursor.current === name;
+      {/* Today's times, set like the timetable on Today: names, display
+          numerals, and the next prayer carrying the screen's two accents —
+          a 2px rule on top and how long until it. */}
+      <section className={CARD}>
+        <CardHeader
+          title={`Today in ${city.trim() || "your location"}`}
+          description={
+            <>
+              Sunrise <span className="font-mono tnum">{formatTime(times.sunrise, hour12)}</span>
+              {" · "}last third of the night <span className="font-mono tnum">{formatTime(times.lastThird, hour12)}</span>
+            </>
+          }
+        />
+        <div className="mt-3 grid grid-cols-5 border-t border-line-soft max-md:grid-cols-3">
+          {PRAYER_NAMES.map((name, i) => {
+            const next = cursor.next === name;
+            const now = cursor.current === name;
             return (
               <div
                 key={name}
                 className={cn(
-                  "rounded-md px-1 py-2 text-center transition-colors duration-200",
-                  active ? "bg-accent-soft" : "bg-transparent",
+                  "relative min-w-0 px-5 py-4 max-md:px-4",
+                  i > 0 && "border-l border-line-soft",
+                  // On the phone the board is three and two: the second row
+                  // starts flush and takes a rule above it.
+                  "max-md:[&:nth-child(3n+1)]:border-l-0 max-md:[&:nth-child(n+4)]:border-t max-md:[&:nth-child(n+4)]:border-line-soft",
                 )}
               >
-                <p
-                  className={cn(
-                    "text-[12px] font-medium",
-                    active ? "text-accent" : "text-ink-3",
-                  )}
-                >
+                {next && <span className="absolute inset-x-0 top-0 h-0.5 bg-accent" aria-hidden />}
+                <p className={cn("text-[14px]", next ? "font-medium text-ink" : "text-ink-3")}>
                   {PRAYER_LABELS[name]}
                 </p>
-                <p className={cn("display-serif mt-1 text-[22px] leading-none tnum", active ? "text-accent" : "text-ink")}>
+                <p className="display-serif mt-1.5 text-[22px] leading-none text-ink tnum">
                   {formatTime(times[name], hour12)}
+                </p>
+                <p className={cn("mt-2 text-[13px] tnum", next ? "text-accent" : "text-ink-3")}>
+                  {next
+                    ? `In ${formatDuration(Math.max(0, cursor.minutesUntil))}`
+                    : now ? "Now" : "\u00a0"}
                 </p>
               </div>
             );
           })}
         </div>
-
-        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px] text-ink-4">
-          <span className="inline-flex items-center gap-1.5">
-            <Sunrise className="size-3.5" />
-            Sunrise <span className="tnum text-ink-3">{formatTime(times.sunrise, hour12)}</span>
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <MoonStar className="size-3.5" />
-            Last third <span className="tnum text-ink-3">{formatTime(times.lastThird, hour12)}</span>
-          </span>
-        </div>
-      </div>
+      </section>
 
       {/* A caution about the times themselves stays with the times, not inside a fold. */}
       {Math.abs(latitude) > 55 && (
-        <Callout tone="warn" title="High latitude" className="mb-6">
+        <Callout tone="warn" title="High latitude">
           Above about 55 degrees the twilight never fully ends for part of the year, and every method
           starts guessing at Fajr and Isha. Check the times against your local mosque before relying on them.
         </Callout>
@@ -227,8 +223,8 @@ export function SalahSection() {
                 <button
                   aria-label="Choose a city preset"
                   className={cn(
-                    "flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-line bg-raised px-2.5",
-                    "text-[14px] text-ink transition-colors duration-150 hover:border-line-strong",
+                    "flex h-9 cursor-pointer items-center gap-1.5 rounded-md bg-control px-3 touch:h-10",
+                    "text-[14px] font-medium text-ink transition-colors duration-150 hover:bg-control-hover",
                   )}
                 >
                   <MapPin className="size-3.5 text-ink-3" />
@@ -283,7 +279,7 @@ export function SalahSection() {
                     onChange={(e) => { setLat(e.target.value); setReverted(null); }}
                     onBlur={() => commitCoord("latitude", lat)}
                     onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
-                    className={cn("text-center tnum", latError && "border-danger")}
+                    className={cn("text-center font-mono tnum", latError && "border-danger")}
                   />
                 )}
               </Field>
@@ -298,7 +294,7 @@ export function SalahSection() {
                     onChange={(e) => { setLng(e.target.value); setReverted(null); }}
                     onBlur={() => commitCoord("longitude", lng)}
                     onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
-                    className={cn("text-center tnum", lngError && "border-danger")}
+                    className={cn("text-center font-mono tnum", lngError && "border-danger")}
                   />
                 )}
               </Field>
@@ -310,7 +306,7 @@ export function SalahSection() {
                 <Crosshair className="size-3.5" />
                 Use my location
               </Button>
-              <span className="text-[13px] text-ink-4">
+              <span className="text-[13px] text-ink-3">
                 Fills the two fields from your device. The city name stays as you wrote it.
               </span>
             </div>
@@ -359,31 +355,34 @@ export function SalahSection() {
           hint="Fajr and Isha for today at your coordinates. The difference between authorities is real, not rounding."
           stacked
         >
-          <div className="w-full max-w-[420px] overflow-x-auto">
-            <table className="w-full min-w-[320px] text-[13.5px]">
+          {/* A ledger. The method in use is named in words and set in medium,
+              so it does not need the accent to stand out. */}
+          <div className="w-full max-w-[460px] overflow-x-auto overscroll-x-contain">
+            <table className="w-full min-w-[320px] text-[14px]">
               <caption className="sr-only">Fajr and Isha today under six calculation methods</caption>
               <thead>
-                <tr className="text-left text-[12px] uppercase tracking-[0.06em] text-ink-3">
-                  <th scope="col" className="pb-1.5 font-semibold">Method</th>
-                  <th scope="col" className="pb-1.5 text-right font-semibold">Fajr</th>
-                  <th scope="col" className="pb-1.5 text-right font-semibold">Isha</th>
+                <tr className="h-9 border-b border-line text-left text-[12px] text-ink-3">
+                  <th scope="col" className="font-normal">Method</th>
+                  <th scope="col" className="text-right font-normal">Fajr</th>
+                  <th scope="col" className="text-right font-normal">Isha</th>
                 </tr>
               </thead>
               <tbody>
                 {comparison.map((m) => {
                   const active = m.id === method;
                   return (
-                    <tr key={m.id} className={cn("border-t border-line", active && "bg-accent-soft")}>
+                    <tr key={m.id} className="h-11 border-b border-line-soft last:border-b-0">
                       <th
                         scope="row"
-                        className={cn("truncate py-1.5 pr-3 text-left font-normal", active ? "text-accent" : "text-ink-2")}
+                        className={cn("truncate pr-3 text-left", active ? "font-medium text-ink" : "font-normal text-ink-2")}
                       >
                         {m.label}
+                        {active && <span className="ml-2 text-[12px] font-normal text-ink-3">in use</span>}
                       </th>
-                      <td className={cn("py-1.5 text-right tnum", active ? "text-accent" : "text-ink")}>
+                      <td className="text-right font-mono text-ink tnum">
                         {formatTime(m.times.fajr, hour12)}
                       </td>
-                      <td className={cn("py-1.5 text-right tnum", active ? "text-accent" : "text-ink")}>
+                      <td className="text-right font-mono text-ink tnum">
                         {formatTime(m.times.isha, hour12)}
                       </td>
                     </tr>
@@ -401,25 +400,26 @@ export function SalahSection() {
         summary="Seven days ahead, so you can see the drift"
         description="Calculated exactly the same way as today."
       >
-        <div className="mt-1 overflow-x-auto">
-          <table className="w-full min-w-[420px] text-[13.5px]">
+        {/* Wide on a phone, so it scrolls inside its own box; the page never widens. */}
+        <div className="overflow-x-auto overscroll-x-contain pb-2">
+          <table className="w-full min-w-[420px] text-[14px]">
             <caption className="sr-only">Prayer times for the next seven days</caption>
             <thead>
-              <tr className="text-[12px] uppercase tracking-[0.06em] text-ink-3">
-                <th scope="col" className="pb-1.5 text-left font-semibold">Day</th>
+              <tr className="h-9 border-b border-line text-[12px] text-ink-3">
+                <th scope="col" className="text-left font-normal">Day</th>
                 {PRAYER_NAMES.map((n) => (
-                  <th key={n} scope="col" className="pb-1.5 text-right font-semibold">{PRAYER_LABELS[n]}</th>
+                  <th key={n} scope="col" className="text-right font-normal">{PRAYER_LABELS[n]}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {week.map(({ date, times: t }) => (
-                <tr key={date} className="border-t border-line">
-                  <th scope="row" className="py-1.5 pr-3 text-left font-normal text-ink-2">
+                <tr key={date} className="h-11 border-b border-line-soft last:border-b-0">
+                  <th scope="row" className="pr-3 text-left font-normal text-ink-2 tnum">
                     {dayName(date, "short")} {date.slice(8)}
                   </th>
                   {PRAYER_NAMES.map((n) => (
-                    <td key={n} className="py-1.5 text-right text-ink tnum">{formatTime(t[n], hour12)}</td>
+                    <td key={n} className="text-right font-mono text-ink tnum">{formatTime(t[n], hour12)}</td>
                   ))}
                 </tr>
               ))}

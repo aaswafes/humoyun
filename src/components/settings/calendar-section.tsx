@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Check } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore, type CalendarView } from "@/lib/store";
 import {
@@ -45,17 +46,19 @@ function dayListPref(prefs: Record<string, unknown> | undefined, key: string, fa
 function DayBar({ start, end, hour12 }: { start: number; end: number; hour12: boolean }) {
   const ticks = [0, 6, 12, 18, 24];
   return (
-    <div className="w-[300px]">
+    // The window is ink on a grey day: it is the user's own setting, not
+    // something happening now, so it does not take the accent.
+    <div className="w-[300px] max-w-full">
       <div className="relative h-7 w-full overflow-hidden rounded-md bg-hover">
         {[3, 6, 9, 12, 15, 18, 21].map((h) => (
           <div key={h} className="absolute inset-y-0 w-px bg-line" style={{ left: `${(h / 24) * 100}%` }} />
         ))}
         <div
-          className="absolute inset-y-0 rounded-md border border-accent-line bg-accent-soft transition-[left,width] duration-200 ease-[var(--ease-out-apple)]"
+          className="absolute inset-y-0 rounded-md border border-line-strong bg-control transition-[left,width] duration-200 ease-[var(--ease-out-apple)]"
           style={{ left: `${(start / 1440) * 100}%`, width: `${((end - start) / 1440) * 100}%` }}
         />
       </div>
-      <div className="mt-1.5 flex justify-between text-[11px] text-ink-4 tnum">
+      <div className="mt-1.5 flex justify-between font-mono text-[11px] text-ink-3 tnum">
         {ticks.map((h) => (
           <span key={h}>{formatTime((h % 24) * 60, hour12)}</span>
         ))}
@@ -90,13 +93,13 @@ function WeekLoad({
     <div aria-describedby={describedBy} className="w-full max-w-[440px] space-y-1">
       {days.map((d) => (
         <div key={d.date} className="flex items-center gap-2.5">
-          <span className={cn("w-8 shrink-0 text-[12px] font-medium", d.working ? "text-ink-2" : "text-ink-4")}>
+          <span className={cn("w-8 shrink-0 text-[12px]", d.working ? "font-medium text-ink" : "text-ink-3")}>
             {dayNameOf(d.dow, "short")}
           </span>
           <div className="relative h-5 flex-1 overflow-hidden rounded-[5px] bg-hover">
             {d.working && (
               <div
-                className="absolute inset-y-0 bg-accent-soft"
+                className="absolute inset-y-0 bg-control"
                 style={{ left: `${(workStart / 1440) * 100}%`, width: `${((workEnd - workStart) / 1440) * 100}%` }}
               />
             )}
@@ -116,7 +119,7 @@ function WeekLoad({
               />
             ))}
           </div>
-          <span className="w-[52px] shrink-0 text-right text-[12px] text-ink-4 tnum">
+          <span className="w-[52px] shrink-0 text-right text-[12px] text-ink-3 tnum">
             {d.outside ? `${d.outside} out` : d.blocks.length ? `${d.blocks.length}` : "—"}
           </span>
         </div>
@@ -216,8 +219,10 @@ export function CalendarSection() {
                 <span
                   key={`${d}-${i}`}
                   className={cn(
-                    "grid h-6 w-8 place-items-center rounded-md text-[12px] font-medium",
-                    i === 0 ? "bg-accent-soft text-accent" : "text-ink-3",
+                    "grid h-6 w-8 place-items-center rounded-sm text-[12px]",
+                    // The day the week opens on, marked in grey: it is a
+                    // setting, not today.
+                    i === 0 ? "bg-active font-medium text-ink" : "text-ink-3",
                   )}
                 >
                   {d}
@@ -260,7 +265,7 @@ export function CalendarSection() {
                 key={`start-${workStart}-${hour12}`}
                 value={workStart} onChange={setStart} hour12={hour12} label="Working hours start"
               />
-              <span className="text-[14px] text-ink-4">to</span>
+              <span className="text-[14px] text-ink-3">to</span>
               <TimeField
                 key={`end-${workEnd}-${hour12}`}
                 value={workEnd} onChange={setEnd} hour12={hour12} label="Working hours end"
@@ -275,14 +280,19 @@ export function CalendarSection() {
             {PRESETS.map((p) => {
               const active = p.start === workStart && p.end === workEnd;
               return (
+                // The matching preset gets an ink ring and a tick, so it reads
+                // as chosen without borrowing the accent.
                 <Button
                   key={p.label}
                   size="sm"
-                  variant={active ? "subtle" : "secondary"}
+                  variant="secondary"
+                  aria-pressed={active}
+                  className={cn(active && "ring-1 ring-ink")}
                   onClick={() => writePref({ work_start: p.start, work_end: p.end, work_days: p.days })}
                 >
+                  {active && <Check className="size-3.5" aria-hidden />}
                   {p.label}
-                  <span className="text-ink-3 tnum">
+                  <span className="font-mono font-normal text-ink-3 tnum">
                     {formatTime(p.start, hour12)}–{formatTime(p.end, hour12)}
                   </span>
                 </Button>
@@ -296,7 +306,10 @@ export function CalendarSection() {
           hint={`${workDays.length} days a week, ${formatDuration(weeklyHours)} in total.`}
           stacked
         >
-          <div className="flex flex-wrap gap-1.5">
+          {/* B's selection: a grey track with the chosen days as white thumbs
+              on a 1px ring, like a segmented control that takes several.
+              aria-pressed carries the state; weight and fill show it. */}
+          <div className="inline-flex max-w-full flex-wrap gap-0.5 rounded-md bg-hover p-0.5">
             {Array.from({ length: 7 }, (_, i) => (i + weekStart) % 7).map((dow) => {
               const on = workDays.includes(dow);
               return (
@@ -306,11 +319,11 @@ export function CalendarSection() {
                   aria-pressed={on}
                   onClick={() => toggleWorkDay(dow)}
                   className={cn(
-                    "h-7 min-w-[46px] cursor-pointer rounded-md px-2 text-[13px] font-medium",
+                    "relative h-7 min-w-[46px] cursor-pointer rounded-[5px] px-2 text-[13px] touch-hit",
                     "transition-[background-color,color] duration-150",
                     on
-                      ? "bg-accent-soft text-accent ring-1 ring-accent-line"
-                      : "bg-hover text-ink-3 hover:text-ink-2",
+                      ? "bg-raised font-medium text-ink shadow-sm"
+                      : "text-ink-3 hover:text-ink",
                   )}
                 >
                   {dayNameOf(dow, "short")}
@@ -333,7 +346,7 @@ export function CalendarSection() {
               : `${totalOutside} of ${totalBlocks} timed items fall outside it`
         }
       >
-        <div className="pt-1">
+        <div className="py-4">
           <>
             <WeekLoad
               days={load}

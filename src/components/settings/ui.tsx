@@ -1,20 +1,23 @@
 "use client";
 
 import * as React from "react";
-import { ChevronRight, Info, TriangleAlert } from "lucide-react";
+import { ChevronDown, Info, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { formatTime, parseTime } from "@/lib/date";
 import { Input } from "@/components/ui/primitives";
 import { Select, Toggle } from "@/components/ui/form";
 
-/**
- * The solid destructive treatment, lifted out of the one place that used to
- * hand-patch it. `ConfirmDialog` paints its confirm button exactly like this,
- * so the two red buttons in this product now move together.
- */
-export const DANGER_SOLID = "bg-danger text-white hover:brightness-110";
+// =========================================================
+// The settings surface, in design B: each pane is a column of white cards on
+// the grey ground, and each setting is a row inside a card, split from the
+// next by a soft rule. A card is never put inside a card; inside one, it is
+// rows and rules all the way down.
+// =========================================================
 
-/** One settings pane: what it is, then hairline-separated rows. */
+/** B's card: white on the grey ground, a 1px line, no shadow at rest. */
+export const CARD = "rounded-lg border border-line bg-raised";
+
+/** One settings pane: what it is, then its cards. */
 export function Pane({
   title, description, children,
 }: {
@@ -24,39 +27,86 @@ export function Pane({
 }) {
   return (
     <section className="anim-fade">
-      <h2 className="text-[16px] font-semibold tracking-[-0.01em] text-ink">{title}</h2>
-      <p className="mt-1 max-w-[54ch] text-[14px] leading-relaxed text-ink-3">{description}</p>
-      <div className="mt-4">{children}</div>
+      <h2 className="text-[18px] font-semibold tracking-[-0.01em] text-ink">{title}</h2>
+      <p className="mt-1 max-w-[62ch] text-[14px] leading-relaxed text-ink-3">{description}</p>
+      <div className="mt-5 flex flex-col gap-3">{children}</div>
     </section>
   );
 }
 
-/** A titled band of rows inside a pane, for panes with more than one subject. */
-export function Group({
-  title, description, children, className,
+/** The header every card shares: a 16px title, its meta, and an action pushed right. */
+export function CardHeader({
+  title, meta, description, action, tone,
 }: {
-  title: string;
-  description?: string;
-  children: React.ReactNode;
-  className?: string;
+  title: React.ReactNode;
+  meta?: React.ReactNode;
+  description?: React.ReactNode;
+  action?: React.ReactNode;
+  tone?: "danger";
 }) {
   return (
-    <div className={cn("mt-8 first:mt-0", className)}>
-      <h3 className="text-[13.5px] font-semibold text-ink-2">{title}</h3>
+    <div className="px-5 pb-1 pt-4 max-md:px-4">
+      <div className="flex items-baseline gap-2.5">
+        <h3
+          className={cn(
+            "min-w-0 text-[16px] font-medium tracking-[-0.01em]",
+            tone === "danger" ? "text-danger" : "text-ink",
+          )}
+        >
+          {title}
+        </h3>
+        {meta != null && <span className="min-w-0 truncate text-[14px] text-ink-3 tnum">{meta}</span>}
+        {action && <div className="ml-auto shrink-0 self-center">{action}</div>}
+      </div>
       {description && (
-        <p className="mt-1.5 max-w-[54ch] text-[13.5px] leading-relaxed text-ink-3">{description}</p>
+        <p className="mt-1 max-w-[62ch] text-[14px] leading-relaxed text-ink-3">{description}</p>
       )}
-      <div className="mt-2">{children}</div>
     </div>
   );
 }
 
+/** A card of free content, for the few things that are not a list of settings. */
+export function Card({
+  children, className, tone, ...rest
+}: React.HTMLAttributes<HTMLElement> & { tone?: "danger" }) {
+  return (
+    <section
+      {...rest}
+      className={cn(CARD, "px-5 max-md:px-4", tone === "danger" && "border-danger/30", className)}
+    >
+      {children}
+    </section>
+  );
+}
+
+/** A titled card of setting rows. Most of a pane is these. */
+export function Group({
+  title, description, meta, action, children, className, tone,
+}: {
+  title: string;
+  description?: React.ReactNode;
+  /** A short fact beside the title, B's "3 of 5". */
+  meta?: React.ReactNode;
+  /** One control at the end of the header row. */
+  action?: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+  tone?: "danger";
+}) {
+  return (
+    <section className={cn(CARD, tone === "danger" && "border-danger/30", className)}>
+      <CardHeader title={title} meta={meta} description={description} action={action} tone={tone} />
+      <div className="px-5 pb-1 max-md:px-4">{children}</div>
+    </section>
+  );
+}
+
 // =========================================================
-// Folded groups.
+// Folded cards.
 //
-// Which groups you left open lives in localStorage, which is an external store:
+// Which ones you left open lives in localStorage, which is an external store:
 // reading it during render would not survive hydration, and copying it into
-// state from an effect costs a second render for every group on the page.
+// state from an effect costs a second render for every card on the page.
 // =========================================================
 const foldListeners = new Set<() => void>();
 const foldCache = new Map<string, boolean>();
@@ -85,7 +135,7 @@ function writeFold(key: string, next: boolean) {
   foldListeners.forEach((fn) => fn());
 }
 
-/** Remembered open state for one folded group on this surface. */
+/** Remembered open state for one folded card on this surface. */
 export function useFold(key: string, fallback = false) {
   const open = React.useSyncExternalStore(
     subscribeFold,
@@ -116,14 +166,68 @@ export function FoldRegion({
 }
 
 /**
- * A `Group` that rests as one line — title, what is inside, chevron — and
- * remembers whether you opened it. Nothing here is removed by folding it.
+ * The header of a folded card: the title, a line that says what is inside,
+ * and a chevron. The whole header is the button, so it is never a dead end.
  */
-export function FoldGroup({
-  title, summary, storageKey, description, defaultOpen = false, children, className,
+export function FoldHeader({
+  title, summary, open, onToggle, icon: Icon, tone, id,
 }: {
   title: string;
-  /** Says what opening it gets you, so the row is never a dead end. */
+  summary?: React.ReactNode;
+  open: boolean;
+  onToggle: () => void;
+  icon?: React.ComponentType<{ className?: string }>;
+  tone?: "danger";
+  id?: string;
+}) {
+  return (
+    <button
+      type="button"
+      aria-expanded={open}
+      onClick={onToggle}
+      className={cn(
+        "flex min-h-14 w-full cursor-pointer items-center gap-3 px-5 py-3 text-left max-md:px-4",
+        "rounded-lg transition-colors duration-150 hover:bg-hover",
+        open && "rounded-b-none",
+      )}
+    >
+      {Icon && <Icon className="size-4 shrink-0 text-ink-3" />}
+      <span className="min-w-0 flex-1">
+        <span
+          id={id}
+          className={cn(
+            "block text-[16px] font-medium tracking-[-0.01em]",
+            tone === "danger" ? "text-danger" : "text-ink",
+          )}
+        >
+          {title}
+        </span>
+        {summary && (
+          <span className="mt-0.5 block truncate text-[13px] text-ink-3 tnum max-md:whitespace-normal">
+            {summary}
+          </span>
+        )}
+      </span>
+      <ChevronDown
+        className={cn(
+          "size-4 shrink-0 text-ink-3 transition-transform duration-200 ease-[var(--ease-out-apple)]",
+          open && "rotate-180",
+        )}
+        aria-hidden
+      />
+    </button>
+  );
+}
+
+/**
+ * A `Group` that rests as its header alone — title, what is inside, chevron —
+ * and remembers whether you opened it. Nothing in it is removed by folding.
+ */
+export function FoldGroup({
+  title, summary, storageKey, description, defaultOpen = false, children, className, tone,
+}: {
+  title: string;
+  /** Says what opening it gets you, so the header is never a dead end. */
   summary?: React.ReactNode;
   /** localStorage key, namespaced to this surface. */
   storageKey: string;
@@ -131,47 +235,34 @@ export function FoldGroup({
   defaultOpen?: boolean;
   children: React.ReactNode;
   className?: string;
+  tone?: "danger";
 }) {
   const [open, setOpen] = useFold(storageKey, defaultOpen);
 
   return (
-    <div className={cn("mt-8 first:mt-0", className)}>
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-        className={cn(
-          "-mx-1.5 flex min-h-[28px] w-full cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 text-left",
-          "transition-colors duration-150 hover:bg-hover",
-        )}
-      >
-        <ChevronRight
-          className={cn(
-            "size-3.5 shrink-0 text-ink-4 transition-transform duration-200 ease-[var(--ease-out-apple)]",
-            open && "rotate-90",
-          )}
-          aria-hidden
-        />
-        <span className="shrink-0 text-[13.5px] font-semibold text-ink-2">{title}</span>
-        {summary && (
-          <span className="min-w-0 flex-1 truncate text-[13px] text-ink-3 tnum">{summary}</span>
-        )}
-      </button>
+    <section className={cn(CARD, tone === "danger" && "border-danger/30", className)}>
+      <FoldHeader title={title} summary={summary} open={open} onToggle={() => setOpen(!open)} tone={tone} />
       <FoldRegion open={open}>
-        <div className="pl-[22px]">
+        <div className="px-5 pb-1 max-md:px-4">
           {description && (
-            <p className="mt-1.5 max-w-[54ch] text-[13.5px] leading-relaxed text-ink-3">{description}</p>
+            <p className="max-w-[62ch] pb-1 text-[14px] leading-relaxed text-ink-3">
+              {description}
+            </p>
           )}
-          <div className="mt-2">{children}</div>
+          {children}
         </div>
       </FoldRegion>
-    </div>
+    </section>
   );
 }
 
+/** The rule between two rows inside a card; the last row draws none. */
+const ROW_RULE = "border-b border-line-soft last:border-b-0";
+
 /**
- * A labelled setting. `stacked` drops the control onto its own line for
- * anything wider than a button — pickers, previews, prayer times.
+ * A labelled setting: the label and its description on the left, the control
+ * on the right. `stacked` drops the control onto its own line for anything
+ * wider than a button — pickers, previews, prayer times.
  */
 export function Row({
   label, hint, children, stacked, className,
@@ -183,20 +274,25 @@ export function Row({
   className?: string;
 }) {
   return (
-    <div className={cn("border-b border-line py-4 last:border-b-0", className)}>
-      <div className={cn(!stacked && "flex items-start gap-8 max-md:flex-wrap max-md:gap-x-6 max-md:gap-y-3")}>
+    <div className={cn(ROW_RULE, "py-3.5", className)}>
+      <div className={cn(!stacked && "flex items-center gap-8 max-md:flex-wrap max-md:gap-x-6 max-md:gap-y-3")}>
         {/* On a phone a control that will not fit beside a 13rem label drops
             under it, instead of squeezing the hint to three words a line. */}
         <div className={cn("min-w-0 flex-1", !stacked && "max-md:basis-52")}>
-          <p className="text-[14px] font-medium leading-tight text-ink">{label}</p>
+          <p className="text-[14px] font-medium leading-5 text-ink">{label}</p>
           {hint && (
-            <p className="mt-1 max-w-[48ch] text-[13.5px] leading-relaxed text-ink-3">{hint}</p>
+            <p className="mt-0.5 max-w-[56ch] text-[13px] leading-[18px] text-ink-3">{hint}</p>
           )}
         </div>
-        {children && <div className={cn(stacked ? "mt-3.5" : "shrink-0 max-md:max-w-full")}>{children}</div>}
+        {children && <div className={cn(stacked ? "mt-3" : "shrink-0 max-md:max-w-full")}>{children}</div>}
       </div>
     </div>
   );
+}
+
+/** Free content that takes a row's place in a card, with the same rules either side. */
+export function Block({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <div className={cn(ROW_RULE, "py-4", className)}>{children}</div>;
 }
 
 /**
@@ -213,13 +309,17 @@ export function ToggleRow({
   className?: string;
 }) {
   return (
-    <div className={cn("border-b border-line py-4 last:border-b-0", className)}>
+    <div className={cn(ROW_RULE, "py-3.5", className)}>
       <Toggle checked={checked} onChange={onChange} label={label} description={description} />
     </div>
   );
 }
 
-/** A short standing note — an explanation, a warning, a state the user should know. */
+/**
+ * A short standing note: an explanation, a warning, a state the user should
+ * know. An explanation is a plain line inside its card. Only a real warning
+ * or danger gets a soft fill, because those need acting on.
+ */
 export function Callout({
   tone = "info", title, children, action, className,
 }: {
@@ -233,8 +333,8 @@ export function Callout({
   return (
     <div
       className={cn(
-        "flex items-start gap-3 rounded-lg p-3.5",
-        tone === "info" && "border border-line bg-sunken",
+        "flex items-start gap-3",
+        tone === "info" ? "py-3.5" : "rounded-md p-3.5",
         tone === "warn" && "bg-warn-soft",
         tone === "danger" && "bg-danger-soft",
         className,
@@ -242,7 +342,7 @@ export function Callout({
     >
       <Icon
         className={cn(
-          "mt-px size-4 shrink-0",
+          "mt-0.5 size-4 shrink-0",
           tone === "info" && "text-ink-3",
           tone === "warn" && "text-warn",
           tone === "danger" && "text-danger",
@@ -250,10 +350,10 @@ export function Callout({
       />
       <div className="min-w-0 flex-1">
         {title && <p className="text-[14px] font-medium text-ink">{title}</p>}
-        <div className={cn("max-w-[54ch] text-[13.5px] leading-relaxed text-ink-2", title && "mt-1")}>
+        <div className={cn("max-w-[60ch] text-[13px] leading-relaxed", tone === "info" ? "text-ink-3" : "text-ink-2", title && "mt-0.5")}>
           {children}
         </div>
-        {action && <div className="mt-2.5">{action}</div>}
+        {action && <div className="mt-3">{action}</div>}
       </div>
     </div>
   );
@@ -347,7 +447,7 @@ export function TimeField({
           nudge(e.key === "ArrowUp" ? step : -step);
         }
       }}
-      className="px-1 text-center tnum"
+      className="px-1 text-center font-mono tnum"
     />
   );
 }
@@ -365,11 +465,11 @@ export function StaticField({
     <div
       style={{ width }}
       className={cn(
-        "flex h-8 items-center gap-2 rounded-md border border-line bg-hover px-2.5 text-[14px] text-ink-2",
+        "flex h-9 items-center gap-2 rounded-md border border-line bg-hover px-3 text-[14px] text-ink-2 touch:h-10",
         className,
       )}
     >
-      {Icon && <Icon className="size-3.5 shrink-0 text-ink-4" />}
+      {Icon && <Icon className="size-3.5 shrink-0 text-ink-3" />}
       <span className="truncate">{children}</span>
     </div>
   );

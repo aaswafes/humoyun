@@ -7,7 +7,7 @@ import {
   type DamWindow, type UmrCategory,
 } from "@/lib/umr";
 import type { TaskKind } from "@/lib/types";
-import { Input, Segmented } from "@/components/ui/primitives";
+import { Button, Input, Segmented } from "@/components/ui/primitives";
 import { CategoryPicker } from "@/components/umr/category-picker";
 import { useSetUmrPrefs, useUmrLedger } from "@/components/umr/use-umr";
 import { fmtMin } from "@/components/umr/derive";
@@ -88,25 +88,25 @@ export function UmrSection() {
       title="Umr"
       description="Six kinds of living, and the rule that keeps one of them in check. These settings decide how the app reads your own records — none of them change a single row, so you can retune them as often as you like."
     >
-      {/* ---- the five ---- */}
+      {/* ---- the six ---- */}
       <Group
         title="The kinds of living"
         description="These words are fixed; what goes in each one is yours. Where a task or a habit says nothing itself, the rules below answer for it."
       >
-        <ul className="divide-y divide-line">
+        <ul className="divide-y divide-line-soft">
           {UMR_CATEGORIES.map((c) => {
             const meta = UMR_META[c];
             return (
               <li key={c} className="flex items-start gap-3 py-3">
-                <span className={`tint-${meta.tint} mt-1 shrink-0`}>
-                  <span className="block size-2.5 rounded-full" style={{ background: "var(--tint)" }} aria-hidden />
+                <span className={`tint-${meta.tint} mt-1.5 shrink-0`}>
+                  <span className="block size-2 rounded-full" style={{ background: "var(--tint)" }} aria-hidden />
                 </span>
                 <div className="min-w-0">
                   <p className="text-[14px] font-medium text-ink">
                     {meta.label}
                     <span className="ml-2 font-normal text-ink-3">{meta.gloss}</span>
                   </p>
-                  <p className="mt-0.5 max-w-[52ch] text-[13.5px] leading-relaxed text-ink-3">
+                  <p className="mt-0.5 max-w-[56ch] text-[13px] leading-relaxed text-ink-3">
                     {meta.examples}
                   </p>
                 </div>
@@ -173,7 +173,7 @@ export function UmrSection() {
               setPrayerDraft(String(n));
               setPrefs({ prayerMinutes: n });
             }}
-            className="h-8 w-[80px] text-[14px] tnum"
+            className="w-[80px] text-right tnum"
           />
         </Row>
 
@@ -204,10 +204,10 @@ export function UmrSection() {
         title="Rules by kind"
         description="The fallback when a task says nothing about itself. A task's own category always wins, and a tag rule beats a kind rule."
       >
-        <ul className="divide-y divide-line">
+        <ul className="divide-y divide-line-soft">
           {KINDS.map(({ kind, label }) => (
-            <li key={kind} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2.5">
-              <span className="w-[120px] shrink-0 text-[14px] text-ink">{label}</span>
+            <li key={kind} className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 py-2">
+              <span className="w-[120px] shrink-0 text-[14px] font-medium text-ink">{label}</span>
               <CategoryPicker
                 size="sm"
                 allowNone
@@ -230,11 +230,12 @@ export function UmrSection() {
             living.
           </Callout>
         ) : (
-          <ul className="divide-y divide-line">
+          <ul className="divide-y divide-line-soft">
             {tags.map((tag) => (
-              <li key={tag.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2.5">
-                <span className={`tint-${tag.color} w-[120px] shrink-0 truncate text-[14px] text-ink`}>
-                  #{tag.name}
+              <li key={tag.id} className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 py-2">
+                <span className={`tint-${tag.color} flex w-[120px] shrink-0 items-center gap-2 text-[14px] font-medium text-ink`}>
+                  <span className="size-2 shrink-0 rounded-full bg-[var(--tint)]" aria-hidden />
+                  <span className="truncate">#{tag.name}</span>
                 </span>
                 <CategoryPicker
                   size="sm"
@@ -257,11 +258,12 @@ export function UmrSection() {
         {liveHabits.length === 0 ? (
           <Callout tone="info">No habits yet.</Callout>
         ) : (
-          <ul className="divide-y divide-line">
+          <ul className="divide-y divide-line-soft">
             {liveHabits.map((h) => (
-              <li key={h.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2.5">
-                <span className={`tint-${h.color} w-[120px] shrink-0 truncate text-[14px] text-ink`}>
-                  {h.name}
+              <li key={h.id} className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 py-2">
+                <span className={`tint-${h.color} flex w-[120px] shrink-0 items-center gap-2 text-[14px] font-medium text-ink`}>
+                  <span className="size-2 shrink-0 rounded-full bg-[var(--tint)]" aria-hidden />
+                  <span className="truncate">{h.name}</span>
                 </span>
                 <Input
                   aria-label={`Minutes per tick for ${h.name}`}
@@ -269,7 +271,7 @@ export function UmrSection() {
                   placeholder="min"
                   defaultValue={prefs.habitMinutes[h.id] ? String(prefs.habitMinutes[h.id]) : ""}
                   onBlur={(e) => setHabitMinutes(h.id, Math.max(0, Math.round(Number(e.target.value) || 0)))}
-                  className="h-7 w-[64px] text-[13.5px] tnum"
+                  className="h-8 w-[64px] text-right text-[13px] tnum"
                 />
                 <CategoryPicker
                   size="sm"
@@ -289,13 +291,9 @@ export function UmrSection() {
           label="Reset every Umr rule"
           hint="Puts the ratio, the window, the prayer length and every kind and tag rule back to their defaults. Categories written onto tasks and habits are left alone, and nothing in the ledger is touched."
         >
-          <button
-            type="button"
-            onClick={() => setPrefs(DEFAULT_UMR)}
-            className="h-8 rounded-md border border-line bg-raised px-3 text-[14px] font-medium text-ink hover:bg-hover cursor-pointer transition-colors"
-          >
+          <Button size="sm" onClick={() => setPrefs(DEFAULT_UMR)}>
             Reset rules
-          </button>
+          </Button>
         </Row>
       </Group>
     </Pane>
