@@ -1,17 +1,17 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
-import { ChevronLeft, ChevronRight, Hourglass, Settings2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ChevronLeft, ChevronRight, Settings2 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import { addDays, formatDate, friendlyDate, startOfWeek, todayISO } from "@/lib/date";
 import {
-  MINUTES_IN_DAY, UMR_CATEGORIES, UMR_META, damBalance, ratioPhrase, sumTotals, totalsOf,
+  MINUTES_IN_DAY, damBalance, ratioPhrase, sumTotals, totalsOf,
 } from "@/lib/umr";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
-import { Button, IconButton, Skeleton } from "@/components/ui/primitives";
-import { CategoryBar, CategoryLegend } from "@/components/umr/category-bar";
+import { IconButton, Skeleton } from "@/components/ui/primitives";
+import { CategoryLedger } from "@/components/umr/category-bar";
 import { DamMeter } from "@/components/umr/dam-meter";
 import { QuickLog } from "@/components/umr/quick-log";
 import { UmrTriage } from "@/components/umr/triage";
@@ -26,10 +26,19 @@ import { UMR_TOUR } from "@/components/tour/tours/umr";
 //
 // The day is the unit because the rule is: ten minutes of Taʼlim buys one
 // minute of Dam, and a rule you cannot check today is a rule you will not
-// keep. Everything longer than a day lives on the stats page.
+// keep.
+//
+// The page names the six kinds once, in the day's ledger. The Dam budget and
+// the log sit beside it; what is waiting for a kind, and every entry behind
+// the totals, follow underneath.
 // =========================================================
 
+const CARD = "rounded-lg border border-line bg-raised";
+/** At ≥1180px the side column takes 4 of 12; below that everything stacks. */
+const MAIN = "col-span-12 min-[1180px]:col-span-8 min-[1180px]:col-start-1";
+
 export default function UmrPage() {
+  const router = useRouter();
   const ready = useStore((s) => s.ready);
   const hour12 = useStore((s) => s.hour12);
   const weekStart = useStore((s) => s.profile?.week_start ?? 1);
@@ -70,9 +79,12 @@ export default function UmrPage() {
   const unaccounted = Math.max(0, MINUTES_IN_DAY - accounted);
   const isToday = date === today;
 
-  const subtitle = accounted > 0
-    ? `${fmtMin(accounted)} of the day accounted for · ${pct(accounted / MINUTES_IN_DAY)}`
-    : "Nothing recorded for this day yet";
+  const subtitle = accounted > 0 ? (
+    <>
+      <span className="font-medium text-ink tnum">{fmtMin(accounted)}</span> of the day accounted for
+      · <span className="tnum">{pct(accounted / MINUTES_IN_DAY)}</span>
+    </>
+  ) : "Nothing recorded for this day yet";
 
   return (
     <>
@@ -81,16 +93,14 @@ export default function UmrPage() {
         subtitle={subtitle}
         actions={
           <div className="flex items-center gap-1.5" data-tour="umr.links">
-            <Link href="/settings?tab=umr">
-              <IconButton label="Umr settings" size="sm">
-                <Settings2 />
-              </IconButton>
-            </Link>
+            <IconButton label="Umr settings" onClick={() => router.push("/settings?tab=umr")}>
+              <Settings2 />
+            </IconButton>
           </div>
         }
       >
-        <div className="mr-1 flex items-center gap-0.5" data-tour="umr.day">
-          <IconButton label="Previous day" size="sm" onClick={() => setDate(addDays(date, -1))}>
+        <div className="flex items-center gap-0.5" data-tour="umr.day">
+          <IconButton label="Previous day" onClick={() => setDate(addDays(date, -1))}>
             <ChevronLeft />
           </IconButton>
           <button
@@ -98,7 +108,7 @@ export default function UmrPage() {
             onClick={() => setDate(today)}
             title="Jump to today"
             className={cn(
-              "h-7 rounded-md px-2 text-[13.5px] cursor-pointer transition-colors",
+              "relative h-7 rounded-md px-2 text-[14px] font-medium cursor-pointer transition-colors touch-hit",
               isToday ? "text-ink-3" : "text-ink hover:bg-hover",
             )}
           >
@@ -106,7 +116,6 @@ export default function UmrPage() {
           </button>
           <IconButton
             label="Next day"
-            size="sm"
             disabled={date >= today}
             onClick={() => setDate(addDays(date, 1))}
           >
@@ -115,85 +124,69 @@ export default function UmrPage() {
         </div>
       </PageHeader>
 
-      <PageBody>
+      <PageBody wide>
         {!ready ? (
-          <div className="space-y-3">
-            <Skeleton className="h-28 w-full" />
-            <Skeleton className="h-40 w-full" />
-            <Skeleton className="h-40 w-full" />
+          <div className="grid grid-cols-12 gap-3">
+            <Skeleton className={cn(MAIN, "h-[420px] rounded-lg")} />
+            <Skeleton className="col-span-12 h-[420px] rounded-lg min-[1180px]:col-span-4" />
           </div>
         ) : (
-          <div className="space-y-4">
-            {/* ---- the day, cut five ways ---- */}
-            <section className="surface p-4" aria-label="The day" data-tour="umr.split">
-              <div className="flex items-baseline gap-2">
-                <h2 className="text-[13.5px] font-medium text-ink">
+          <div className="grid grid-cols-12 content-start gap-3">
+            {/* ---- the day, by kind: the one place the six are listed ---- */}
+            <section className={cn(CARD, MAIN)} aria-labelledby="umr-day-title" data-tour="umr.split">
+              <header className="flex items-baseline gap-2 px-5 pb-3 pt-4 max-md:px-4">
+                <h2 id="umr-day-title" className="text-[16px] font-medium tracking-[-0.01em] text-ink">
                   {formatDate(date, { weekday: true })}
                 </h2>
-                <span className="flex-1" />
-                <span className="text-[12.5px] text-ink-4 tnum">
-                  {fmtMin(unaccounted)} unaccounted
-                </span>
-              </div>
+                <span className="text-[14px] text-ink-3">by kind of living</span>
+              </header>
 
-              {/* Against the whole 24 hours, not against what was recorded —
-                  so the gap stays visible instead of being normalised away. */}
-              <CategoryBar
-                totals={day.totals}
-                unassigned={day.unassigned}
-                capacity={MINUTES_IN_DAY}
-                height={14}
-                className="mt-3"
-              />
+              <CategoryLedger totals={day.totals} unassigned={day.unassigned} />
 
-              <CategoryLegend totals={day.totals} unassigned={day.unassigned} className="mt-3" />
-
-              <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-6">
-                {UMR_CATEGORIES.map((c) => (
-                  <div key={c} className="min-w-0">
-                    <p className="truncate text-[12.5px] text-ink-3">{UMR_META[c].label}</p>
-                    <p className="display-serif mt-1 text-[22px] leading-none text-ink tnum">
-                      {fmtMin(day.totals[c])}
-                    </p>
-                    <p className="mt-1 truncate text-[12px] text-ink-4">{UMR_META[c].gloss}</p>
-                  </div>
-                ))}
-              </div>
+              {/* The gap, said out loud: the hours no row records stay a number
+                  on the page rather than being spread across the kinds. */}
+              <p className="border-t border-line-soft px-5 py-3.5 text-[14px] text-ink-3 max-md:px-4">
+                <span className="font-mono font-medium text-ink tnum">{fmtMin(unaccounted)}</span>{" "}
+                unaccounted · nothing records it
+              </p>
             </section>
 
-            {/* ---- the rule ---- */}
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {/* ---- the rule, and the way to feed it ---- */}
+            <div
+              className={cn(
+                "col-span-12 grid content-start gap-3",
+                "min-[1180px]:col-span-4 min-[1180px]:col-start-9 min-[1180px]:row-span-4 min-[1180px]:row-start-1",
+              )}
+            >
               <DamMeter balance={balance} prefs={prefs} />
               <QuickLog date={date} totals={budgetTotals} prefs={prefs} />
             </div>
 
-            <UmrTriage entries={dayEntries} />
+            <UmrTriage entries={dayEntries} className={MAIN} />
 
             {/* ---- what the day was made of ---- */}
-            <section className="surface p-4" aria-label="Entries" data-tour="umr.entries">
-              <div className="flex items-baseline gap-2">
-                <h2 className="text-[13.5px] font-medium text-ink">Where it went</h2>
-                <p className="min-w-0 flex-1 truncate text-[12.5px] text-ink-4">
+            <section className={cn(CARD, MAIN)} aria-labelledby="umr-entries-title" data-tour="umr.entries">
+              <header className="flex items-baseline gap-2 px-5 pb-3 pt-4 max-md:px-4">
+                <h2 id="umr-entries-title" className="shrink-0 text-[16px] font-medium tracking-[-0.01em] text-ink">
+                  Where it went
+                </h2>
+                <span className="min-w-0 flex-1 truncate text-[14px] text-ink-3">
                   prayers, habits, sleep and what you logged
-                </p>
-              </div>
+                </span>
+              </header>
               <UmrEntryList
                 entries={dayEntries}
                 hour12={hour12}
-                className="mt-2"
-                emptyLabel="Nothing recorded on this day. Log it above."
+                emptyLabel="Nothing recorded on this day. Add it with Log time."
               />
             </section>
 
-            <p className="flex items-start gap-2 pb-2 text-[12.5px] leading-relaxed text-ink-4">
-              <Hourglass className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-              <span>
-                {ratioPhrase(prefs)}, settled {prefs.damWindow === "day" ? "each day" : "across the week"}.
-                Nothing here is estimated — a minute appears only because a row
-                records it or you said so. Prayers are the one declared figure, at{" "}
-                <span className="tnum">{prefs.prayerMinutes}</span> minutes each, which you can change
-                in Settings.
-              </span>
+            <p className={cn(MAIN, "px-1 pb-2 text-[13px] leading-relaxed text-ink-3")}>
+              {ratioPhrase(prefs)}, settled {prefs.damWindow === "day" ? "each day" : "across the week"}.
+              Nothing here is estimated — a minute appears only because a row
+              records it or you said so. Prayers are the one declared figure, at{" "}
+              <span className="tnum">{prefs.prayerMinutes}</span> minutes each, which you can change
+              in Settings.
             </p>
           </div>
         )}

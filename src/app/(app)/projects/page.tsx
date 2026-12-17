@@ -87,16 +87,31 @@ export default function ProjectsPage() {
         title="Projects"
         subtitle={ready ? subtitle : undefined}
         actions={
-          <Button variant="primary" size="sm" onClick={() => create("active")} data-tour="projects.new">
-            <Plus className="size-3.5" />
+          <Button variant="primary" onClick={() => create("active")} data-tour="projects.new" className="max-md:h-8 max-md:px-3 max-md:text-[13px]">
+            <Plus className="size-4" />
             New project
           </Button>
         }
       >
         {/* A bare box for the tour to point at: Segmented takes no extra props. */}
         <div data-tour="projects.views">
-          <Segmented value={view} options={VIEW_OPTIONS} onChange={setView} size="sm" className="mr-1" />
+          <Segmented value={view} options={VIEW_OPTIONS} onChange={setView} />
         </div>
+        {/* The filter belongs to the views it filters, so it sits with the
+            switcher rather than taking a row of the page. The board always
+            shows Done as a column of its own. */}
+        {ready && projects.length > 0 && view !== "board" && (
+          <Button
+            size="sm"
+            variant={includeClosed ? "subtle" : "ghost"}
+            onClick={() => setIncludeClosed((v) => !v)}
+            aria-pressed={includeClosed}
+            className="shrink-0"
+          >
+            <Check className={cn("size-3.5", !includeClosed && "opacity-0")} />
+            Show finished
+          </Button>
+        )}
       </PageHeader>
 
       <PageBody wide>
@@ -107,13 +122,13 @@ export default function ProjectsPage() {
             icon={Boxes}
             title="No projects yet"
             description="A goal says what you are aiming at. A project is the thing you actually build to get there — it holds the tasks and the milestones, and it ends."
-            className="py-20"
+            className="rounded-lg border border-line bg-raised py-20"
             action={
               <div className="flex flex-wrap justify-center gap-2">
-                <Button size="sm" variant="primary" onClick={() => create("active")}>
+                <Button variant="primary" onClick={() => create("active")}>
                   Start a project
                 </Button>
-                <Button size="sm" variant="secondary" onClick={() => create("idea")}>
+                <Button variant="secondary" onClick={() => create("idea")}>
                   Park an idea
                 </Button>
               </div>
@@ -121,20 +136,6 @@ export default function ProjectsPage() {
           />
         ) : (
           <>
-            {view !== "board" && (
-              <div className="mb-3 flex justify-end">
-                <Button
-                  size="xs"
-                  variant={includeClosed ? "subtle" : "ghost"}
-                  onClick={() => setIncludeClosed((v) => !v)}
-                  aria-pressed={includeClosed}
-                >
-                  <Check className={cn("size-3.5", !includeClosed && "opacity-0")} />
-                  Show finished
-                </Button>
-              </div>
-            )}
-
             {view === "board" && (
               <ProjectBoard
                 projects={visible}
@@ -168,12 +169,12 @@ export default function ProjectsPage() {
 }
 
 function BoardSkeleton() {
-  // Stacked below md, like the board it stands in for.
+  // The same grid as the board it stands in for: four, two, then one column.
   return (
-    <div className="flex gap-5 overflow-hidden pl-[26px] max-md:flex-col max-md:gap-8">
+    <div className="grid grid-cols-1 gap-x-3 gap-y-8 md:max-[1179px]:grid-cols-2 min-[1180px]:grid-cols-4">
       {[0, 1, 2, 3].map((column) => (
-        <div key={column} className="w-[250px] shrink-0 space-y-2 max-md:w-full">
-          <Skeleton className="h-3 w-16" />
+        <div key={column} className="min-w-0 space-y-2">
+          <Skeleton className="mb-3 h-4 w-16" />
           {Array.from({ length: 3 - (column % 2) }, (_, i) => (
             <Skeleton key={i} className="h-[92px] w-full rounded-lg" />
           ))}

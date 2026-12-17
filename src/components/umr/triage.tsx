@@ -1,22 +1,26 @@
 "use client";
 
 import * as React from "react";
-import { CheckCircle2 } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
-import { UMR_META, type UmrCategory, type UmrEntry } from "@/lib/umr";
-import { MiniEmpty } from "@/components/ui/form";
+import { UMR_CATEGORIES, UMR_META, type UmrCategory, type UmrEntry } from "@/lib/umr";
 import { Button } from "@/components/ui/primitives";
-import { CategoryPicker } from "./category-picker";
+import { MenuItem, MenuLabel, Popover } from "@/components/ui/overlays";
+import { KindDot } from "./category-bar";
 import { fmtMin } from "./derive";
 
 // =========================================================
 // Time that was recorded but that nothing has said the kind of.
 //
 // This list is the reason `taskCategory` returns null instead of guessing. A
-// guess would look settled and be wrong; a null shows up here, is fixed in one
-// click, and — because the click writes the category onto the task or the
-// habit itself — never has to be fixed again.
+// guess would look settled and be wrong; a null shows up here, is fixed in two
+// taps, and — because the answer is written onto the task or the habit itself
+// — never has to be fixed again.
+//
+// Each row answers through one menu rather than six chips: three waiting rows
+// would otherwise list the six kinds three more times on a page that already
+// lists them once, in the day ledger.
 // =========================================================
 
 interface Row {
@@ -45,6 +49,36 @@ function groupRows(entries: UmrEntry[]): Row[] {
     }
   }
   return [...by.values()].sort((a, b) => b.minutes - a.minutes);
+}
+
+function KindMenu({ row, onPick }: { row: Row; onPick: (c: UmrCategory) => void }) {
+  return (
+    <Popover
+      align="end"
+      className="w-[260px]"
+      trigger={
+        <Button size="xs" variant="secondary" aria-label={`Choose the kind of living for ${row.label}`}>
+          Choose kind
+          <ChevronDown className="size-3.5 text-ink-3" />
+        </Button>
+      }
+    >
+      {(close) => (
+        <div>
+          <MenuLabel>{row.label} is…</MenuLabel>
+          {UMR_CATEGORIES.map((c) => (
+            <MenuItem key={c} onClick={() => { onPick(c); close(); }}>
+              <span className="flex items-center gap-2">
+                <KindDot category={c} />
+                <span>{UMR_META[c].label}</span>
+                <span className="truncate text-[13px] text-ink-3">{UMR_META[c].gloss}</span>
+              </span>
+            </MenuItem>
+          ))}
+        </div>
+      )}
+    </Popover>
+  );
 }
 
 export function UmrTriage({
@@ -81,56 +115,56 @@ export function UmrTriage({
     });
   }
 
+  // Nothing waiting is good news, not a panel: one quiet line, no card.
   if (rows.length === 0) {
     return (
-      <div className={cn("surface p-3.5", className)} data-tour="umr.triage">
-        <div className="flex items-center gap-2">
-          <CheckCircle2 className="size-4 shrink-0 text-success" aria-hidden />
-          <p className="text-[13.5px] text-ink-2">Every recorded minute has a kind.</p>
-        </div>
-      </div>
+      <p
+        className={cn("flex items-center gap-2 px-1 text-[13px] text-ink-3", className)}
+        data-tour="umr.triage"
+      >
+        <Check className="size-4 shrink-0" aria-hidden />
+        Every recorded minute has a kind.
+      </p>
     );
   }
 
   return (
-    <div className={cn("surface p-3.5", className)} data-tour="umr.triage">
-      <div className="flex items-baseline gap-2">
-        <h2 className="text-[13.5px] font-medium text-ink">Uncategorised</h2>
-        <p className="min-w-0 flex-1 truncate text-[12.5px] text-ink-4 tnum">
-          {fmtMin(total)} across {rows.length} {rows.length === 1 ? "thing" : "things"} · answering once
-          teaches it
+    <section
+      className={cn("rounded-lg border border-line bg-raised", className)}
+      aria-labelledby="umr-triage-title"
+      data-tour="umr.triage"
+    >
+      <header className="flex items-baseline gap-2 px-5 pb-2 pt-4 max-md:px-4">
+        <h2 id="umr-triage-title" className="shrink-0 text-[16px] font-medium tracking-[-0.01em] text-ink">
+          Uncategorised
+        </h2>
+        <p className="min-w-0 flex-1 truncate text-[14px] text-ink-3">
+          <span className="tnum">{fmtMin(total)}</span> · answering once teaches it
         </p>
-      </div>
+      </header>
 
-      {visible.length === 0 ? (
-        <MiniEmpty className="mt-2">Nothing waiting.</MiniEmpty>
-      ) : (
-        <ul className="mt-2 divide-y divide-line">
-          {visible.map((row) => (
-            <li key={row.key} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-2">
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[14px] text-ink">{row.label}</p>
-                <p className="text-[12px] text-ink-4 tnum">
-                  {fmtMin(row.minutes)} · {row.entries.length}{" "}
-                  {row.entries.length === 1 ? "entry" : "entries"}
-                </p>
-              </div>
-              <CategoryPicker
-                size="sm"
-                value={null}
-                onChange={(c) => { if (c) assign(row, c); }}
-                label={`Kind of living for ${row.label}`}
-              />
-            </li>
-          ))}
-        </ul>
-      )}
+      <ul className="divide-y divide-line-soft">
+        {visible.map((row) => (
+          <li key={row.key} className="flex min-h-14 items-center gap-3 px-5 py-2 max-md:px-4">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[14px] font-medium text-ink">{row.label}</p>
+              <p className="text-[13px] text-ink-3 tnum">
+                <span className="font-mono">{fmtMin(row.minutes)}</span> · {row.entries.length}{" "}
+                {row.entries.length === 1 ? "entry" : "entries"}
+              </p>
+            </div>
+            <KindMenu row={row} onPick={(c) => assign(row, c)} />
+          </li>
+        ))}
+      </ul>
 
       {rows.length > limit && (
-        <Button size="sm" variant="ghost" className="mt-1 w-full" onClick={() => setExpanded((v) => !v)}>
-          {expanded ? "Show fewer" : `Show all ${rows.length}`}
-        </Button>
+        <div className="border-t border-line-soft px-5 py-2 max-md:px-4">
+          <Button size="sm" variant="ghost" className="-mx-2" onClick={() => setExpanded((v) => !v)}>
+            {expanded ? "Show fewer" : `Show all ${rows.length}`}
+          </Button>
+        </div>
       )}
-    </div>
+    </section>
   );
 }

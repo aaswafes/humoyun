@@ -25,7 +25,8 @@ const STATUS_TONE: Record<ProjectStatus, string> = {
   idea: "text-ink-2",
   active: "text-ink-2",
   paused: "text-ink-2",
-  done: "text-success",
+  // Done is ink, like a ticked box: green would be a second accent.
+  done: "text-ink",
   dropped: "text-ink-4",
 };
 
@@ -168,12 +169,12 @@ function ProjectSheetBody({
       <div className="min-h-0 flex-1 space-y-8 overflow-y-auto overscroll-contain px-5 py-6 max-md:px-4">
         {/* ================= What it is ================= */}
         <div className="space-y-5">
-          {/* On touch the 19px is set here as well as on the field: globals.css
+          {/* On touch the 18px is set here as well as on the field: globals.css
               sizes every text field max(16px, 1em) there — 1em of the parent —
               so iOS never zooms, and without it the name shrank to 16px.
-              Touch only: with a mouse the field's own size applies, and a
-              19px parent would just enlarge the line's strut by a pixel. */}
-          <div className="touch:text-[20px]">
+              Touch only: with a mouse the field's own size applies, and an
+              18px parent would just enlarge the line's strut by a pixel. */}
+          <div className="touch:text-[18px]">
             <AutoTextarea
               value={name}
               onChange={setName}
@@ -185,21 +186,17 @@ function ProjectSheetBody({
               placeholder="Name this project"
               // On touch, padding the margin gives back: a one-line field
               // that answers to a 40px fingertip without moving a pixel.
-              className="text-[20px] font-semibold leading-[1.28] tracking-[-0.01em] text-ink placeholder:text-ink-4 touch:-my-2 touch:py-2"
+              className="text-[18px] font-semibold leading-[1.3] tracking-[-0.01em] text-ink placeholder:text-ink-4 touch:-my-2 touch:py-2"
             />
-            <FlagLine flags={flags} className="mt-2" />
+            {/* The progress line below says "Nothing to do yet" itself. */}
+            <FlagLine flags={flags.filter((f) => f.key !== "empty")} className="mt-2" />
           </div>
 
           {/* The bar is the gauge and the line is the fact — the percentage that
               would state it a third time is only in the tooltip. */}
           <div title={`${pct(stats.progress)} complete`}>
-            <Progress
-              value={stats.done}
-              max={Math.max(1, stats.total)}
-              tint={project.color}
-              height={5}
-            />
-            <p className="mt-1.5 text-[13.5px] text-ink-3 tnum">
+            {stats.total > 0 && <Progress value={stats.done} max={stats.total} className="mb-2" />}
+            <p className="text-[14px] text-ink-3 tnum">
               {stats.total === 0 ? (
                 "Nothing to do yet"
               ) : (
@@ -207,12 +204,12 @@ function ProjectSheetBody({
                   <span className="font-medium text-ink">{stats.done}</span> of {stats.total} tasks done
                 </>
               )}
-              {due && <span className="text-ink-4"> · {due}</span>}
+              {due && <span> · {due}</span>}
             </p>
           </div>
 
           <div>
-            <span className="text-[13px] font-medium text-ink-3">What done looks like</span>
+            <span className="text-[13px] text-ink-3">What done looks like</span>
             <AutoTextarea
               value={brief}
               onChange={setBrief}
@@ -224,7 +221,7 @@ function ProjectSheetBody({
                 }
               }}
               placeholder="The sentence you will be able to say when this project is finished."
-              className="mt-1 text-[14px] text-ink-2 placeholder:text-ink-4 touch:-mb-2 touch:-mt-1 touch:py-2"
+              className="mt-1 text-[14px] text-ink placeholder:text-ink-4 touch:-mb-2 touch:-mt-1 touch:py-2"
             />
           </div>
 
@@ -296,10 +293,12 @@ function ProjectSheetBody({
 
         {/* ================= The work ================= */}
         <section>
-          <div className="mb-1 flex items-baseline gap-2">
-            <h2 className="text-[13.5px] font-medium text-ink-2">Tasks</h2>
+          {/* A card header, without the card: the sheet is the surface, and a
+              card inside it would be a card in a card. */}
+          <div className="mb-1 flex items-baseline gap-2 border-b border-line pb-2">
+            <h2 className="text-[16px] font-medium tracking-[-0.01em] text-ink">Tasks</h2>
             {stats.open > 0 && (
-              <span className="text-[13px] text-ink-4 tnum">{stats.open} open</span>
+              <span className="text-[14px] text-ink-3 tnum">{stats.open} open</span>
             )}
           </div>
           <TaskList

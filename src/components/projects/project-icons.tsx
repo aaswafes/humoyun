@@ -43,10 +43,12 @@ export function ProjectIconPicker({
         type="button"
         onClick={() => onChange(null)}
         aria-label="No icon"
+        aria-pressed={value == null}
         title="No icon"
         className={cn(
           "grid size-7 place-items-center rounded-md cursor-pointer transition-colors touch:size-10",
-          value == null ? "bg-accent-soft text-accent" : "text-ink-4 hover:bg-hover hover:text-ink-2",
+          // The choice is grey, like every selection: blue is kept for now and next.
+          value == null ? "bg-active text-ink" : "text-ink-3 hover:bg-hover hover:text-ink",
         )}
       >
         <X className="size-3.5" />
@@ -57,10 +59,11 @@ export function ProjectIconPicker({
           type="button"
           onClick={() => onChange(name)}
           aria-label={name}
+          aria-pressed={value === name}
           title={name}
           className={cn(
             "grid size-7 place-items-center rounded-md cursor-pointer transition-colors touch:size-10",
-            value === name ? "bg-accent-soft text-accent" : "text-ink-3 hover:bg-hover hover:text-ink",
+            value === name ? "bg-active text-ink" : "text-ink-3 hover:bg-hover hover:text-ink",
           )}
         >
           <Icon className="size-4" />

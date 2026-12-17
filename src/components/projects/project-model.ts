@@ -196,7 +196,9 @@ export function projectAttention(
     if (left < 0) {
       flags.push({ key: "late", label: `${-left}d past due`, tone: "danger" });
     } else if (left <= 7) {
-      flags.push({ key: "soon", label: left === 0 ? "Due today" : `${left}d left`, tone: "warn" });
+      // A week to go is information, not an emergency (calm pass, rule 6):
+      // only a date already passed spends colour.
+      flags.push({ key: "soon", label: left === 0 ? "Due today" : `${left}d left`, tone: "quiet" });
     }
   }
 

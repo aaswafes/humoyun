@@ -7,7 +7,7 @@ import {
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import type { Project, ProjectStatus } from "@/lib/types";
-import { Progress } from "@/components/ui/primitives";
+import { IconButton, Progress } from "@/components/ui/primitives";
 import { DRAG_OK, DRAG_BODY_CLASS } from "@/components/ui/drag";
 import {
   ConfirmDialog, MenuItem, MenuLabel, MenuSeparator, Popover, TintPicker,
@@ -23,10 +23,16 @@ const STATUS_ICON: Record<ProjectStatus, React.ComponentType<{ className?: strin
   idea: Lightbulb, active: Play, paused: Pause, done: CircleCheck, dropped: Ban,
 };
 
-/** The mark that stands in for a project everywhere on this surface. */
+/**
+ * The mark that stands in for a project everywhere on this surface: its tint
+ * as an 8px dot. A chosen icon is drawn in grey with the tint as a small dot
+ * on its corner — a whole glyph in the tint would read as the accent, which
+ * means "now". A finished, paused or dropped project trades the colour for a
+ * grey glyph that says so: done is ink, not green.
+ */
 export function ProjectDot({ project, className }: { project: Project; className?: string }) {
   if (project.status === "done") {
-    return <CircleCheck className={cn("size-3.5 shrink-0 text-success", className)} />;
+    return <CircleCheck className={cn("size-3.5 shrink-0 text-ink-3", className)} />;
   }
   if (project.status === "paused") {
     return <Pause className={cn("size-3.5 shrink-0 text-ink-3", className)} />;
@@ -36,14 +42,19 @@ export function ProjectDot({ project, className }: { project: Project; className
   }
   if (project.icon) {
     return (
-      <span className={cn(`tint-${project.color}`, "shrink-0", className)}>
-        <ProjectIcon name={project.icon} className="size-3.5 text-[var(--tint)]" />
+      <span className={cn(`tint-${project.color}`, "relative shrink-0", className)}>
+        <ProjectIcon name={project.icon} className="size-3.5 text-ink-2" />
+        <span
+          className="absolute -bottom-[3px] -right-[3px] size-[7px] rounded-full ring-[1.5px] ring-raised"
+          style={{ background: "var(--tint)" }}
+          aria-hidden
+        />
       </span>
     );
   }
   return (
     <span
-      className={cn(`tint-${project.color}`, "size-2.5 shrink-0 rounded-full", className)}
+      className={cn(`tint-${project.color}`, "m-[3px] size-2 shrink-0 rounded-full", className)}
       style={{ background: "var(--tint)" }}
       aria-hidden
     />
@@ -66,7 +77,7 @@ export function IdentityPicker({ project }: { project: Project }) {
           type="button"
           aria-label={`Icon and colour for ${project.name || "project"}`}
           title="Icon and colour"
-          className="relative z-[1] -m-1 grid size-6 place-items-center rounded-md p-1 cursor-pointer transition-colors hover:bg-hover touch-hit [--touch-hit:-10px_-8px]"
+          className="relative z-[1] -m-1.5 grid size-7 place-items-center rounded-md cursor-pointer transition-colors hover:bg-hover touch-hit"
         >
           <ProjectDot project={project} />
         </button>
@@ -92,20 +103,19 @@ export function IdentityPicker({ project }: { project: Project }) {
 /**
  * State as a line of text rather than a wall of pills. Only a date that has
  * already passed spends colour — everything else is information, and
- * information is grey.
+ * information is grey (ink-3: it is read, so it is never ink-4).
  */
 export function FlagLine({ flags, className }: { flags: Flag[]; className?: string }) {
   if (!flags.length) return null;
   return (
-    <p className={cn("flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12.5px]", className)}>
+    <p className={cn("flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px]", className)}>
       {flags.map((flag) => (
         <span
           key={flag.key}
           className={cn(
             "tnum",
             flag.tone === "danger" ? "font-medium text-danger"
-              : flag.tone === "warn" ? "text-warn"
-                : "text-ink-4",
+              : "text-ink-3",
           )}
         >
           {flag.label}
@@ -136,12 +146,9 @@ export function ProjectMenu({
         align="end"
         className="w-[212px]"
         trigger={
-          <button
-            aria-label={`Actions for ${project.name || "project"}`}
-            className="relative z-[1] grid size-6 place-items-center rounded-md text-ink-4 cursor-pointer transition-colors hover:bg-hover hover:text-ink-2 touch-hit [--touch-hit:-10px_-8px]"
-          >
-            <Ellipsis className="size-4" />
-          </button>
+          <IconButton label={`Actions for ${project.name || "project"}`} className="z-[1]">
+            <Ellipsis />
+          </IconButton>
         }
       >
         {(close) => (
@@ -247,15 +254,11 @@ export function ProjectCard({
 
   const flags = React.useMemo(() => projectAttention(project, stats), [project, stats]);
   const due = dueLabel(project);
-  // The line below the bar already carries the date, and stands in for the
-  // task count when there is none — so neither is repeated as a flag.
-  const rest = flags.filter((f) => (
-    f.key !== "late" && f.key !== "soon"
-    && !(f.key === "empty" && !due)
-  ));
-  const dueTone = flags.find((f) => f.key === "late")
-    ? "text-danger"
-    : flags.find((f) => f.key === "soon") ? "text-warn" : "";
+  // The line below the bar already carries the date and the task count (or
+  // "No tasks yet") — so neither is repeated as a flag.
+  const rest = flags.filter((f) => f.key !== "late" && f.key !== "soon" && f.key !== "empty");
+  // Only a date already passed spends colour; "3d left" is information.
+  const dueTone = flags.some((f) => f.key === "late") ? "font-medium text-danger" : "";
   const range = formatRange(stats.start, stats.end);
 
   const summary = [
@@ -273,9 +276,11 @@ export function ProjectCard({
       title={summary}
       {...dragProps}
       className={cn(
-        "group/project relative rounded-lg border border-line bg-raised p-3",
-        "transition-[background-color,border-color,opacity] duration-200 ease-[var(--ease-out-apple)]",
-        "hover:border-line-strong hover:bg-hover focus-within:border-line-strong",
+        // A white card on the grey ground, edged and never lifted: B has no
+        // shadow at rest, so hover only firms the border.
+        "group/project relative rounded-lg border border-line bg-raised px-4 pb-3.5 pt-3",
+        "transition-[border-color,opacity] duration-200 ease-[var(--ease-out-apple)]",
+        "hover:border-line-strong focus-within:border-line-strong",
         // Touch has no hover, so the press itself is the feedback.
         "touch:active:bg-hover",
         draggable && DRAG_BODY_CLASS,
@@ -284,10 +289,8 @@ export function ProjectCard({
         className,
       )}
     >
-      {dragHandle && <div className="absolute -left-[26px] top-2 z-[2]">{dragHandle}</div>}
-
-      <div className="flex items-start gap-2">
-        <span className="mt-[2px]"><IdentityPicker project={project} /></span>
+      <div className="flex min-h-7 items-center gap-2">
+        <IdentityPicker project={project} />
 
         {renaming ? (
           <input
@@ -302,7 +305,7 @@ export function ProjectCard({
               if (e.key === "Escape") { setDraft(project.name); setRenaming(false); }
             }}
             onPointerDown={(e) => e.stopPropagation()}
-            className="relative z-[1] min-w-0 flex-1 rounded-sm bg-hover px-1 -mx-1 text-[14px] font-medium leading-[1.35] text-ink outline-none"
+            className="relative z-[1] -mx-1 min-w-0 flex-1 rounded-sm bg-hover px-1 text-[14px] font-medium leading-5 text-ink outline-none"
           />
         ) : (
           <button
@@ -312,44 +315,50 @@ export function ProjectCard({
             // the name is renamed there, in the field at its top.
             onDoubleClick={(e) => { e.preventDefault(); setRenaming(true); }}
             className={cn(
-              "min-w-0 flex-1 text-left text-[14px] font-medium leading-[1.35] cursor-pointer",
+              "min-w-0 flex-1 py-1 text-left text-[14px] font-medium leading-5 cursor-pointer",
               // A finger aims at the card, not at one line of text: on touch
-              // the title answers for the whole card. The picker and the menu
-              // sit above it (z-[1]); a long press still lifts the card,
+              // the title answers for the whole card. The picker, grip and
+              // menu sit above it (z-[1]); a long press still lifts the card,
               // because the title is DRAG_OK.
               "touch:after:absolute touch:after:inset-0",
-              project.name ? "text-ink" : "text-ink-4",
-              project.status === "done" && "text-ink-2",
+              project.name ? "text-ink" : "text-ink-3",
+              project.status === "done" && "text-ink-3",
             )}
           >
             {project.name || "Untitled project"}
           </button>
         )}
 
-        <span className="opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/project:opacity-100 touch:opacity-100">
+        {/* The grip and the menu wait for the pointer, floating over the end
+            of the title so that at rest the name has the card's whole width.
+            On touch, and when a keyboard reaches them, they are simply there,
+            in the row. */}
+        <span
+          className={cn(
+            "absolute right-2.5 top-3 z-[1] flex items-center rounded-md bg-raised",
+            "opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/project:opacity-100",
+            "touch:static touch:-mr-1.5 touch:bg-transparent touch:opacity-100",
+          )}
+        >
+          {dragHandle}
           <ProjectMenu project={project} onOpen={onOpen} />
         </span>
       </div>
 
-      <div className="mt-2.5 pl-[22px]">
-        {stats.total > 0 ? (
-          <>
-            <Progress
-              value={stats.done}
-              max={stats.total}
-              tint={project.color}
-              className="mb-1.5"
-            />
-            <p className="flex items-baseline gap-1.5 text-[12.5px] text-ink-4">
-              <span className="tnum">
-                <span className="font-medium text-ink-3">{stats.done}</span> of {stats.total}
-              </span>
-              {due && <span className={cn("tnum", dueTone)}>· {due}</span>}
-            </p>
-          </>
-        ) : (
-          <p className={cn("text-[12.5px] text-ink-4", due && dueTone)}>{due ?? "No tasks yet"}</p>
+      <div className="mt-2.5">
+        {stats.total > 0 && (
+          <Progress value={stats.done} max={stats.total} className="mb-2" />
         )}
+        <p className="flex items-baseline justify-between gap-3 text-[13px] text-ink-3">
+          {stats.total > 0 ? (
+            <span className="tnum">
+              <span className="font-medium text-ink">{stats.done}</span> of {stats.total} tasks
+            </span>
+          ) : (
+            <span>No tasks yet</span>
+          )}
+          {due && <span className={cn("shrink-0 tnum", dueTone)}>{due}</span>}
+        </p>
 
         <FlagLine flags={rest} className="mt-1" />
       </div>

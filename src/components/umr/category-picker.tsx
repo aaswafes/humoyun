@@ -3,12 +3,21 @@
 import * as React from "react";
 import { cn } from "@/lib/cn";
 import { UMR_CATEGORIES, UMR_META, type UmrCategory } from "@/lib/umr";
+import { KindDot } from "./category-bar";
 
 // =========================================================
-// Five buttons. Used everywhere a category is chosen — the quick log, the
-// triage list, the task inspector, settings — so the five words are learned
-// once and always look the same.
+// Six buttons. Used where a category is chosen inline — the task inspector,
+// the habit sheet, settings — so the six words are learned once and always
+// look the same: a dot in the kind's tint and its name. The chosen one is a
+// soft chip in that tint; the rest are grey. (The Umr page itself lists the
+// kinds once, in its ledger, and picks with a menu instead.)
 // =========================================================
+
+const CHIP =
+  "inline-flex items-center gap-1.5 rounded-md border cursor-pointer transition-colors duration-150 active:translate-y-px";
+
+/** A chip is the whole target; a thumb needs more than its 28px. */
+const CHIP_TOUCH = "relative touch-hit touch:h-9 touch:px-3 touch:text-[14px] [--touch-hit:-4px_-3px]";
 
 export function CategoryPicker({
   value, onChange, allowNone, size = "md", className, label = "Kind of living",
@@ -36,21 +45,15 @@ export function CategoryPicker({
             onClick={() => onChange(active && allowNone ? null : c)}
             className={cn(
               `tint-${meta.tint}`,
-              "inline-flex items-center gap-1.5 rounded-full border cursor-pointer",
-              "transition-colors duration-150 active:scale-[0.97]",
-              size === "sm" ? "h-6 px-2 text-[12.5px]" : "h-7 px-2.5 text-[13.5px]",
-              // A pill is the whole target; a thumb needs more than 24px of it.
-              "relative touch-hit touch:h-9 touch:px-3 touch:text-[14px] [--touch-hit:-4px_-3px]",
+              CHIP,
+              size === "sm" ? "h-6 px-1.5 text-[12px]" : "h-7 px-2 text-[13px]",
+              CHIP_TOUCH,
               active
                 ? "border-transparent bg-[var(--tint-soft)] font-medium text-[var(--tint-ink)]"
-                : "border-line text-ink-3 hover:border-line-strong hover:text-ink-2",
+                : "border-line text-ink-2 hover:bg-hover hover:text-ink",
             )}
           >
-            <span
-              className="size-2 shrink-0 rounded-full"
-              style={{ background: "var(--tint)" }}
-              aria-hidden
-            />
+            <span className="size-2 shrink-0 rounded-full" style={{ background: "var(--tint)" }} aria-hidden />
             {meta.label}
           </button>
         );
@@ -64,13 +67,12 @@ export function CategoryPicker({
           title="Leave it undecided — it stays on the triage list"
           onClick={() => onChange(null)}
           className={cn(
-            "inline-flex items-center rounded-full border cursor-pointer transition-colors duration-150",
-            size === "sm" ? "h-6 px-2 text-[12.5px]" : "h-7 px-2.5 text-[13.5px]",
-              // A pill is the whole target; a thumb needs more than 24px of it.
-              "relative touch-hit touch:h-9 touch:px-3 touch:text-[14px] [--touch-hit:-4px_-3px]",
+            CHIP,
+            size === "sm" ? "h-6 px-1.5 text-[12px]" : "h-7 px-2 text-[13px]",
+            CHIP_TOUCH,
             value === null
-              ? "border-line-strong bg-hover font-medium text-ink-2"
-              : "border-line text-ink-4 hover:text-ink-3",
+              ? "border-transparent bg-active font-medium text-ink"
+              : "border-line text-ink-3 hover:bg-hover hover:text-ink-2",
           )}
         >
           Not set
@@ -80,7 +82,7 @@ export function CategoryPicker({
   );
 }
 
-/** A small read-only badge, for a row that already has one. */
+/** A small read-only soft chip, for a row that already has a kind. */
 export function CategoryTag({
   category, className, size = "md",
 }: {
@@ -94,12 +96,12 @@ export function CategoryTag({
       title={`${meta.label} — ${meta.gloss}`}
       className={cn(
         `tint-${meta.tint}`,
-        "inline-flex items-center gap-1 rounded-full bg-[var(--tint-soft)] text-[var(--tint-ink)]",
-        size === "sm" ? "px-1.5 text-[11px]" : "px-2 py-0.5 text-[12.5px]",
+        "inline-flex items-center gap-1 rounded-sm bg-[var(--tint-soft)] text-[var(--tint-ink)]",
+        size === "sm" ? "h-[18px] px-1 text-[11px]" : "h-5 px-1.5 text-[12px]",
         className,
       )}
     >
-      <span className="size-1.5 shrink-0 rounded-full" style={{ background: "var(--tint)" }} aria-hidden />
+      <KindDot category={category} className="size-1.5" />
       {meta.label}
     </span>
   );

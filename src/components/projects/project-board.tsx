@@ -44,9 +44,9 @@ function BoardCard({
             {...listeners}
             data-no-drag
             aria-label={`Move ${project.name || "project"} to another status`}
-            className="relative grid size-5 cursor-grab place-items-center rounded text-ink-4 hover:text-ink-2 active:cursor-grabbing touch-hit [--touch-hit:-12px]"
+            className="relative z-[1] grid size-7 cursor-grab place-items-center rounded-md text-ink-3 transition-colors hover:bg-hover hover:text-ink active:cursor-grabbing touch-hit"
           >
-            <GripVertical className="size-3.5" />
+            <GripVertical className="size-4" />
           </button>
         }
       />
@@ -67,14 +67,15 @@ function BoardColumn({
   const { setNodeRef, isOver } = useDroppable({ id: `${COL}${status}` });
 
   return (
-    <section className="group/col relative w-[250px] shrink-0 max-md:w-full">
-      <div className="mb-3 flex items-baseline gap-1.5 px-0.5">
-        <h2 className="text-[13.5px] font-medium text-ink-2">{STATUS_LABEL[status]}</h2>
-        <span className="text-[12px] text-ink-4 tnum">{projects.length}</span>
+    <section className="group/col relative min-w-0">
+      {/* A column header reads like a card header: the stage, its count, and
+          a quiet + that starts a project already filed there. */}
+      <div className="mb-2 flex h-7 items-center gap-2 px-1">
+        <h2 className="text-[14px] font-medium text-ink">{STATUS_LABEL[status]}</h2>
+        <span className="text-[14px] text-ink-3 tnum">{projects.length}</span>
         <div className="flex-1" />
         <IconButton
           label={`New ${STATUS_LABEL[status].toLowerCase()} project`}
-          size="sm"
           className="opacity-0 transition-opacity duration-150 focus-visible:opacity-100 group-hover/col:opacity-100 touch:opacity-100"
           onClick={() => onCreate(status)}
         >
@@ -86,7 +87,8 @@ function BoardColumn({
         ref={setNodeRef}
         className={cn(
           "-m-1 min-h-[72px] space-y-2 rounded-lg p-1 transition-colors duration-150",
-          isOver && activeId && "bg-hover ring-1 ring-accent-line",
+          // Grey, not blue: a drop target is a selection, and blue means now.
+          isOver && activeId && "bg-active",
         )}
       >
         {projects.map((project) => (
@@ -100,7 +102,7 @@ function BoardColumn({
         ))}
 
         {projects.length === 0 && (
-          <p className="px-1.5 py-2 text-[13px] leading-relaxed text-ink-4">
+          <p className="rounded-lg border border-dashed border-line px-4 py-3 text-[13px] leading-relaxed text-ink-3">
             {STATUS_BLURB[status]}
           </p>
         )}
@@ -164,14 +166,14 @@ export function ProjectBoard({
       onDragEnd={onDragEnd}
       onDragCancel={() => setActiveId(null)}
     >
-      {/* Below md the columns stack: four 250px shelves side by side leave a
-          phone one column and a sliver, and a drag between stacked sections
-          is the same up-and-down the thumb already scrolls with. Visible
-          overflow there, or each drop zone's -m-1 lets the board wiggle 4px
-          sideways. */}
+      {/* The four stages share the 12-column grid, three columns each. Below
+          1180px they pair up, and below md they stack: four shelves side by
+          side leave a phone one column and a sliver, and a drag between
+          stacked sections is the same up-and-down the thumb already scrolls
+          with. */}
       <div
         data-tour="projects.board"
-        className="flex gap-5 overflow-x-auto overscroll-x-contain pb-4 pl-[26px] max-md:flex-col max-md:gap-8 max-md:overflow-visible"
+        className="grid grid-cols-1 gap-x-3 gap-y-8 pb-4 md:max-[1179px]:grid-cols-2 min-[1180px]:grid-cols-4"
       >
         {BOARD_STATUSES.map((status) => (
           <BoardColumn
@@ -188,13 +190,13 @@ export function ProjectBoard({
 
       <DragOverlay dropAnimation={null}>
         {dragged && (
-          // The overlay's wrapper is sized to the card that was lifted; on a
-          // phone that card is the screen's width, not a 250px column's.
-          <div className="w-[250px] rounded-lg border border-line bg-raised px-2.5 py-2 shadow-pop max-md:w-full">
+          // The overlay's wrapper is sized to the card that was lifted. It is
+          // the one thing on the board that floats, so it alone has a shadow.
+          <div className="w-full rounded-lg border border-line bg-raised px-4 py-3 shadow-pop">
             <p className="truncate text-[14px] font-medium text-ink">
               {dragged.name || "Untitled project"}
             </p>
-            <p className="mt-0.5 text-[12.5px] text-ink-4 tnum">
+            <p className="mt-0.5 text-[13px] text-ink-3 tnum">
               {index.stats(dragged.id).done} of {index.stats(dragged.id).total} done
             </p>
           </div>

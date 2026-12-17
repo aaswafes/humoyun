@@ -161,45 +161,49 @@ export function ProjectTimeline({
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div className="flex items-baseline gap-3">
-          <span className="display-serif text-[32px] leading-none text-ink tnum">{heading}</span>
-          <span className="text-[13.5px] text-ink-3 tnum">
-            {bars.length} {bars.length === 1 ? "project" : "projects"}
-            {milestoneCount > 0 && ` · ${milestoneCount} ${milestoneCount === 1 ? "milestone" : "milestones"}`}
-          </span>
-        </div>
-        <div className="flex items-center gap-2 max-md:w-full max-md:justify-between">
-          <Segmented value={zoom} options={ZOOM_OPTIONS} onChange={setZoom} size="sm" />
-          <div className="flex items-center gap-1">
-            <IconButton
-              label={zoom === "quarter" ? "Previous quarter" : "Previous year"}
-              onClick={() => stepBy(-1)}
-            >
-              <ChevronLeft />
-            </IconButton>
-            <Button size="sm" variant="ghost" onClick={() => setAnchor(today)}>
-              Today
-            </Button>
-            <IconButton
-              label={zoom === "quarter" ? "Next quarter" : "Next year"}
-              onClick={() => stepBy(1)}
-            >
-              <ChevronRight />
-            </IconButton>
+      {/* One card: a header like every card's (the period as its title, the
+          counts as its meta, the steppers pushed right), then the chart, which
+          scrolls sideways inside the card rather than widening the page. */}
+      <section className="overflow-hidden rounded-lg border border-line bg-raised" aria-label={`Timeline, ${heading}`}>
+        <header className="flex flex-wrap items-center gap-x-3 gap-y-2 px-5 pb-3 pt-4 max-md:px-4">
+          <div className="flex min-w-0 flex-1 items-baseline gap-2">
+            <h2 className="text-[16px] font-medium tracking-[-0.01em] text-ink tnum">{heading}</h2>
+            <span className="truncate text-[14px] text-ink-3 tnum">
+              {bars.length} {bars.length === 1 ? "project" : "projects"}
+              {milestoneCount > 0 && ` · ${milestoneCount} ${milestoneCount === 1 ? "milestone" : "milestones"}`}
+            </span>
           </div>
-        </div>
-      </div>
+          <div className="flex items-center gap-2 max-md:w-full max-md:justify-between">
+            <Segmented value={zoom} options={ZOOM_OPTIONS} onChange={setZoom} />
+            <div className="flex items-center gap-0.5">
+              <IconButton
+                label={zoom === "quarter" ? "Previous quarter" : "Previous year"}
+                onClick={() => stepBy(-1)}
+              >
+                <ChevronLeft />
+              </IconButton>
+              <Button size="sm" variant="ghost" onClick={() => setAnchor(today)}>
+                Today
+              </Button>
+              <IconButton
+                label={zoom === "quarter" ? "Next quarter" : "Next year"}
+                onClick={() => stepBy(1)}
+              >
+                <ChevronRight />
+              </IconButton>
+            </div>
+          </div>
+        </header>
 
       {/* Below md the name column goes: each project's name sits above its
           own bar, so the whole period spans the screen and nothing scrolls
-          sideways. A 212px name column beside 760px of months left a phone
+          sideways. A 240px name column beside 760px of months left a phone
           showing names and January, with every bar off the right edge. */}
       <div className="overflow-x-auto overscroll-x-contain">
-        <div className="min-w-[760px] surface overflow-hidden max-md:min-w-0">
-          <div className="flex hairline-b">
-            <div className="w-[212px] shrink-0 px-3 py-2 hairline-r max-md:hidden">
-              <span className="text-[12.5px] font-medium text-ink-4">Project</span>
+        <div className="min-w-[760px] max-md:min-w-0">
+          <div className="flex border-b border-line">
+            <div className="flex w-[240px] shrink-0 items-center pl-5 pr-3 max-md:hidden">
+              <span className="text-[12px] text-ink-3">Project</span>
             </div>
             <div className="relative flex flex-1">
               {columns.map((column, i) => (
@@ -207,9 +211,9 @@ export function ProjectTimeline({
                   key={column.key}
                   style={{ width: `${column.width}%` }}
                   className={cn(
-                    "text-center text-[12px] font-medium text-ink-3",
-                    zoom === "quarter" ? "pb-4 pt-2" : "py-2",
-                    i > 0 && "hairline-l",
+                    "text-center text-[12px] text-ink-3",
+                    zoom === "quarter" ? "pb-4 pt-2.5" : "py-2.5",
+                    i > 0 && "border-l border-line-soft",
                   )}
                 >
                   {column.label}
@@ -219,7 +223,7 @@ export function ProjectTimeline({
                 <span
                   key={line.key}
                   className={cn(
-                    "pointer-events-none absolute bottom-[3px] -translate-x-1/2 text-[11px] text-ink-4 tnum",
+                    "pointer-events-none absolute bottom-[3px] -translate-x-1/2 text-[11px] text-ink-3 tnum",
                     // Thirteen labels in a phone's width run together into one
                     // word; every other week reads, and every gridline stays.
                     i % 2 === 1 && "max-md:hidden",
@@ -231,12 +235,13 @@ export function ProjectTimeline({
               ))}
               {todayLeft != null && (
                 <>
-                  {/* Not below md: a phone's month is 30px and the pill would
+                  {/* Today is "now", so it is one of the two things on this
+                      screen allowed the accent: a label and the line under it.
+                      Not below md: a phone's month is 30px and the label would
                       blot out its own month and half the next. There a dot
-                      above the labels marks today, and the accent line runs
-                      on through the bars. */}
+                      above the labels marks today. */}
                   <span
-                    className="absolute top-1.5 z-[2] -translate-x-1/2 rounded-full bg-accent px-1.5 py-[1px] text-[11px] font-medium text-accent-ink max-md:hidden"
+                    className="absolute top-1.5 z-[2] -translate-x-1/2 rounded-sm bg-raised px-1 text-[11px] font-medium text-accent max-md:hidden"
                     style={{ left: `${todayLeft}%` }}
                   >
                     Today
@@ -259,11 +264,11 @@ export function ProjectTimeline({
             />
           ) : (
             <div className="relative">
-              <div className="pointer-events-none absolute inset-y-0 left-[212px] right-0 max-md:left-0">
+              <div className="pointer-events-none absolute inset-y-0 left-[240px] right-0 max-md:left-0">
                 {gridlines.map((line) => (
                   <div
                     key={line.key}
-                    className="absolute inset-y-0 w-px bg-line"
+                    className="absolute inset-y-0 w-px bg-line-soft"
                     style={{ left: `${line.left}%` }}
                   />
                 ))}
@@ -287,17 +292,17 @@ export function ProjectTimeline({
                   <div
                     key={bar.project.id}
                     className={cn(
-                      "relative flex items-stretch transition-colors duration-150 hover:bg-hover max-md:flex-col",
+                      "relative flex items-stretch border-b border-line-soft transition-colors duration-150 last:border-0 hover:bg-hover max-md:flex-col",
                       bar.project.id === openId && "bg-selected",
                     )}
                   >
                     <button
                       onClick={() => onOpen(bar.project.id)}
                       className={cn(
-                        "flex w-[212px] shrink-0 cursor-pointer items-center gap-1.5 px-3 py-1.5 text-left hairline-r",
+                        "flex min-h-11 w-[240px] shrink-0 cursor-pointer items-center gap-2.5 pl-5 pr-3 text-left",
                         // Phone: a full-width line over the bar. Opaque, so the
                         // month lines run through the bars and not the names.
-                        "max-md:w-full max-md:bg-raised max-md:pb-0.5 max-md:pt-2 max-md:shadow-none",
+                        "max-md:min-h-0 max-md:w-full max-md:bg-raised max-md:px-4 max-md:pb-1 max-md:pt-2.5",
                         // On touch the name answers for its whole row, track
                         // and all; the bar itself sits above and opens the same.
                         // An iPad keeps the side-by-side rows, grown to a fingertip.
@@ -307,36 +312,37 @@ export function ProjectTimeline({
                       <ProjectDot project={bar.project} />
                       <span
                         className={cn(
-                          "min-w-0 flex-1 truncate text-[13.5px]",
+                          "min-w-0 flex-1 truncate text-[14px] font-medium",
                           bar.project.status === "done" ? "text-ink-3" : "text-ink",
                         )}
                       >
                         {bar.project.name || "Untitled project"}
                       </span>
-                      <span className="shrink-0 text-[12px] text-ink-3 tnum">{pct(bar.progress)}</span>
+                      <span className="shrink-0 text-[13px] text-ink-3 tnum">{pct(bar.progress)}</span>
                     </button>
 
                     {/* The track is positioned, so it would sit over the name's
                         stretched press area: on touch a tap on empty track
                         falls through to it, and only the bar answers itself. */}
-                    <div className="relative flex-1 py-1.5 max-md:h-6 max-md:flex-none max-md:py-0 touch:pointer-events-none">
+                    <div className="relative flex-1 max-md:mx-4 max-md:mb-2 max-md:h-6 max-md:flex-none touch:pointer-events-none">
                       <button
                         onClick={() => onOpen(bar.project.id)}
                         title={`${bar.project.name || "Untitled project"} — ${summary}`}
                         style={{ left: `${bar.left}%`, width: `${bar.width}%` }}
+                        // Achromatic, like the kit's Progress: a grey span for the
+                        // dates, ink for the part that is done. The project's
+                        // tint is its dot, beside the name.
                         className={cn(
-                          `tint-${bar.project.color}`,
-                          "absolute top-1/2 h-[17px] -translate-y-1/2 cursor-pointer overflow-hidden rounded-full touch:pointer-events-auto",
-                          "bg-[var(--tint-soft)] transition-[filter] duration-150",
-                          "hover:brightness-95 dark:hover:brightness-110",
-                          bar.clippedStart && "rounded-l-[3px]",
-                          bar.clippedEnd && "rounded-r-[3px]",
+                          "absolute top-1/2 h-3.5 -translate-y-1/2 cursor-pointer overflow-hidden rounded-sm touch:pointer-events-auto",
+                          "bg-active shadow-[inset_0_0_0_1px_var(--line)] transition-colors duration-150 hover:bg-control-hover",
+                          bar.clippedStart && "rounded-l-none",
+                          bar.clippedEnd && "rounded-r-none",
                           bar.project.status === "dropped" && "opacity-50",
                         )}
                       >
                         <span
-                          className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500 ease-[var(--ease-out-apple)]"
-                          style={{ width: `${Math.max(bar.progress * 100, 0)}%`, background: "var(--tint)" }}
+                          className="absolute inset-y-0 left-0 bg-ink-3 transition-[width] duration-500 ease-[var(--ease-out-apple)]"
+                          style={{ width: `${Math.max(bar.progress * 100, 0)}%` }}
                         />
                       </button>
 
@@ -346,11 +352,8 @@ export function ProjectTimeline({
                           title={`${task.title || "Milestone"} — ${formatDate(task.date as string, { weekday: false })}${task.status === "done" ? " · reached" : ""}`}
                           style={{ left: `${left}%` }}
                           className={cn(
-                            `tint-${bar.project.color}`,
-                            "pointer-events-none absolute top-1/2 z-[1] size-[9px] -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[2px] border",
-                            task.status === "done"
-                              ? "border-transparent bg-[var(--tint-ink)]"
-                              : "border-[var(--tint-ink)] bg-raised",
+                            "pointer-events-none absolute top-1/2 z-[1] size-[9px] -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[2px] border-[1.5px] border-ink",
+                            task.status === "done" ? "bg-ink" : "bg-raised",
                           )}
                         />
                       ))}
@@ -362,6 +365,7 @@ export function ProjectTimeline({
           )}
         </div>
       </div>
+      </section>
 
       {bars.length > ROW_CAP && (
         <div className="mt-2 flex justify-center">
@@ -380,7 +384,7 @@ export function ProjectTimeline({
           open={loose.open}
           onToggle={loose.toggle}
         >
-          <p className="mb-2 max-w-[640px] text-[13.5px] leading-relaxed text-ink-3">
+          <p className="mb-3 max-w-[640px] text-[14px] leading-relaxed text-ink-3">
             These have neither their own dates nor a dated task inside them, so they cannot
             overlap with anything. Open one to give it a range.
           </p>
@@ -390,8 +394,8 @@ export function ProjectTimeline({
                 key={project.id}
                 onClick={() => onOpen(project.id)}
                 className={cn(
-                  "inline-flex max-w-[260px] cursor-pointer items-center gap-1.5 rounded-full border border-line",
-                  "bg-raised px-2.5 py-1 text-[13.5px] text-ink transition-colors duration-150 hover:bg-hover",
+                  "inline-flex h-8 max-w-[260px] cursor-pointer items-center gap-2 rounded-md border border-line",
+                  "bg-raised px-2.5 text-[14px] text-ink transition-colors duration-150 hover:bg-hover",
                   // A 36px pill that answers to 42px — 3px past each edge,
                   // which stays clear of the next row across the 8px gap.
                   "relative touch:h-9 touch:px-3 touch-hit [--touch-hit:-3px_0px] touch:active:bg-hover",
@@ -399,7 +403,7 @@ export function ProjectTimeline({
               >
                 <ProjectDot project={project} />
                 <span className="truncate">{project.name || "Untitled project"}</span>
-                <span className="shrink-0 text-[12px] text-ink-4">{STATUS_LABEL[project.status]}</span>
+                <span className="shrink-0 text-[12px] text-ink-3">{STATUS_LABEL[project.status]}</span>
               </button>
             ))}
           </div>

@@ -60,27 +60,26 @@ export function Fold({
           aria-controls={id}
           onClick={onToggle}
           // The row is the target, so on touch the row grows to a fingertip.
-          className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-md py-1.5 text-left transition-colors duration-150 touch:min-h-11"
+          className="flex min-h-10 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md text-left transition-colors duration-150 touch:min-h-11"
         >
           <ChevronRight
             aria-hidden
             className={cn(
-              "size-3.5 shrink-0 text-ink-4 transition-transform duration-200 ease-[var(--ease-out-apple)]",
+              "size-4 shrink-0 text-ink-3 transition-transform duration-200 ease-[var(--ease-out-apple)]",
               open && "rotate-90",
             )}
           />
+          {/* Sentence case at every weight: B has no uppercase labels. */}
           <span
             className={cn(
-              "shrink-0",
-              strong
-                ? "text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3"
-                : "text-[13.5px] font-medium text-ink-2",
+              "shrink-0 font-medium",
+              strong ? "text-[16px] tracking-[-0.01em] text-ink" : "text-[14px] text-ink",
             )}
           >
             {label}
           </span>
           {summary != null && (
-            <span className="min-w-0 flex-1 truncate text-[13px] text-ink-3 tnum">{summary}</span>
+            <span className="min-w-0 flex-1 truncate text-[14px] text-ink-3 tnum">{summary}</span>
           )}
         </button>
         {actions}

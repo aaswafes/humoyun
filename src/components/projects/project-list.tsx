@@ -16,6 +16,9 @@ import {
 const PAGE = 60;
 
 // =========================================================
+// A ledger: one white card, a 36px header row of 12px column names, 44px rows
+// split by soft rules, numbers right-aligned in tnum.
+//
 // Below md the table is not a table. Five columns in 360px leave the due date
 // and the goal off the right-hand edge, so each row folds into lines: the
 // name, then "status · progress · due", then the goal. The header row goes —
@@ -31,6 +34,8 @@ const PAGE = 60;
 const PHONE_FOLLOWER =
   "max-md:flex max-md:items-center max-md:before:px-1.5 max-md:before:text-ink-4 max-md:before:content-['·']";
 
+const CELL = "h-11 px-3 md:touch:h-14";
+
 function Row({
   project, index, onOpen,
 }: {
@@ -43,20 +48,19 @@ function Row({
   const goal = project.goal_id ? goals.find((g) => g.id === project.goal_id) : null;
   const flags = projectAttention(project, stats);
   const late = flags.some((f) => f.key === "late");
-  const soon = flags.some((f) => f.key === "soon");
   const due = dueLabel(project);
   const dueText = due ?? (project.due_date ? formatDate(project.due_date, { weekday: false }) : null);
 
   return (
     <tr
       className={cn(
-        "group/row border-b border-line last:border-0 hover:bg-hover",
-        "max-md:relative max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-y-1 max-md:py-2.5 max-md:pl-3 max-md:pr-12",
+        "group/row border-b border-line-soft last:border-0 hover:bg-hover",
+        "max-md:relative max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-y-1 max-md:py-3 max-md:pl-4 max-md:pr-12",
         "touch:active:bg-hover",
       )}
     >
-      <td className="py-1.5 pl-2 pr-3 max-md:basis-full max-md:p-0 md:touch:relative md:touch:py-2.5">
-        <span className="flex min-w-0 items-center gap-2 max-md:items-start">
+      <td className={cn(CELL, "pl-5 max-md:h-auto max-md:basis-full max-md:p-0 md:touch:relative")}>
+        <span className="flex min-w-0 items-center gap-2.5 max-md:items-start">
           {/* On a phone the mark sits on the name's first line, which may not
               be its only one. `contents` leaves the desktop's box tree as it was. */}
           <span className="contents max-md:flex max-md:h-5 max-md:shrink-0 max-md:items-center">
@@ -65,7 +69,7 @@ function Row({
           <button
             onClick={() => onOpen(project.id)}
             className={cn(
-              "min-w-0 flex-1 truncate text-left text-[14px] cursor-pointer",
+              "min-w-0 flex-1 truncate text-left text-[14px] font-medium cursor-pointer",
               // A phone row is the name's alone: a long one wraps, like the
               // board's cards, instead of losing its end to an ellipsis.
               "max-md:whitespace-normal",
@@ -73,7 +77,8 @@ function Row({
               // on an iPad, whose table rows cannot anchor it. The menu sits
               // above it (z-[1]).
               "touch:after:absolute touch:after:inset-0",
-              project.name ? "text-ink" : "text-ink-4",
+              project.name ? "text-ink" : "text-ink-3",
+              project.status === "done" && "text-ink-3",
             )}
           >
             {project.name || "Untitled project"}
@@ -81,43 +86,15 @@ function Row({
         </span>
       </td>
 
-      <td className="px-3 py-1.5 text-[13px] text-ink-3 max-md:p-0 max-md:pl-[22px] md:touch:py-2.5">
+      <td className={cn(CELL, "text-[13px] text-ink-3 max-md:h-auto max-md:p-0 max-md:pl-[22px]")}>
         {STATUS_LABEL[project.status]}
       </td>
 
-      <td className={cn("px-3 py-1.5 max-md:p-0 md:touch:py-2.5", PHONE_FOLLOWER, stats.total === 0 && "max-md:hidden")}>
-        {stats.total > 0 ? (
-          <span className="flex items-center gap-2">
-            <Progress
-              value={stats.done}
-              max={stats.total}
-              tint={project.color}
-              className="w-[68px] max-md:w-12"
-            />
-            <span className="text-[13px] text-ink-3 tnum">
-              {stats.done}/{stats.total}
-            </span>
-          </span>
-        ) : (
-          <span className="text-[13px] text-ink-4">—</span>
-        )}
-      </td>
-
       <td
         className={cn(
-          "px-3 py-1.5 text-[13px] tnum max-md:p-0 md:touch:py-2.5",
-          PHONE_FOLLOWER,
-          late ? "font-medium text-danger" : soon ? "text-warn" : "text-ink-3",
-          !dueText && "max-md:hidden",
-        )}
-      >
-        {dueText ?? "—"}
-      </td>
-
-      <td
-        className={cn(
-          "max-w-[180px] truncate px-3 py-1.5 text-[13px] text-ink-4 md:touch:py-2.5",
-          "max-md:max-w-none max-md:basis-full max-md:p-0 max-md:pl-[22px]",
+          CELL,
+          "max-w-[200px] truncate text-[13px] text-ink-3",
+          "max-md:order-last max-md:h-auto max-md:max-w-none max-md:basis-full max-md:p-0 max-md:pl-[22px]",
           !goal && "max-md:hidden",
         )}
       >
@@ -126,14 +103,47 @@ function Row({
         {goal?.title ?? "—"}
       </td>
 
-      <td className="w-8 pr-2 max-md:absolute max-md:right-2.5 max-md:top-2 max-md:w-auto max-md:p-0">
-        <span className="opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/row:opacity-100 touch:opacity-100">
+      <td className={cn(CELL, "max-md:h-auto max-md:p-0", PHONE_FOLLOWER, stats.total === 0 && "max-md:hidden")}>
+        {stats.total > 0 ? (
+          <span className="flex items-center justify-end gap-3 max-md:justify-start max-md:gap-2">
+            <Progress value={stats.done} max={stats.total} className="w-20 max-md:w-12" />
+            <span className="w-10 text-right text-[13px] text-ink-2 tnum max-md:w-auto">
+              {stats.done}/{stats.total}
+            </span>
+          </span>
+        ) : (
+          <span className="block text-right text-[13px] text-ink-3">—</span>
+        )}
+      </td>
+
+      <td
+        className={cn(
+          CELL,
+          "text-right text-[13px] tnum max-md:h-auto max-md:p-0",
+          PHONE_FOLLOWER,
+          late ? "font-medium text-danger" : "text-ink-3",
+          !dueText && "max-md:hidden",
+        )}
+      >
+        {dueText ?? "—"}
+      </td>
+
+      <td className="w-12 pl-1 pr-3 max-md:absolute max-md:right-2.5 max-md:top-2 max-md:w-auto max-md:p-0">
+        <span className="flex justify-end opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/row:opacity-100 touch:opacity-100">
           <ProjectMenu project={project} onOpen={onOpen} />
         </span>
       </td>
     </tr>
   );
 }
+
+const HEADS: { label: string; className?: string }[] = [
+  { label: "Project", className: "pl-5 pr-3" },
+  { label: "Status", className: "px-3" },
+  { label: "Goal", className: "px-3" },
+  { label: "Progress", className: "px-3 text-right" },
+  { label: "Due", className: "px-3 text-right" },
+];
 
 /**
  * Every project on one screen, in the order you would triage them: what is
@@ -152,24 +162,21 @@ export function ProjectList({
   const shown = ordered.slice(0, limit);
 
   return (
-    <div className="max-w-[1000px]">
-      <div className="overflow-x-auto overscroll-x-contain surface">
+    <div>
+      <div className="overflow-x-auto overscroll-x-contain rounded-lg border border-line bg-raised">
         <table className="w-full border-collapse max-md:block">
           <thead className="max-md:hidden">
             <tr className="border-b border-line text-left">
-              {["Project", "Status", "Progress", "Due", "Goal"].map((head) => (
+              {HEADS.map((head) => (
                 <th
-                  key={head}
+                  key={head.label}
                   scope="col"
-                  className={cn(
-                    "py-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-4",
-                    head === "Project" ? "pl-2 pr-3" : "px-3",
-                  )}
+                  className={cn("h-9 text-[12px] font-normal text-ink-3", head.className)}
                 >
-                  {head}
+                  {head.label}
                 </th>
               ))}
-              <th scope="col" className="w-8">
+              <th scope="col" className="w-12">
                 <span className="sr-only">Actions</span>
               </th>
             </tr>
@@ -185,7 +192,7 @@ export function ProjectList({
       {ordered.length > limit && (
         <button
           onClick={() => setLimit((n) => n + PAGE)}
-          className="relative mt-2 h-7 rounded-md px-2 text-[13.5px] text-ink-3 hover:bg-hover hover:text-ink cursor-pointer transition-colors touch-hit"
+          className="relative mt-2 h-7 rounded-md px-2 text-[14px] text-ink-3 hover:bg-hover hover:text-ink cursor-pointer transition-colors touch-hit"
         >
           Show {Math.min(PAGE, ordered.length - limit)} more
         </button>

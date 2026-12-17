@@ -17,15 +17,17 @@ const byDate = (a: Task, b: Task) =>
   (a.date ?? "9999").localeCompare(b.date ?? "9999") || a.created_at.localeCompare(b.created_at);
 
 function DateChip({
-  date, onChange, label,
+  date, onChange, label, reached = false,
 }: {
   date: string | null;
   onChange: (iso: string | null) => void;
   label: string;
+  /** A reached milestone's date is history, so it never reads as late. */
+  reached?: boolean;
 }) {
   const weekStart = useStore((s) => s.profile?.week_start ?? 1);
   const today = todayISO();
-  const late = !!date && date < today;
+  const late = !reached && !!date && date < today;
 
   return (
     <Popover
@@ -40,7 +42,7 @@ function DateChip({
           className={cn(
             "relative inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-md px-1.5",
             "text-[13px] tnum transition-colors hover:bg-hover touch-hit",
-            date ? (late ? "text-danger" : "text-ink-3") : "text-ink-4",
+            date ? (late ? "font-medium text-danger" : "text-ink-3") : "text-ink-3",
           )}
         >
           {date ? friendlyDate(date) : <CalendarPlus className="size-3.5" />}
@@ -105,38 +107,40 @@ export function ProjectMilestones({
           “first paying user”. They show on the calendar and on the timeline.
         </MiniEmpty>
       ) : (
-        <ul className="space-y-px">
+        <ul className="divide-y divide-line-soft">
           {ordered.map((task) => (
             <li
               key={task.id}
               // On touch the row is fingertip-tall and the title fills it, so
               // the line itself is the way into the milestone.
-              className="group/ms flex items-center gap-2 rounded-md px-1 py-1 hover:bg-hover touch:min-h-11 touch:py-0"
+              className="group/ms flex min-h-11 items-center gap-2.5 px-1.5 hover:bg-hover"
             >
+              {/* Done is ink: the box no longer takes the project's tint. */}
               <Checkbox
                 size="sm"
                 checked={task.status === "done"}
-                tint={task.color ?? project.color}
                 label={task.status === "done" ? `Undo ${task.title}` : `Mark ${task.title} reached`}
                 onChange={() => toggleTask(task.id)}
               />
               <button
                 onClick={() => openInspector(task.id)}
                 className={cn(
-                  "min-w-0 flex-1 truncate text-left text-[14px] cursor-pointer touch:self-stretch",
-                  task.status === "done" ? "text-ink-3 line-through decoration-ink-4/60" : "text-ink",
+                  "min-w-0 flex-1 self-stretch truncate text-left text-[14px] font-medium cursor-pointer",
+                  // Reached reads as ink-3, like a done task row: no strike.
+                  task.status === "done" ? "text-ink-3" : "text-ink",
                 )}
               >
                 {task.title || "Milestone"}
               </button>
               <DateChip
                 date={task.date}
+                reached={task.status === "done"}
                 label={task.title || "Milestone"}
                 onChange={(iso) => patch("tasks", task.id, { date: iso })}
               />
               <span className="opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/ms:opacity-100 touch:opacity-100">
                 <IconButton
-                  size="sm"
+                  tone="danger"
                   label={`Delete ${task.title || "milestone"}`}
                   onClick={() => remove("tasks", task.id)}
                 >
@@ -148,8 +152,8 @@ export function ProjectMilestones({
         </ul>
       )}
 
-      <div className="mt-1.5 flex items-center gap-1.5">
-        <Flag className="size-3.5 shrink-0 text-ink-4" aria-hidden />
+      <div className="mt-1 flex min-h-11 items-center gap-2.5 border-t border-line-soft px-1.5">
+        <Flag className="size-4 shrink-0 text-ink-3" aria-hidden />
         <InlineInput
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
@@ -163,7 +167,7 @@ export function ProjectMilestones({
           className="h-7 flex-1 text-[14px] text-ink placeholder:text-ink-4 touch:h-10"
         />
         <DateChip date={draftDate} label="New milestone" onChange={setDraftDate} />
-        <IconButton size="sm" label="Add milestone" disabled={!draft.trim()} onClick={commit}>
+        <IconButton label="Add milestone" disabled={!draft.trim()} onClick={commit}>
           <Plus />
         </IconButton>
       </div>

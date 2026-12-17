@@ -5,16 +5,24 @@ import { Plus } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import { nowMinutes } from "@/lib/date";
-import { UMR_META, damBalance, type UmrCategory, type UmrPrefs, type UmrTotals } from "@/lib/umr";
+import {
+  UMR_CATEGORIES, UMR_META, damBalance, type UmrCategory, type UmrPrefs, type UmrTotals,
+} from "@/lib/umr";
 import { Button, Input } from "@/components/ui/primitives";
+import { Select } from "@/components/ui/form";
 import { ConfirmDialog } from "@/components/ui/overlays";
-import { CategoryPicker } from "./category-picker";
+import { KindDot } from "./category-bar";
 import { fmtMin } from "./derive";
 
 // =========================================================
 // The minutes nothing else records: sleep, a meal, a commute, an hour on the
-// phone. One row, four fields, no modal — this is meant to be used several
+// phone. One card, three fields, no modal — this is meant to be used several
 // times a day or it will not be used at all.
+//
+// The kind is a dropdown, not a row of six chips: the day ledger beside this
+// card already lists the six kinds, and the page should say them once. Each
+// option carries its gloss; the examples the chips showed on hover are on the
+// ledger's rows.
 //
 // The one place the cap is enforced: logging Dam past the budget asks first.
 // It still goes through if you say yes. Lying to the ledger to stay under a
@@ -23,11 +31,22 @@ import { fmtMin } from "./derive";
 
 const PRESETS = [15, 30, 60, 90];
 
+const KIND_OPTIONS = UMR_CATEGORIES.map((c) => ({
+  value: c,
+  label: (
+    <span className="inline-flex items-center gap-2">
+      <KindDot category={c} />
+      {UMR_META[c].label}
+      <span className="text-ink-3">{UMR_META[c].gloss}</span>
+    </span>
+  ),
+}));
+
 export function QuickLog({
   date, totals, prefs, className,
 }: {
   date: string;
-  /** today's totals, so the Dam warning knows what is already spent */
+  /** the budget window's totals, so the Dam warning knows what is already spent */
   totals: UmrTotals;
   prefs: UmrPrefs;
   className?: string;
@@ -75,55 +94,72 @@ export function QuickLog({
   }
 
   return (
-    <div className={cn("surface p-3.5", className)} data-tour="umr.log">
-      <div className="flex items-baseline gap-2">
-        <h2 className="text-[13.5px] font-medium text-ink">Log time</h2>
-        <p className="min-w-0 flex-1 truncate text-[12.5px] text-ink-4">
-          for what the app cannot see — sleep, meals, a walk, an hour on the phone
-        </p>
-      </div>
-
-      <CategoryPicker value={category} onChange={(c) => c && setCategory(c)} className="mt-2.5" size="sm" />
+    <section
+      className={cn("rounded-lg border border-line bg-raised", className)}
+      aria-labelledby="umr-log-title"
+      data-tour="umr.log"
+    >
+      <header className="flex items-baseline gap-2 px-5 pt-4 max-md:px-4">
+        <h2 id="umr-log-title" className="text-[16px] font-medium tracking-[-0.01em] text-ink">
+          Log time
+        </h2>
+      </header>
+      <p className="px-5 pt-1 text-[13px] leading-snug text-ink-3 max-md:px-4">
+        For what the app cannot see: sleep, meals, a walk, an hour on the phone.
+      </p>
 
       <form
-        className="mt-2.5 flex flex-wrap items-center gap-1.5"
+        className="space-y-2 px-5 pb-4 pt-3 max-md:px-4"
         onSubmit={(e) => { e.preventDefault(); submit(parsed); }}
       >
-        <Input
-          aria-label="Minutes"
-          inputMode="numeric"
-          placeholder="min"
-          value={minutes}
-          onChange={(e) => setMinutes(e.target.value.replace(/[^\d]/g, ""))}
-          className="h-7 w-[68px] text-[13.5px] tnum"
-        />
-        <Input
-          aria-label="What it was"
-          placeholder="What was it?"
-          value={label}
-          onChange={(e) => setLabel(e.target.value)}
-          className="h-7 min-w-[140px] flex-1 text-[13.5px]"
-        />
-        <Button type="submit" size="sm" variant="primary" disabled={!valid}>
-          <Plus className="size-3.5" />
-          Log
-        </Button>
+        <div className="flex gap-2">
+          <Select
+            label="Kind of living"
+            value={category}
+            options={KIND_OPTIONS}
+            onChange={setCategory}
+            className="min-w-0 flex-1"
+          />
+          <Input
+            aria-label="Minutes"
+            inputMode="numeric"
+            placeholder="Min"
+            value={minutes}
+            onChange={(e) => setMinutes(e.target.value.replace(/[^\d]/g, ""))}
+            className="w-[76px] shrink-0 font-mono tnum touch:h-10"
+          />
+        </div>
+        <div className="flex gap-2">
+          <Input
+            aria-label="What it was"
+            placeholder="What was it?"
+            value={label}
+            onChange={(e) => setLabel(e.target.value)}
+            className="min-w-0 flex-1 touch:h-10"
+          />
+          <Button type="submit" variant="primary" disabled={!valid} className="shrink-0 touch:h-10">
+            <Plus className="size-4" />
+            Log
+          </Button>
+        </div>
       </form>
 
-      <div className="mt-2 flex flex-wrap gap-1 touch:gap-2">
+      {/* One tap logs a common length of the chosen kind, with the label typed
+          above if there is one. */}
+      <div className="flex flex-wrap items-center gap-1.5 border-t border-line-soft px-5 py-3 max-md:px-4 touch:gap-2">
+        <span className="mr-1 text-[13px] text-ink-3">Quick</span>
         {PRESETS.map((n) => (
-          <button
+          <Button
             key={n}
             type="button"
+            size="xs"
+            variant="secondary"
+            aria-label={`Log ${fmtMin(n)} of ${UMR_META[category].label}`}
             onClick={() => submit(n)}
-            className={cn(
-              "h-6 rounded-md px-2 text-[12.5px] text-ink-3 cursor-pointer tnum",
-              "relative touch-hit touch:h-9 touch:bg-hover touch:px-3 touch:text-[14px] [--touch-hit:-4px_-3px]",
-              "transition-colors hover:bg-hover hover:text-ink",
-            )}
+            className="font-mono tnum"
           >
             +{fmtMin(n)}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -139,6 +175,6 @@ export function QuickLog({
             : `No Taʼlim has been recorded ${prefs.damWindow === "day" ? "today" : "this week"}, so the Dam budget is zero. Logging it is still the right thing to do — the ledger should say what happened.`
         }
       />
-    </div>
+    </section>
   );
 }
