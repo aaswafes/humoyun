@@ -11,7 +11,7 @@ import { QiblaCompass } from "./qibla-compass";
 import { qiblaBearing } from "./qibla";
 import { TimesCalendar } from "./times-calendar";
 import type { TimesTriple } from "./windows";
-import { FULL, GRID } from "./card";
+import { FULL, GRID } from "@/components/ui/card";
 
 // Inside the fold the month of times takes the room and the reference rail
 // sits beside it from 1180px. minmax(0,1fr) so the table scrolls inside its

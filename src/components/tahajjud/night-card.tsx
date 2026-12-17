@@ -8,7 +8,7 @@ import { dayName, dayNumber, formatDate, formatTime, monthName } from "@/lib/dat
 import { Button, IconButton, Input } from "@/components/ui/primitives";
 import { Field } from "@/components/ui/form";
 import { LocationLine } from "@/components/salah/location-line";
-import { Card, CardFooter, CardHeader } from "@/components/salah/card";
+import { Card, CardFooter, CardHeader } from "@/components/ui/card";
 import { TickBox } from "@/components/salah/prayer-panel";
 import { Timetable, inMinutes, type TimetableSlot } from "@/components/salah/timetable";
 import {

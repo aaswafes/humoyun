@@ -10,7 +10,7 @@ import { MiniEmpty } from "@/components/ui/form";
 import { CompositionBar } from "./prayer-state";
 import { COMPOSITION, buildInsights, extremes, lagStats, statusIndex, type Counts } from "./salah-stats";
 import { partOfDay, prayerWindows, windowLength, type TimesTriple } from "./windows";
-import { Card, CardFooter, CardHeader } from "./card";
+import { Card, CardFooter, CardHeader } from "@/components/ui/card";
 
 const SPANS = [
   { value: "30", label: "30 days" },

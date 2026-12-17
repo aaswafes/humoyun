@@ -14,7 +14,7 @@ import {
 import { JuzGrid } from "./juz-grid";
 import { KhatmPlanner } from "./khatm-planner";
 import { useQuranPlan } from "./plan-actions";
-import { Card, CardFooter, CardHeader } from "./card";
+import { Card, CardFooter, CardHeader } from "@/components/ui/card";
 import { TickBox } from "./prayer-panel";
 
 const WINDOW_DAYS = 30;

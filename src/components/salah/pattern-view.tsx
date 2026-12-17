@@ -14,7 +14,7 @@ import { MiniEmpty, VisuallyHidden } from "@/components/ui/form";
 import {
   CompositionBar, CompositionLegend, PRAYER_STATE, StateMark,
 } from "./prayer-state";
-import { Card, CardHeader } from "./card";
+import { Card, CardHeader } from "@/components/ui/card";
 import {
   COMPOSITION, countsFor, countsTotal, dailyHandled, handledOf,
   perPrayerCounts, statusAt, statusIndex,

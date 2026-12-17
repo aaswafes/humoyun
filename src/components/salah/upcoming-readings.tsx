@@ -9,7 +9,7 @@ import type { Task } from "@/lib/types";
 import { Button } from "@/components/ui/primitives";
 import { MiniEmpty } from "@/components/ui/form";
 import { isQuranReading, juzOfPage, pagesOf } from "./quran";
-import { Card, CardFooter, CardHeader } from "./card";
+import { Card, CardFooter, CardHeader } from "@/components/ui/card";
 import { TickBox } from "./prayer-panel";
 
 const SHOWN = 8;

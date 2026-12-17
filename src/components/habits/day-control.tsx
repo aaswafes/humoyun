@@ -215,8 +215,11 @@ export function DayMark({
   }
 }
 
-/** Width of one day in the week strip, shared with the ledger's column header. */
-export const WEEK_CELL = "w-6 md:w-7";
+/**
+ * Width of one day in the week strip, shared with the ledger's column header.
+ * 32px on a phone, so seven days stay at least the 28px hit floor apart.
+ */
+export const WEEK_CELL = "w-8 md:w-7";
 
 /**
  * The week at a glance: seven squares, one per day.

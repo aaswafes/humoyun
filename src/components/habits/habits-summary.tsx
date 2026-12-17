@@ -7,7 +7,7 @@ import type { Habit, Tint } from "@/lib/types";
 import { VisuallyHidden } from "@/components/ui/form";
 import { Fold, useFold } from "./fold";
 import {
-  currentStreak, isComplete, perfectDaysThisMonth, scheduledOn, weekTotals,
+  currentStreak, isComplete, perfectDaysThisMonth, scheduledOn, weekHabitDays,
   type Counts, type Skips, NO_COUNTS,
 } from "./habit-utils";
 
@@ -35,8 +35,8 @@ export function HabitsSummary({
   );
 
   const week = React.useMemo(
-    () => weekTotals(habits, index, today, weekStart, today, skipsOf),
-    [habits, index, today, weekStart, skipsOf],
+    () => weekHabitDays(habits, index, today, weekStart),
+    [habits, index, today, weekStart],
   );
 
   // Both of these walk every habit's whole history, so neither runs while the
@@ -60,8 +60,10 @@ export function HabitsSummary({
     <Fold
       label="Progress"
       summary={
-        `${week.done} of ${week.expected} done this week · ` +
-        `${month.perfect} perfect ${month.perfect === 1 ? "day" : "days"} in ${monthName(today)}`
+        // The same figure and words as Today's Habits card footer, and short
+        // enough to sit on one line beside the label.
+        `${week.hit}/${week.target} this week · ` +
+        `${month.perfect} perfect ${month.perfect === 1 ? "day" : "days"}`
       }
       open={open}
       onToggle={toggle}
@@ -79,9 +81,9 @@ export function HabitsSummary({
         />
         <Stat
           label="This week"
-          value={week.done}
-          suffix={`/ ${week.expected}`}
-          caption={week.expected ? `${Math.round((week.done / week.expected) * 100)}% of what's due so far` : "Nothing due yet"}
+          value={week.hit}
+          suffix={`/ ${week.target}`}
+          caption={week.target ? `${Math.round((week.hit / week.target) * 100)}% of the week's target` : "Nothing due this week"}
         />
         <Stat
           label="Perfect days"

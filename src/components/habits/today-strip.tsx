@@ -164,6 +164,8 @@ function HabitLine({
           "transition-colors duration-150 hover:bg-hover active:translate-y-px",
         )}
       >
+        {/* Today's Habits card's mark: an ink square with a canvas tick when
+            done, filling as a count climbs, an empty box while not yet. */}
         <DayMark state={complete ? "done" : count > 0 ? "partial" : "due"} ratio={count / target} size={18} />
         {stacked && <CornerDownRight className="-mx-1 size-3.5 shrink-0 text-ink-4" aria-hidden />}
         <span className={cn("min-w-0 flex-1 truncate text-[14px]", complete ? "text-ink-3" : "text-ink")}>

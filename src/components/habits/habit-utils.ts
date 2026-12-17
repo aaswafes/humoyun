@@ -1,5 +1,5 @@
 import {
-  addDays, dayNameOf, diffDays, startOfMonth, startOfWeek, toISO, todayISO, weekday,
+  addDays, dayNameOf, diffDays, startOfMonth, startOfWeek, toISO, todayISO, weekDates, weekday,
 } from "@/lib/date";
 import type { Habit } from "@/lib/types";
 import {
@@ -38,7 +38,9 @@ export function cadenceLabel(habit: Habit, weekStart = 1): string {
 }
 
 export function targetLabel(habit: Habit): string | null {
-  if (habit.target_count <= 1) return habit.unit ? `1 ${habit.unit} a day` : null;
+  // A target of one is a plain tick, so "1 pages a day" would add nothing
+  // (and the unit is usually plural).
+  if (habit.target_count <= 1) return null;
   return `${habit.target_count} ${habit.unit ?? "times"} a day`;
 }
 
@@ -344,38 +346,24 @@ export function perfectDaysThisMonth(
 }
 
 /**
- * Completions across every habit inside the week containing `iso`, against what
- * the week has asked for *so far* — a Tuesday should not read as 2 of 21.
+ * The week's habit-days: completions across every live habit inside the week
+ * containing `iso`, against the whole week's quota ("19/36"). Today's Habits
+ * card footer and this page's Progress card both read this, so the two pages
+ * never give different figures for "this week".
  */
-export function weekTotals(
-  habits: Habit[], index: Map<string, Counts>, iso: string,
-  weekStart = 1, today = todayISO(), skipsOf?: (habitId: string) => Skips,
-): { done: number; expected: number } {
-  const start = startOfWeek(iso, weekStart);
-  let done = 0;
-  let expected = 0;
-
+export function weekHabitDays(
+  habits: Habit[], index: Map<string, Counts>, iso: string, weekStart = 1,
+): { hit: number; target: number } {
+  const week = weekDates(iso, weekStart);
+  let hit = 0;
+  let target = 0;
   for (const habit of habits) {
+    if (habit.archived) continue;
     const counts = index.get(habit.id) ?? NO_COUNTS;
-    const skips = skipsOf?.(habit.id) ?? NO_SKIPS;
-    let elapsed = 0;
-    let due = 0;
-
-    for (let i = 0; i < 7; i++) {
-      const day = addDays(start, i);
-      if (day > today || day < habitStart(habit)) continue;
-      if (isComplete(habit, counts.get(day))) done++;
-      if (skips.has(day)) continue;
-      elapsed++;
-      if (habit.cadence !== "custom" && isScheduled(habit, day, counts, weekStart)) due++;
-    }
-
-    // Custom cadence has no fixed days, so the quota is prorated by the days gone.
-    expected += habit.cadence === "custom"
-      ? Math.min(weeklyTarget(habit), elapsed)
-      : due;
+    target += weeklyTarget(habit);
+    hit += week.filter((day) => isHabitComplete(habit, counts.get(day))).length;
   }
-  return { done, expected };
+  return { hit, target };
 }
 
 /** ISO of the week-start `weeks - 1` weeks before the week containing `end`. */

@@ -14,7 +14,7 @@ import { VisuallyHidden } from "@/components/ui/form";
 import { Popover, MenuItem, MenuLabel, MenuSeparator } from "@/components/ui/overlays";
 import { useStore } from "@/lib/store";
 import { Heatmap } from "./heatmap";
-import { DayInitial, WeekSquares } from "./day-control";
+import { DayInitial, WEEK_CELL, WeekSquares } from "./day-control";
 import { useHabitLogging } from "./habit-logging";
 import { SLOT_LABEL, type HabitMeta } from "./habit-meta";
 import {
@@ -29,18 +29,25 @@ const HISTORY_WEEKS = 20;
  * line up without a table. Each row is its own grid; the fixed widths are
  * what keep them in step.
  *
- * Desktop: name over summary | this week | streak | actions.
+ * Desktop: name over summary | this week | streak. The row's actions are
+ * laid over its end on hover or focus rather than holding a column of their
+ * own, so the streak, the last number, ends on the card's 20px padding as a
+ * ledger's last column should. On a touch screen there is no hover to reveal
+ * them, so there they keep a fourth column.
  * Phone, two lines: name … streak, menu / this week, summary.
  */
 export const LEDGER_GRID =
   "grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-2 " +
-  "md:grid-cols-[minmax(0,1fr)_auto_auto_auto] md:gap-x-4";
+  "md:grid-cols-[minmax(0,1fr)_auto_auto] md:gap-x-4 md:touch:grid-cols-[minmax(0,1fr)_auto_auto_auto]";
 const CELL = {
   name: "col-span-2 col-start-1 row-start-1 md:col-span-1",
   sub: "col-span-3 col-start-2 row-start-2 md:col-span-1 md:col-start-1",
   week: "col-start-1 row-start-2 md:col-start-2 md:row-span-2 md:row-start-1",
   streak: "col-start-3 row-start-1 w-10 text-right md:row-span-2 md:w-14",
-  actions: "col-start-4 row-start-1 flex justify-end md:row-span-2 md:w-[88px]",
+  actions:
+    "col-start-4 row-start-1 flex justify-end " +
+    "md:absolute md:inset-y-0 md:right-0 md:bg-raised " +
+    "md:touch:static md:touch:row-span-2 md:touch:w-[88px] md:touch:bg-transparent",
 } as const;
 
 /** The ledger's column header: 12px ink-3 over a `line` rule, the week as initials. */
@@ -55,13 +62,13 @@ export function LedgerHeader({ weekStart, today }: { weekStart: number; today: s
       <span className="max-md:hidden">Habit</span>
       <span className="col-start-1 row-start-1 flex md:col-start-2">
         {orderedWeekdays(weekStart).map((d) => (
-          <span key={d} className="flex w-6 justify-center md:w-7">
+          <span key={d} className={cn(WEEK_CELL, "flex justify-center")}>
             <DayInitial weekday={d} today={d === todayWeekday} />
           </span>
         ))}
       </span>
       <span className="col-start-3 row-start-1 w-10 text-right md:w-14">Streak</span>
-      <span className="col-start-4 row-start-1 w-7 md:w-[88px]" />
+      <span className="col-start-4 row-start-1 w-7 md:hidden md:touch:block md:touch:w-[88px]" />
     </div>
   );
 }
@@ -122,7 +129,7 @@ export function HabitCard({
       <div
         className={cn(
           LEDGER_GRID,
-          "gap-y-0.5 px-4 py-2 transition-colors duration-150 hover:bg-hover md:min-h-14 md:px-5",
+          "group/row relative gap-y-0.5 px-4 py-2 transition-colors duration-150 hover:bg-hover md:min-h-14 md:px-5",
         )}
       >
         <div className={cn(CELL.name, "flex min-w-0 items-center gap-2")}>
@@ -173,74 +180,79 @@ export function HabitCard({
 
         {/* Hover-revealed on a pointer, always there on touch, where there is
             no hover to reveal them with. A phone keeps the menu alone: the
-            week opens from it, and the row's body is what a finger drags. */}
+            week opens from it, and the row's body is what a finger drags.
+            On a pointer they cover the streak while shown: the outer layer is
+            the card's white, the inner one the row's hover grey over it, so
+            the overlay reads as part of the row. */}
         <div
           className={cn(
             CELL.actions,
-            "items-center gap-0.5 transition-opacity duration-150",
+            "transition-opacity duration-150",
             "md:opacity-0 md:focus-within:opacity-100 md:group-hover/habit:opacity-100 touch:opacity-100",
             expanded && "md:opacity-100",
           )}
         >
-          <IconButton
-            label={expanded ? "Hide history and note" : "Show history and note"}
-            aria-expanded={expanded}
-            aria-controls={panelId}
-            active={expanded}
-            onClick={() => onExpand(expanded ? null : habit.id)}
-            className="max-md:hidden"
-          >
-            <ChevronDown className={cn("transition-transform duration-200", expanded && "rotate-180")} />
-          </IconButton>
-          <Popover
-            align="end"
-            className="w-[220px]"
-            trigger={<IconButton label={`${habit.name} options`}><MoreHorizontal /></IconButton>}
-          >
-            {(close) => (
-              <>
-                <MenuItem icon={PanelRight} onClick={() => { onOpenDetail(habit.id); close(); }}>
-                  Open details
-                </MenuItem>
-                <MenuItem
-                  icon={expanded ? ChevronUp : ChevronDown}
-                  className="md:hidden"
-                  onClick={() => { onExpand(expanded ? null : habit.id); close(); }}
-                >
-                  {expanded ? "Hide history and note" : "Show history and note"}
-                </MenuItem>
-                <MenuItem icon={Pencil} onClick={() => { onEdit(habit); close(); }}>Edit habit</MenuItem>
-                <MenuItem
-                  icon={Moon}
-                  checked={skippedToday}
-                  onClick={() => { onSkip(today, skippedToday ? null : ""); close(); }}
-                >
-                  {skippedToday ? "Undo rest day" : "Skip today"}
-                </MenuItem>
-
-                <MenuSeparator />
-                <MenuLabel>Order</MenuLabel>
-                <MenuItem icon={ArrowUp} disabled={!canMoveUp} onClick={() => { onMove(habit, -1); close(); }}>
-                  Move up
-                </MenuItem>
-                <MenuItem icon={ArrowDown} disabled={!canMoveDown} onClick={() => { onMove(habit, 1); close(); }}>
-                  Move down
-                </MenuItem>
-                {stackedAfter && (
-                  <MenuItem icon={Link2Off} onClick={() => { onUnstack(habit); close(); }}>
-                    Unstack from {stackedAfter.name}
+          <div className="flex items-center gap-0.5 md:h-full md:pr-2 md:group-hover/row:bg-hover md:touch:p-0 md:touch:group-hover/row:bg-transparent">
+            <IconButton
+              label={expanded ? "Hide history and note" : "Show history and note"}
+              aria-expanded={expanded}
+              aria-controls={panelId}
+              active={expanded}
+              onClick={() => onExpand(expanded ? null : habit.id)}
+              className="max-md:hidden"
+            >
+              <ChevronDown className={cn("transition-transform duration-200", expanded && "rotate-180")} />
+            </IconButton>
+            <Popover
+              align="end"
+              className="w-[220px]"
+              trigger={<IconButton label={`${habit.name} options`}><MoreHorizontal /></IconButton>}
+            >
+              {(close) => (
+                <>
+                  <MenuItem icon={PanelRight} onClick={() => { onOpenDetail(habit.id); close(); }}>
+                    Open details
                   </MenuItem>
-                )}
+                  <MenuItem
+                    icon={expanded ? ChevronUp : ChevronDown}
+                    className="md:hidden"
+                    onClick={() => { onExpand(expanded ? null : habit.id); close(); }}
+                  >
+                    {expanded ? "Hide history and note" : "Show history and note"}
+                  </MenuItem>
+                  <MenuItem icon={Pencil} onClick={() => { onEdit(habit); close(); }}>Edit habit</MenuItem>
+                  <MenuItem
+                    icon={Moon}
+                    checked={skippedToday}
+                    onClick={() => { onSkip(today, skippedToday ? null : ""); close(); }}
+                  >
+                    {skippedToday ? "Undo rest day" : "Skip today"}
+                  </MenuItem>
 
-                <MenuSeparator />
-                <MenuItem icon={Archive} onClick={() => { onArchive(habit); close(); }}>Archive…</MenuItem>
-                <MenuItem icon={Trash2} danger onClick={() => { onDelete(habit); close(); }}>
-                  Delete forever
-                </MenuItem>
-              </>
-            )}
-          </Popover>
-          <span className="max-md:hidden">{dragHandle}</span>
+                  <MenuSeparator />
+                  <MenuLabel>Order</MenuLabel>
+                  <MenuItem icon={ArrowUp} disabled={!canMoveUp} onClick={() => { onMove(habit, -1); close(); }}>
+                    Move up
+                  </MenuItem>
+                  <MenuItem icon={ArrowDown} disabled={!canMoveDown} onClick={() => { onMove(habit, 1); close(); }}>
+                    Move down
+                  </MenuItem>
+                  {stackedAfter && (
+                    <MenuItem icon={Link2Off} onClick={() => { onUnstack(habit); close(); }}>
+                      Unstack from {stackedAfter.name}
+                    </MenuItem>
+                  )}
+
+                  <MenuSeparator />
+                  <MenuItem icon={Archive} onClick={() => { onArchive(habit); close(); }}>Archive…</MenuItem>
+                  <MenuItem icon={Trash2} danger onClick={() => { onDelete(habit); close(); }}>
+                    Delete forever
+                  </MenuItem>
+                </>
+              )}
+            </Popover>
+            <span className="max-md:hidden">{dragHandle}</span>
+          </div>
         </div>
       </div>
 

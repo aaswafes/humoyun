@@ -6,7 +6,7 @@ import { PageTour } from "@/components/tour/tour";
 import { SALAH_TAHAJJUD_TOUR } from "@/components/tour/tours/salah";
 import type { TimesTriple } from "@/components/salah/windows";
 import { NightBoard, NightRecord } from "./night-card";
-import { FULL, GRID, MAIN, SIDE } from "@/components/salah/card";
+import { FULL, GRID, MAIN, SIDE } from "@/components/ui/card";
 import { NightMonth } from "./night-month";
 import { TahajjudStats } from "./tahajjud-stats";
 import { buildNightIndex, freshNight, nightClock, withTahajjud } from "./night-data";

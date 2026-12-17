@@ -15,7 +15,7 @@ import { ZikrManage, type Editing } from "./zikr-manage";
 import { buzz, useZikrLog, useZikrPrefs } from "./zikr-prefs";
 import { ZikrLifetime, ZikrReport } from "./zikr-report";
 import { buildZikrStats } from "./zikr-stats";
-import { Card, CardHeader, GRID, MAIN, SIDE } from "./card";
+import { Card, CardHeader, GRID, MAIN, SIDE } from "@/components/ui/card";
 
 
 /**

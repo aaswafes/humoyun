@@ -3,14 +3,16 @@
 import * as React from "react";
 import { cn } from "@/lib/cn";
 import { formatTime } from "@/lib/date";
+import { durationWords } from "./countdown";
 
 // =========================================================
 // The timetable — the board of times by the mihrab, and the face of B.
 //
 // One card of slots: each a name, a clock time in display numerals and one
 // line under it. The next one carries the accent twice (a 2px rule along its
-// top and its "In 58 min") and nothing else on the board is blue. On a phone
-// six slots become a 3 × 2 board and the numerals drop to 22px.
+// top and its "In 58 min") and nothing else on the board is blue. In a narrow
+// box (a phone, a tablet's column, the Settings pane) six slots become a 3 × 2
+// board and the numerals drop to 22px.
 // =========================================================
 
 export interface TimetableSlot {
@@ -28,25 +30,55 @@ export interface TimetableSlot {
   label?: string;
 }
 
-/** "In 58 min", or "In 2h 14m" past the hour. */
+/** "In 58 min", or "In 2h 14m" past the hour: the same words as every countdown. */
 export function inMinutes(minutes: number): string {
-  const m = Math.max(0, Math.round(minutes));
-  if (m < 60) return `In ${m} min`;
-  const h = Math.floor(m / 60);
-  const r = m % 60;
-  return r ? `In ${h}h ${r}m` : `In ${h}h`;
+  return `In ${durationWords(Math.max(0, Math.round(minutes)))}`;
 }
 
 /**
- * A clock time at display size. With a 12-hour clock the AM/PM drops to the
- * meta size beside the numerals, so "12:20 PM" still fits a phone's slot.
+ * How the board sizes itself, by the width of its own box rather than the
+ * viewport's: Today's board, Salah's and the narrow Settings pane each get
+ * the layout their slots can hold. Below `big` the numerals drop to 22px and
+ * the padding tightens, so "06:04" and "In jamaah" never clip in a 110px slot.
+ * Whole class strings, so Tailwind can see every one of them.
  */
-export function BoardTime({ min, hour12, className }: { min: number; hour12: boolean; className?: string }) {
+const SIZING = {
+  6: {
+    grid: "grid-cols-3 @min-[600px]:grid-cols-6",
+    num: "text-[22px] leading-7 @min-[900px]:text-[30px] @min-[900px]:leading-9",
+    pad: "px-3 pb-3.5 pt-3 @min-[900px]:px-5 @min-[900px]:pb-5 @min-[900px]:pt-4",
+    gap: "mt-1.5 @min-[900px]:mt-2",
+    note: "text-[13px] @min-[900px]:text-[14px]",
+  },
+  4: {
+    grid: "grid-cols-2 @min-[440px]:grid-cols-4",
+    num: "text-[22px] leading-7 @min-[600px]:text-[30px] @min-[600px]:leading-9",
+    pad: "px-3 pb-3.5 pt-3 @min-[600px]:px-5 @min-[600px]:pb-5 @min-[600px]:pt-4",
+    gap: "mt-1.5 @min-[600px]:mt-2",
+    note: "text-[13px] @min-[600px]:text-[14px]",
+  },
+  3: {
+    grid: "grid-cols-3",
+    num: "text-[22px] leading-7 @min-[450px]:text-[30px] @min-[450px]:leading-9",
+    pad: "px-3 pb-3.5 pt-3 @min-[450px]:px-5 @min-[450px]:pb-5 @min-[450px]:pt-4",
+    gap: "mt-1.5 @min-[450px]:mt-2",
+    note: "text-[13px] @min-[450px]:text-[14px]",
+  },
+} as const;
+
+/**
+ * A clock time at display size. With a 12-hour clock the AM/PM drops to the
+ * meta size beside the numerals, so "12:20 PM" still fits a narrow slot. The
+ * board passes the numeral size; on its own it is 30px.
+ */
+export function BoardTime({
+  min, hour12, className, size = "text-[30px] leading-9",
+}: { min: number; hour12: boolean; className?: string; size?: string }) {
   const text = formatTime(min, hour12);
   const [clock, suffix] = hour12 ? text.split(" ") : [text, undefined];
   return (
-    <span className={cn("display-serif tnum whitespace-nowrap leading-9 max-md:leading-7", className)}>
-      <span className="text-[30px] max-md:text-[22px]">{clock}</span>
+    <span className={cn("display-serif tnum whitespace-nowrap", size, className)}>
+      <span>{clock}</span>
       {suffix && <span className="ml-1 font-sans text-[13px] tracking-normal text-ink-3">{suffix}</span>}
     </span>
   );
@@ -61,68 +93,74 @@ export function Timetable({
   framed?: boolean;
   className?: string;
 } & Omit<React.HTMLAttributes<HTMLDivElement>, "className" | "children">) {
-  const cols = slots.length;
+  const size = SIZING[slots.length === 6 ? 6 : slots.length === 4 ? 4 : 3];
   return (
+    // The outer box is the container the slots size themselves by; the grid
+    // inside it is what draws the rules.
     <div
       {...rest}
-      // The inner rules are the card's own border colour showing through a
-      // 1px gap, so they stay right whether the board is 6 × 1 or 3 × 2.
       className={cn(
-        "grid gap-px bg-line",
+        "@container min-w-0",
         framed ? "overflow-hidden rounded-lg border border-line" : "border-y border-line",
-        cols === 6 ? "grid-cols-3 md:grid-cols-6" : cols === 4 ? "grid-cols-2 md:grid-cols-4" : "grid-cols-3",
         className,
       )}
     >
-      {slots.map((slot) => {
-        const body = (
-          <>
-            <span className={cn("block text-[14px]", slot.next ? "font-medium text-ink" : "text-ink-2")}>
-              {slot.name}
-            </span>
-            <BoardTime
-              min={slot.min}
-              hour12={hour12}
-              className={cn("mt-2 block max-md:mt-1.5", slot.quiet ? "text-ink-3" : "text-ink")}
-            />
-            <span
-              className={cn(
-                "mt-2 flex min-h-5 items-center gap-1.5 text-[14px] max-md:mt-1.5 max-md:text-[13px]",
-                slot.next ? "font-medium text-accent" : "text-ink-3",
-              )}
-            >
-              {slot.note}
-            </span>
-          </>
-        );
-        const pad = "relative block w-full px-5 pb-5 pt-4 text-left max-md:px-3 max-md:pb-3.5 max-md:pt-3";
-        return (
-          <div key={slot.key} className="relative min-w-0 bg-raised">
-            {slot.next && (
-              <span aria-hidden className="absolute inset-x-0 top-0 z-[1] h-0.5 bg-accent" />
-            )}
-            {slot.onPress ? (
-              <button
-                type="button"
-                onClick={slot.onPress}
-                aria-label={slot.label}
+      {/* The inner rules are the card's own border colour showing through a
+          1px gap, so they stay right whether the board is 6 × 1 or 3 × 2. */}
+      <div className={cn("grid gap-px bg-line", size.grid)}>
+        {slots.map((slot) => {
+          const body = (
+            <>
+              <span className={cn("block truncate text-[14px]", slot.next ? "font-medium text-ink" : "text-ink-2")}>
+                {slot.name}
+              </span>
+              <BoardTime
+                min={slot.min}
+                hour12={hour12}
+                size={size.num}
+                className={cn("block", size.gap, slot.quiet ? "text-ink-3" : "text-ink")}
+              />
+              <span
                 className={cn(
-                  pad,
-                  "cursor-pointer transition-[background-color] duration-150 ease-[var(--ease-out-apple)]",
-                  "hover:bg-hover active:bg-active",
-                  // Pressed over and over by a thumb; a press held a beat too
-                  // long must not raise the iOS callout over the board.
-                  "touch:select-none touch:[-webkit-touch-callout:none]",
+                  "flex min-h-5 items-center gap-1.5",
+                  size.gap,
+                  size.note,
+                  slot.next ? "font-medium text-accent" : "text-ink-3",
                 )}
               >
-                {body}
-              </button>
-            ) : (
-              <div className={pad}>{body}</div>
-            )}
-          </div>
-        );
-      })}
+                {slot.note}
+              </span>
+            </>
+          );
+          const pad = cn("relative block w-full text-left", size.pad);
+          return (
+            <div key={slot.key} className="relative min-w-0 bg-raised">
+              {slot.next && (
+                <span aria-hidden className="absolute inset-x-0 top-0 z-[1] h-0.5 bg-accent" />
+              )}
+              {slot.onPress ? (
+                <button
+                  type="button"
+                  onClick={slot.onPress}
+                  aria-label={slot.label}
+                  className={cn(
+                    pad,
+                    "cursor-pointer transition-[background-color] duration-150 ease-[var(--ease-out-apple)]",
+                    "hover:bg-hover active:bg-active",
+                    // Pressed over and over by a thumb; a press held a beat too
+                    // long must not raise the iOS callout over the board.
+                    "touch:select-none touch:[-webkit-touch-callout:none]",
+                  )}
+                >
+                  {body}
+                </button>
+              ) : (
+                <div className={pad}>{body}</div>
+              )}
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

@@ -19,7 +19,7 @@ import { TahajjudView } from "@/components/tahajjud/tahajjud-view";
 import { QazoView } from "@/components/qazo/qazo-view";
 import { useSalahPrefs } from "@/components/salah/prefs";
 import { nextPrayer, openWindow, type TimesTriple } from "@/components/salah/windows";
-import { GRID, MAIN, SIDE } from "@/components/salah/card";
+import { GRID, MAIN, SIDE } from "@/components/ui/card";
 
 type View = "today" | "tahajjud" | "qazo" | "rhythm" | "quran" | "zikr";
 
@@ -44,7 +44,7 @@ export default function SalahPage() {
       fallback={
         <>
           <PageHeader title="Salah" />
-          <PageBody className="max-w-[1120px]">
+          <PageBody wide>
             <LoadingSalah />
           </PageBody>
         </>
@@ -121,7 +121,7 @@ function SalahScreen() {
         </div>
       </PageHeader>
 
-      <PageBody className="max-w-[1120px]">
+      <PageBody wide>
         {!ready || !times ? (
           <LoadingSalah />
         ) : view === "today" ? (

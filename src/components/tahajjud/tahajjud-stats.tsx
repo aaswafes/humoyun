@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/primitives";
 import { MiniEmpty, VisuallyHidden } from "@/components/ui/form";
 import { Fold, useFold } from "@/components/salah/fold";
 import { currentStreak, summarize, type TahajjudNight } from "./night-data";
-import { Card, CardHeader } from "@/components/salah/card";
+import { Card, CardHeader } from "@/components/ui/card";
 
 const WEEKS = 53;
 const HISTORY_PAGE = 30;

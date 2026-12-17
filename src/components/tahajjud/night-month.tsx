@@ -9,7 +9,7 @@ import {
 } from "@/lib/date";
 import { Button, IconButton } from "@/components/ui/primitives";
 import { currentStreak, longestStreak, type TahajjudNight } from "./night-data";
-import { Card, CardFooter, CardHeader } from "@/components/salah/card";
+import { Card, CardFooter, CardHeader } from "@/components/ui/card";
 
 /**
  * The month of nights, one square each, named by the morning it ends in.

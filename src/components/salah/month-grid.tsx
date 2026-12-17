@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { prayerStreak, useStore } from "@/lib/store";
 import {
@@ -11,7 +11,8 @@ import {
 import { PRAYER_LABELS, PRAYER_NAMES, type PrayerStatus } from "@/lib/types";
 import { Button, IconButton } from "@/components/ui/primitives";
 import { ALL_STATUSES, HANDLED_STATUSES, PRAYER_STATE, StateDot, StateLegend } from "./prayer-state";
-import { Card, CardFooter, CardHeader } from "./card";
+import { Card, CardFooter, CardHeader } from "@/components/ui/card";
+import { useFold } from "./fold";
 
 const COLUMNS = "grid-cols-[32px_repeat(5,minmax(0,1fr))]";
 
@@ -46,6 +47,14 @@ export function MonthGrid({ today, className }: { today: string; className?: str
   const streak = React.useMemo(() => prayerStreak(prayers, today), [prayers, today]);
   const isCurrentMonth = month === startOfMonth(today);
   const isFuture = month > startOfMonth(today);
+
+  // The days still to come are only faint dots: they cannot be marked yet.
+  // In the current month they fold under one row, so the grid ends near the
+  // day beside it instead of running 31 rows down the page. Remembered.
+  const [showRest, setShowRest] = useFold("salah.month.rest");
+  const rest = isCurrentMonth ? days.filter((d) => d > today).length : 0;
+  const shown = rest && !showRest ? days.filter((d) => d <= today) : days;
+  const restId = React.useId();
 
   return (
     <Card data-tour="salah.month" className={className}>
@@ -105,8 +114,8 @@ export function MonthGrid({ today, className }: { today: string; className?: str
           ))}
         </div>
 
-        <div className="py-1.5">
-          {days.map((day) => {
+        <div id={restId} className="py-1.5">
+          {shown.map((day) => {
             const isToday = day === today;
             const future = day > today;
             const friday = weekday(day) === 5;
@@ -148,6 +157,31 @@ export function MonthGrid({ today, className }: { today: string; className?: str
             );
           })}
         </div>
+
+        {rest > 0 && (
+          <button
+            type="button"
+            aria-expanded={showRest}
+            aria-controls={restId}
+            onClick={() => setShowRest(!showRest)}
+            className={cn(
+              "mb-1.5 flex h-9 w-full cursor-pointer items-center gap-1.5 rounded-md px-2 text-left text-[13px] text-ink-3",
+              "transition-colors duration-150 hover:bg-hover hover:text-ink touch:h-11",
+            )}
+          >
+            <ChevronDown
+              aria-hidden
+              className={cn("size-3.5 transition-transform duration-200", showRest && "rotate-180")}
+            />
+            {showRest ? (
+              <>Hide the rest of {monthName(month)}</>
+            ) : (
+              <>
+                Rest of {monthName(month)} · <span className="tnum">{rest}</span> {rest === 1 ? "day" : "days"}
+              </>
+            )}
+          </button>
+        )}
       </div>
 
       <CardFooter>

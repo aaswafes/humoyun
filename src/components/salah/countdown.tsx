@@ -1,7 +1,6 @@
 "use client";
 
 import { useNow } from "@/hooks/use-hotkeys";
-import { formatClock, formatDuration } from "@/lib/date";
 import { PRAYER_LABELS, type PrayerName } from "@/lib/types";
 import { cn } from "@/lib/cn";
 import type { NextPrayer, OpenWindow } from "./windows";
@@ -28,9 +27,25 @@ export function useSecondsUntilAnchored(anchoredMinute: number): number {
   return Math.max(0, Math.round(anchoredMinute * 60 - nowSec));
 }
 
-/** Inside an hour the seconds matter; beyond it they are only noise. */
+/**
+ * A span of time in words: "59 min", "1h 12m", "2h". The one wording for every
+ * countdown, on Today and on Salah alike. A countdown is a duration, so it is
+ * never set as "59:00", which reads as a clock time beside the board's.
+ */
+export function durationWords(minutes: number): string {
+  const m = Math.max(0, Math.round(minutes));
+  if (m < 60) return `${m} min`;
+  const h = Math.floor(m / 60);
+  const r = m % 60;
+  return r ? `${h}h ${r}m` : `${h}h`;
+}
+
+/**
+ * Seconds left, in words. Rounded up, so it agrees with the board's "In 59 min"
+ * (counted in whole minutes) through the whole of that minute.
+ */
 export function formatCountdown(seconds: number): string {
-  return seconds >= 3600 ? formatDuration(Math.ceil(seconds / 60)) : formatClock(seconds);
+  return durationWords(Math.ceil(Math.max(0, seconds) / 60));
 }
 
 export function Countdown({ at, className }: { at: number; className?: string }) {

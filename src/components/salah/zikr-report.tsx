@@ -7,7 +7,7 @@ import { addDays, formatDate } from "@/lib/date";
 import { Button, IconButton, Progress, Segmented } from "@/components/ui/primitives";
 import { MiniEmpty, VisuallyHidden } from "@/components/ui/form";
 import { groupNumber, shortNumber, type ZikrItem } from "./zikr-data";
-import { Card, CardHeader } from "./card";
+import { Card, CardHeader } from "@/components/ui/card";
 import {
   heatGrid, historyRows, PERIOD_LABELS, perZikrBetween, rangeFor,
   type Period, type ZikrStats,

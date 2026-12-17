@@ -12,7 +12,7 @@ import { Button, IconButton, Progress } from "@/components/ui/primitives";
 import { StateDot } from "@/components/salah/prayer-state";
 import { PageTour } from "@/components/tour/tour";
 import { SALAH_QAZO_TOUR } from "@/components/tour/tours/salah";
-import { Card, CardFooter, CardHeader, FULL, GRID, MAIN, SIDE } from "@/components/salah/card";
+import { Card, CardFooter, CardHeader, FULL, GRID, MAIN, SIDE } from "@/components/ui/card";
 import { QazoSetup } from "./qazo-setup";
 import {
   QAZO_LABELS, qazoOf, spanLabel, summarize, useQazoConfig, withQazo,
