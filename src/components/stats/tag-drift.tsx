@@ -171,7 +171,7 @@ export function TagDrift({
                         <text
                           x={isActive ? 14 : 0} y={top + 19}
                           clipPath={`url(#${clipId})`}
-                          className="text-[12px]"
+                          className="text-[13px]"
                           fill={isActive ? "var(--accent)" : "var(--ink-2)"}
                         >
                           {r.name}
@@ -213,7 +213,7 @@ export function TagDrift({
 
                         <text
                           x={w} y={top + 19} textAnchor="end"
-                          className="text-[11.5px] font-medium tnum"
+                          className="text-[12.5px] font-medium tnum"
                           fill={now === before ? "var(--ink-4)" : grew ? "var(--tint-ink)" : "var(--ink-3)"}
                         >
                           {deltaText(now, before)}

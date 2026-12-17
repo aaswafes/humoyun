@@ -362,7 +362,7 @@ export default function CalendarPage() {
               )}
 
               {view === "month" && (
-                <p className="border-t border-line px-2 pb-1 pt-1.5 text-[11.5px] leading-snug text-ink-4 touch:hidden">
+                <p className="border-t border-line px-2 pb-1 pt-1.5 text-[12.5px] leading-snug text-ink-4 touch:hidden">
                   Click a day to peek, double-click to open it, drag across days
                   to select a span.
                 </p>
@@ -478,16 +478,16 @@ export default function CalendarPage() {
             )}
             {(activeBook || activeMedia) && (
               <div className="w-[248px] cursor-grabbing rounded-lg border border-line bg-raised p-2.5 shadow-lg">
-                <p className="truncate text-[12.5px] font-medium text-ink">
+                <p className="truncate text-[13.5px] font-medium text-ink">
                   {activeBook?.title ?? activeMedia?.title}
                 </p>
                 {preview ? (
                   <>
-                    <p className="mt-1 text-[11.5px] font-medium text-accent tnum">{preview.headline}</p>
-                    <p className="text-[11px] text-ink-3 tnum">{preview.detail}</p>
+                    <p className="mt-1 text-[12.5px] font-medium text-accent tnum">{preview.headline}</p>
+                    <p className="text-[12px] text-ink-3 tnum">{preview.detail}</p>
                   </>
                 ) : (
-                  <p className="mt-1 text-[11.5px] text-ink-3">Drop on a day to schedule it</p>
+                  <p className="mt-1 text-[12.5px] text-ink-3">Drop on a day to schedule it</p>
                 )}
               </div>
             )}

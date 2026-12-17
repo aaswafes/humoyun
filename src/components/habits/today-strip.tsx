@@ -53,13 +53,13 @@ export function TodayStrip({
     <section data-tour="habits.today">
       <div className="flex items-baseline gap-2">
         <SectionLabel>Today</SectionLabel>
-        <span className="text-[11.5px] text-ink-4">{formatDate(date)}</span>
+        <span className="text-[12.5px] text-ink-4">{formatDate(date)}</span>
       </div>
 
       {due.length === 0 ? (
         <button
           onClick={onCreate}
-          className="mt-2 -ml-2 flex items-center gap-2 rounded-lg px-2 py-2 text-[13px] max-md:text-left text-ink-3 hover:bg-hover hover:text-ink-2 cursor-pointer transition-colors touch:min-h-11"
+          className="mt-2 -ml-2 flex items-center gap-2 rounded-lg px-2 py-2 text-[14px] max-md:text-left text-ink-3 hover:bg-hover hover:text-ink-2 cursor-pointer transition-colors touch:min-h-11"
         >
           <Plus className="size-4" />
           {habits.length
@@ -70,7 +70,7 @@ export function TodayStrip({
         <>
           <p className="mt-1.5 flex items-baseline gap-2">
             <span className="display-serif text-[44px] leading-none text-ink tnum">{done}</span>
-            <span className="text-[13px] text-ink-3 tnum">of {due.length} done</span>
+            <span className="text-[14px] text-ink-3 tnum">of {due.length} done</span>
           </p>
 
           <div className="mt-4">
@@ -81,7 +81,7 @@ export function TodayStrip({
                   const inSlot = due.filter((h) => slotFor(h) === slot);
                   return (
                     <div key={slot}>
-                      <p className="mb-1.5 flex items-center gap-1.5 text-[11px] font-medium text-ink-4">
+                      <p className="mb-1.5 flex items-center gap-1.5 text-[12px] font-medium text-ink-4">
                         <SlotIcon className="size-3" aria-hidden />
                         {SLOT_LABEL[slot]}
                       </p>
@@ -114,14 +114,14 @@ export function TodayStrip({
       )}
 
       {rested.length > 0 && (
-        <p className="mt-3 flex flex-wrap items-center gap-1.5 text-[11.5px] text-ink-4">
+        <p className="mt-3 flex flex-wrap items-center gap-1.5 text-[12.5px] text-ink-4">
           <Moon className="size-3" aria-hidden />
           Resting today:
           {rested.map((habit) => (
             <button
               key={habit.id}
               onClick={() => onSkip(habit.id, date, null)}
-              className="rounded-full border border-dashed border-line px-2 py-0.5 text-ink-3 hover:border-line-strong hover:text-ink-2 cursor-pointer transition-colors touch:min-h-10 touch:px-3 touch:text-[13px]"
+              className="rounded-full border border-dashed border-line px-2 py-0.5 text-ink-3 hover:border-line-strong hover:text-ink-2 cursor-pointer transition-colors touch:min-h-10 touch:px-3 touch:text-[14px]"
             >
               {habit.name} · undo
             </button>
@@ -221,10 +221,10 @@ function HabitPill({
         />
         {/* Clipped only where it can run out of room — the clip also shaves
             a glyph's overhang, which the desktop has no reason to pay. */}
-        <span className={cn("text-[13px] font-medium max-md:min-w-0 max-md:truncate", complete ? "text-[var(--tint-ink)]" : "text-ink")}>
+        <span className={cn("text-[14px] font-medium max-md:min-w-0 max-md:truncate", complete ? "text-[var(--tint-ink)]" : "text-ink")}>
           {habit.name}
         </span>
-        {target > 1 && <span className="shrink-0 text-[11.5px] text-ink-4 tnum">{count}/{target}</span>}
+        {target > 1 && <span className="shrink-0 text-[12.5px] text-ink-4 tnum">{count}/{target}</span>}
         {complete && <Check className="size-3.5 shrink-0 stroke-[2.5] text-[var(--tint)] anim-pop" />}
       </button>
 

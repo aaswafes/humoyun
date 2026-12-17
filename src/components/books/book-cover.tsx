@@ -49,7 +49,7 @@ export function BookCover({
           <span aria-hidden className="absolute inset-y-0 left-[7px] w-px opacity-40" style={{ background: "var(--tint)" }} />
           <div className="absolute inset-0 flex items-end p-3 pl-4">
             <span
-              className={cn("display-serif line-clamp-5 text-[17px] leading-[1.18]", titleClassName)}
+              className={cn("display-serif line-clamp-5 text-[18px] leading-[1.18]", titleClassName)}
               style={{ color: "var(--tint-ink)" }}
             >
               {title || "Untitled"}

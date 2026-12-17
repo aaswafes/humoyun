@@ -25,12 +25,12 @@ export function HijriCard({
       <p className="display-serif text-[22px] leading-tight text-ink">
         <span className="tnum">{hijri.day}</span> {HIJRI_MONTHS[hijri.month - 1]}
       </p>
-      <p className="mt-1 text-[12px] text-ink-3">
+      <p className="mt-1 text-[13px] text-ink-3">
         <span className="tnum">{hijri.year}</span> AH · {formatDate(date, { year: true })}
         {note && <span className="text-ink-2"> · {note}</span>}
       </p>
 
-      <p className="mt-3 text-[11.5px] leading-relaxed text-ink-4">
+      <p className="mt-3 text-[12.5px] leading-relaxed text-ink-4">
         {afterMaghrib
           ? "Maghrib has passed, so the Hijri date has already turned over to the next day."
           : "The Hijri day turns at maghrib — this date advances this evening."}
@@ -38,8 +38,8 @@ export function HijriCard({
 
       <div className="hairline-t mt-4 flex items-center gap-2 pt-3">
         <div className="min-w-0 flex-1">
-          <p className="text-[12px] font-medium text-ink-2">Sighting offset</p>
-          <p className="mt-0.5 text-[11.5px] leading-snug text-ink-4">
+          <p className="text-[13px] font-medium text-ink-2">Sighting offset</p>
+          <p className="mt-0.5 text-[12.5px] leading-snug text-ink-4">
             Computed arithmetically. Shift it to match your local moon sighting.
           </p>
         </div>
@@ -51,7 +51,7 @@ export function HijriCard({
           >
             <Minus />
           </IconButton>
-          <span className="tnum w-7 text-center text-[12.5px] font-medium text-ink">
+          <span className="tnum w-7 text-center text-[13.5px] font-medium text-ink">
             {offset > 0 ? `+${offset}` : offset}
           </span>
           <IconButton

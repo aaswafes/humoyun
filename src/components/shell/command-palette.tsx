@@ -199,14 +199,14 @@ export function CommandPalette() {
           autoCapitalize="none"
           spellCheck={false}
           placeholder="Search tasks, books, habits — or run a command"
-          className="h-12 min-w-0 flex-1 bg-transparent text-[14.5px] text-ink outline-none placeholder:text-ink-4"
+          className="h-12 min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-4"
         />
         <Kbd>esc</Kbd>
         {/* esc is a key a phone does not have. */}
         <button
           type="button"
           onClick={close}
-          className="hidden shrink-0 px-1 text-[15px] font-medium text-accent cursor-pointer touch:block"
+          className="hidden shrink-0 px-1 text-[16px] font-medium text-accent cursor-pointer touch:block"
         >
           Cancel
         </button>
@@ -218,7 +218,7 @@ export function CommandPalette() {
         className="max-h-[52vh] overflow-y-auto overscroll-contain p-1.5 max-md:max-h-[calc(var(--vvh-app)-var(--safe-top)-120px)]"
       >
         {filtered.length === 0 && (
-          <p className="px-3 py-8 text-center text-[13px] text-ink-3">No matches for “{query}”.</p>
+          <p className="px-3 py-8 text-center text-[14px] text-ink-3">No matches for “{query}”.</p>
         )}
         {filtered.map((c, i) => {
           // group header wherever the group changes from the previous row
@@ -228,7 +228,7 @@ export function CommandPalette() {
           return (
             <React.Fragment key={c.id}>
               {showGroup && (
-                <p className="px-2.5 pb-1 pt-2 text-[10.5px] font-semibold uppercase tracking-wide text-ink-4">
+                <p className="px-2.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-ink-4">
                   {c.group}
                 </p>
               )}
@@ -243,10 +243,10 @@ export function CommandPalette() {
                 )}
               >
                 <Icon className={cn("size-4 shrink-0", active ? "text-accent" : "text-ink-3")} />
-                <span className={cn("flex-1 truncate text-[13.5px]", active ? "text-ink" : "text-ink-2")}>
+                <span className={cn("flex-1 truncate text-[14px]", active ? "text-ink" : "text-ink-2")}>
                   {c.label}
                 </span>
-                {c.hint && <span className="shrink-0 text-[11.5px] text-ink-4">{c.hint}</span>}
+                {c.hint && <span className="shrink-0 text-[12.5px] text-ink-4">{c.hint}</span>}
                 {active && <CornerDownLeft className="size-3.5 shrink-0 text-ink-4" />}
               </button>
             </React.Fragment>
@@ -254,7 +254,7 @@ export function CommandPalette() {
         })}
       </div>
 
-      <div className="flex items-center gap-3 border-t border-line px-3.5 py-2 text-[11px] text-ink-4">
+      <div className="flex items-center gap-3 border-t border-line px-3.5 py-2 text-[12px] text-ink-4">
         <span className="flex items-center gap-1 touch:hidden"><Kbd>↑</Kbd><Kbd>↓</Kbd> navigate</span>
         <span className="flex items-center gap-1 touch:hidden"><Kbd>↵</Kbd> open</span>
         <span className="ml-auto flex items-center gap-1">

@@ -97,7 +97,7 @@ export function HabitsSummary({
       {/* `relative` anchors the VisuallyHidden summary; loose, it escapes the
           page's scroller and makes the whole document scrollable on iOS. */}
       <div className="relative mt-6 flex items-center gap-2.5">
-        <span className="shrink-0 text-[11px] text-ink-4">Last 14 days</span>
+        <span className="shrink-0 text-[12px] text-ink-4">Last 14 days</span>
         <div
           role="img"
           aria-describedby="habits-trail-summary"
@@ -161,14 +161,14 @@ function Stat({
 }) {
   return (
     <div className="min-w-0">
-      <p className="text-[11.5px] text-ink-3">{label}</p>
+      <p className="text-[12.5px] text-ink-3">{label}</p>
       <p className="mt-1 flex items-baseline gap-1.5">
         <span className={cn("display-serif text-[22px] leading-none tnum", tint && `tint-${tint} text-[var(--tint)]`)}>
           {value}
         </span>
-        {suffix && <span className="text-[12px] text-ink-4 tnum">{suffix}</span>}
+        {suffix && <span className="text-[13px] text-ink-4 tnum">{suffix}</span>}
       </p>
-      <p className="mt-1 truncate text-[12px] text-ink-4">{caption}</p>
+      <p className="mt-1 truncate text-[13px] text-ink-4">{caption}</p>
     </div>
   );
 }

@@ -249,7 +249,7 @@ export function AddMediaModal({ open, onClose }: { open: boolean; onClose: () =>
           </div>
         </div>
 
-        <p className="mt-5 border-t border-line pt-4 text-[12px] leading-relaxed text-ink-3">
+        <p className="mt-5 border-t border-line pt-4 text-[13px] leading-relaxed text-ink-3">
           {isFilm
             ? "Goes to your shelf unscheduled. Drag it onto a day in Calendar when you want to watch it — a film takes one evening, so it lands as one block."
             : "Goes to your shelf unscheduled. Drag it onto a day in Calendar, or open it and use Plan, when you want episodes laid out day by day."}

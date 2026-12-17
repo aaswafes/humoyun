@@ -55,13 +55,13 @@ export function UmrCard({ date }: { date: string }) {
 
           <ul className="mt-2.5 flex flex-col gap-1">
             {UMR_CATEGORIES.filter((c) => totals[c] > 0).map((c) => (
-              <li key={c} className="flex items-center gap-2 text-[12.5px]">
+              <li key={c} className="flex items-center gap-2 text-[13.5px]">
                 <span className={`tint-${UMR_META[c].tint} shrink-0`}>
                   <span className="block size-2 rounded-full" style={{ background: "var(--tint)" }} aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1 truncate text-ink-2">{UMR_META[c].label}</span>
                 <span className="shrink-0 text-ink-3 tnum">{fmtMin(totals[c])}</span>
-                <span className="w-[34px] shrink-0 text-right text-[11px] text-ink-4 tnum">
+                <span className="w-[34px] shrink-0 text-right text-[12px] text-ink-4 tnum">
                   {pct(totals[c] / accounted)}
                 </span>
               </li>

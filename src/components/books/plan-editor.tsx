@@ -80,7 +80,7 @@ export function PlanEditor({
           cannot be scheduled earns a colour. */}
       <p
         className={cn(
-          "rounded-md bg-hover px-2.5 py-2 text-[12.5px] leading-relaxed tnum",
+          "rounded-md bg-hover px-2.5 py-2 text-[13.5px] leading-relaxed tnum",
           plan.valid ? "text-ink-2" : "text-warn",
         )}
         aria-live="polite"

@@ -178,10 +178,10 @@ function MoreButton({
       {(close) => (
         <>
           <div className="flex items-baseline gap-2 px-1.5 pb-1.5 pt-1">
-            <p className="text-[12px] font-medium text-ink-2">
+            <p className="text-[13px] font-medium text-ink-2">
               {formatDate(date)}
             </p>
-            <p className="ml-auto text-[11px] text-ink-4 tnum">
+            <p className="ml-auto text-[12px] text-ink-4 tnum">
               {done}/{tasks.length} done
             </p>
           </div>
@@ -195,7 +195,7 @@ function MoreButton({
               type="button"
               onClick={() => { onOpenDay(date); close(); }}
               className={cn(
-                "flex h-7 w-full cursor-pointer items-center gap-2 rounded-md px-2 text-[13px] text-ink",
+                "flex h-7 w-full cursor-pointer items-center gap-2 rounded-md px-2 text-[14px] text-ink",
                 "transition-colors duration-150 hover:bg-hover",
               )}
             >
@@ -344,7 +344,7 @@ function DayCell({
           {/* The rest of this row is the laptop's: a phone's cell is a number
               wide, its month is in the title and its dots say what is open. */}
           {firstOfMonth && !isToday && (
-            <span className="text-[11px] font-medium text-ink-3 max-md:hidden">
+            <span className="text-[12px] font-medium text-ink-3 max-md:hidden">
               {monthName(date, true)}
             </span>
           )}
@@ -469,7 +469,7 @@ function DayCell({
                 }}
               />
             </div>
-            <span className="shrink-0 text-[10.5px] text-ink-3 tnum">
+            <span className="shrink-0 text-[11px] text-ink-3 tnum">
               {done}<span className="text-ink-4">/{total}</span>
             </span>
           </div>
@@ -499,7 +499,7 @@ function WeekCell({
         title={`Week ${n} — select all seven days`}
         className={cn(
           "absolute inset-0 grid cursor-pointer place-items-start justify-center pt-1.5",
-          "text-[11px] transition-colors duration-150 hover:bg-hover",
+          "text-[12px] transition-colors duration-150 hover:bg-hover",
           "touch-hit [--touch-hit:0px_-3px] max-md:place-items-center max-md:pt-0",
           selected ? "font-semibold text-accent" : "text-ink-4 hover:text-ink-3",
         )}
@@ -528,10 +528,10 @@ function SelectionBar({
   return (
     <div className="mt-2 flex shrink-0 flex-wrap items-center gap-2 rounded-lg border border-line bg-raised p-1.5 shadow-md anim-slide">
       <div className="flex items-baseline gap-2 pl-1">
-        <span className="text-[12.5px] font-medium text-ink tnum">
+        <span className="text-[13.5px] font-medium text-ink tnum">
           {dates.length} days
         </span>
-        <span className="text-[11.5px] text-ink-4 tnum">
+        <span className="text-[12.5px] text-ink-4 tnum">
           {formatDate(dates[0], { weekday: false })} – {formatDate(dates[dates.length - 1], { weekday: false })}
         </span>
       </div>
@@ -553,7 +553,7 @@ function SelectionBar({
           onKeyDown={(e) => e.stopPropagation()}
           aria-label={`Add one task to each of the ${dates.length} selected days`}
           placeholder={`Add to all ${dates.length} days — try “7am #gym”`}
-          className="h-7 min-w-0 flex-1 text-[12.5px]"
+          className="h-7 min-w-0 flex-1 text-[13.5px]"
         />
         <Button type="submit" variant="primary" size="sm" disabled={!value.trim()}>
           Add
@@ -568,7 +568,7 @@ function SelectionBar({
         >
           <ChevronsLeft />
         </IconButton>
-        <span className="px-0.5 text-[11px] text-ink-3 tnum">{open} open</span>
+        <span className="px-0.5 text-[12px] text-ink-3 tnum">{open} open</span>
         <IconButton
           label={`Push ${open} unfinished tasks forward one day`}
           disabled={!open}
@@ -824,7 +824,7 @@ export function MonthView({
             style={{ gridTemplateColumns: cols }}
           >
             {weekNums && (
-              <div className="border-b border-l border-line px-1 py-1.5 text-center text-[10.5px] font-medium text-ink-4 max-md:border-l-0">
+              <div className="border-b border-l border-line px-1 py-1.5 text-center text-[11px] font-medium text-ink-4 max-md:border-l-0">
                 Wk
               </div>
             )}
@@ -832,7 +832,7 @@ export function MonthView({
               <div
                 key={label + i}
                 className={cn(
-                  "border-b border-l border-line px-2 py-1.5 text-[11px] font-medium",
+                  "border-b border-l border-line px-2 py-1.5 text-[12px] font-medium",
                   "max-md:border-l-0 max-md:px-0 max-md:text-center",
                   (i + weekStart) % 7 === 0 || (i + weekStart) % 7 === 6 ? "text-ink-4" : "text-ink-3",
                 )}
@@ -925,7 +925,7 @@ function InlineDayDetail({
   return (
     <section aria-label={`${formatDate(date, { year: true })}, day detail`} className="mt-5 md:hidden">
       <div className="flex items-center gap-2">
-        <h2 className="min-w-0 flex-1 truncate text-[15px] font-semibold tracking-[-0.01em] text-ink">
+        <h2 className="min-w-0 flex-1 truncate text-[16px] font-semibold tracking-[-0.01em] text-ink">
           {isToday ? "Today" : dayName(date)}
           <span className="ml-1.5 font-normal text-ink-3 tnum">
             {dayNumber(date)} {monthName(date)}

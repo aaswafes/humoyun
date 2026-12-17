@@ -364,7 +364,7 @@ export function BooksView() {
                 enabled={canRefile}
                 onRefile={refile}
                 overlay={(id) => (
-                  <p className="truncate text-[13px] font-medium text-ink">
+                  <p className="truncate text-[14px] font-medium text-ink">
                     {books.find((b) => b.id === id)?.title || "Untitled"}
                   </p>
                 )}
@@ -382,8 +382,8 @@ export function BooksView() {
                       {/* One ungrouped shelf explains itself — the label would be noise. */}
                       {group.key !== "all" && (
                         <div className="mb-3 flex items-baseline gap-2">
-                          <h2 className="truncate text-[12.5px] font-medium text-ink-2">{group.label}</h2>
-                          <span className="text-[11.5px] text-ink-4 tnum">{group.rows.length}</span>
+                          <h2 className="truncate text-[13.5px] font-medium text-ink-2">{group.label}</h2>
+                          <span className="text-[12.5px] text-ink-4 tnum">{group.rows.length}</span>
                         </div>
                       )}
                       <div className={SHELF_GRID}>

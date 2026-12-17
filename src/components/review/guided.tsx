@@ -48,7 +48,7 @@ export function Guided({
             aria-current={i === clamped ? "step" : undefined}
             aria-label={`Step ${i + 1} of ${steps.length}: ${s.label}${s.done ? " — done" : ""}`}
             className={cn(
-              "inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[12px] font-medium touch:h-9 cursor-pointer",
+              "inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-medium touch:h-9 cursor-pointer",
               "transition-[background-color,color] duration-150 ease-[var(--ease-out-apple)]",
               // The accent is spent on the one action and the one selection
               // further down the page, so the current step is marked by fill.
@@ -69,8 +69,8 @@ export function Guided({
       </nav>
 
       <div key={step.id} className="anim-fade mt-7">
-        <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">{step.label}</h2>
-        <p className="mt-1 max-w-[70ch] text-[12.5px] leading-relaxed text-ink-4">{step.hint}</p>
+        <h2 className="text-[16px] font-semibold tracking-[-0.01em] text-ink">{step.label}</h2>
+        <p className="mt-1 max-w-[70ch] text-[13.5px] leading-relaxed text-ink-4">{step.hint}</p>
 
         {/* The step heading has already named this part, so the section inside drops its label. */}
         <div className="mt-6">
@@ -88,7 +88,7 @@ export function Guided({
           <ArrowLeft className="size-3.5" />
           Back
         </Button>
-        <span className="hidden items-center gap-1 text-[11px] text-ink-4 sm:inline-flex">
+        <span className="hidden items-center gap-1 text-[12px] text-ink-4 sm:inline-flex">
           <Kbd>K</Kbd> back · <Kbd>J</Kbd> next
         </span>
         <div className="flex-1" />

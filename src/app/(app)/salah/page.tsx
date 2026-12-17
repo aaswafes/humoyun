@@ -120,7 +120,7 @@ function SalahScreen() {
             value={view}
             onChange={setView}
             options={VIEWS.map((v) => ({ value: v.value, label: v.label, title: v.title }))}
-            className="max-md:flex max-md:w-full max-md:[&>button]:h-7 max-md:[&>button]:flex-1 max-md:[&>button]:px-1 max-md:[&>button]:text-[12.5px] touch:[&>button]:min-w-10"
+            className="max-md:flex max-md:w-full max-md:[&>button]:h-7 max-md:[&>button]:flex-1 max-md:[&>button]:px-1 max-md:[&>button]:text-[13.5px] touch:[&>button]:min-w-10"
           />
         </div>
       </PageHeader>

@@ -64,7 +64,7 @@ export function TaskGlance({
 
         <span
           className={cn(
-            "min-w-0 flex-1 truncate text-[13.5px] leading-[1.45]",
+            "min-w-0 flex-1 truncate text-[14px] leading-[1.45]",
             done || dropped ? "text-ink-4 line-through decoration-ink-4/60" : "text-ink",
           )}
         >
@@ -84,50 +84,50 @@ export function TaskGlance({
       {hasMeta && !dense && (
         <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 pl-[19px]">
           {showDate && task.date && (
-            <span className={cn("inline-flex items-center gap-1 text-[11.5px]", overdue ? "text-danger" : "text-ink-3")}>
+            <span className={cn("inline-flex items-center gap-1 text-[12.5px]", overdue ? "text-danger" : "text-ink-3")}>
               <Calendar aria-hidden className="size-3" />
               {friendlyDate(task.date)}
             </span>
           )}
           {task.start_min != null && (
-            <span className="inline-flex items-center gap-1 text-[11.5px] text-ink-3 tnum">
+            <span className="inline-flex items-center gap-1 text-[12.5px] text-ink-3 tnum">
               <Clock aria-hidden className="size-3" />
               {formatRange(task.start_min, task.end_min, hour12)}
             </span>
           )}
           {task.duration_min != null && task.start_min == null && (
-            <span className="inline-flex items-center gap-1 text-[11.5px] text-ink-3 tnum">
+            <span className="inline-flex items-center gap-1 text-[12.5px] text-ink-3 tnum">
               <TimerIcon aria-hidden className="size-3" />
               {formatDuration(task.duration_min)}
             </span>
           )}
           {task.actual_min > 0 && (
-            <span className="inline-flex items-center gap-1 text-[11.5px] text-ink-3 tnum">
+            <span className="inline-flex items-center gap-1 text-[12.5px] text-ink-3 tnum">
               <TimerIcon aria-hidden className="size-3" />
               {formatDuration(task.actual_min)} spent
             </span>
           )}
           {book && (
-            <span className="inline-flex items-center gap-1 text-[11.5px] text-ink-3">
+            <span className="inline-flex items-center gap-1 text-[12.5px] text-ink-3">
               <BookOpen aria-hidden className="size-3" />
               {book.title}
             </span>
           )}
           {subtasks.length > 0 && (
-            <span className="inline-flex items-center gap-1 text-[11.5px] text-ink-3 tnum">
+            <span className="inline-flex items-center gap-1 text-[12.5px] text-ink-3 tnum">
               <ListTree aria-hidden className="size-3" />
               {doneSubs}/{subtasks.length}
             </span>
           )}
           {task.checklist.length > 0 && (
-            <span className="text-[11.5px] text-ink-3 tnum">
+            <span className="text-[12.5px] text-ink-3 tnum">
               ☑ {checklistDone}/{task.checklist.length}
             </span>
           )}
           {task.tags.map((tag) => (
             <span
               key={tag}
-              className="tint-slate inline-flex h-[19px] max-w-[160px] items-center truncate rounded-[5px] bg-[var(--tint-soft)] px-1.5 text-[11.5px] font-medium leading-none text-[var(--tint-ink)]"
+              className="tint-slate inline-flex h-[19px] max-w-[160px] items-center truncate rounded-[5px] bg-[var(--tint-soft)] px-1.5 text-[12.5px] font-medium leading-none text-[var(--tint-ink)]"
             >
               {tag}
             </span>

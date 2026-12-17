@@ -90,12 +90,12 @@ function HabitCard({ series, days }: { series: HabitSeries; days: string[] }) {
     <div className={`tint-${series.habit.color}`}>
       <div className="flex items-baseline gap-2">
         <span className="size-2 shrink-0 rounded-full" style={{ background: "var(--tint)" }} />
-        <p className="min-w-0 flex-1 truncate text-[13px] font-medium text-ink">
+        <p className="min-w-0 flex-1 truncate text-[14px] font-medium text-ink">
           {series.habit.name}
         </p>
-        <p className="shrink-0 text-[11.5px] text-ink-3 tnum">{pct}%</p>
+        <p className="shrink-0 text-[12.5px] text-ink-3 tnum">{pct}%</p>
       </div>
-      <p className="mt-0.5 text-[11px] text-ink-4 tnum">
+      <p className="mt-0.5 text-[12px] text-ink-4 tnum">
         {cadence}
         {series.streak > 0 && ` · ${series.streak}-day streak`}
       </p>

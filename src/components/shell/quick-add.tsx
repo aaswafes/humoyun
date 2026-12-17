@@ -84,7 +84,7 @@ export function QuickAdd() {
       <div className="p-4">
         {/* The 17px lives on the row too: on touch, globals.css sizes a field
             by max(16px, 1em), and 1em is this. */}
-        <div className="flex items-center gap-2 text-[17px]">
+        <div className="flex items-center gap-2 text-[18px]">
           <input
             autoFocus
             value={value}
@@ -96,14 +96,14 @@ export function QuickAdd() {
             enterKeyHint="done"
             autoComplete="off"
             placeholder="Read 30 pages tomorrow 9am for 45m #deep !high"
-            className="min-w-0 flex-1 bg-transparent text-[17px] font-medium text-ink outline-none placeholder:font-normal placeholder:text-ink-4"
+            className="min-w-0 flex-1 bg-transparent text-[18px] font-medium text-ink outline-none placeholder:font-normal placeholder:text-ink-4"
           />
           {/* A phone has no ↵ hint to read, so the action it stands for is a button. */}
           <button
             type="button"
             onClick={() => submit()}
             disabled={!parsed.title.trim()}
-            className="hidden h-9 shrink-0 rounded-full bg-accent px-4 text-[15px] font-semibold text-accent-ink cursor-pointer transition-opacity disabled:opacity-40 touch:inline-flex touch:items-center"
+            className="hidden h-9 shrink-0 rounded-full bg-accent px-4 text-[16px] font-semibold text-accent-ink cursor-pointer transition-opacity disabled:opacity-40 touch:inline-flex touch:items-center"
           >
             Add
           </button>
@@ -117,7 +117,7 @@ export function QuickAdd() {
                 <span
                   key={i}
                   className={cn(
-                    "inline-flex items-center gap-1 rounded-md bg-hover px-1.5 py-1 text-[11.5px] font-medium text-ink-2",
+                    "inline-flex items-center gap-1 rounded-md bg-hover px-1.5 py-1 text-[12.5px] font-medium text-ink-2",
                     chip.className,
                   )}
                 >
@@ -130,7 +130,7 @@ export function QuickAdd() {
         )}
       </div>
 
-      <div className="flex items-center gap-3 border-t border-line px-4 py-2.5 text-[11.5px] text-ink-4">
+      <div className="flex items-center gap-3 border-t border-line px-4 py-2.5 text-[12.5px] text-ink-4">
         <span>
           Try <span className="text-ink-3">tomorrow</span>, <span className="text-ink-3">friday 9am</span>,{" "}
           <span className="text-ink-3">#tag</span>, <span className="text-ink-3">!high</span>

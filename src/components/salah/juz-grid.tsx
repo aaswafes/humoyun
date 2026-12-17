@@ -29,8 +29,8 @@ export function JuzGrid({
   return (
     <div className={className}>
       <div className="flex items-baseline justify-between gap-3">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-3">By juz</p>
-        <p className="text-[11.5px] text-ink-3">
+        <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">By juz</p>
+        <p className="text-[12.5px] text-ink-3">
           <span className="tnum">{doneCount}</span> of <span className="tnum">{JUZ_COUNT}</span> complete
         </p>
       </div>
@@ -68,7 +68,7 @@ export function JuzGrid({
               />
               <span
                 className={cn(
-                  "tnum relative text-[11.5px]",
+                  "tnum relative text-[12.5px]",
                   cell.state === "done" ? "font-semibold text-accent"
                     : cell.state === "current" ? "font-semibold text-ink"
                       : "text-ink-4",
@@ -87,7 +87,7 @@ export function JuzGrid({
       </VisuallyHidden>
 
       <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        <p className="text-[12px] text-ink-2">
+        <p className="text-[13px] text-ink-2">
           <span className="font-medium text-ink">Juz {selected.juz}</span>
           <span className="text-ink-3">
             {" · pages "}

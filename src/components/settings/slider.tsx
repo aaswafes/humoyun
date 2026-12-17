@@ -35,11 +35,11 @@ export function Slider({
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-[12.5px] text-ink-2">{minLabel}</span>
+        <span className="text-[13.5px] text-ink-2">{minLabel}</span>
         {format && (
-          <span className="text-[12px] tnum text-ink-3">{format(value)}</span>
+          <span className="text-[13px] tnum text-ink-3">{format(value)}</span>
         )}
-        <span className="text-[12.5px] text-ink-2">{maxLabel}</span>
+        <span className="text-[13.5px] text-ink-2">{maxLabel}</span>
       </div>
 
       <input

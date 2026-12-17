@@ -40,7 +40,7 @@ export function GoalProgressReadout({
             className={cn(
               // Behind pace is a fact to read, not an alarm to sound — only the
               // good news is worth a colour here.
-              "text-[12.5px]",
+              "text-[13.5px]",
               stats.pace === "ahead" ? "text-success" : "text-ink-2",
             )}
           >
@@ -48,7 +48,7 @@ export function GoalProgressReadout({
           </span>
         )}
         {running && stats.daysLeft != null && (
-          <span className="text-[12px] text-ink-4 tnum">
+          <span className="text-[13px] text-ink-4 tnum">
             {stats.daysLeft >= 0 ? `${stats.daysLeft} days left` : `${-stats.daysLeft} days over`}
           </span>
         )}
@@ -75,7 +75,7 @@ export function GoalProgress({
   return (
     <section>
       <SubLabel>What drives this bar</SubLabel>
-      <p className="mt-1 text-[12px] leading-snug text-ink-3">{explainProgress(stats)}</p>
+      <p className="mt-1 text-[13px] leading-snug text-ink-3">{explainProgress(stats)}</p>
 
       <div className="mt-2">
         <DriverRow
@@ -134,15 +134,15 @@ function DriverRow({
       <Icon className={cn("size-3.5 shrink-0", active ? "text-accent" : "text-ink-4")} />
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline gap-1.5">
-          <span className={cn("truncate text-[12.5px]", active ? "font-medium text-ink" : "text-ink-2")}>
+          <span className={cn("truncate text-[13.5px]", active ? "font-medium text-ink" : "text-ink-2")}>
             {label}
           </span>
           {/* The chosen driver says so in words — never in colour alone. */}
-          {active && <span className="shrink-0 text-[11px] text-ink-3">driving</span>}
+          {active && <span className="shrink-0 text-[12px] text-ink-3">driving</span>}
         </span>
-        <span className="block truncate text-[11px] text-ink-4 tnum">{detail}</span>
+        <span className="block truncate text-[12px] text-ink-4 tnum">{detail}</span>
       </span>
-      <span className={cn("w-9 shrink-0 text-right text-[11.5px] tnum", value == null ? "text-ink-4" : "text-ink-2")}>
+      <span className={cn("w-9 shrink-0 text-right text-[12.5px] tnum", value == null ? "text-ink-4" : "text-ink-2")}>
         {value == null ? "—" : pct(value)}
       </span>
     </button>

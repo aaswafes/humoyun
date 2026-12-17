@@ -86,13 +86,13 @@ export function NightCard({
     <section className="surface p-5">
       <header data-tour="salah.tahajjud.now" className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-[13.5px] font-medium text-ink">
+          <p className="text-[14px] font-medium text-ink">
             Tonight{" "}
             <span className="font-normal text-ink-3">
               · into {dayName(ahead.key)} <span className="tnum">{dayNumber(ahead.key)}</span> {monthName(ahead.key)}
             </span>
           </p>
-          <p className="mt-1 text-[12px] leading-relaxed text-ink-3">
+          <p className="mt-1 text-[13px] leading-relaxed text-ink-3">
             {inThird
               ? "The last third is open. This is the hour."
               : over
@@ -102,11 +102,11 @@ export function NightCard({
         </div>
 
         <div className="shrink-0 text-right">
-          <p className="text-[11.5px] text-ink-3">{inThird ? "Left before Fajr" : "Last third in"}</p>
+          <p className="text-[12.5px] text-ink-3">{inThird ? "Left before Fajr" : "Last third in"}</p>
           <p className="display-serif mt-1 text-[44px] leading-none text-ink">
             <WindowCountdown end={heroEnd} />
           </p>
-          <p className="tnum mt-1 text-[11.5px] text-ink-4">at {formatTime(heroEnd, hour12)}</p>
+          <p className="tnum mt-1 text-[12.5px] text-ink-4">at {formatTime(heroEnd, hour12)}</p>
         </div>
       </header>
 
@@ -124,7 +124,7 @@ export function NightCard({
               style={{ width: `${pctOf(nowMin)}%` }}
             />
           </div>
-          <div className="mt-1.5 flex items-baseline justify-between gap-2 text-[11px]">
+          <div className="mt-1.5 flex items-baseline justify-between gap-2 text-[12px]">
             <span className="tnum text-ink-4">Maghrib {formatTime(ahead.maghrib, hour12)}</span>
             <span className="tnum text-ink-4">Fajr {formatTime(ahead.fajr, hour12)}</span>
           </div>
@@ -143,11 +143,11 @@ export function NightCard({
               <span className={cn("grid size-[22px] shrink-0 place-items-center", isNow ? "text-ink-2" : "text-ink-4")}>
                 <Icon className="size-3.5" />
               </span>
-              <span className="min-w-0 flex-1 truncate text-[12.5px]">
+              <span className="min-w-0 flex-1 truncate text-[13.5px]">
                 <span className={isNow ? "font-medium text-ink" : "text-ink-2"}>{row.label}</span>
                 <span className="text-ink-4"> · {row.note}</span>
               </span>
-              <span className={cn("tnum shrink-0 text-[12.5px]", isNow ? "font-medium text-ink" : "text-ink-3")}>
+              <span className={cn("tnum shrink-0 text-[13.5px]", isNow ? "font-medium text-ink" : "text-ink-3")}>
                 {formatTime(row.min, hour12)}
               </span>
             </li>
@@ -157,7 +157,7 @@ export function NightCard({
 
       <div ref={recordRef} data-tour="salah.tahajjud.record" className="hairline-t mt-4 scroll-mt-4 pt-4">
         <div className="flex min-h-7 items-center justify-between gap-3">
-          <p className="text-[12px] text-ink-3">{recordTitle}</p>
+          <p className="text-[13px] text-ink-3">{recordTitle}</p>
           {!isCurrent && (
             <Button size="sm" variant="ghost" onClick={onBack}>
               Back to {over ? "last night" : "tonight"}
@@ -189,10 +189,10 @@ export function NightCard({
             {night ? <Check className="size-3.5 stroke-[2.75]" /> : <MoonStar className="size-3.5" />}
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[13.5px] font-medium text-ink">
+            <span className="block text-[14px] font-medium text-ink">
               {night ? "Prayed tahajjud" : "Mark tahajjud prayed"}
             </span>
-            <span className="mt-px block truncate text-[11.5px] text-ink-3 max-md:whitespace-normal">
+            <span className="mt-px block truncate text-[12.5px] text-ink-3 max-md:whitespace-normal">
               {night
                 ? [
                     night.rakat != null ? `${night.rakat} rakat` : "count not written down",
@@ -206,7 +206,7 @@ export function NightCard({
         {night && (
           <div className="mt-3 grid grid-cols-2 gap-4">
             <div role="group" aria-labelledby={rakatId} className="min-w-0">
-              <p id={rakatId} className="mb-1 text-[12px] font-medium text-ink-2">Rakat</p>
+              <p id={rakatId} className="mb-1 text-[13px] font-medium text-ink-2">Rakat</p>
               <div className="flex h-8 items-center gap-1 touch:h-10">
                 <IconButton
                   label="Two fewer rakat"
@@ -215,7 +215,7 @@ export function NightCard({
                 >
                   <Minus />
                 </IconButton>
-                <span aria-live="polite" className="tnum w-9 text-center text-[13.5px] text-ink">
+                <span aria-live="polite" className="tnum w-9 text-center text-[14px] text-ink">
                   {night.rakat ?? "—"}
                 </span>
                 <IconButton

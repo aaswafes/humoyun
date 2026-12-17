@@ -67,7 +67,7 @@ export function PatternView({ today }: { today: string }) {
   return (
     <div>
       <header className="flex flex-wrap items-center gap-2">
-        <p className="flex-1 text-[12.5px] text-ink-3">{label}</p>
+        <p className="flex-1 text-[13.5px] text-ink-3">{label}</p>
         <Segmented
           size="sm"
           value={range}
@@ -100,9 +100,9 @@ export function PatternView({ today }: { today: string }) {
           <div className="mt-4 flex items-end gap-4">
             <div>
               <p className="display-serif tnum text-[32px] leading-none text-ink">{rate}%</p>
-              <p className="mt-2 text-[12px] text-ink-3">recorded</p>
+              <p className="mt-2 text-[13px] text-ink-3">recorded</p>
             </div>
-            <p className="flex-1 pb-1 text-[11.5px] leading-relaxed text-ink-3">
+            <p className="flex-1 pb-1 text-[12.5px] leading-relaxed text-ink-3">
               <span className="tnum">{handled}</span> of <span className="tnum">{total}</span> prayers across{" "}
               <span className="tnum">{elapsed.length}</span> {elapsed.length === 1 ? "day" : "days"}.
             </p>
@@ -117,7 +117,7 @@ export function PatternView({ today }: { today: string }) {
 
           {/* Day by day — the height is what was recorded, the darker foot is jamaah. */}
           <div className="hairline-t mt-6 pt-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-3">Day by day</p>
+            <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">Day by day</p>
             <div
               role="group"
               aria-label="Prayers recorded each day"
@@ -153,7 +153,7 @@ export function PatternView({ today }: { today: string }) {
                 <span
                   key={day.date}
                   className={cn(
-                    "tnum flex-1 text-center text-[10.5px]",
+                    "tnum flex-1 text-center text-[11px]",
                     day.date === today ? "font-semibold text-ink-2" : "text-ink-4",
                   )}
                 >
@@ -171,17 +171,17 @@ export function PatternView({ today }: { today: string }) {
 
           {/* Per prayer — the row that shows which one carries the qadha. */}
           <div className="hairline-t mt-6 pt-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-3">By prayer</p>
+            <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">By prayer</p>
             <ul className="mt-2.5 space-y-2.5">
               {PRAYER_NAMES.map((name) => {
                 const c = per[name];
                 const t = countsTotal(c);
                 return (
                   <li key={name} className="grid grid-cols-[68px_minmax(0,1fr)] items-center gap-3">
-                    <span className="text-[12.5px] font-medium text-ink-2">{PRAYER_LABELS[name]}</span>
+                    <span className="text-[13.5px] font-medium text-ink-2">{PRAYER_LABELS[name]}</span>
                     <span>
                       <CompositionBar counts={c} order={COMPOSITION} height={8} />
-                      <span className="mt-1 block text-[11px] text-ink-4">
+                      <span className="mt-1 block text-[12px] text-ink-4">
                         <span className="tnum text-ink-3">{c.jamaah}</span> jamaah ·{" "}
                         <span className="tnum text-ink-3">{c.prayed + c.late}</span> alone ·{" "}
                         <span className="tnum text-ink-3">{c.qadha}</span> qadha ·{" "}
@@ -209,7 +209,7 @@ function DayDetail({
 }) {
   return (
     <div className="anim-fade mt-3 rounded-lg bg-sunken p-3">
-      <p className="text-[12px] font-medium text-ink-2">{formatDate(date, { year: true })}</p>
+      <p className="text-[13px] font-medium text-ink-2">{formatDate(date, { year: true })}</p>
       <div className="mt-2 flex flex-wrap gap-1.5 touch:gap-2">
         {PRAYER_NAMES.map((name) => {
           const status = statusAt(index, date, name);
@@ -220,8 +220,8 @@ function DayDetail({
               onClick={() => onCycle(date, name)}
               aria-label={`${PRAYER_LABELS[name]} on ${formatDate(date)}, ${PRAYER_STATE[status].label}. Activate to cycle.`}
               className={cn(
-                "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-line px-2 text-[11.5px]",
-                "touch:h-10 touch:px-3 touch:text-[13px]",
+                "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-line px-2 text-[12.5px]",
+                "touch:h-10 touch:px-3 touch:text-[14px]",
                 "transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out-apple)]",
                 "hover:border-line-strong active:scale-[0.97]",
               )}
@@ -233,7 +233,7 @@ function DayDetail({
           );
         })}
       </div>
-      <p className="mt-2 text-[11px] text-ink-4">Tap to cycle. Qadha counts as handled.</p>
+      <p className="mt-2 text-[12px] text-ink-4">Tap to cycle. Qadha counts as handled.</p>
     </div>
   );
 }

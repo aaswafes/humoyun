@@ -53,7 +53,7 @@ export function MiniCalendar({
     <div className={cn("select-none", className)}>
       {showHeader && (
         <div className="mb-2 flex items-center justify-between px-0.5">
-          <div className="text-[13px] font-semibold text-ink">
+          <div className="text-[14px] font-semibold text-ink">
             {monthName(cursor)} <span className="text-ink-3 tnum">{yearOf(cursor)}</span>
           </div>
           <div className="flex items-center gap-0.5">
@@ -69,7 +69,7 @@ export function MiniCalendar({
 
       <div className="grid grid-cols-7 gap-y-0.5">
         {headers.map((h, i) => (
-          <div key={i} className="grid h-6 place-items-center text-[10.5px] font-semibold uppercase text-ink-4">
+          <div key={i} className="grid h-6 place-items-center text-[11px] font-semibold uppercase text-ink-4">
             {h}
           </div>
         ))}
@@ -86,7 +86,7 @@ export function MiniCalendar({
               aria-label={iso}
               aria-current={isToday ? "date" : undefined}
               className={cn(
-                "relative grid h-7 place-items-center rounded-md text-[12.5px] tnum cursor-pointer",
+                "relative grid h-7 place-items-center rounded-md text-[13.5px] tnum cursor-pointer",
                 "transition-[background-color,color] duration-120",
                 !inMonth && "text-ink-4",
                 inMonth && !selected && "text-ink-2 hover:bg-hover hover:text-ink",

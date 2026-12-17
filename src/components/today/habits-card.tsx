@@ -85,7 +85,7 @@ export function HabitsCard({ date }: { date: string }) {
       hrefLabel="Open Habits"
       accessory={
         due.length > 0 ? (
-          <span className="text-[11.5px] font-medium text-ink-3 tnum">
+          <span className="text-[12.5px] font-medium text-ink-3 tnum">
             {completed}/{due.length}
           </span>
         ) : undefined
@@ -134,16 +134,16 @@ export function HabitsCard({ date }: { date: string }) {
 
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline gap-1.5">
-                  <span className={cn("min-w-0 flex-1 truncate text-[13px]", complete ? "text-ink-3" : "text-ink")}>
+                  <span className={cn("min-w-0 flex-1 truncate text-[14px]", complete ? "text-ink-3" : "text-ink")}>
                     {habit.name}
                   </span>
                   {habit.target_count > 1 && (
-                    <span className="shrink-0 text-[11.5px] text-ink-3 tnum">
+                    <span className="shrink-0 text-[12.5px] text-ink-3 tnum">
                       {count}/{habit.target_count}
                     </span>
                   )}
                   {streak > 0 && (
-                    <span className="inline-flex shrink-0 items-center gap-0.5 text-[11.5px] text-ink-3 tnum">
+                    <span className="inline-flex shrink-0 items-center gap-0.5 text-[12.5px] text-ink-3 tnum">
                       <Flame className="size-3 text-ink-4" />
                       {streak}
                     </span>
@@ -171,7 +171,7 @@ export function HabitsCard({ date }: { date: string }) {
                       />
                     ))}
                   </span>
-                  <span className="ml-auto shrink-0 text-[11px] text-ink-4 tnum">
+                  <span className="ml-auto shrink-0 text-[12px] text-ink-4 tnum">
                     {hitThisWeek}/{target}
                   </span>
                 </span>

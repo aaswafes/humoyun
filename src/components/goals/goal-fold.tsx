@@ -78,14 +78,14 @@ export function Fold({
             className={cn(
               "shrink-0",
               strong
-                ? "text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-3"
-                : "text-[12.5px] font-medium text-ink-2",
+                ? "text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3"
+                : "text-[13.5px] font-medium text-ink-2",
             )}
           >
             {label}
           </span>
           {summary != null && (
-            <span className="min-w-0 flex-1 truncate text-[12px] text-ink-3 tnum">{summary}</span>
+            <span className="min-w-0 flex-1 truncate text-[13px] text-ink-3 tnum">{summary}</span>
           )}
         </button>
         {actions}
@@ -117,6 +117,6 @@ export function SubLabel({
   className?: string;
 }) {
   return (
-    <span className={cn("text-[12px] font-medium text-ink-3", className)}>{children}</span>
+    <span className={cn("text-[13px] font-medium text-ink-3", className)}>{children}</span>
   );
 }

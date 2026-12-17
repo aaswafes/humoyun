@@ -62,7 +62,7 @@ export function ReadingPaceChart({
   return (
     <section className={cn("min-w-0", className)}>
       <div className="mb-2 flex items-baseline justify-between gap-3">
-        <h3 className="text-[11.5px] text-ink-3">Reading pace</h3>
+        <h3 className="text-[12.5px] text-ink-3">Reading pace</h3>
         <Segmented<Range>
           size="sm"
           value={range}
@@ -71,7 +71,7 @@ export function ReadingPaceChart({
         />
       </div>
 
-      <p className="mb-1.5 truncate text-[11.5px] text-ink-4 tnum" aria-live="polite">{caption}</p>
+      <p className="mb-1.5 truncate text-[12.5px] text-ink-4 tnum" aria-live="polite">{caption}</p>
 
       <VisuallyHidden id={summaryId}>
         {total > 0
@@ -140,7 +140,7 @@ export function ReadingPaceChart({
             <span
               key={w.start}
               className={cn(
-                "flex-1 overflow-hidden text-center text-[10.5px] tnum transition-colors duration-150",
+                "flex-1 overflow-hidden text-center text-[11px] tnum transition-colors duration-150",
                 hover === i ? "text-ink-2" : "text-ink-4",
               )}
             >
@@ -151,7 +151,7 @@ export function ReadingPaceChart({
       </div>
 
       {total === 0 && (
-        <p className="mt-2 text-[11.5px] leading-relaxed text-ink-4">
+        <p className="mt-2 text-[12.5px] leading-relaxed text-ink-4">
           Tick off a reading block or log a session, and the pages you finished each week land here.
         </p>
       )}

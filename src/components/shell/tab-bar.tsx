@@ -81,7 +81,7 @@ export function TabBar() {
             )}
           >
             <Menu className={cn("size-[22px]", elsewhere ? "stroke-[2.3]" : "stroke-[1.8]")} />
-            <span className={cn("text-[10.5px] leading-none", elsewhere && "font-semibold")}>{t("nav.more")}</span>
+            <span className={cn("text-[11px] leading-none", elsewhere && "font-semibold")}>{t("nav.more")}</span>
           </button>
         </li>
       </ul>
@@ -115,12 +115,12 @@ function Tab({
           <Icon className={cn("size-[22px]", active ? "stroke-[2.3]" : "stroke-[1.8]")} />
           {!!badge && (
             // Quiet on purpose: a full inbox is information, not an alarm.
-            <span className="absolute -right-2.5 -top-1.5 min-w-[17px] rounded-full bg-active px-1 text-center text-[10.5px] font-semibold leading-[17px] text-ink-2 tnum">
+            <span className="absolute -right-2.5 -top-1.5 min-w-[17px] rounded-full bg-active px-1 text-center text-[11px] font-semibold leading-[17px] text-ink-2 tnum">
               {badge > 99 ? "99+" : badge}
             </span>
           )}
         </span>
-        <span className={cn("text-[10.5px] leading-none", active && "font-semibold")}>{label}</span>
+        <span className={cn("text-[11px] leading-none", active && "font-semibold")}>{label}</span>
       </Link>
     </li>
   );

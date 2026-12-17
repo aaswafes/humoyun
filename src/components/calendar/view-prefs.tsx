@@ -98,9 +98,9 @@ export function Fold({
             open && "rotate-90",
           )}
         />
-        <span className="shrink-0 text-[12px] font-medium text-ink-2">{label}</span>
+        <span className="shrink-0 text-[13px] font-medium text-ink-2">{label}</span>
         {summary != null && (
-          <span className="min-w-0 flex-1 truncate text-[11.5px] text-ink-4 tnum">{summary}</span>
+          <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink-4 tnum">{summary}</span>
         )}
       </button>
 

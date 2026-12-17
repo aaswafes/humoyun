@@ -119,11 +119,11 @@ export function EditorRow({ task, showDate }: { task: Task; showDate?: boolean }
               if (commit()) close(e.shiftKey ? -1 : 1);
             }
           }}
-          className="min-w-0 flex-1 bg-transparent text-[13.5px] text-ink outline-none placeholder:text-ink-4"
+          className="min-w-0 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-ink-4"
           placeholder="Task name — try “friday 9am #deep !high”"
         />
         {/* Kbd hides itself on touch; the words between the keys go with it. */}
-        <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-ink-4 max-sm:hidden touch:hidden">
+        <span className="inline-flex shrink-0 items-center gap-1 text-[12px] text-ink-4 max-sm:hidden touch:hidden">
           <Kbd>↵</Kbd> save
           <Kbd>⇥</Kbd> next
           <Kbd>esc</Kbd>
@@ -135,13 +135,13 @@ export function EditorRow({ task, showDate }: { task: Task; showDate?: boolean }
         newTags.length > 0 || parsed.priority > 0) && (
         <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 pl-0.5">
           {parsed.date && parsed.date !== task.date && (
-            <span className="inline-flex items-center gap-1 text-[11.5px] text-accent">
+            <span className="inline-flex items-center gap-1 text-[12.5px] text-accent">
               <CalendarDays aria-hidden className="size-3" />
               {friendlyDate(parsed.date)}
             </span>
           )}
           {parsed.start_min != null && (
-            <span className="inline-flex items-center gap-1 text-[11.5px] text-accent tnum">
+            <span className="inline-flex items-center gap-1 text-[12.5px] text-accent tnum">
               <Clock aria-hidden className="size-3" />
               {parsed.end_min != null
                 ? `${formatTime(parsed.start_min, hour12)} – ${formatTime(parsed.end_min, hour12)}`
@@ -149,25 +149,25 @@ export function EditorRow({ task, showDate }: { task: Task; showDate?: boolean }
             </span>
           )}
           {parsed.duration_min != null && (
-            <span className="inline-flex items-center gap-1 text-[11.5px] text-ink-3 tnum">
+            <span className="inline-flex items-center gap-1 text-[12.5px] text-ink-3 tnum">
               <TimerIcon aria-hidden className="size-3" />
               {formatDuration(parsed.duration_min)}
             </span>
           )}
           {parsed.priority > 0 && (
-            <span className={cn("inline-flex items-center gap-1 text-[11.5px]", PRIORITY_TINT[parsed.priority])}>
+            <span className={cn("inline-flex items-center gap-1 text-[12.5px]", PRIORITY_TINT[parsed.priority])}>
               <Flag aria-hidden className="size-3" fill="currentColor" />
               {["", "Low", "Medium", "High"][parsed.priority]}
             </span>
           )}
           {newTags.map((tag) => (
-            <span key={tag} className="inline-flex items-center gap-0.5 text-[11.5px] text-ink-3">
+            <span key={tag} className="inline-flex items-center gap-0.5 text-[12.5px] text-ink-3">
               <Hash aria-hidden className="size-3" />
               {tag}
             </span>
           ))}
           {showDate && !parsed.date && task.date && (
-            <span className="text-[11.5px] text-ink-4">stays on {friendlyDate(task.date)}</span>
+            <span className="text-[12.5px] text-ink-4">stays on {friendlyDate(task.date)}</span>
           )}
         </div>
       )}

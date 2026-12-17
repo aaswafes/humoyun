@@ -343,7 +343,7 @@ function VideoSheetBody({ item, onClose }: { item: Media; onClose: () => void })
                 else setTitle(item.title);
               }}
               onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
-              className="text-[17px] font-semibold tracking-[-0.01em] text-ink"
+              className="text-[18px] font-semibold tracking-[-0.01em] text-ink"
             />
             <InlineInput
               aria-label="Channel"
@@ -352,7 +352,7 @@ function VideoSheetBody({ item, onClose }: { item: Media; onClose: () => void })
               onChange={(e) => setChannel(e.target.value)}
               onBlur={() => commit("channel", channel.trim() || null)}
               onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
-              className="mt-0.5 text-[13px] text-ink-3"
+              className="mt-0.5 text-[14px] text-ink-3"
             />
 
             {/* How the video is filed, and how long it is. Each commits on blur
@@ -410,7 +410,7 @@ function VideoSheetBody({ item, onClose }: { item: Media; onClose: () => void })
                 onCommit={commitUrl}
                 placeholder="https://youtube.com/watch?v=…"
               />
-              {linkHint && <p className="mt-0.5 text-[11px] text-ink-4">{linkHint}</p>}
+              {linkHint && <p className="mt-0.5 text-[12px] text-ink-4">{linkHint}</p>}
             </div>
 
             <div className="mt-3 flex flex-wrap items-center gap-1.5">
@@ -419,7 +419,7 @@ function VideoSheetBody({ item, onClose }: { item: Media; onClose: () => void })
                 trigger={
                   <button
                     type="button"
-                    className="inline-flex h-[24px] cursor-pointer items-center gap-1.5 rounded-full border border-line px-2 text-[12px] text-ink-2 transition-colors hover:bg-hover hover:text-ink"
+                    className="inline-flex h-[24px] cursor-pointer items-center gap-1.5 rounded-full border border-line px-2 text-[13px] text-ink-2 transition-colors hover:bg-hover hover:text-ink"
                   >
                     <span className="size-1.5 rounded-full" style={{ background: STATUS_DOT[item.status] }} />
                     {statusLabel(item.status, single)}
@@ -456,7 +456,7 @@ function VideoSheetBody({ item, onClose }: { item: Media; onClose: () => void })
                     aria-label="Colour"
                     className={cn(
                       `tint-${item.color}`,
-                      "inline-flex h-[24px] cursor-pointer items-center gap-1.5 rounded-full border border-line px-2 text-[12px] text-ink-2 transition-colors hover:bg-hover hover:text-ink",
+                      "inline-flex h-[24px] cursor-pointer items-center gap-1.5 rounded-full border border-line px-2 text-[13px] text-ink-2 transition-colors hover:bg-hover hover:text-ink",
                     )}
                   >
                     <Palette className="size-3 text-ink-4" />
@@ -509,7 +509,7 @@ function VideoSheetBody({ item, onClose }: { item: Media; onClose: () => void })
               </div>
 
               {!watched && nextBlock?.date && (
-                <p className="mt-3 text-[12px] text-ink-3 tnum">
+                <p className="mt-3 text-[13px] text-ink-3 tnum">
                   On your calendar for {friendlyDate(nextBlock.date).toLowerCase()}.
                 </p>
               )}
@@ -627,7 +627,7 @@ function VideoSheetBody({ item, onClose }: { item: Media; onClose: () => void })
                   that cannot be scheduled earns a colour. */}
               <p
                 className={cn(
-                  "rounded-md bg-hover px-2.5 py-2 text-[12.5px] leading-relaxed tnum",
+                  "rounded-md bg-hover px-2.5 py-2 text-[13.5px] leading-relaxed tnum",
                   planResult.valid ? "text-ink-2" : "text-warn",
                 )}
                 aria-live="polite"
@@ -667,7 +667,7 @@ function VideoSheetBody({ item, onClose }: { item: Media; onClose: () => void })
                 </Button>
               )}
             </div>
-            <p className="mt-2 text-[11.5px] leading-relaxed text-ink-4">
+            <p className="mt-2 text-[12.5px] leading-relaxed text-ink-4">
               Applying replaces every unfinished block from {shortDate(plan.startDate)} onward. Blocks you
               have already ticked off stay put.
             </p>
@@ -680,7 +680,7 @@ function VideoSheetBody({ item, onClose }: { item: Media; onClose: () => void })
                 : "Nothing on the calendar yet"}
             >
               {weeks.length === 0 ? (
-                <p className="text-[12.5px] leading-relaxed text-ink-3">
+                <p className="text-[13.5px] leading-relaxed text-ink-3">
                   No blocks on the calendar yet. Pick a pace above and hit Schedule — Qalamchi will lay
                   them out day by day.
                 </p>
@@ -689,10 +689,10 @@ function VideoSheetBody({ item, onClose }: { item: Media; onClose: () => void })
                   {visibleWeeks.map((w) => (
                     <div key={w.start || "unscheduled"}>
                       <div className="mb-1 flex items-baseline justify-between gap-2">
-                        <span className="text-[12px] font-medium text-ink-2">
+                        <span className="text-[13px] font-medium text-ink-2">
                           {w.start ? `Week of ${shortDate(w.start)}` : "Unscheduled"}
                         </span>
-                        <span className="text-[11px] text-ink-4 tnum">
+                        <span className="text-[12px] text-ink-4 tnum">
                           {w.done}/{w.items.length} · {w.videos} vid
                         </span>
                       </div>
@@ -721,13 +721,13 @@ function VideoSheetBody({ item, onClose }: { item: Media; onClose: () => void })
                               />
                               <span
                                 className={cn(
-                                  "w-[86px] shrink-0 text-[12px] tnum",
+                                  "w-[86px] shrink-0 text-[13px] tnum",
                                   done ? "text-ink-4" : isToday ? "font-medium text-accent" : "text-ink-2",
                                 )}
                               >
                                 {t.date ? formatDate(t.date) : "No date"}
                               </span>
-                              <span className={cn("flex-1 truncate text-[12px] tnum", done ? "text-ink-4 line-through" : "text-ink-3")}>
+                              <span className={cn("flex-1 truncate text-[13px] tnum", done ? "text-ink-4 line-through" : "text-ink-3")}>
                                 {range ? videoRangeLabel(range) : t.title}
                               </span>
                             </div>
@@ -756,7 +756,7 @@ function VideoSheetBody({ item, onClose }: { item: Media; onClose: () => void })
         >
           <div className="flex items-center gap-3">
             <RatingStars value={item.rating} onChange={(r) => commit("rating", r)} />
-            <span className="text-[11.5px] text-ink-4 tnum">
+            <span className="text-[12.5px] text-ink-4 tnum">
               {item.rating ? `${item.rating} of 5` : "Not rated"}
             </span>
           </div>
@@ -769,7 +769,7 @@ function VideoSheetBody({ item, onClose }: { item: Media; onClose: () => void })
               onBlur={() => commit("notes", notes.trim() || null)}
               minRows={3}
               placeholder="What stayed with you?"
-              className="text-[13px] text-ink placeholder:text-ink-4"
+              className="text-[14px] text-ink placeholder:text-ink-4"
             />
           </div>
         </Group>
@@ -847,7 +847,7 @@ function QuickChip({ children, onClick }: { children: React.ReactNode; onClick: 
       onClick={onClick}
       className={cn(
         "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-line px-2.5",
-        "text-[12px] text-ink-2 transition-colors hover:bg-hover hover:text-ink active:scale-[0.97]",
+        "text-[13px] text-ink-2 transition-colors hover:bg-hover hover:text-ink active:scale-[0.97]",
       )}
     >
       {children}
@@ -875,7 +875,7 @@ const KIND_META: Record<WatchDiffKind, {
 function DiffChip({ n, mark, word, tone }: { n: number; mark: string; word: string; tone: string }) {
   if (!n) return null;
   return (
-    <span className={cn("inline-flex items-center gap-1 text-[11.5px] font-medium tnum", tone)}>
+    <span className={cn("inline-flex items-center gap-1 text-[12.5px] font-medium tnum", tone)}>
       <span aria-hidden>{mark}</span>
       <span aria-hidden>{n}</span>
       <VisuallyHidden>{`${n} ${word}`}</VisuallyHidden>
@@ -890,11 +890,11 @@ function DiffRow({ row, divided }: { row: WatchDiffRow; divided: boolean }) {
     <div className={cn("flex items-center gap-2 px-2 py-[5px]", divided && "hairline-t")}>
       <Icon className={cn("size-3 shrink-0", meta.tone)} aria-hidden />
       <VisuallyHidden>{`${meta.verb}. `}</VisuallyHidden>
-      <span className={cn("w-[78px] shrink-0 text-[12px] tnum", row.kind === "same" ? "text-ink-4" : "text-ink-2")}>
+      <span className={cn("w-[78px] shrink-0 text-[13px] tnum", row.kind === "same" ? "text-ink-4" : "text-ink-2")}>
         {formatDate(row.date)}
       </span>
       {row.kind === "changed" ? (
-        <span className="flex min-w-0 flex-1 items-center gap-1.5 text-[12px] tnum">
+        <span className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px] tnum">
           <span className="truncate text-ink-4 line-through">{videoRangeLabel(row.before)}</span>
           <ArrowRight className="size-3 shrink-0 text-ink-4" aria-hidden />
           <span className="truncate text-ink">{videoRangeLabel(row.after)}</span>
@@ -902,7 +902,7 @@ function DiffRow({ row, divided }: { row: WatchDiffRow; divided: boolean }) {
       ) : (
         <span
           className={cn(
-            "min-w-0 flex-1 truncate text-[12px] tnum",
+            "min-w-0 flex-1 truncate text-[13px] tnum",
             row.kind === "removed" ? "text-ink-4 line-through" : row.kind === "added" ? "text-ink" : "text-ink-4",
           )}
         >
@@ -924,7 +924,7 @@ function VideoDiffView({ diff, className }: { diff: WatchDiff; className?: strin
   return (
     <div className={cn("rounded-md border border-line", className)}>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-2 py-2">
-        <p className="text-[12px] text-ink-2 tnum" aria-live="polite">{watchDiffSummary(diff)}</p>
+        <p className="text-[13px] text-ink-2 tnum" aria-live="polite">{watchDiffSummary(diff)}</p>
         <span className="flex items-center gap-2.5">
           <DiffChip n={diff.added} mark="+" word="days added" tone="text-success" />
           <DiffChip n={diff.changed} mark="~" word="days re-cut" tone="text-ink-2" />
@@ -949,7 +949,7 @@ function VideoDiffView({ diff, className }: { diff: WatchDiff; className?: strin
       )}
 
       {diff.kept > 0 && (
-        <p className="hairline-t px-2 py-1.5 text-[11.5px] text-ink-4 tnum">
+        <p className="hairline-t px-2 py-1.5 text-[12.5px] text-ink-4 tnum">
           {diff.kept} watched {diff.kept === 1 ? "block stays" : "blocks stay"} where {diff.kept === 1 ? "it is" : "they are"}.
         </p>
       )}

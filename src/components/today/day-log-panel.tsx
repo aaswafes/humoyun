@@ -26,8 +26,8 @@ function Scale({
   return (
     <div className="min-w-0 flex-1">
       <div className="mb-1.5 flex items-baseline gap-2">
-        <span id={id} className="text-[12px] font-medium text-ink-2">{label}</span>
-        <span className="text-[11.5px] text-ink-4">{value ? options[value - 1] : "not set"}</span>
+        <span id={id} className="text-[13px] font-medium text-ink-2">{label}</span>
+        <span className="text-[12.5px] text-ink-4">{value ? options[value - 1] : "not set"}</span>
       </div>
       <div role="group" aria-labelledby={id} className="flex gap-1">
         {options.map((option, i) => {
@@ -41,11 +41,11 @@ function Scale({
               aria-label={`${label}: ${option}`}
               onClick={() => onChange(active ? null : step)}
               className={cn(
-                "h-7 min-w-0 flex-1 cursor-pointer truncate rounded-md px-1 text-[12px]",
+                "h-7 min-w-0 flex-1 cursor-pointer truncate rounded-md px-1 text-[13px]",
                 "transition-[background-color,color,transform] duration-150 ease-[var(--ease-out-apple)]",
                 "active:scale-[0.97]",
                 // Five side by side leave no room to grow sideways, so on touch they grow down.
-                "touch:h-11 touch:text-[13px]",
+                "touch:h-11 touch:text-[14px]",
                 active
                   ? "bg-accent-soft font-semibold text-accent"
                   : "bg-hover text-ink-3 hover:bg-active hover:text-ink",
@@ -143,7 +143,7 @@ export function DayLogPanel({ date, className }: { date: string; className?: str
                   onBlur={flush}
                   minRows={2}
                   placeholder="What actually happened, what got in the way, what you want to remember."
-                  className="text-[13.5px] text-ink placeholder:text-ink-4"
+                  className="text-[14px] text-ink placeholder:text-ink-4"
                 />
               </div>
             )}
@@ -151,7 +151,7 @@ export function DayLogPanel({ date, className }: { date: string; className?: str
         </div>
 
         {yesterdayLine && (
-          <p className="mt-2 text-[11.5px] text-ink-4">Yesterday: {yesterdayLine}</p>
+          <p className="mt-2 text-[12.5px] text-ink-4">Yesterday: {yesterdayLine}</p>
         )}
       </div>
     </Fold>

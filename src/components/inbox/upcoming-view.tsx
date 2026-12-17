@@ -200,13 +200,13 @@ export function UpcomingView({ onSeeAll }: { onSeeAll: () => void }) {
         <Button variant="secondary" size="sm" onClick={() => setHorizon((h) => h + STEP)}>
           Show {STEP} more days
         </Button>
-        <span className="text-[11.5px] text-ink-4">
+        <span className="text-[12.5px] text-ink-4">
           through {formatDate(addDays(today, horizon + STEP - 1), { weekday: false })}
         </span>
         {beyond.length > 0 && (
           <button
             onClick={onSeeAll}
-            className="group/beyond relative ml-auto flex items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-[12.5px] text-ink-3 hover:bg-hover hover:text-ink cursor-pointer transition-colors duration-150 touch-hit [--touch-hit:-8px_0px]"
+            className="group/beyond relative ml-auto flex items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-[13.5px] text-ink-3 hover:bg-hover hover:text-ink cursor-pointer transition-colors duration-150 touch-hit [--touch-hit:-8px_0px]"
           >
             <span className="tnum">{beyond.length}</span>
             <span>scheduled after {formatDate(horizonEnd, { weekday: false })}</span>

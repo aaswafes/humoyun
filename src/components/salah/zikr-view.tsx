@@ -84,7 +84,7 @@ export function ZikrView({ today }: { today: string }) {
                 onClick={() => setDate(today)}
                 title={isToday ? formatDate(date, { weekday: true }) : "Back to today"}
                 className={cn(
-                  "relative h-7 rounded-md px-1.5 text-[13.5px] font-medium cursor-pointer transition-colors",
+                  "relative h-7 rounded-md px-1.5 text-[14px] font-medium cursor-pointer transition-colors",
                   "touch-hit [--touch-hit:-8px_0px]",
                   isToday ? "text-ink" : "text-ink hover:bg-hover",
                 )}
@@ -99,12 +99,12 @@ export function ZikrView({ today }: { today: string }) {
               >
                 <ChevronRight />
               </IconButton>
-              <span className="ml-1 truncate text-[13.5px] text-ink-3">
+              <span className="ml-1 truncate text-[14px] text-ink-3">
                 · <span className="tnum">{groupNumber(dayTotal)}</span> recorded
               </span>
             </div>
             {prefs.sets.length > 0 && (
-              <p className="text-[11.5px] text-ink-4">
+              <p className="text-[12.5px] text-ink-4">
                 a set records{" "}
                 <span className="tnum">{groupNumber(setTotal(prefs.sets[0]))}</span> in one press
               </p>
@@ -114,7 +114,7 @@ export function ZikrView({ today }: { today: string }) {
           {/* A press on an older day is a deliberate act, so the surface says
               so rather than letting it look like today's count. */}
           {!isToday && (
-            <p className="mt-2 text-[11.5px] text-warn">
+            <p className="mt-2 text-[12.5px] text-warn">
               Recording against {formatDate(date, { weekday: true })} — not today.
             </p>
           )}

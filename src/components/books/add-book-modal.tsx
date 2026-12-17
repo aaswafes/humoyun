@@ -86,7 +86,7 @@ export function AddBookModal({
       <div className="max-h-[70vh] overflow-y-auto px-4 py-4">
         <div className="flex gap-4">
           <div className="w-[92px] shrink-0">
-            <BookCover title={title} tint={tint} titleClassName="text-[13px] line-clamp-4" />
+            <BookCover title={title} tint={tint} titleClassName="text-[14px] line-clamp-4" />
           </div>
 
           <div className="min-w-0 flex-1 space-y-3">
@@ -165,7 +165,7 @@ export function AddBookModal({
           </div>
         </div>
 
-        <p className="mt-5 border-t border-line pt-4 text-[12px] leading-relaxed text-ink-3">
+        <p className="mt-5 border-t border-line pt-4 text-[13px] leading-relaxed text-ink-3">
           Goes to your shelf unscheduled. Drag it onto a day in Calendar, or open
           it and use Plan, when you want reading blocks.
         </p>

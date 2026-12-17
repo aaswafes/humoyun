@@ -160,12 +160,12 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           trigger={
             <button className="flex w-full items-center gap-2 rounded-lg px-1.5 py-1.5 text-left hover:bg-hover cursor-pointer transition-colors touch:py-2.5">
               <div className="grid size-6 shrink-0 place-items-center rounded-[7px] bg-ink text-canvas">
-                <span className="display-serif text-[13px] leading-none">
+                <span className="display-serif text-[14px] leading-none">
                   {(profile?.display_name ?? "H").charAt(0).toUpperCase()}
                 </span>
               </div>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[13.5px] font-semibold leading-tight text-ink">
+                <p className="truncate text-[14px] font-semibold leading-tight text-ink">
                   {profile?.display_name ?? "You"}
                 </p>
               </div>
@@ -176,7 +176,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           {(close) => (
             <>
               <div className="px-2 pb-1.5 pt-1">
-                <p className="truncate text-[12px] text-ink-3">{accountLabel(email)}</p>
+                <p className="truncate text-[13px] text-ink-3">{accountLabel(email)}</p>
               </div>
               <MenuSeparator />
               <MenuLabel>Appearance</MenuLabel>
@@ -190,7 +190,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                     key={v}
                     onClick={() => setTheme(v)}
                     className={cn(
-                      "flex flex-1 flex-col items-center gap-1 rounded-md py-2 text-[11px] cursor-pointer transition-colors",
+                      "flex flex-1 flex-col items-center gap-1 rounded-md py-2 text-[12px] cursor-pointer transition-colors",
                       profile?.theme === v ? "bg-accent-soft text-accent" : "text-ink-3 hover:bg-hover hover:text-ink",
                     )}
                   >
@@ -239,7 +239,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           // In the phone drawer, search replaces the drawer: whatever it opens
           // (a task in the inspector) must not land underneath it.
           onClick={() => { setCommandOpen(true); onNavigate?.(); }}
-          className="flex h-7 flex-1 items-center gap-1.5 rounded-md border border-line bg-raised px-2 text-left text-[12.5px] text-ink-3 hover:border-line-strong cursor-pointer transition-colors touch:h-10 touch:text-[15px]"
+          className="flex h-7 flex-1 items-center gap-1.5 rounded-md border border-line bg-raised px-2 text-left text-[13.5px] text-ink-3 hover:border-line-strong cursor-pointer transition-colors touch:h-10 touch:text-[16px]"
         >
           <Search className="size-3.5" />
           <span className="flex-1">Search</span>
@@ -259,7 +259,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
               onClick={() => toggleGroup(group.id)}
               className="group/gh flex w-full items-center gap-1 rounded-md px-2 pb-1 pt-0.5 text-left cursor-pointer"
             >
-              <span className="text-[10.5px] font-semibold uppercase tracking-[0.07em] text-ink-4 transition-colors group-hover/gh:text-ink-3">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.07em] text-ink-4 transition-colors group-hover/gh:text-ink-3">
                 {group.label}
               </span>
               <ChevronRight
@@ -271,7 +271,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
               />
               {/* A collapsed group still has to say how much it is hiding. */}
               {collapsed.has(group.id) && (
-                <span className="ml-auto text-[10.5px] text-ink-4 tnum">{group.items.length}</span>
+                <span className="ml-auto text-[11px] text-ink-4 tnum">{group.items.length}</span>
               )}
             </button>
             <ul className={cn("space-y-px", collapsed.has(group.id) && "hidden")}>
@@ -284,8 +284,8 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                       href={item.href}
                       onClick={onNavigate}
                       className={cn(
-                        "group flex h-[30px] items-center gap-2 rounded-md px-2 text-[13.5px] transition-colors duration-120",
-                        "touch:h-11 touch:gap-3 touch:text-[15px]",
+                        "group flex h-[30px] items-center gap-2 rounded-md px-2 text-[14px] transition-colors duration-120",
+                        "touch:h-11 touch:gap-3 touch:text-[16px]",
                         active
                           ? "bg-active font-medium text-ink"
                           : "text-ink-2 hover:bg-hover hover:text-ink",
@@ -294,12 +294,12 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                       <Icon className={cn("size-4 shrink-0", active ? "text-ink" : "text-ink-3")} />
                       <span className="flex-1 truncate">{item.label}</span>
                       {item.href === "/" && overdueCount > 0 && (
-                        <span className="rounded-full bg-danger-soft px-1.5 text-[10.5px] font-semibold text-danger tnum">
+                        <span className="rounded-full bg-danger-soft px-1.5 text-[11px] font-semibold text-danger tnum">
                           {overdueCount}
                         </span>
                       )}
                       {!!item.badge && (
-                        <span className="text-[11px] text-ink-4 tnum">{item.badge}</span>
+                        <span className="text-[12px] text-ink-4 tnum">{item.badge}</span>
                       )}
                     </Link>
                   </li>
@@ -327,8 +327,8 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           <ChevronRight
             className={cn("size-3.5 shrink-0 text-ink-4 transition-transform duration-200", calendarOpen && "rotate-90")}
           />
-          <span className="flex-1 text-[12px] font-medium text-ink-2">Calendar</span>
-          <span className="text-[11px] text-ink-4">
+          <span className="flex-1 text-[13px] font-medium text-ink-2">Calendar</span>
+          <span className="text-[12px] text-ink-4">
             {monthName(selectedDate, true)} {dayNumber(selectedDate)}
           </span>
         </button>
@@ -349,7 +349,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           percentage that used to sit inside the ring. */}
       <div className="flex shrink-0 items-center gap-2.5 border-t border-line px-3 py-2.5">
         <Ring value={progress.done} max={Math.max(1, progress.total)} size={26} stroke={2.5} />
-        <p className="min-w-0 flex-1 truncate text-[12px] text-ink-3">
+        <p className="min-w-0 flex-1 truncate text-[13px] text-ink-3">
           <span className="font-medium text-ink tnum">{progress.done}</span>
           <span className="tnum"> of {progress.total}</span> done today
         </p>

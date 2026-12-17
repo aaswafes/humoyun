@@ -26,7 +26,7 @@ function Chip({ n, mark, word, tone }: { n: number; mark: string; word: string; 
   if (!n) return null;
   return (
     <span
-      className={cn("inline-flex items-center gap-1 text-[11.5px] font-medium tnum", tone)}
+      className={cn("inline-flex items-center gap-1 text-[12.5px] font-medium tnum", tone)}
       title={`${n} ${word}`}
     >
       <span aria-hidden>{mark}</span>
@@ -43,11 +43,11 @@ function Row({ row, divided }: { row: PlanDiffRow; divided: boolean }) {
     <div className={cn("flex items-center gap-2 px-2 py-[5px]", divided && "hairline-t")}>
       <Icon className={cn("size-3 shrink-0", meta.tone)} aria-hidden />
       <VisuallyHidden>{meta.verb}. </VisuallyHidden>
-      <span className={cn("w-[78px] shrink-0 text-[12px] tnum", row.kind === "same" ? "text-ink-4" : "text-ink-2")}>
+      <span className={cn("w-[78px] shrink-0 text-[13px] tnum", row.kind === "same" ? "text-ink-4" : "text-ink-2")}>
         {formatDate(row.date)}
       </span>
       {row.kind === "changed" ? (
-        <span className="flex min-w-0 flex-1 items-center gap-1.5 text-[12px] tnum">
+        <span className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px] tnum">
           <span className="truncate text-ink-4 line-through">{rangeLabel(row.before)}</span>
           <ArrowRight className="size-3 shrink-0 text-ink-4" aria-hidden />
           <span className="truncate text-ink">{rangeLabel(row.after)}</span>
@@ -55,7 +55,7 @@ function Row({ row, divided }: { row: PlanDiffRow; divided: boolean }) {
       ) : (
         <span
           className={cn(
-            "min-w-0 flex-1 truncate text-[12px] tnum",
+            "min-w-0 flex-1 truncate text-[13px] tnum",
             row.kind === "removed" ? "text-ink-4 line-through" : row.kind === "added" ? "text-ink" : "text-ink-4",
           )}
         >
@@ -86,7 +86,7 @@ export function PlanDiffView({
   return (
     <div className={cn("rounded-md border border-line", className)}>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-2 py-2">
-        <p className="text-[12px] text-ink-2 tnum" aria-live="polite">{diffSummary(diff)}</p>
+        <p className="text-[13px] text-ink-2 tnum" aria-live="polite">{diffSummary(diff)}</p>
         <span className="flex items-center gap-2.5">
           <Chip n={diff.added} mark="+" word="days added" tone="text-success" />
           <Chip n={diff.changed} mark="~" word="days re-paged" tone="text-warn" />
@@ -117,7 +117,7 @@ export function PlanDiffView({
       )}
 
       {diff.kept > 0 && (
-        <p className="hairline-t px-2 py-1.5 text-[11.5px] text-ink-4 tnum">
+        <p className="hairline-t px-2 py-1.5 text-[12.5px] text-ink-4 tnum">
           {diff.kept} finished {diff.kept === 1 ? "block stays" : "blocks stay"} where {diff.kept === 1 ? "it is" : "they are"}.
         </p>
       )}

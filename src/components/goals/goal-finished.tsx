@@ -96,19 +96,19 @@ export function GoalFinished({
           <div>
             <div className="flex items-baseline gap-2.5">
               <span className="display-serif text-[32px] leading-none text-ink tnum">{done.length}</span>
-              <span className="text-[13px] text-ink-2">
+              <span className="text-[14px] text-ink-2">
                 {done.length === 1 ? "goal finished" : "goals finished"}
               </span>
             </div>
-            <p className="mt-1.5 text-[12px] text-ink-3 tnum">{receipts}</p>
+            <p className="mt-1.5 text-[13px] text-ink-3 tnum">{receipts}</p>
           </div>
 
           <div className="space-y-6">
             {groups.map((group) => (
               <section key={group.key}>
                 <div className="mb-1.5 flex items-baseline gap-2">
-                  <h2 className="text-[12.5px] font-medium text-ink-2">{group.label}</h2>
-                  <span className="text-[11px] text-ink-4 tnum">{group.goals.length}</span>
+                  <h2 className="text-[13.5px] font-medium text-ink-2">{group.label}</h2>
+                  <span className="text-[12px] text-ink-4 tnum">{group.goals.length}</span>
                 </div>
                 <div className="-mx-2">
                   {group.goals.map((goal) => (
@@ -147,14 +147,14 @@ export function GoalFinished({
                 <button
                   onClick={() => onOpen(goal.id)}
                   className={cn(
-                    "min-w-0 flex-1 cursor-pointer truncate text-left text-[13px] text-ink-2",
+                    "min-w-0 flex-1 cursor-pointer truncate text-left text-[14px] text-ink-2",
                     // A finger gets the whole row; the restore button sits above it.
                     "touch:after:absolute touch:after:inset-0 touch:after:content-['']",
                   )}
                 >
                   {goal.title || "Untitled goal"}
                 </button>
-                <span className="shrink-0 text-[11.5px] text-ink-4">{STATUS_LABEL[goal.status]}</span>
+                <span className="shrink-0 text-[12.5px] text-ink-4">{STATUS_LABEL[goal.status]}</span>
                 <IconButton
                   label={`Reactivate ${goal.title || "goal"}`}
                   size="sm"
@@ -212,7 +212,7 @@ function FinishedRow({
         <button
           onClick={() => onOpen(goal.id)}
           className={cn(
-            "block max-w-full cursor-pointer truncate text-left text-[13.5px] font-medium text-ink",
+            "block max-w-full cursor-pointer truncate text-left text-[14px] font-medium text-ink",
             // A finger gets the whole row; the reopen button sits above it.
             "touch:after:absolute touch:after:inset-0 touch:after:content-['']",
           )}
@@ -220,7 +220,7 @@ function FinishedRow({
           {goal.title || "Untitled goal"}
         </button>
 
-        <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11.5px] text-ink-3">
+        <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12.5px] text-ink-3">
           <Badge tint={goal.color}>{HORIZON_LABEL[goal.horizon]}</Badge>
           {target && (
             <span className={cn("inline-flex items-center gap-1 tnum", hit && "text-success")}>
@@ -232,7 +232,7 @@ function FinishedRow({
         </div>
       </div>
 
-      <span className="shrink-0 pt-0.5 text-[11.5px] text-ink-4 tnum">
+      <span className="shrink-0 pt-0.5 text-[12.5px] text-ink-4 tnum">
         {formatDate(on, { weekday: false })}
       </span>
 

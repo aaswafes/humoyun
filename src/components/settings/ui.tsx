@@ -24,8 +24,8 @@ export function Pane({
 }) {
   return (
     <section className="anim-fade">
-      <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">{title}</h2>
-      <p className="mt-1 max-w-[54ch] text-[13px] leading-relaxed text-ink-3">{description}</p>
+      <h2 className="text-[16px] font-semibold tracking-[-0.01em] text-ink">{title}</h2>
+      <p className="mt-1 max-w-[54ch] text-[14px] leading-relaxed text-ink-3">{description}</p>
       <div className="mt-4">{children}</div>
     </section>
   );
@@ -42,9 +42,9 @@ export function Group({
 }) {
   return (
     <div className={cn("mt-8 first:mt-0", className)}>
-      <h3 className="text-[12.5px] font-semibold text-ink-2">{title}</h3>
+      <h3 className="text-[13.5px] font-semibold text-ink-2">{title}</h3>
       {description && (
-        <p className="mt-1.5 max-w-[54ch] text-[12.5px] leading-relaxed text-ink-3">{description}</p>
+        <p className="mt-1.5 max-w-[54ch] text-[13.5px] leading-relaxed text-ink-3">{description}</p>
       )}
       <div className="mt-2">{children}</div>
     </div>
@@ -152,15 +152,15 @@ export function FoldGroup({
           )}
           aria-hidden
         />
-        <span className="shrink-0 text-[12.5px] font-semibold text-ink-2">{title}</span>
+        <span className="shrink-0 text-[13.5px] font-semibold text-ink-2">{title}</span>
         {summary && (
-          <span className="min-w-0 flex-1 truncate text-[12px] text-ink-3 tnum">{summary}</span>
+          <span className="min-w-0 flex-1 truncate text-[13px] text-ink-3 tnum">{summary}</span>
         )}
       </button>
       <FoldRegion open={open}>
         <div className="pl-[22px]">
           {description && (
-            <p className="mt-1.5 max-w-[54ch] text-[12.5px] leading-relaxed text-ink-3">{description}</p>
+            <p className="mt-1.5 max-w-[54ch] text-[13.5px] leading-relaxed text-ink-3">{description}</p>
           )}
           <div className="mt-2">{children}</div>
         </div>
@@ -188,9 +188,9 @@ export function Row({
         {/* On a phone a control that will not fit beside a 13rem label drops
             under it, instead of squeezing the hint to three words a line. */}
         <div className={cn("min-w-0 flex-1", !stacked && "max-md:basis-52")}>
-          <p className="text-[13.5px] font-medium leading-tight text-ink">{label}</p>
+          <p className="text-[14px] font-medium leading-tight text-ink">{label}</p>
           {hint && (
-            <p className="mt-1 max-w-[48ch] text-[12.5px] leading-relaxed text-ink-3">{hint}</p>
+            <p className="mt-1 max-w-[48ch] text-[13.5px] leading-relaxed text-ink-3">{hint}</p>
           )}
         </div>
         {children && <div className={cn(stacked ? "mt-3.5" : "shrink-0 max-md:max-w-full")}>{children}</div>}
@@ -249,8 +249,8 @@ export function Callout({
         )}
       />
       <div className="min-w-0 flex-1">
-        {title && <p className="text-[13px] font-medium text-ink">{title}</p>}
-        <div className={cn("max-w-[54ch] text-[12.5px] leading-relaxed text-ink-2", title && "mt-1")}>
+        {title && <p className="text-[14px] font-medium text-ink">{title}</p>}
+        <div className={cn("max-w-[54ch] text-[13.5px] leading-relaxed text-ink-2", title && "mt-1")}>
           {children}
         </div>
         {action && <div className="mt-2.5">{action}</div>}
@@ -365,7 +365,7 @@ export function StaticField({
     <div
       style={{ width }}
       className={cn(
-        "flex h-8 items-center gap-2 rounded-md border border-line bg-hover px-2.5 text-[13px] text-ink-2",
+        "flex h-8 items-center gap-2 rounded-md border border-line bg-hover px-2.5 text-[14px] text-ink-2",
         className,
       )}
     >

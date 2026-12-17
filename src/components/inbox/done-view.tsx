@@ -35,8 +35,8 @@ function Stat({ label, value, sub }: { label: string; value: React.ReactNode; su
   return (
     <div className="min-w-0 flex-1">
       <p className="display-serif text-[22px] leading-none text-ink tnum">{value}</p>
-      <p className="mt-1.5 text-[12px] text-ink-2">{label}</p>
-      {sub && <p className="mt-0.5 text-[11.5px] leading-snug text-ink-4">{sub}</p>}
+      <p className="mt-1.5 text-[13px] text-ink-2">{label}</p>
+      {sub && <p className="mt-0.5 text-[12.5px] leading-snug text-ink-4">{sub}</p>}
     </div>
   );
 }
@@ -213,8 +213,8 @@ export function DoneView({ onSeeUpcoming }: { onSeeUpcoming: () => void }) {
 
         <div className="mt-6">
           <div className="mb-1.5 flex items-baseline gap-2">
-            <p className="text-[12px] text-ink-2">Last {SPARK_WEEKS} weeks</p>
-            <span className="text-[11px] text-ink-4 tnum">peak {peak}</span>
+            <p className="text-[13px] text-ink-2">Last {SPARK_WEEKS} weeks</p>
+            <span className="text-[12px] text-ink-4 tnum">peak {peak}</span>
           </div>
           <svg
             viewBox={`0 0 ${SPARK_WEEKS * 16} 44`}

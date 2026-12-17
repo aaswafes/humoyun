@@ -65,7 +65,7 @@ function Row({
           <button
             onClick={() => onOpen(project.id)}
             className={cn(
-              "min-w-0 flex-1 truncate text-left text-[13px] cursor-pointer",
+              "min-w-0 flex-1 truncate text-left text-[14px] cursor-pointer",
               // A phone row is the name's alone: a long one wraps, like the
               // board's cards, instead of losing its end to an ellipsis.
               "max-md:whitespace-normal",
@@ -81,7 +81,7 @@ function Row({
         </span>
       </td>
 
-      <td className="px-3 py-1.5 text-[12px] text-ink-3 max-md:p-0 max-md:pl-[22px] md:touch:py-2.5">
+      <td className="px-3 py-1.5 text-[13px] text-ink-3 max-md:p-0 max-md:pl-[22px] md:touch:py-2.5">
         {STATUS_LABEL[project.status]}
       </td>
 
@@ -94,18 +94,18 @@ function Row({
               tint={project.color}
               className="w-[68px] max-md:w-12"
             />
-            <span className="text-[12px] text-ink-3 tnum">
+            <span className="text-[13px] text-ink-3 tnum">
               {stats.done}/{stats.total}
             </span>
           </span>
         ) : (
-          <span className="text-[12px] text-ink-4">—</span>
+          <span className="text-[13px] text-ink-4">—</span>
         )}
       </td>
 
       <td
         className={cn(
-          "px-3 py-1.5 text-[12px] tnum max-md:p-0 md:touch:py-2.5",
+          "px-3 py-1.5 text-[13px] tnum max-md:p-0 md:touch:py-2.5",
           PHONE_FOLLOWER,
           late ? "font-medium text-danger" : soon ? "text-warn" : "text-ink-3",
           !dueText && "max-md:hidden",
@@ -116,7 +116,7 @@ function Row({
 
       <td
         className={cn(
-          "max-w-[180px] truncate px-3 py-1.5 text-[12px] text-ink-4 md:touch:py-2.5",
+          "max-w-[180px] truncate px-3 py-1.5 text-[13px] text-ink-4 md:touch:py-2.5",
           "max-md:max-w-none max-md:basis-full max-md:p-0 max-md:pl-[22px]",
           !goal && "max-md:hidden",
         )}
@@ -162,7 +162,7 @@ export function ProjectList({
                   key={head}
                   scope="col"
                   className={cn(
-                    "py-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-4",
+                    "py-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-4",
                     head === "Project" ? "pl-2 pr-3" : "px-3",
                   )}
                 >
@@ -185,7 +185,7 @@ export function ProjectList({
       {ordered.length > limit && (
         <button
           onClick={() => setLimit((n) => n + PAGE)}
-          className="relative mt-2 h-7 rounded-md px-2 text-[12.5px] text-ink-3 hover:bg-hover hover:text-ink cursor-pointer transition-colors touch-hit"
+          className="relative mt-2 h-7 rounded-md px-2 text-[13.5px] text-ink-3 hover:bg-hover hover:text-ink cursor-pointer transition-colors touch-hit"
         >
           Show {Math.min(PAGE, ordered.length - limit)} more
         </button>

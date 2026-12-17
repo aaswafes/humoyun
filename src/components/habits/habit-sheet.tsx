@@ -178,9 +178,9 @@ function SheetBody({
           />
         </Popover>
 
-        <span className="text-[12.5px] text-ink-3">{cadenceLabel(habit, weekStart)}</span>
+        <span className="text-[13.5px] text-ink-3">{cadenceLabel(habit, weekStart)}</span>
         {habit.archived && (
-          <span className="rounded-full bg-hover px-2 py-0.5 text-[11px] font-medium text-ink-3">Archived</span>
+          <span className="rounded-full bg-hover px-2 py-0.5 text-[12px] font-medium text-ink-3">Archived</span>
         )}
 
         <div className="flex-1" />
@@ -224,17 +224,17 @@ function SheetBody({
               aria-label="Habit name"
               placeholder="Name this habit"
               // Fingertip-tall on touch; the negative margin keeps the title where it was.
-              className="text-[17px] font-semibold leading-[1.3] tracking-[-0.01em] text-ink placeholder:text-ink-4 touch:-my-2.5 touch:py-2.5"
+              className="text-[18px] font-semibold leading-[1.3] tracking-[-0.01em] text-ink placeholder:text-ink-4 touch:-my-2.5 touch:py-2.5"
             />
           </div>
-          <p className="mt-1 pl-11 text-[12.5px] text-ink-4">
+          <p className="mt-1 pl-11 text-[13.5px] text-ink-4">
             {targetLabel(habit) ?? "No daily target set"}
           </p>
         </div>
 
         {habit.archived && (
           <div className="rounded-lg bg-sunken px-3.5 py-3">
-            <p className="text-[12.5px] leading-relaxed text-ink-3">
+            <p className="text-[13.5px] leading-relaxed text-ink-3">
               Archived{row.archivedAt ? ` on ${formatDate(row.archivedAt, { year: true })}` : ""}.
               {row.archivedReason ? ` “${row.archivedReason}”` : " No reason was written down."}
             </p>
@@ -250,7 +250,7 @@ function SheetBody({
           <section className={`tint-${habit.color}`}>
             <div className="mb-2.5 flex items-center gap-2">
               <SectionLabel>Today</SectionLabel>
-              <span className="text-[11.5px] text-ink-4">{formatDate(today)}</span>
+              <span className="text-[12.5px] text-ink-4">{formatDate(today)}</span>
               <div className="flex-1" />
               <Button
                 size="xs"
@@ -272,7 +272,7 @@ function SheetBody({
               />
               <div className="flex items-center gap-2">
                 <WeekDots habit={habit} days={days} weekStart={weekStart} size={8} />
-                <span className="text-[12px] text-ink-4 tnum">
+                <span className="text-[13px] text-ink-4 tnum">
                   <span className="text-ink-2">{quota.done}</span> of {quota.target} this week
                 </span>
               </div>
@@ -311,8 +311,8 @@ function SheetBody({
             <ol className={cn(`tint-${habit.color}`, "space-y-1.5")}>
               {runs.slice(0, 6).map((run) => (
                 <li key={`${run.start}-${run.end}`} className="flex items-center gap-2.5">
-                  <span className="w-[46px] shrink-0 text-right text-[13px] font-medium text-ink-2 tnum">
-                    {run.length}<span className="ml-0.5 text-[11px] text-ink-4">d</span>
+                  <span className="w-[46px] shrink-0 text-right text-[14px] font-medium text-ink-2 tnum">
+                    {run.length}<span className="ml-0.5 text-[12px] text-ink-4">d</span>
                   </span>
                   <span aria-hidden className="h-1.5 min-w-[3px] flex-1 rounded-full bg-hover">
                     <span
@@ -320,11 +320,11 @@ function SheetBody({
                       style={{ width: `${Math.max(4, (run.length / Math.max(1, best)) * 100)}%`, background: "var(--tint)" }}
                     />
                   </span>
-                  <span className="shrink-0 text-[11.5px] text-ink-4 tnum">
+                  <span className="shrink-0 text-[12.5px] text-ink-4 tnum">
                     {formatDate(run.start, { weekday: false })} – {formatDate(run.end, { weekday: false })}
                   </span>
                   {run.live && (
-                    <span className="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-medium text-[var(--tint-ink)]">
+                    <span className="inline-flex shrink-0 items-center gap-0.5 text-[12px] font-medium text-[var(--tint-ink)]">
                       <Flame className="size-3" aria-hidden />
                       now
                     </span>
@@ -334,7 +334,7 @@ function SheetBody({
             </ol>
           )}
           {runs.length > 6 && (
-            <p className="mt-1.5 text-[11.5px] text-ink-4 tnum">and {runs.length - 6} older runs</p>
+            <p className="mt-1.5 text-[12.5px] text-ink-4 tnum">and {runs.length - 6} older runs</p>
           )}
         </Fold>
 
@@ -354,7 +354,7 @@ function SheetBody({
               const weak = !!weakest && stat.weekday === weakest.weekday;
               return (
                 <li key={stat.weekday} className="flex items-center gap-2.5">
-                  <span className={cn("w-8 shrink-0 text-[11.5px]", weak ? "font-medium text-ink-2" : "text-ink-4")}>
+                  <span className={cn("w-8 shrink-0 text-[12.5px]", weak ? "font-medium text-ink-2" : "text-ink-4")}>
                     {dayNameOf(stat.weekday, "short")}
                   </span>
                   <span aria-hidden className="h-2 flex-1 rounded-full bg-hover">
@@ -363,10 +363,10 @@ function SheetBody({
                       style={{ width: `${stat.pct}%`, background: "var(--tint)", opacity: weak ? 0.45 : 1 }}
                     />
                   </span>
-                  <span className="w-[38px] shrink-0 text-right text-[11.5px] text-ink-3 tnum">
+                  <span className="w-[38px] shrink-0 text-right text-[12.5px] text-ink-3 tnum">
                     {stat.scheduled ? `${stat.pct}%` : "—"}
                   </span>
-                  <span className="w-[54px] shrink-0 text-right text-[11px] text-ink-4 tnum">
+                  <span className="w-[54px] shrink-0 text-right text-[12px] text-ink-4 tnum">
                     {stat.done}/{stat.scheduled}
                   </span>
                 </li>
@@ -398,7 +398,7 @@ function SheetBody({
                     title={after ? `Follows ${after.name}` : SLOT_HINT[slot]}
                     onClick={() => setSlot(slot)}
                     className={cn(
-                      "flex h-8 items-center justify-center gap-1.5 rounded-md text-[12px] font-medium touch:h-10",
+                      "flex h-8 items-center justify-center gap-1.5 rounded-md text-[13px] font-medium touch:h-10",
                       "cursor-pointer transition-colors duration-150",
                       "disabled:pointer-events-none disabled:opacity-40",
                       on ? "bg-accent text-accent-ink" : "bg-hover text-ink-2 hover:bg-active",
@@ -411,7 +411,7 @@ function SheetBody({
               })}
             </div>
             {after && (
-              <p className="mt-1.5 text-[11.5px] leading-snug text-ink-4">
+              <p className="mt-1.5 text-[12.5px] leading-snug text-ink-4">
                 It follows {after.name}, so it lands wherever {after.name} does. Unstack it to choose
                 its own time.
               </p>
@@ -476,7 +476,7 @@ function SheetBody({
           </Field>
 
           {children.length > 0 && (
-            <p className="text-[11.5px] leading-relaxed text-ink-4">
+            <p className="text-[12.5px] leading-relaxed text-ink-4">
               Stacked onto this: {children.map((c) => c.name).join(", ")}.
             </p>
           )}
@@ -517,14 +517,14 @@ function Stat({
 }) {
   return (
     <div className="min-w-0">
-      <p className="text-[11.5px] text-ink-3">{label}</p>
+      <p className="text-[12.5px] text-ink-3">{label}</p>
       <p className="mt-1 flex items-baseline gap-0.5">
         <span className={cn("display-serif text-[22px] leading-none tnum", tinted && "text-[var(--tint)]")}>
           {value}
         </span>
-        {suffix && <span className="text-[12px] text-ink-4">{suffix}</span>}
+        {suffix && <span className="text-[13px] text-ink-4">{suffix}</span>}
       </p>
-      <p className="mt-1 truncate text-[11.5px] text-ink-4">{caption}</p>
+      <p className="mt-1 truncate text-[12.5px] text-ink-4">{caption}</p>
     </div>
   );
 }
@@ -574,12 +574,12 @@ function YearSection({
           <IconButton label="Previous year" size="sm" disabled={year <= firstYear} onClick={() => setYear((y) => y - 1)}>
             <ChevronLeft />
           </IconButton>
-          <span className="min-w-[42px] text-center text-[12.5px] font-medium text-ink-2 tnum">{year}</span>
+          <span className="min-w-[42px] text-center text-[13.5px] font-medium text-ink-2 tnum">{year}</span>
           <IconButton label="Next year" size="sm" disabled={year >= thisYear} onClick={() => setYear((y) => y + 1)}>
             <ChevronRight />
           </IconButton>
         </div>
-        <p className="text-[11.5px] text-ink-4 tnum">
+        <p className="text-[12.5px] text-ink-4 tnum">
           <span className="text-ink-2">{logged}</span> logged · <span className="text-ink-2">{rate.pct}%</span> of target
           {rested > 0 && <> · <span className="text-ink-2">{rested}</span> rested</>}
         </p>
@@ -677,17 +677,17 @@ function Timeline({
               return (
                 <li key={entry.date} className="rounded-md px-2 py-1.5 transition-colors hover:bg-hover touch:py-2">
                   <div className="flex items-baseline gap-2">
-                    <span className="w-[86px] shrink-0 text-[12px] text-ink-3 tnum">
+                    <span className="w-[86px] shrink-0 text-[13px] text-ink-3 tnum">
                       {formatDate(entry.date, { year: yearOf(entry.date) !== yearOf(today) })}
                     </span>
-                    <span className={cn("shrink-0 text-[11.5px]", isSkip ? "text-ink-4" : "text-[var(--tint-ink)]")}>
+                    <span className={cn("shrink-0 text-[12.5px]", isSkip ? "text-ink-4" : "text-[var(--tint-ink)]")}>
                       {isSkip ? DAY_STATE_LABEL.skipped : countLabel(habit, entry.log?.count ?? 0)}
                     </span>
                     <div className="flex-1" />
                     <button
                       onClick={() => { setEditing(isOpen ? null : entry.date); setDraft(text); }}
                       aria-expanded={isOpen}
-                      className="shrink-0 text-[11.5px] text-ink-4 hover:text-accent cursor-pointer transition-colors touch:relative touch-hit [--touch-hit:-12px_-8px]"
+                      className="shrink-0 text-[12.5px] text-ink-4 hover:text-accent cursor-pointer transition-colors touch:relative touch-hit [--touch-hit:-12px_-8px]"
                     >
                       {text ? "Edit note" : "Add note"}
                     </button>
@@ -702,7 +702,7 @@ function Timeline({
                         autoFocus
                         aria-label={`Note for ${formatDate(entry.date, { year: true })}`}
                         placeholder={isSkip ? "Why the rest day?" : "How did it go?"}
-                        className="text-[12.5px] text-ink placeholder:text-ink-4 touch:px-2.5 touch:py-2"
+                        className="text-[13.5px] text-ink placeholder:text-ink-4 touch:px-2.5 touch:py-2"
                         onKeyDown={(e) => {
                           if (e.key === "Escape") setEditing(null);
                           if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) commit(entry);
@@ -714,7 +714,7 @@ function Timeline({
                       </div>
                     </div>
                   ) : (
-                    text && <p className="mt-0.5 text-[12.5px] leading-snug text-ink-3">{text}</p>
+                    text && <p className="mt-0.5 text-[13.5px] leading-snug text-ink-3">{text}</p>
                   )}
                 </li>
               );

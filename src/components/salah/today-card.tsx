@@ -112,13 +112,13 @@ export function TodayCard({
       <PageTour id="salah" steps={SALAH_TOUR} />
       <header data-tour="salah.now" className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-[13.5px] font-medium text-ink">
+          <p className="text-[14px] font-medium text-ink">
             Today{" "}
             <span className="font-normal text-ink-3">
               · {dayName(date)} <span className="tnum">{dayNumber(date)}</span> {monthName(date)}
             </span>
           </p>
-          <p className="mt-1 text-[12px] text-ink-3">
+          <p className="mt-1 text-[13px] text-ink-3">
             <span className="tnum">{formatHijri(hijri)}</span>
             {note && <span className="text-ink-2"> · {note}</span>}
           </p>
@@ -126,14 +126,14 @@ export function TodayCard({
 
         {/* The one hero on the surface: how much of the open window is left. */}
         <div className="shrink-0 text-right">
-          <p className="text-[11.5px] text-ink-3">
+          <p className="text-[12.5px] text-ink-3">
             {open ? `Left in ${prayerLabel(open.name, date)}` : `${prayerLabel(next.name, date)} in`}
           </p>
           <p className="display-serif mt-1 text-[44px] leading-none text-ink">
             {open ? <WindowCountdown end={open.window.end} /> : <Countdown at={next.at % 1440} />}
           </p>
           {open?.dayOffset === -1 && (
-            <p className="mt-1 text-[11.5px] text-ink-4">carried from last night</p>
+            <p className="mt-1 text-[12.5px] text-ink-4">carried from last night</p>
           )}
         </div>
       </header>
@@ -141,20 +141,20 @@ export function TodayCard({
       {open ? (
         <div className="mt-5">
           <Progress value={open.progress * 100} height={4} />
-          <div className="mt-1.5 flex items-baseline justify-between gap-2 text-[11px]">
+          <div className="mt-1.5 flex items-baseline justify-between gap-2 text-[12px]">
             <span className="tnum text-ink-4">{formatTime(open.window.start, hour12)}</span>
             {urgent && <span className="font-medium text-ink-2">Closing soon</span>}
             <span className="tnum text-ink-4">{formatTime(open.window.end, hour12)}</span>
           </div>
         </div>
       ) : (
-        <p className="mt-4 text-[12px] leading-relaxed text-ink-3">
+        <p className="mt-4 text-[13px] leading-relaxed text-ink-3">
           Nothing is open between sunrise and Dhuhr. That stretch belongs to duha, if you want one.
         </p>
       )}
 
       <div className="mt-6 flex items-center justify-between gap-3">
-        <p className="text-[12px] text-ink-3">
+        <p className="text-[13px] text-ink-3">
           <span className="tnum">{recorded}</span> of <span className="tnum">5</span> recorded
         </p>
         <button
@@ -163,7 +163,7 @@ export function TodayCard({
           onClick={onToggleSunnah}
           data-tour="salah.sunnah"
           className={cn(
-            "relative h-7 cursor-pointer rounded-full border px-2.5 text-[11.5px] font-medium touch-hit",
+            "relative h-7 cursor-pointer rounded-full border px-2.5 text-[12.5px] font-medium touch-hit",
             "transition-[background-color,border-color,color] duration-150 ease-[var(--ease-out-apple)]",
             showSunnah
               ? "border-transparent bg-selected text-ink"
@@ -188,11 +188,11 @@ export function TodayCard({
                 <span className="grid size-[22px] shrink-0 place-items-center text-ink-4">
                   <Icon className="size-3.5" />
                 </span>
-                <span className="min-w-0 flex-1 truncate text-[12px] text-ink-3">
+                <span className="min-w-0 flex-1 truncate text-[13px] text-ink-3">
                   {row.label}
                   <span className="text-ink-4"> · {row.note}</span>
                 </span>
-                <span className="tnum shrink-0 text-[12px] text-ink-4">{formatTime(row.min, hour12)}</span>
+                <span className="tnum shrink-0 text-[13px] text-ink-4">{formatTime(row.min, hour12)}</span>
               </li>
             );
           }
@@ -228,14 +228,14 @@ export function TodayCard({
                   </span>
                   {/* A phone cannot fit the detail on the name's line; it gets
                       a line of its own there instead of an ellipsis. */}
-                  <span className="min-w-0 flex-1 truncate text-[12px] max-md:whitespace-normal">
+                  <span className="min-w-0 flex-1 truncate text-[13px] max-md:whitespace-normal">
                     <span className={ticked ? "text-ink-2" : "text-ink-3"}>{row.def.label}</span>
                     <span className="text-ink-4"> · {row.def.rakat}</span>
                     <span className="text-ink-4 max-md:block">
                       <span className="max-md:hidden"> · </span>{row.def.detail}
                     </span>
                   </span>
-                  <span className="tnum shrink-0 text-[12px] text-ink-4">{formatTime(row.min, hour12)}</span>
+                  <span className="tnum shrink-0 text-[13px] text-ink-4">{formatTime(row.min, hour12)}</span>
                 </button>
               </li>
             );
@@ -269,14 +269,14 @@ export function TodayCard({
 
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5">
-                      <span className="text-[13.5px] font-medium text-ink">{prayerLabel(row.name, date)}</span>
+                      <span className="text-[14px] font-medium text-ink">{prayerLabel(row.name, date)}</span>
                       {isNow && (
-                        <span className="rounded-full bg-accent-soft px-1.5 text-[10.5px] font-semibold uppercase leading-[15px] tracking-[0.06em] text-accent">
+                        <span className="rounded-full bg-accent-soft px-1.5 text-[11px] font-semibold uppercase leading-[15px] tracking-[0.06em] text-accent">
                           Now
                         </span>
                       )}
                     </span>
-                    <span className={cn("mt-px block truncate text-[11.5px]", state.text)}>
+                    <span className={cn("mt-px block truncate text-[12.5px]", state.text)}>
                       {state.label}
                       {adhkarDone > 0 && (
                         <span className="text-ink-4">
@@ -293,7 +293,7 @@ export function TodayCard({
                     </span>
                   </span>
 
-                  <span className={cn("tnum shrink-0 text-[13.5px]", isNow ? "font-medium text-ink" : "text-ink-2")}>
+                  <span className={cn("tnum shrink-0 text-[14px]", isNow ? "font-medium text-ink" : "text-ink-2")}>
                     {formatTime(row.min, hour12)}
                   </span>
                 </button>
@@ -329,7 +329,7 @@ export function TodayCard({
         })}
       </ul>
 
-      <p className="mt-3 text-[11.5px] leading-relaxed text-ink-4">
+      <p className="mt-3 text-[12.5px] leading-relaxed text-ink-4">
         Tap a prayer to cycle it: not marked, prayed, jamaah, qadha. Open a row for late,
         missed, the rawatib around it and the adhkar after it.
       </p>

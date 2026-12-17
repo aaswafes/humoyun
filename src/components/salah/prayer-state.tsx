@@ -145,7 +145,7 @@ export function StateLegend({
   return (
     <ul className={cn("flex flex-wrap items-center gap-x-3.5 gap-y-1.5", className)}>
       {statuses.map((status) => (
-        <li key={status} className="flex items-center gap-1.5 text-[11px] text-ink-3">
+        <li key={status} className="flex items-center gap-1.5 text-[12px] text-ink-3">
           <StateDot status={status} />
           <span title={PRAYER_STATE[status].meaning}>{PRAYER_STATE[status].label}</span>
         </li>
@@ -185,10 +185,10 @@ export function StatusPicker({
             onClick={() => onPick(option)}
             title={state.meaning}
             className={cn(
-              "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border px-2 text-[11.5px] font-medium",
+              "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border px-2 text-[12.5px] font-medium",
               // Wrapped pills sit 4px apart, too close to borrow a touch-hit
               // without it landing on the neighbour, so on touch they grow.
-              "touch:h-10 touch:px-3 touch:text-[13px] max-sm:justify-center max-sm:whitespace-nowrap",
+              "touch:h-10 touch:px-3 touch:text-[14px] max-sm:justify-center max-sm:whitespace-nowrap",
               "transition-[background-color,border-color,color,transform] duration-150 ease-[var(--ease-out-apple)]",
               "active:scale-[0.97]",
               active
@@ -254,7 +254,7 @@ export function CompositionLegend({
   return (
     <ul className={cn("flex flex-wrap items-center gap-x-3 gap-y-1", className)}>
       {order.map((key) => (
-        <li key={key} className="flex items-center gap-1.5 text-[11.5px] text-ink-3">
+        <li key={key} className="flex items-center gap-1.5 text-[12.5px] text-ink-3">
           <StateDot status={key} />
           <span>{PRAYER_STATE[key].label}</span>
           <span className="tnum font-medium text-ink-2">{counts[key]}</span>

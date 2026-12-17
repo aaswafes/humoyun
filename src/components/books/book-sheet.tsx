@@ -346,7 +346,7 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
               title={title}
               tint={book.color}
               coverUrl={book.cover_url}
-              titleClassName="text-[13px] line-clamp-4"
+              titleClassName="text-[14px] line-clamp-4"
               dim={book.status === "paused" || book.status === "dropped"}
             />
           </div>
@@ -362,7 +362,7 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
                 else setTitle(book.title);
               }}
               onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
-              className="text-[17px] font-semibold tracking-[-0.01em] text-ink"
+              className="text-[18px] font-semibold tracking-[-0.01em] text-ink"
             />
             <InlineInput
               aria-label="Author"
@@ -371,7 +371,7 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
               onChange={(e) => setAuthor(e.target.value)}
               onBlur={() => commit("author", author.trim() || null)}
               onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
-              className="mt-0.5 text-[13px] text-ink-3"
+              className="mt-0.5 text-[14px] text-ink-3"
             />
 
             {book.source_url && /^https?:\/\//i.test(book.source_url) && (
@@ -379,7 +379,7 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
                 href={book.source_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-1.5 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md bg-accent-soft px-2.5 text-[12.5px] font-medium text-accent-ink transition-transform active:scale-[0.97]"
+                className="mt-1.5 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md bg-accent-soft px-2.5 text-[13.5px] font-medium text-accent-ink transition-transform active:scale-[0.97]"
               >
                 <ExternalLink className="size-3.5" />
                 Open to read
@@ -395,7 +395,7 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
                 ["Series", seriesName, setSeriesName, "series"],
               ] as const).map(([label, value, setValue, field]) => (
                 <label key={field} className="min-w-0">
-                  <span className="mb-0.5 block text-[10.5px] font-semibold uppercase tracking-[0.06em] text-ink-4">
+                  <span className="mb-0.5 block text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-4">
                     {label}
                   </span>
                   <input
@@ -406,7 +406,7 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
                     onChange={(e) => setValue(e.target.value)}
                     onBlur={() => commit(field, value.trim() || null)}
                     onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
-                    className="w-full rounded-sm bg-transparent px-1 -mx-1 py-0.5 text-[12.5px] text-ink-2 outline-none hover:bg-hover focus:bg-hover transition-colors placeholder:text-ink-4"
+                    className="w-full rounded-sm bg-transparent px-1 -mx-1 py-0.5 text-[13.5px] text-ink-2 outline-none hover:bg-hover focus:bg-hover transition-colors placeholder:text-ink-4"
                   />
                   <datalist id={`book-${field}-options`}>
                     {facetValues(books, field).map((v) => <option key={v} value={v} />)}
@@ -418,7 +418,7 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
                   which made it read as uneditable. It belongs with the other
                   facts about the book. */}
               <label className="min-w-0">
-                <span className="mb-0.5 block text-[10.5px] font-semibold uppercase tracking-[0.06em] text-ink-4">
+                <span className="mb-0.5 block text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-4">
                   Pages
                 </span>
                 <input
@@ -433,7 +433,7 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
                     if (n !== book.total_pages) commit("total_pages", n);
                   }}
                   onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
-                  className="w-full rounded-sm bg-transparent px-1 -mx-1 py-0.5 text-[12.5px] text-ink-2 tnum outline-none hover:bg-hover focus:bg-hover transition-colors"
+                  className="w-full rounded-sm bg-transparent px-1 -mx-1 py-0.5 text-[13.5px] text-ink-2 tnum outline-none hover:bg-hover focus:bg-hover transition-colors"
                 />
               </label>
             </div>
@@ -444,7 +444,7 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
                 trigger={
                   <button
                     type="button"
-                    className="inline-flex h-[24px] cursor-pointer items-center gap-1.5 rounded-full border border-line px-2 text-[12px] text-ink-2 transition-colors hover:bg-hover hover:text-ink"
+                    className="inline-flex h-[24px] cursor-pointer items-center gap-1.5 rounded-full border border-line px-2 text-[13px] text-ink-2 transition-colors hover:bg-hover hover:text-ink"
                   >
                     <span className="size-1.5 rounded-full" style={{ background: STATUS_DOT[book.status] }} />
                     {STATUS_LABEL[book.status]}
@@ -484,7 +484,7 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
                     aria-label="Book colour"
                     className={cn(
                       `tint-${book.color}`,
-                      "inline-flex h-[24px] cursor-pointer items-center gap-1.5 rounded-full border border-line px-2 text-[12px] text-ink-2 transition-colors hover:bg-hover hover:text-ink",
+                      "inline-flex h-[24px] cursor-pointer items-center gap-1.5 rounded-full border border-line px-2 text-[13px] text-ink-2 transition-colors hover:bg-hover hover:text-ink",
                     )}
                   >
                     <Palette className="size-3 text-ink-4" />
@@ -496,7 +496,7 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
               </Popover>
 
               {library.series[book.id] && (
-                <span className="inline-flex h-[24px] items-center rounded-full border border-line px-2 text-[12px] text-ink-3">
+                <span className="inline-flex h-[24px] items-center rounded-full border border-line px-2 text-[13px] text-ink-3">
                   {library.series[book.id]}
                 </span>
               )}
@@ -510,14 +510,14 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
             <div className="flex items-start gap-2">
               <PauseCircle className="mt-px size-4 shrink-0 text-ink-3" aria-hidden />
               <div className="min-w-0 flex-1">
-                <p className="text-[12.5px] font-medium text-ink">
+                <p className="text-[13.5px] font-medium text-ink">
                   {resumeDate
                     ? resumeDate <= today
                       ? "Ready to pick back up"
                       : `Paused until ${formatDate(resumeDate)}`
                     : "Paused"}
                 </p>
-                <p className="mt-0.5 text-[11.5px] leading-relaxed text-ink-3 tnum">
+                <p className="mt-0.5 text-[12.5px] leading-relaxed text-ink-3 tnum">
                   {resumeDate && resumeDate > today
                     ? `${daysPhrase(Math.max(0, diffDays(resumeDate, today)))} to go. Resuming re-lays the plan from that day.`
                     : "Resuming re-lays the plan from the day you choose."}
@@ -591,7 +591,7 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
           {book.status === "finished" && (
             <div className="mt-4 flex items-center gap-3">
               <RatingStars value={book.rating} onChange={(r) => commit("rating", r)} />
-              <span className="text-[11.5px] text-ink-4">
+              <span className="text-[12.5px] text-ink-4">
                 {book.rating ? `${book.rating} of 5` : "Not rated"}
               </span>
             </div>
@@ -658,7 +658,7 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
               </Button>
             )}
           </div>
-          <p className="mt-2 text-[11.5px] leading-relaxed text-ink-4">
+          <p className="mt-2 text-[12.5px] leading-relaxed text-ink-4">
             Applying replaces every unfinished block from {shortDate(plan.startDate)} onward. Blocks you
             have already ticked off stay put.
           </p>
@@ -671,7 +671,7 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
               : "Nothing on the calendar yet"}
           >
             {weeks.length === 0 ? (
-              <p className="text-[12.5px] leading-relaxed text-ink-3">
+              <p className="text-[13.5px] leading-relaxed text-ink-3">
                 No blocks on the calendar yet. Pick a pace above and hit Schedule — Qalamchi will lay
                 them out day by day.
               </p>
@@ -680,10 +680,10 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
                 {visibleWeeks.map((w) => (
                   <div key={w.start || "unscheduled"}>
                     <div className="mb-1 flex items-baseline justify-between gap-2">
-                      <span className="text-[12px] font-medium text-ink-2">
+                      <span className="text-[13px] font-medium text-ink-2">
                         {w.start ? `Week of ${shortDate(w.start)}` : "Unscheduled"}
                       </span>
-                      <span className="text-[11px] text-ink-4 tnum">
+                      <span className="text-[12px] text-ink-4 tnum">
                         {w.done}/{w.items.length} · {w.pages} pp
                       </span>
                     </div>
@@ -709,13 +709,13 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
                             />
                             <span
                               className={cn(
-                                "w-[86px] shrink-0 text-[12px] tnum",
+                                "w-[86px] shrink-0 text-[13px] tnum",
                                 done ? "text-ink-4" : isToday ? "font-medium text-accent" : "text-ink-2",
                               )}
                             >
                               {t.date ? formatDate(t.date) : "No date"}
                             </span>
-                            <span className={cn("flex-1 truncate text-[12px] tnum", done ? "text-ink-4 line-through" : "text-ink-3")}>
+                            <span className={cn("flex-1 truncate text-[13px] tnum", done ? "text-ink-4 line-through" : "text-ink-3")}>
                               {t.page_from != null && t.page_to != null ? `p.${t.page_from}–${t.page_to}` : t.title}
                             </span>
                           </div>
@@ -742,7 +742,7 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
           summary={insightsSummary}
         >
           {hasPace ? (
-            <p className="text-[11.5px] leading-relaxed text-ink-3 tnum">
+            <p className="text-[12.5px] leading-relaxed text-ink-3 tnum">
                 {pace.activeDays} {pace.activeDays === 1 ? "day" : "days"} read out of the last {pace.spanDays}
                 {pace.minutesPerPage ? ` · ${Math.round(pace.minutesPerPage * 10) / 10} min a page` : ""}
                 {pace.lastRead ? ` · last read ${friendlyDate(pace.lastRead).toLowerCase()}` : ""}
@@ -755,7 +755,7 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
               )}
             </p>
           ) : (
-            <p className="text-[12.5px] leading-relaxed text-ink-3">
+            <p className="text-[13.5px] leading-relaxed text-ink-3">
               Tick a reading block or log a session, and a real finish date appears here — one built
               on what you read, not what you planned.
             </p>
@@ -785,7 +785,7 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
             onBlur={() => commit("notes", notes.trim() || null)}
             minRows={3}
             placeholder="What stayed with you?"
-            className="text-[13px] text-ink placeholder:text-ink-4"
+            className="text-[14px] text-ink placeholder:text-ink-4"
           />
         </Group>
 
@@ -887,7 +887,7 @@ function QuickChip({ children, onClick }: { children: React.ReactNode; onClick: 
       onClick={onClick}
       className={cn(
         "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-line px-2.5",
-        "text-[12px] text-ink-2 transition-colors hover:bg-hover hover:text-ink active:scale-[0.97]",
+        "text-[13px] text-ink-2 transition-colors hover:bg-hover hover:text-ink active:scale-[0.97]",
       )}
     >
       {children}

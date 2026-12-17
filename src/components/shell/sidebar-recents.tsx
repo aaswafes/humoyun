@@ -91,9 +91,9 @@ function RefRow({ item, pinned, onOpen }: { item: Resolved; pinned: boolean; onO
         onClick={open}
         className={cn(
           "flex h-[30px] w-full items-center gap-2 rounded-md pl-2 pr-7 text-left",
-          "text-[13.5px] text-ink-2 cursor-pointer transition-colors duration-120",
+          "text-[14px] text-ink-2 cursor-pointer transition-colors duration-120",
           "hover:bg-hover hover:text-ink",
-          "touch:h-11 touch:gap-3 touch:pr-11 touch:text-[15px]",
+          "touch:h-11 touch:gap-3 touch:pr-11 touch:text-[16px]",
         )}
       >
         <Icon className="size-4 shrink-0 text-ink-3" />
@@ -128,7 +128,7 @@ function Group({
   return (
     <div className="mb-4">
       <div className="px-2 pb-1 pt-0.5">
-        <span className="text-[10.5px] font-semibold uppercase tracking-[0.07em] text-ink-4">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.07em] text-ink-4">
           {label}
         </span>
       </div>

@@ -59,11 +59,11 @@ function PrayerCell({ date, minutesNow }: { date: string; minutesNow: number }) 
 
   return (
     <Cell icon={Moon} label="Next prayer">
-      <p className="text-[13px] leading-tight text-ink">
+      <p className="text-[14px] leading-tight text-ink">
         {PRAYER_LABELS[next]}
         <span className="ml-1.5 text-ink-3 tnum">{formatTime(nextAt, hour12)}</span>
       </p>
-      <p className="mt-0.5 text-[12px] leading-tight text-ink-3 tnum">
+      <p className="mt-0.5 text-[13px] leading-tight text-ink-3 tnum">
         {countdown(minutesUntil)}
         {currentLabel && <span> · {currentLabel} now</span>}
       </p>
@@ -92,10 +92,10 @@ function NextTaskCell({ date, minutesNow }: { date: string; minutesNow: number }
     const first = today[0];
     return (
       <Cell icon={CalendarClock} label="Next up">
-        <p className="truncate text-[13px] leading-tight text-ink-2">
+        <p className="truncate text-[14px] leading-tight text-ink-2">
           {first ? first.title || "Untitled" : "Nothing timed left"}
         </p>
-        <p className="mt-0.5 text-[12px] leading-tight text-ink-3 tnum">
+        <p className="mt-0.5 text-[13px] leading-tight text-ink-3 tnum">
           {open ? `${open} anytime task${open === 1 ? "" : "s"} open · no time set` : "The rest of the day is clear"}
         </p>
       </Cell>
@@ -114,19 +114,19 @@ function NextTaskCell({ date, minutesNow }: { date: string; minutesNow: number }
         type="button"
         onClick={() => openInspector(task.id)}
         className={cn(
-          "relative flex w-full min-w-0 text-left text-[13px] leading-tight text-ink rounded-sm",
+          "relative flex w-full min-w-0 text-left text-[14px] leading-tight text-ink rounded-sm",
           "cursor-pointer transition-opacity duration-150 hover:opacity-70",
           "touch-hit [--touch-hit:-14px_-4px]",
         )}
       >
         <span className="min-w-0 truncate">{task.title || "Untitled"}</span>
       </button>
-      <p className="mt-0.5 truncate text-[12px] leading-tight text-ink-3 tnum">
+      <p className="mt-0.5 truncate text-[13px] leading-tight text-ink-3 tnum">
         {running ? `ends ${countdown(endsIn)}` : countdown(task.start_min! - minutesNow)}
         <span> · {formatRange(task.start_min, task.end_min, hour12)}</span>
       </p>
       {then && (
-        <p className="mt-0.5 truncate text-[11.5px] leading-tight text-ink-4 tnum">
+        <p className="mt-0.5 truncate text-[12.5px] leading-tight text-ink-4 tnum">
           then {formatTime(then.start_min, hour12)} · {then.title || "Untitled"}
         </p>
       )}

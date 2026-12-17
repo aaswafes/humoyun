@@ -44,15 +44,15 @@ export function Toaster() {
               )}
             />
             <div className="min-w-0 flex-1">
-              <p className="text-[13px] font-medium leading-snug text-ink">{t.title}</p>
+              <p className="text-[14px] font-medium leading-snug text-ink">{t.title}</p>
               {t.description && (
-                <p className="mt-0.5 text-[12px] leading-snug text-ink-2">{t.description}</p>
+                <p className="mt-0.5 text-[13px] leading-snug text-ink-2">{t.description}</p>
               )}
             </div>
             {t.action && (
               <button
                 onClick={() => { t.action!.run(); dismiss(t.id); }}
-                className="shrink-0 rounded-md px-1.5 py-0.5 text-[12px] font-semibold text-accent hover:bg-accent-soft cursor-pointer transition-colors"
+                className="shrink-0 rounded-md px-1.5 py-0.5 text-[13px] font-semibold text-accent hover:bg-accent-soft cursor-pointer transition-colors"
               >
                 {t.action.label}
               </button>

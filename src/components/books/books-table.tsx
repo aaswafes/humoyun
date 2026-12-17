@@ -149,7 +149,7 @@ export function BooksTable({
                     onClick={() => onSort(col.key)}
                     className={cn(
                       "inline-flex h-6 items-center gap-1 rounded-sm px-1 -mx-1 cursor-pointer",
-                      "text-[11px] font-semibold uppercase tracking-[0.06em] transition-colors",
+                      "text-[12px] font-semibold uppercase tracking-[0.06em] transition-colors",
                       active ? "text-ink" : "text-ink-3 hover:text-ink-2",
                       col.numeric && "w-full justify-end",
                     )}
@@ -180,31 +180,31 @@ export function BooksTable({
                     <button
                       type="button"
                       onClick={() => onOpen(book)}
-                      className="block max-w-full truncate text-left text-[13px] font-medium text-ink cursor-pointer transition-colors hover:text-accent"
+                      className="block max-w-full truncate text-left text-[14px] font-medium text-ink cursor-pointer transition-colors hover:text-accent"
                     >
                       {book.title || "Untitled"}
                     </button>
-                    {series && <span className="block truncate text-[11px] text-ink-4">{series}</span>}
+                    {series && <span className="block truncate text-[12px] text-ink-4">{series}</span>}
                   </div>
                 </div>
               </td>
 
-              <td className="hidden truncate px-2 py-1.5 text-[12.5px] text-ink-2 sm:table-cell">
+              <td className="hidden truncate px-2 py-1.5 text-[13.5px] text-ink-2 sm:table-cell">
                 {book.author || "—"}
               </td>
 
               {/* Genre carries the topic beneath it — two facets, one column,
                   so the table does not grow a column per facet. */}
-              <td className="hidden truncate px-2 py-1.5 text-[12.5px] lg:table-cell">
+              <td className="hidden truncate px-2 py-1.5 text-[13.5px] lg:table-cell">
                 {book.genre
                   ? <span className="text-ink-2">{book.genre}</span>
                   : <span className="text-ink-4">—</span>}
                 {book.topic && (
-                  <span className="ml-1.5 text-[11.5px] text-ink-4">{book.topic}</span>
+                  <span className="ml-1.5 text-[12.5px] text-ink-4">{book.topic}</span>
                 )}
               </td>
 
-              <td className="px-2 py-1.5 text-right text-[12.5px] text-ink-2 tnum">
+              <td className="px-2 py-1.5 text-right text-[13.5px] text-ink-2 tnum">
                 {book.total_pages.toLocaleString()}
               </td>
 
@@ -216,25 +216,25 @@ export function BooksTable({
                     height={4}
                     className="hidden w-[64px] sm:block"
                   />
-                  <span className="w-[34px] text-right text-[12.5px] text-ink-2 tnum">
+                  <span className="w-[34px] text-right text-[13.5px] text-ink-2 tnum">
                     {Math.round(progress * 100)}%
                   </span>
                 </div>
               </td>
 
-              <td className="hidden px-2 py-1.5 text-right text-[12.5px] tnum md:table-cell">
+              <td className="hidden px-2 py-1.5 text-right text-[13.5px] tnum md:table-cell">
                 {perDay > 0
                   ? <span className="text-ink-2">{perDay >= 10 ? Math.round(perDay) : Math.round(perDay * 10) / 10} pp/d</span>
                   : <span className="text-ink-4">—</span>}
               </td>
 
-              <td className="hidden px-2 py-1.5 text-right text-[12.5px] tnum md:table-cell">
+              <td className="hidden px-2 py-1.5 text-right text-[13.5px] tnum md:table-cell">
                 {daysLeft == null
                   ? <span className="text-ink-4">—</span>
                   : <span className={cn(daysLeft < 0 ? "text-warn" : "text-ink-2")}>{daysLeft}</span>}
               </td>
 
-              <td className="hidden px-2 py-1.5 text-right text-[12.5px] tnum lg:table-cell">
+              <td className="hidden px-2 py-1.5 text-right text-[13.5px] tnum lg:table-cell">
                 {finish
                   ? <span className="text-ink-2">{shortDate(finish)}</span>
                   : <span className="text-ink-4">—</span>}

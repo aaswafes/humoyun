@@ -41,7 +41,7 @@ export function ZikrManage({
     <div className="flex flex-col gap-6">
       <section>
         <div className="flex items-center justify-between gap-2">
-          <p className="text-[12px] font-medium text-ink-2">Zikr</p>
+          <p className="text-[13px] font-medium text-ink-2">Zikr</p>
           <Button size="sm" variant="ghost" onClick={() => onEditingChange({ kind: "item", item: null })}>
             <Plus aria-hidden className="size-3.5" />
             Add zikr
@@ -58,9 +58,9 @@ export function ZikrManage({
                   className={`tint-${item.tint} size-2.5 shrink-0 rounded-full`}
                   style={{ background: "var(--tint)" }}
                 />
-                <span className="min-w-0 flex-1 truncate text-[13px] text-ink">{item.label}</span>
-                <span className="tnum shrink-0 text-[11.5px] text-ink-3">+{groupNumber(item.step)}</span>
-                <span className="tnum hidden w-20 shrink-0 text-right text-[11.5px] text-ink-4 sm:block">
+                <span className="min-w-0 flex-1 truncate text-[14px] text-ink">{item.label}</span>
+                <span className="tnum shrink-0 text-[12.5px] text-ink-3">+{groupNumber(item.step)}</span>
+                <span className="tnum hidden w-20 shrink-0 text-right text-[12.5px] text-ink-4 sm:block">
                   {lifetime[item.id] ? groupNumber(lifetime[item.id]) : "—"}
                 </span>
                 <IconButton label={`Edit ${item.label}`} onClick={() => onEditingChange({ kind: "item", item })}>
@@ -83,7 +83,7 @@ export function ZikrManage({
 
       <section>
         <div className="flex items-center justify-between gap-2">
-          <p className="text-[12px] font-medium text-ink-2">Sets</p>
+          <p className="text-[13px] font-medium text-ink-2">Sets</p>
           <Button
             size="sm"
             variant="ghost"
@@ -109,8 +109,8 @@ export function ZikrManage({
                   className={`tint-${set.tint} size-2.5 shrink-0 rounded-full`}
                   style={{ background: "var(--tint)" }}
                 />
-                <span className="min-w-0 flex-1 truncate text-[13px] text-ink">{set.label}</span>
-                <span className="tnum shrink-0 text-[11.5px] text-ink-3">+{groupNumber(setTotal(set))}</span>
+                <span className="min-w-0 flex-1 truncate text-[14px] text-ink">{set.label}</span>
+                <span className="tnum shrink-0 text-[12.5px] text-ink-3">+{groupNumber(setTotal(set))}</span>
                 <IconButton label={`Edit ${set.label}`} onClick={() => onEditingChange({ kind: "set", set })}>
                   <Pencil />
                 </IconButton>
@@ -214,7 +214,7 @@ function ItemModal({
         </Field>
 
         <fieldset>
-          <legend className="text-[12px] font-medium text-ink-2">Colour</legend>
+          <legend className="text-[13px] font-medium text-ink-2">Colour</legend>
           <TintPicker value={tint} onChange={(t) => setTint(t ?? "slate")} />
         </fieldset>
 
@@ -267,14 +267,14 @@ function SetModal({
         </Field>
 
         <div>
-          <p className="mb-1 text-[12px] font-medium text-ink-2">What one press records</p>
+          <p className="mb-1 text-[13px] font-medium text-ink-2">What one press records</p>
           <ul className="space-y-1.5">
             {entries.map((entry, index) => (
               <li key={index} className="flex items-center gap-2">
                 {/* Level with the count field beside it, which is 40px and
                     16px type on touch. */}
                 <Select
-                  className="min-w-0 flex-1 touch:h-10 touch:text-[15px]"
+                  className="min-w-0 flex-1 touch:h-10 touch:text-[16px]"
                   size="sm"
                   value={entry.zikrId}
                   options={options}
@@ -286,7 +286,7 @@ function SetModal({
                   inputMode="numeric"
                   onChange={(e) => update(index, { count: Number(e.target.value) || 0 })}
                   aria-label={`How many, line ${index + 1}`}
-                  className="tnum h-7 w-16 text-center text-[12px]"
+                  className="tnum h-7 w-16 text-center text-[13px]"
                 />
                 <IconButton
                   label={`Remove line ${index + 1}`}
@@ -311,13 +311,13 @@ function SetModal({
             <Plus aria-hidden className="size-3.5" />
             Add a line
           </Button>
-          <p className={cn("mt-2 text-[11.5px]", total > 0 ? "text-ink-3" : "text-ink-4")}>
+          <p className={cn("mt-2 text-[12.5px]", total > 0 ? "text-ink-3" : "text-ink-4")}>
             One press records <span className="tnum">{groupNumber(total)}</span> in all.
           </p>
         </div>
 
         <fieldset>
-          <legend className="text-[12px] font-medium text-ink-2">Colour</legend>
+          <legend className="text-[13px] font-medium text-ink-2">Colour</legend>
           <TintPicker value={tint} onChange={(t) => setTint(t ?? "slate")} />
         </fieldset>
 

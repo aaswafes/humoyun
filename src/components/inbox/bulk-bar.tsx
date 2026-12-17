@@ -66,13 +66,13 @@ function BarButton({
       data-roving
       onClick={onClick}
       className={cn(
-        "inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[12.5px] font-medium text-ink-2 cursor-pointer",
+        "inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[13.5px] font-medium text-ink-2 cursor-pointer",
         "transition-[background-color,color,transform] duration-150 ease-[var(--ease-out-apple)]",
         "hover:bg-hover hover:text-ink active:scale-[0.97]",
         // A phone toolbar: icon over word, one fifth of the bar each, the
         // whole cell the target. The chevron is a desktop nicety with no room.
         "max-md:row-start-2 max-md:h-auto max-md:min-w-0 max-md:flex-col max-md:gap-1 max-md:rounded-xl",
-        "max-md:px-0.5 max-md:py-1.5 max-md:text-[11px] max-md:active:bg-hover",
+        "max-md:px-0.5 max-md:py-1.5 max-md:text-[12px] max-md:active:bg-hover",
       )}
     >
       <Icon aria-hidden className="size-3.5 max-md:size-[18px]" />
@@ -93,10 +93,10 @@ function SelectAllButton({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       className={cn(
-        "relative hidden h-7 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[12.5px] font-medium text-ink-2 cursor-pointer",
+        "relative hidden h-7 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[13.5px] font-medium text-ink-2 cursor-pointer",
         "transition-[background-color,color,transform] duration-150 ease-[var(--ease-out-apple)]",
         "hover:bg-hover hover:text-ink active:scale-[0.97] active:bg-hover",
-        "touch:inline-flex touch-hit [--touch-hit:-8px_0px] max-md:h-9 max-md:px-2 max-md:text-[13px]",
+        "touch:inline-flex touch-hit [--touch-hit:-8px_0px] max-md:h-9 max-md:px-2 max-md:text-[14px]",
       )}
     >
       {/* A 320px phone fits the count and the words, not the icon too. */}
@@ -189,7 +189,7 @@ export function BulkBar() {
   if (!count) {
     return (
       <div className={shell}>
-        <span aria-live="polite" aria-atomic="true" className="whitespace-nowrap text-[12.5px] text-ink-2 max-md:min-w-0 max-md:flex-1 max-md:truncate max-md:pl-1.5 max-md:text-[13px]">
+        <span aria-live="polite" aria-atomic="true" className="whitespace-nowrap text-[13.5px] text-ink-2 max-md:min-w-0 max-md:flex-1 max-md:truncate max-md:pl-1.5 max-md:text-[14px]">
           Select tasks
           {/* Mouse and keyboard words, so no phone and no finger gets them. */}
           <span className="ml-1 text-ink-4 max-sm:hidden touch:hidden">
@@ -222,7 +222,7 @@ export function BulkBar() {
           <span
             aria-live="polite"
             aria-atomic="true"
-            className="mr-1 whitespace-nowrap text-[12.5px] font-medium text-ink max-md:mr-0 max-md:pl-1.5 max-md:text-[13px]"
+            className="mr-1 whitespace-nowrap text-[13.5px] font-medium text-ink max-md:mr-0 max-md:pl-1.5 max-md:text-[14px]"
           >
             <span className="tnum">{count}</span> selected
           </span>
@@ -319,7 +319,7 @@ export function BulkBar() {
                 }}
                 placeholder="New tag, then ↵"
                 aria-label="Add a new tag to the selection"
-                className="h-7 text-[12.5px]"
+                className="h-7 text-[13.5px]"
               />
               {/* Return is the keyboard's way to add it; a finger gets a button. */}
               <Button
@@ -395,11 +395,11 @@ export function BulkBar() {
                   onChange={(e) => setParentQuery(e.target.value)}
                   placeholder="Find a parent task"
                   aria-label="Search for a parent task"
-                  className="h-7 text-[12.5px]"
+                  className="h-7 text-[13.5px]"
                 />
               </div>
               {parentCandidates.length === 0 ? (
-                <p className="px-2 pb-2 pt-1 text-[12px] leading-snug text-ink-4">
+                <p className="px-2 pb-2 pt-1 text-[13px] leading-snug text-ink-4">
                   No open task matches. Subtasks can only hang off a top-level task.
                 </p>
               ) : (

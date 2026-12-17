@@ -178,7 +178,7 @@ function StatTile({
 
   return (
     <div className="min-w-0">
-      <div className="text-[12px] text-ink-3">{stat.label}</div>
+      <div className="text-[13px] text-ink-3">{stat.label}</div>
       <div className="mt-1.5 flex items-end justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-baseline gap-2">
@@ -187,7 +187,7 @@ function StatTile({
             </span>
             <Delta value={value - before} previous={before} format={stat.format} />
           </div>
-          <p className="mt-1.5 truncate text-[12px] text-ink-4 tnum">{stat.detail(current)}</p>
+          <p className="mt-1.5 truncate text-[13px] text-ink-4 tnum">{stat.detail(current)}</p>
         </div>
         <Sparkline
           values={history.map(stat.read)}
@@ -235,7 +235,7 @@ export function Recap({
       id="review-recap"
       label="Recap"
       note={measurementNote(period)}
-      action={<span className="text-[11px] text-ink-4 tnum">vs {labels[labels.length - 2] ?? "before"}</span>}
+      action={<span className="text-[12px] text-ink-4 tnum">vs {labels[labels.length - 2] ?? "before"}</span>}
     >
       <div className={STAT_GRID}>{lead.map(tile)}</div>
 
@@ -294,7 +294,7 @@ function BookedPreview({
         </Button>
       }
     >
-      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-ink-2">
+      <p className="max-w-[62ch] text-[14px] leading-relaxed text-ink-2">
         {period.title} {period.relative.toLowerCase().startsWith("starts") ? period.relative.toLowerCase() : "has not started"}.
         {" "}
         {booked.tasks
@@ -312,15 +312,15 @@ function BookedPreview({
           { label: "Reading blocks", value: String(booked.reading), sub: booked.reading ? "scheduled" : "none yet" },
         ].map((cell) => (
           <div key={cell.label} className="min-w-0">
-            <div className="text-[12px] text-ink-3">{cell.label}</div>
+            <div className="text-[13px] text-ink-3">{cell.label}</div>
             <div className="display-serif mt-1 text-[22px] leading-none text-ink tnum">{cell.value}</div>
-            <p className="mt-1 truncate text-[11.5px] text-ink-4 tnum">{cell.sub}</p>
+            <p className="mt-1 truncate text-[12.5px] text-ink-4 tnum">{cell.sub}</p>
           </div>
         ))}
       </div>
 
       {booked.busiest && booked.busiest.n > 0 && (
-        <p className="mt-5 inline-flex items-center gap-1.5 text-[12px] text-ink-4">
+        <p className="mt-5 inline-flex items-center gap-1.5 text-[13px] text-ink-4">
           <Sparkles className="size-3.5" />
           Heaviest day so far: {formatDate(booked.busiest.date)} with {booked.busiest.n} {plural(booked.busiest.n, "task")}.
         </p>

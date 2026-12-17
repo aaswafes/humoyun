@@ -26,7 +26,7 @@ export function Field({
   // Sentence case, not the uppercase micro-label: these are form captions
   // sitting five to a panel, and shouting five times is what made the sheet
   // feel loud.
-  const caption = "text-[11.5px] font-medium text-ink-3";
+  const caption = "text-[12.5px] font-medium text-ink-3";
   const generated = React.useId();
 
   // One element child can be given the id, so the caption becomes a real label
@@ -44,7 +44,7 @@ export function Field({
         {controlId
           ? <label htmlFor={controlId} className={cn(caption, "cursor-pointer")}>{label}</label>
           : <span className={caption}>{label}</span>}
-        {hint && <span className="text-[11px] text-ink-4">{hint}</span>}
+        {hint && <span className="text-[12px] text-ink-4">{hint}</span>}
       </div>
       {control}
     </div>
@@ -111,9 +111,9 @@ export function NumberField({
           if (next !== "") onChange(clamp(Number(next)));
         }}
         onBlur={() => setDraft(String(value))}
-        className="min-w-0 flex-1 bg-transparent text-center text-[13.5px] text-ink outline-none tnum"
+        className="min-w-0 flex-1 bg-transparent text-center text-[14px] text-ink outline-none tnum"
       />
-      {suffix && <span className="pr-1 text-[11.5px] text-ink-3">{suffix}</span>}
+      {suffix && <span className="pr-1 text-[12.5px] text-ink-3">{suffix}</span>}
       <button
         type="button"
         aria-label={`Increase ${label}`}
@@ -150,7 +150,7 @@ export function DateField({
           id={id}
           aria-label={label}
           className={cn(
-            "flex h-8 w-full items-center gap-2 rounded-md border border-line px-2.5 text-[13.5px] text-ink",
+            "flex h-8 w-full items-center gap-2 rounded-md border border-line px-2.5 text-[14px] text-ink",
             "cursor-pointer transition-colors duration-150 hover:border-line-strong hover:bg-hover",
             className,
           )}
@@ -258,7 +258,7 @@ export function SuggestInput({
         onBlur={() => onCommit(value)}
         onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
         className={cn(
-          "w-full h-8 px-2.5 rounded-md bg-transparent border border-line text-[13.5px] text-ink",
+          "w-full h-8 px-2.5 rounded-md bg-transparent border border-line text-[14px] text-ink",
           "transition-[border-color,box-shadow] duration-150 placeholder:text-ink-4",
           "hover:border-line-strong focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft",
           className,

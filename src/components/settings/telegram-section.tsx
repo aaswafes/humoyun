@@ -135,11 +135,11 @@ export function TelegramSection() {
       )}
 
       {row === undefined ? (
-        <div className="flex items-center gap-2 py-4 text-[13px] text-ink-3"><Spinner /> Loading…</div>
+        <div className="flex items-center gap-2 py-4 text-[14px] text-ink-3"><Spinner /> Loading…</div>
       ) : row?.linked_at ? (
         <>
           <Row label="Connected" hint={row.username ? `@${row.username}` : `Chat ${row.chat_id}`}>
-            <span className="inline-flex items-center gap-1.5 text-[13px] text-success">
+            <span className="inline-flex items-center gap-1.5 text-[14px] text-success">
               <Check className="size-3.5" aria-hidden />
               Linked
             </span>
@@ -160,11 +160,11 @@ export function TelegramSection() {
         </>
       ) : live ? (
         <div className="flex flex-col gap-3">
-          <p className="text-[13px] text-ink-2">
+          <p className="text-[14px] text-ink-2">
             Send this to the bot — it expires in {CODE_MINUTES} minutes.
           </p>
           <div className="flex flex-wrap items-center gap-2">
-            <code className="rounded-md border border-line bg-sunken px-3 py-2 text-[15px] font-semibold tracking-[0.14em] tnum text-ink">
+            <code className="rounded-md border border-line bg-sunken px-3 py-2 text-[16px] font-semibold tracking-[0.14em] tnum text-ink">
               /start {row.code}
             </code>
             <Button variant="secondary" size="sm" onClick={() => copy(`/start ${row!.code}`)}>
@@ -182,7 +182,7 @@ export function TelegramSection() {
             type="button"
             onClick={() => void generate()}
             disabled={busy}
-            className="self-start text-[12.5px] text-ink-3 underline underline-offset-2 cursor-pointer hover:text-ink"
+            className="self-start text-[13.5px] text-ink-3 underline underline-offset-2 cursor-pointer hover:text-ink"
           >
             Make a new code
           </button>

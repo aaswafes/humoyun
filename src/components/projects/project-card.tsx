@@ -97,7 +97,7 @@ export function IdentityPicker({ project }: { project: Project }) {
 export function FlagLine({ flags, className }: { flags: Flag[]; className?: string }) {
   if (!flags.length) return null;
   return (
-    <p className={cn("flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px]", className)}>
+    <p className={cn("flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12.5px]", className)}>
       {flags.map((flag) => (
         <span
           key={flag.key}
@@ -302,7 +302,7 @@ export function ProjectCard({
               if (e.key === "Escape") { setDraft(project.name); setRenaming(false); }
             }}
             onPointerDown={(e) => e.stopPropagation()}
-            className="relative z-[1] min-w-0 flex-1 rounded-sm bg-hover px-1 -mx-1 text-[13.5px] font-medium leading-[1.35] text-ink outline-none"
+            className="relative z-[1] min-w-0 flex-1 rounded-sm bg-hover px-1 -mx-1 text-[14px] font-medium leading-[1.35] text-ink outline-none"
           />
         ) : (
           <button
@@ -312,7 +312,7 @@ export function ProjectCard({
             // the name is renamed there, in the field at its top.
             onDoubleClick={(e) => { e.preventDefault(); setRenaming(true); }}
             className={cn(
-              "min-w-0 flex-1 text-left text-[13.5px] font-medium leading-[1.35] cursor-pointer",
+              "min-w-0 flex-1 text-left text-[14px] font-medium leading-[1.35] cursor-pointer",
               // A finger aims at the card, not at one line of text: on touch
               // the title answers for the whole card. The picker and the menu
               // sit above it (z-[1]); a long press still lifts the card,
@@ -340,7 +340,7 @@ export function ProjectCard({
               tint={project.color}
               className="mb-1.5"
             />
-            <p className="flex items-baseline gap-1.5 text-[11.5px] text-ink-4">
+            <p className="flex items-baseline gap-1.5 text-[12.5px] text-ink-4">
               <span className="tnum">
                 <span className="font-medium text-ink-3">{stats.done}</span> of {stats.total}
               </span>
@@ -348,7 +348,7 @@ export function ProjectCard({
             </p>
           </>
         ) : (
-          <p className={cn("text-[11.5px] text-ink-4", due && dueTone)}>{due ?? "No tasks yet"}</p>
+          <p className={cn("text-[12.5px] text-ink-4", due && dueTone)}>{due ?? "No tasks yet"}</p>
         )}
 
         <FlagLine flags={rest} className="mt-1" />

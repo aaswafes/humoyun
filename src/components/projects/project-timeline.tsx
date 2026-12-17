@@ -164,7 +164,7 @@ export function ProjectTimeline({
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div className="flex items-baseline gap-3">
           <span className="display-serif text-[32px] leading-none text-ink tnum">{heading}</span>
-          <span className="text-[12.5px] text-ink-3 tnum">
+          <span className="text-[13.5px] text-ink-3 tnum">
             {bars.length} {bars.length === 1 ? "project" : "projects"}
             {milestoneCount > 0 && ` · ${milestoneCount} ${milestoneCount === 1 ? "milestone" : "milestones"}`}
           </span>
@@ -199,7 +199,7 @@ export function ProjectTimeline({
         <div className="min-w-[760px] surface overflow-hidden max-md:min-w-0">
           <div className="flex hairline-b">
             <div className="w-[212px] shrink-0 px-3 py-2 hairline-r max-md:hidden">
-              <span className="text-[11.5px] font-medium text-ink-4">Project</span>
+              <span className="text-[12.5px] font-medium text-ink-4">Project</span>
             </div>
             <div className="relative flex flex-1">
               {columns.map((column, i) => (
@@ -207,7 +207,7 @@ export function ProjectTimeline({
                   key={column.key}
                   style={{ width: `${column.width}%` }}
                   className={cn(
-                    "text-center text-[11px] font-medium text-ink-3",
+                    "text-center text-[12px] font-medium text-ink-3",
                     zoom === "quarter" ? "pb-4 pt-2" : "py-2",
                     i > 0 && "hairline-l",
                   )}
@@ -219,7 +219,7 @@ export function ProjectTimeline({
                 <span
                   key={line.key}
                   className={cn(
-                    "pointer-events-none absolute bottom-[3px] -translate-x-1/2 text-[10.5px] text-ink-4 tnum",
+                    "pointer-events-none absolute bottom-[3px] -translate-x-1/2 text-[11px] text-ink-4 tnum",
                     // Thirteen labels in a phone's width run together into one
                     // word; every other week reads, and every gridline stays.
                     i % 2 === 1 && "max-md:hidden",
@@ -236,7 +236,7 @@ export function ProjectTimeline({
                       above the labels marks today, and the accent line runs
                       on through the bars. */}
                   <span
-                    className="absolute top-1.5 z-[2] -translate-x-1/2 rounded-full bg-accent px-1.5 py-[1px] text-[10.5px] font-medium text-accent-ink max-md:hidden"
+                    className="absolute top-1.5 z-[2] -translate-x-1/2 rounded-full bg-accent px-1.5 py-[1px] text-[11px] font-medium text-accent-ink max-md:hidden"
                     style={{ left: `${todayLeft}%` }}
                   >
                     Today
@@ -307,13 +307,13 @@ export function ProjectTimeline({
                       <ProjectDot project={bar.project} />
                       <span
                         className={cn(
-                          "min-w-0 flex-1 truncate text-[12.5px]",
+                          "min-w-0 flex-1 truncate text-[13.5px]",
                           bar.project.status === "done" ? "text-ink-3" : "text-ink",
                         )}
                       >
                         {bar.project.name || "Untitled project"}
                       </span>
-                      <span className="shrink-0 text-[11px] text-ink-3 tnum">{pct(bar.progress)}</span>
+                      <span className="shrink-0 text-[12px] text-ink-3 tnum">{pct(bar.progress)}</span>
                     </button>
 
                     {/* The track is positioned, so it would sit over the name's
@@ -380,7 +380,7 @@ export function ProjectTimeline({
           open={loose.open}
           onToggle={loose.toggle}
         >
-          <p className="mb-2 max-w-[640px] text-[12.5px] leading-relaxed text-ink-3">
+          <p className="mb-2 max-w-[640px] text-[13.5px] leading-relaxed text-ink-3">
             These have neither their own dates nor a dated task inside them, so they cannot
             overlap with anything. Open one to give it a range.
           </p>
@@ -391,7 +391,7 @@ export function ProjectTimeline({
                 onClick={() => onOpen(project.id)}
                 className={cn(
                   "inline-flex max-w-[260px] cursor-pointer items-center gap-1.5 rounded-full border border-line",
-                  "bg-raised px-2.5 py-1 text-[12.5px] text-ink transition-colors duration-150 hover:bg-hover",
+                  "bg-raised px-2.5 py-1 text-[13.5px] text-ink transition-colors duration-150 hover:bg-hover",
                   // A 36px pill that answers to 42px — 3px past each edge,
                   // which stays clear of the next row across the 8px gap.
                   "relative touch:h-9 touch:px-3 touch-hit [--touch-hit:-3px_0px] touch:active:bg-hover",
@@ -399,7 +399,7 @@ export function ProjectTimeline({
               >
                 <ProjectDot project={project} />
                 <span className="truncate">{project.name || "Untitled project"}</span>
-                <span className="shrink-0 text-[11px] text-ink-4">{STATUS_LABEL[project.status]}</span>
+                <span className="shrink-0 text-[12px] text-ink-4">{STATUS_LABEL[project.status]}</span>
               </button>
             ))}
           </div>

@@ -367,10 +367,10 @@ function DayTip({ day, anchor, hour12 }: { day: YearDay; anchor: TipAnchor; hour
         <span className="display-serif text-[22px] leading-none text-ink tnum">
           {dayNumber(day.date)}
         </span>
-        <span className="truncate text-[12.5px] text-ink-2">
+        <span className="truncate text-[13.5px] text-ink-2">
           {monthName(day.date)} <span className="text-ink-3 tnum">{yearOf(day.date)}</span>
         </span>
-        <span className="ml-auto text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-3">
+        <span className="ml-auto text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">
           {dayName(day.date, "short")}
         </span>
       </div>
@@ -379,13 +379,13 @@ function DayTip({ day, anchor, hour12 }: { day: YearDay; anchor: TipAnchor; hour
         <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1">
           {rows.map((r) => (
             <div key={r.label} className="flex items-baseline justify-between gap-2">
-              <span className="text-[11.5px] text-ink-3">{r.label}</span>
-              <span className="text-[12px] font-medium text-ink tnum">{r.value}</span>
+              <span className="text-[12.5px] text-ink-3">{r.label}</span>
+              <span className="text-[13px] font-medium text-ink tnum">{r.value}</span>
             </div>
           ))}
         </div>
       ) : (
-        <p className="mt-2 text-[12px] leading-snug text-ink-4">
+        <p className="mt-2 text-[13px] leading-snug text-ink-4">
           Nothing tracked on this day yet.
         </p>
       )}
@@ -398,7 +398,7 @@ function DayTip({ day, anchor, hour12 }: { day: YearDay; anchor: TipAnchor; hour
               style={{ width: `${Math.round(day.score * 100)}%`, background: "var(--accent)" }}
             />
           </span>
-          <span className="text-[11px] text-ink-3 tnum">{Math.round(day.score * 100)}%</span>
+          <span className="text-[12px] text-ink-3 tnum">{Math.round(day.score * 100)}%</span>
         </div>
       )}
 
@@ -411,13 +411,13 @@ function DayTip({ day, anchor, hour12 }: { day: YearDay; anchor: TipAnchor; hour
                 style={{ background: t.done ? "var(--ink-4)" : "var(--tint)" }}
               />
               {t.startMin != null && (
-                <span className="shrink-0 text-[11px] text-ink-4 tnum">
+                <span className="shrink-0 text-[12px] text-ink-4 tnum">
                   {formatTime(t.startMin, hour12)}
                 </span>
               )}
               <span
                 className={cn(
-                  "truncate text-[12px]",
+                  "truncate text-[13px]",
                   t.done ? "text-ink-4 line-through" : "text-ink-2",
                 )}
               >
@@ -426,12 +426,12 @@ function DayTip({ day, anchor, hour12 }: { day: YearDay; anchor: TipAnchor; hour
             </li>
           ))}
           {day.extraTitles > 0 && (
-            <li className="text-[11.5px] text-ink-4 tnum">+{day.extraTitles} more</li>
+            <li className="text-[12.5px] text-ink-4 tnum">+{day.extraTitles} more</li>
           )}
         </ul>
       )}
 
-      <p className="mt-2 flex items-center gap-1 border-t border-line pt-2 text-[11px] text-ink-4 touch:hidden">
+      <p className="mt-2 flex items-center gap-1 border-t border-line pt-2 text-[12px] text-ink-4 touch:hidden">
         <Kbd>↵</Kbd> open day
         <span className="mx-0.5 text-ink-4">·</span>
         <Kbd>Space</Kbd> select
@@ -481,14 +481,14 @@ const MiniMonth = React.memo(function MiniMonth({
           onClick={() => onOpenMonth(first)}
           aria-label={`Open ${label} in month view`}
           className={cn(
-            "relative -mx-1 flex h-7 cursor-pointer items-center rounded-md px-1 text-[13px] font-semibold tracking-[-0.01em]",
+            "relative -mx-1 flex h-7 cursor-pointer items-center rounded-md px-1 text-[14px] font-semibold tracking-[-0.01em]",
             "transition-colors duration-150 hover:bg-hover active:scale-[0.975] touch-hit",
             isCurrentMonth ? "text-accent" : "text-ink",
           )}
         >
           {monthNameOf(monthIndex)}
         </button>
-        <span className="ml-auto text-[11px] text-ink-4 tnum">
+        <span className="ml-auto text-[12px] text-ink-4 tnum">
           {stat.rate == null ? "—" : `${Math.round(stat.rate * 100)}%`}
         </span>
       </div>
@@ -498,7 +498,7 @@ const MiniMonth = React.memo(function MiniMonth({
           <span
             key={`${h}-${i}`}
             aria-hidden
-            className="pb-1 text-center text-[10.5px] font-medium text-ink-4"
+            className="pb-1 text-center text-[11px] font-medium text-ink-4"
           >
             {h}
           </span>
@@ -586,7 +586,7 @@ function Stat({ value, label, detail }: { value: string; label: string; detail?:
     <div className="min-w-0">
       <p className="display-serif text-[32px] leading-none text-ink tnum">{value}</p>
       <SectionLabel className="mt-1.5">{label}</SectionLabel>
-      {detail && <p className="mt-0.5 truncate text-[11.5px] text-ink-4 tnum">{detail}</p>}
+      {detail && <p className="mt-0.5 truncate text-[12.5px] text-ink-4 tnum">{detail}</p>}
     </div>
   );
 }
@@ -741,7 +741,7 @@ export function YearView({
             This year
           </Button>
         </div>
-        <p className="mt-2 text-[12.5px] text-ink-3 tnum">{summary}</p>
+        <p className="mt-2 text-[13.5px] text-ink-3 tnum">{summary}</p>
       </div>
 
       {/* ---- headline stats ---- */}
@@ -801,7 +801,7 @@ export function YearView({
       {/* ---- twelve months ---- */}
       <div className="mt-7 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <SectionLabel>Twelve months</SectionLabel>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] text-ink-4">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] text-ink-4">
           <span className="flex items-center gap-1.5">
             Less
             <span className="size-2.5 rounded-[3px]" style={{ background: "var(--hover)" }} />
@@ -865,7 +865,7 @@ export function YearView({
       </div>
 
       {/* Keys only; a touch screen has none, and tapping a square opens its day. */}
-      <p className="mt-3 text-[11.5px] leading-relaxed text-ink-4 touch:hidden">
+      <p className="mt-3 text-[12.5px] leading-relaxed text-ink-4 touch:hidden">
         Arrows move a day · <Kbd>PgUp</Kbd>/<Kbd>PgDn</Kbd> a month ·{" "}
         <Kbd>Home</Kbd>/<Kbd>End</Kbd> jump to 1 Jan / 31 Dec · <Kbd>↵</Kbd> opens the day ·{" "}
         <Kbd>Space</Kbd> selects it
@@ -876,7 +876,7 @@ export function YearView({
       <section className="mt-8">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <SectionLabel>Completion by month</SectionLabel>
-          <p className="text-[11.5px] text-ink-4">
+          <p className="text-[12.5px] text-ink-4">
             Average day score — tasks, habits and salah combined
           </p>
         </div>
@@ -912,7 +912,7 @@ export function YearView({
                 >
                   <span
                     className={cn(
-                      "text-[11px] tnum transition-colors duration-150",
+                      "text-[12px] tnum transition-colors duration-150",
                       pct == null ? "text-ink-4" : "text-ink-3 group-hover/bar:text-ink",
                     )}
                   >
@@ -930,7 +930,7 @@ export function YearView({
                   </span>
                   <span
                     className={cn(
-                      "text-[10.5px]",
+                      "text-[11px]",
                       isCurrent ? "font-semibold text-accent" : "text-ink-3",
                     )}
                   >

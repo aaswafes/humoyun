@@ -188,7 +188,7 @@ export function NotificationsSection() {
         </div>
 
         <div className="min-w-0 flex-1">
-          <p className="text-[13.5px] font-medium text-ink">
+          <p className="text-[14px] font-medium text-ink">
             {permission === "unsupported"
               ? "This browser cannot show notifications"
               : permission === "denied"
@@ -199,7 +199,7 @@ export function NotificationsSection() {
                     ? "Permission granted — reminders are switched off"
                     : "Reminders are off"}
           </p>
-          <p className="mt-1 max-w-[52ch] text-[12.5px] leading-relaxed text-ink-3">
+          <p className="mt-1 max-w-[52ch] text-[13.5px] leading-relaxed text-ink-3">
             {permission === "unsupported"
               ? "Everything else on this page still works — you just will not get anything popping up outside the tab."
               : permission === "denied"
@@ -231,7 +231,7 @@ export function NotificationsSection() {
               </Button>
             )}
             {live && (
-              <span className="inline-flex items-center gap-1.5 text-[12px] text-success">
+              <span className="inline-flex items-center gap-1.5 text-[13px] text-success">
                 <CheckCircle2 className="size-3.5" />
                 Running in this tab
               </span>
@@ -356,7 +356,7 @@ export function NotificationsSection() {
                       hour12={hour12}
                       label="Quiet hours start"
                     />
-                    <span className="text-[13px] text-ink-4">to</span>
+                    <span className="text-[14px] text-ink-4">to</span>
                     <TimeField
                       key={`qt-${prefs.quietTo}-${hour12}`}
                       value={prefs.quietTo}
@@ -392,10 +392,10 @@ export function NotificationsSection() {
                         key={`${u.at}-${u.title}-${i}`}
                         className="flex items-center gap-3 rounded-md px-2 py-2 hover:bg-hover"
                       >
-                        <span className="w-[68px] shrink-0 text-[12.5px] text-ink-2 tnum">
+                        <span className="w-[68px] shrink-0 text-[13.5px] text-ink-2 tnum">
                           {formatTime(u.at, hour12)}
                         </span>
-                        <span className="min-w-0 flex-1 truncate text-[13px] text-ink">{u.title}</span>
+                        <span className="min-w-0 flex-1 truncate text-[14px] text-ink">{u.title}</span>
                         <Badge tint={u.tint}>{u.detail}</Badge>
                       </li>
                     ))}
@@ -423,7 +423,7 @@ export function NotificationsSection() {
         </Callout>
       )}
 
-      <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-4 text-[12px] text-ink-3">
+      <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-4 text-[13px] text-ink-3">
         <span className="inline-flex items-center gap-1.5">
           <Clock className="size-3.5" />
           Checked every 30 seconds
@@ -438,7 +438,7 @@ export function NotificationsSection() {
         </span>
       </div>
 
-      <p className="mt-2 max-w-[62ch] text-[11.5px] leading-relaxed text-ink-4">
+      <p className="mt-2 max-w-[62ch] text-[12.5px] leading-relaxed text-ink-4">
         Moving between pages keeps the loop running; reloading the page stops it until you open this
         pane again.
       </p>

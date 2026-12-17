@@ -202,18 +202,18 @@ export default function ReviewPage() {
             <h2 className="display-serif text-[44px] leading-none text-ink tnum">
               {period.title}
             </h2>
-            <p className="mt-2.5 text-[12.5px] text-ink-4 tnum">
+            <p className="mt-2.5 text-[13.5px] text-ink-4 tnum">
               {period.rangeLabel} · {period.relative}
             </p>
           </div>
 
           {written ? (
-            <span className="inline-flex items-center gap-1.5 text-[12px] text-ink-3">
+            <span className="inline-flex items-center gap-1.5 text-[13px] text-ink-3">
               <Check className="size-3.5 text-ink-4" strokeWidth={2.5} />
               Reviewed
             </span>
           ) : (
-            <span className="text-[12px] text-ink-4">Not written yet</span>
+            <span className="text-[13px] text-ink-4">Not written yet</span>
           )}
         </div>
 

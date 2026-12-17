@@ -116,9 +116,9 @@ function QuadrantCard({
     >
       <header className={cn("relative flex items-baseline gap-2 px-3 py-2.5 hairline-b max-md:py-3", !open && "max-md:shadow-none")}>
         <span className={cn("h-3.5 w-[3px] shrink-0 rounded-full", STRIPE[spec.tone])} aria-hidden />
-        <h3 className="text-[13px] font-semibold tracking-[-0.008em] text-ink">{title}</h3>
-        <span className="text-[11.5px] text-ink-3 max-md:min-w-0 max-md:truncate">{hint}</span>
-        <span className="ml-auto text-[11.5px] tnum text-ink-3">{items.length}</span>
+        <h3 className="text-[14px] font-semibold tracking-[-0.008em] text-ink">{title}</h3>
+        <span className="text-[12.5px] text-ink-3 max-md:min-w-0 max-md:truncate">{hint}</span>
+        <span className="ml-auto text-[12.5px] tnum text-ink-3">{items.length}</span>
         <ChevronRight
           aria-hidden
           className={cn(

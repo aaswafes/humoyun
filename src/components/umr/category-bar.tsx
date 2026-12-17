@@ -109,12 +109,12 @@ export function CategoryLegend({
               style={{ background: "var(--tint)" }}
               aria-hidden
             />
-            <span className={cn("text-[12.5px]", active === c ? "font-medium text-ink" : "text-ink-2")}>
+            <span className={cn("text-[13.5px]", active === c ? "font-medium text-ink" : "text-ink-2")}>
               {meta.label}
             </span>
-            <span className="text-[12px] text-ink-4 tnum">{fmtMin(minutes)}</span>
+            <span className="text-[13px] text-ink-4 tnum">{fmtMin(minutes)}</span>
             {accounted > 0 && (
-              <span className="text-[11px] text-ink-4 tnum">{pct(minutes / accounted)}</span>
+              <span className="text-[12px] text-ink-4 tnum">{pct(minutes / accounted)}</span>
             )}
           </>
         );
@@ -148,8 +148,8 @@ export function CategoryLegend({
             }}
             aria-hidden
           />
-          <span className="text-[12.5px] text-ink-3">Uncategorised</span>
-          <span className="text-[12px] text-ink-4 tnum">{fmtMin(unassigned)}</span>
+          <span className="text-[13.5px] text-ink-3">Uncategorised</span>
+          <span className="text-[13px] text-ink-4 tnum">{fmtMin(unassigned)}</span>
         </li>
       )}
     </ul>

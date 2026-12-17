@@ -225,16 +225,16 @@ function PastReviewRow({
               open && "rotate-90",
             )}
           />
-          <span className={cn("w-[66px] shrink-0 text-[13px] font-medium tnum", viewing ? "text-accent" : "text-ink")}>
+          <span className={cn("w-[66px] shrink-0 text-[14px] font-medium tnum", viewing ? "text-accent" : "text-ink")}>
             {period.title}
           </span>
           {period.scope !== "week" && (
             <Badge tint={period.scope === "month" ? "violet" : "amber"}>{SCOPE_LABEL[period.scope]}</Badge>
           )}
-          <span className="hidden w-[132px] shrink-0 truncate text-[12px] text-ink-3 tnum sm:block">
+          <span className="hidden w-[132px] shrink-0 truncate text-[13px] text-ink-3 tnum sm:block">
             {period.rangeLabel}
           </span>
-          <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink-4">{preview}</span>
+          <span className="min-w-0 flex-1 truncate text-[13.5px] text-ink-4">{preview}</span>
           <RatingDots value={review.rating} />
         </button>
 
@@ -253,10 +253,10 @@ function PastReviewRow({
           {ENTRIES.map((entry) =>
             draft[entry.key] ? (
               <div key={entry.key}>
-                <div className="text-[11.5px] font-medium text-ink-4">
+                <div className="text-[12.5px] font-medium text-ink-4">
                   {entry.label}
                 </div>
-                <p className="mt-1 whitespace-pre-wrap text-[13.5px] leading-relaxed text-ink-2">
+                <p className="mt-1 whitespace-pre-wrap text-[14px] leading-relaxed text-ink-2">
                   {draft[entry.key]}
                 </p>
               </div>
@@ -306,8 +306,8 @@ function ComparePanel({
         {[left, right].map((side) => (
           <div key={side.review.id} className="bg-raised px-3.5 py-3">
             <div className="flex items-baseline gap-2">
-              <h3 className="text-[13px] font-semibold text-ink">{side.period.title}</h3>
-              <span className="truncate text-[11.5px] text-ink-4 tnum">{side.period.rangeLabel}</span>
+              <h3 className="text-[14px] font-semibold text-ink">{side.period.title}</h3>
+              <span className="truncate text-[12.5px] text-ink-4 tnum">{side.period.rangeLabel}</span>
             </div>
             <div className="mt-1 flex items-center gap-2">
               <RatingDots value={side.review.rating} />
@@ -328,8 +328,8 @@ function ComparePanel({
         <dl className="bg-canvas px-3.5 py-3">
           {COMPARE_STATS.map((s) => (
             <div key={s.label} className="flex items-baseline gap-2 py-0.5">
-              <dt className="min-w-0 flex-1 truncate text-[12px] text-ink-3">{s.label}</dt>
-              <dd className="shrink-0 text-[12.5px] font-medium text-ink tnum">{s.format(s.read(metrics.left))}</dd>
+              <dt className="min-w-0 flex-1 truncate text-[13px] text-ink-3">{s.label}</dt>
+              <dd className="shrink-0 text-[13.5px] font-medium text-ink tnum">{s.format(s.read(metrics.left))}</dd>
             </div>
           ))}
         </dl>
@@ -339,8 +339,8 @@ function ComparePanel({
             const before = s.read(metrics.left);
             return (
               <div key={s.label} className="flex items-baseline gap-2 py-0.5">
-                <dt className="min-w-0 flex-1 truncate text-[12px] text-ink-3">{s.label}</dt>
-                <dd className="flex shrink-0 items-center gap-1.5 text-[12.5px] font-medium text-ink tnum">
+                <dt className="min-w-0 flex-1 truncate text-[13px] text-ink-3">{s.label}</dt>
+                <dd className="flex shrink-0 items-center gap-1.5 text-[13.5px] font-medium text-ink tnum">
                   {s.format(value)}
                   <Delta value={value - before} previous={before} format={s.format} />
                 </dd>
@@ -354,14 +354,14 @@ function ComparePanel({
         if (!leftDraft[entry.key] && !rightDraft[entry.key]) return null;
         return (
           <div key={entry.key} className="hairline-t">
-            <div className="px-3.5 pt-2.5 text-[11.5px] font-medium text-ink-4">
+            <div className="px-3.5 pt-2.5 text-[12.5px] font-medium text-ink-4">
               {entry.label}
             </div>
             <div className="grid grid-cols-2 gap-px">
               {[leftDraft, rightDraft].map((d, i) => (
                 <p
                   key={i}
-                  className="whitespace-pre-wrap px-3.5 py-2 text-[13px] leading-relaxed text-ink-2"
+                  className="whitespace-pre-wrap px-3.5 py-2 text-[14px] leading-relaxed text-ink-2"
                 >
                   {d[entry.key] || <span className="text-ink-4">—</span>}
                 </p>
@@ -376,7 +376,7 @@ function ComparePanel({
 
 function RatingDots({ value }: { value: number | null }) {
   if (value == null) {
-    return <span className="w-[46px] shrink-0 text-right text-[11.5px] text-ink-4">—</span>;
+    return <span className="w-[46px] shrink-0 text-right text-[12.5px] text-ink-4">—</span>;
   }
   return (
     <span className="flex w-[46px] shrink-0 justify-end gap-[3px]" aria-label={`Rated ${value} out of 5`}>

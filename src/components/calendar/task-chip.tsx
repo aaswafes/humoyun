@@ -34,9 +34,9 @@ export interface ChipMetrics {
 }
 
 export const CHIP_METRICS: Record<ChipDensity, ChipMetrics> = {
-  compact: { body: 18, hit: 22, text: "text-[11px]", bar: 10 },
-  comfortable: { body: 20, hit: 26, text: "text-[11.5px]", bar: 12 },
-  spacious: { body: 24, hit: 30, text: "text-[12.5px]", bar: 14 },
+  compact: { body: 18, hit: 22, text: "text-[12px]", bar: 10 },
+  comfortable: { body: 20, hit: 26, text: "text-[12.5px]", bar: 12 },
+  spacious: { body: 24, hit: 30, text: "text-[13.5px]", bar: 14 },
 };
 
 export const DENSITIES: readonly ChipDensity[] = ["compact", "comfortable", "spacious"];

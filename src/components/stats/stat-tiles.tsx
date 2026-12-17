@@ -48,7 +48,7 @@ function Delta({ value, of }: { value: number; of?: string }) {
       role="img"
       aria-label={words}
       title={words}
-      className="inline-flex items-center gap-0.5 text-[11px] text-ink-4 tnum"
+      className="inline-flex items-center gap-0.5 text-[12px] text-ink-4 tnum"
     >
       <Icon className="size-3" aria-hidden />
       {flat ? "flat" : `${Math.abs(Math.round(value))}%`}
@@ -60,7 +60,7 @@ function TileBody({ tile }: { tile: Tile }) {
   return (
     <>
       <span className="flex items-baseline gap-2">
-        <span className="text-[11.5px] text-ink-3">{tile.label}</span>
+        <span className="text-[12.5px] text-ink-3">{tile.label}</span>
         {tile.delta != null && (
           <span className="ml-auto shrink-0">
             <Delta value={tile.delta} of={tile.deltaOf} />
@@ -71,7 +71,7 @@ function TileBody({ tile }: { tile: Tile }) {
       <span className="mt-3 flex items-end justify-between gap-2">
         <span className="flex items-baseline gap-1">
           <span className="display-serif text-[32px] leading-none text-ink tnum">{tile.value}</span>
-          {tile.unit && <span className="text-[12.5px] text-ink-4">{tile.unit}</span>}
+          {tile.unit && <span className="text-[13.5px] text-ink-4">{tile.unit}</span>}
         </span>
         {tile.spark && tile.spark.length > 1 && (
           <span className="shrink-0 pb-1">

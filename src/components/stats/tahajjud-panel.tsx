@@ -84,9 +84,9 @@ export function TahajjudPanel({
       <div className="mb-5 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
         {tiles.map((cell) => (
           <div key={cell.label} className="min-w-0">
-            <div className="text-[11.5px] text-ink-3">{cell.label}</div>
+            <div className="text-[12.5px] text-ink-3">{cell.label}</div>
             <div className="display-serif mt-1 text-[22px] leading-none text-ink tnum">{cell.value}</div>
-            <p className="mt-1 truncate text-[11px] text-ink-4 tnum">{cell.sub}</p>
+            <p className="mt-1 truncate text-[12px] text-ink-4 tnum">{cell.sub}</p>
           </div>
         ))}
       </div>

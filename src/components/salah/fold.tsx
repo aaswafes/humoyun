@@ -68,7 +68,7 @@ export function Fold({
           )}
         >
           <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <span className={cn("font-medium", sub ? "text-[12.5px] text-ink-2" : "text-[13px] text-ink")}>
+            <span className={cn("font-medium", sub ? "text-[13.5px] text-ink-2" : "text-[14px] text-ink")}>
               {title}
             </span>
             {/* The summary is what makes a closed fold worth opening; on a
@@ -76,7 +76,7 @@ export function Fold({
             <span
               className={cn(
                 "min-w-0 truncate max-md:whitespace-normal",
-                sub ? "text-[11.5px] text-ink-4" : "text-[12px] text-ink-3",
+                sub ? "text-[12.5px] text-ink-4" : "text-[13px] text-ink-3",
               )}
             >
               {summary}

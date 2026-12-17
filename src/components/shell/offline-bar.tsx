@@ -50,7 +50,7 @@ export function OfflineBar() {
   return (
     <div
       role="status"
-      className="flex shrink-0 items-center justify-center gap-2 bg-warn-soft px-3 py-1.5 text-[12px] text-warn"
+      className="flex shrink-0 items-center justify-center gap-2 bg-warn-soft px-3 py-1.5 text-[13px] text-warn"
     >
       <CloudOff className="size-3.5 shrink-0" aria-hidden />
       <span>{t("misc.offline")}</span>

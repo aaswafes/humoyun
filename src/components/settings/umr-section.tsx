@@ -102,11 +102,11 @@ export function UmrSection() {
                   <span className="block size-2.5 rounded-full" style={{ background: "var(--tint)" }} aria-hidden />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[13.5px] font-medium text-ink">
+                  <p className="text-[14px] font-medium text-ink">
                     {meta.label}
                     <span className="ml-2 font-normal text-ink-3">{meta.gloss}</span>
                   </p>
-                  <p className="mt-0.5 max-w-[52ch] text-[12.5px] leading-relaxed text-ink-3">
+                  <p className="mt-0.5 max-w-[52ch] text-[13.5px] leading-relaxed text-ink-3">
                     {meta.examples}
                   </p>
                 </div>
@@ -173,7 +173,7 @@ export function UmrSection() {
               setPrayerDraft(String(n));
               setPrefs({ prayerMinutes: n });
             }}
-            className="h-8 w-[80px] text-[13px] tnum"
+            className="h-8 w-[80px] text-[14px] tnum"
           />
         </Row>
 
@@ -207,7 +207,7 @@ export function UmrSection() {
         <ul className="divide-y divide-line">
           {KINDS.map(({ kind, label }) => (
             <li key={kind} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2.5">
-              <span className="w-[120px] shrink-0 text-[13px] text-ink">{label}</span>
+              <span className="w-[120px] shrink-0 text-[14px] text-ink">{label}</span>
               <CategoryPicker
                 size="sm"
                 allowNone
@@ -233,7 +233,7 @@ export function UmrSection() {
           <ul className="divide-y divide-line">
             {tags.map((tag) => (
               <li key={tag.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2.5">
-                <span className={`tint-${tag.color} w-[120px] shrink-0 truncate text-[13px] text-ink`}>
+                <span className={`tint-${tag.color} w-[120px] shrink-0 truncate text-[14px] text-ink`}>
                   #{tag.name}
                 </span>
                 <CategoryPicker
@@ -260,7 +260,7 @@ export function UmrSection() {
           <ul className="divide-y divide-line">
             {liveHabits.map((h) => (
               <li key={h.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2.5">
-                <span className={`tint-${h.color} w-[120px] shrink-0 truncate text-[13px] text-ink`}>
+                <span className={`tint-${h.color} w-[120px] shrink-0 truncate text-[14px] text-ink`}>
                   {h.name}
                 </span>
                 <Input
@@ -269,7 +269,7 @@ export function UmrSection() {
                   placeholder="min"
                   defaultValue={prefs.habitMinutes[h.id] ? String(prefs.habitMinutes[h.id]) : ""}
                   onBlur={(e) => setHabitMinutes(h.id, Math.max(0, Math.round(Number(e.target.value) || 0)))}
-                  className="h-7 w-[64px] text-[12.5px] tnum"
+                  className="h-7 w-[64px] text-[13.5px] tnum"
                 />
                 <CategoryPicker
                   size="sm"
@@ -292,7 +292,7 @@ export function UmrSection() {
           <button
             type="button"
             onClick={() => setPrefs(DEFAULT_UMR)}
-            className="h-8 rounded-md border border-line bg-raised px-3 text-[13px] font-medium text-ink hover:bg-hover cursor-pointer transition-colors"
+            className="h-8 rounded-md border border-line bg-raised px-3 text-[14px] font-medium text-ink hover:bg-hover cursor-pointer transition-colors"
           >
             Reset rules
           </button>

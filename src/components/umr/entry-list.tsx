@@ -85,17 +85,17 @@ export function UmrEntryList({
                 />
               </span>
 
-              <span className="w-[52px] shrink-0 text-[11.5px] text-ink-4 tnum">
+              <span className="w-[52px] shrink-0 text-[12.5px] text-ink-4 tnum">
                 {e.startMin != null ? formatTime(e.startMin, hour12) : "—"}
               </span>
 
-              <span className="min-w-0 flex-1 truncate text-[13px] text-ink">{e.label}</span>
+              <span className="min-w-0 flex-1 truncate text-[14px] text-ink">{e.label}</span>
 
-              <span className={cn("shrink-0 text-[11px]", meta ? "text-ink-3" : "text-ink-4")}>
+              <span className={cn("shrink-0 text-[12px]", meta ? "text-ink-3" : "text-ink-4")}>
                 {meta ? meta.label : "unset"}
               </span>
 
-              <span className="w-[56px] shrink-0 text-right text-[12.5px] text-ink-2 tnum">
+              <span className="w-[56px] shrink-0 text-right text-[13.5px] text-ink-2 tnum">
                 {fmtMin(e.minutes)}
               </span>
 

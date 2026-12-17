@@ -113,7 +113,7 @@ export function AttentionLine({
 }) {
   if (!flags.length) return null;
   return (
-    <span className={cn("inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11.5px]", className)}>
+    <span className={cn("inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12.5px]", className)}>
       {flags.map((flag) => {
         const Icon = ATTENTION_ICON[flag.kind];
         return (
@@ -148,7 +148,7 @@ export function GoalFlags({ stats, className }: { stats: GoalStats; className?: 
       {flags.map((f) => (
         <span
           key={f.text}
-          className={cn("inline-flex items-center gap-1 text-[11px]", f.danger ? "text-danger" : "text-ink-3")}
+          className={cn("inline-flex items-center gap-1 text-[12px]", f.danger ? "text-danger" : "text-ink-3")}
         >
           <f.icon className="size-3" />
           {f.text}
@@ -319,7 +319,7 @@ export function GoalCard({
                 if (e.key === "Escape") { setDraft(goal.title); setRenaming(false); }
               }}
               onPointerDown={(e) => e.stopPropagation()}
-              className="relative z-[1] min-w-0 flex-1 rounded-sm bg-hover px-1 -mx-1 text-[13.5px] font-medium leading-[1.35] text-ink outline-none"
+              className="relative z-[1] min-w-0 flex-1 rounded-sm bg-hover px-1 -mx-1 text-[14px] font-medium leading-[1.35] text-ink outline-none"
             />
           ) : (
             <button
@@ -329,7 +329,7 @@ export function GoalCard({
               onFocus={() => onHover?.(goal.id)}
               onBlur={() => onHover?.(null)}
               className={cn(
-                "min-w-0 flex-1 cursor-pointer truncate text-left text-[13.5px] font-medium leading-[1.35]",
+                "min-w-0 flex-1 cursor-pointer truncate text-left text-[14px] font-medium leading-[1.35]",
                 "after:absolute after:inset-0 after:rounded-lg after:content-['']",
                 done ? "text-ink-3 line-through decoration-ink-4/60" : "text-ink",
               )}
@@ -392,7 +392,7 @@ export function GoalCard({
 
         <div className="mt-2.5 flex items-center gap-2 pl-[18px]">
           <Progress value={progress * 100} tint={goal.color} height={3} className="min-w-0 flex-1" />
-          <span className="shrink-0 text-[11px] text-ink-3 tnum">{pct(progress)}</span>
+          <span className="shrink-0 text-[12px] text-ink-3 tnum">{pct(progress)}</span>
         </div>
 
         {!done && (
@@ -400,7 +400,7 @@ export function GoalCard({
         )}
 
         {rollsUpTo != null && (
-          <p className="mt-2 flex min-w-0 items-center gap-1 pl-[18px] text-[11px] text-ink-4 md:hidden">
+          <p className="mt-2 flex min-w-0 items-center gap-1 pl-[18px] text-[12px] text-ink-4 md:hidden">
             <CornerLeftUp className="size-3 shrink-0" aria-hidden />
             <span className="sr-only">Rolls up to</span>
             <span className="truncate">{rollsUpTo || "Untitled goal"}</span>

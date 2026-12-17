@@ -41,7 +41,7 @@ export function GoalMilestones({ goal, stats }: { goal: Goal; stats: GoalStats }
     <section>
       <div className="flex items-center gap-2">
         <SubLabel>Milestones</SubLabel>
-        <span className="text-[11px] text-ink-4 tnum">
+        <span className="text-[12px] text-ink-4 tnum">
           {stats.milestoneTotal ? `${stats.milestoneDone}/${stats.milestoneTotal}` : "0"}
         </span>
       </div>
@@ -86,7 +86,7 @@ export function GoalMilestones({ goal, stats }: { goal: Goal; stats: GoalStats }
               }}
               aria-label="New milestone"
               placeholder="What has to be true along the way?"
-              className="min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-ink-4"
+              className="min-w-0 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-ink-4"
             />
           </div>
         ) : null}
@@ -133,7 +133,7 @@ function MilestoneRow({
         }}
         onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
         className={cn(
-          "min-w-0 flex-1 text-[13px]",
+          "min-w-0 flex-1 text-[14px]",
           milestone.done && "text-ink-3 line-through decoration-ink-4/60",
         )}
       />

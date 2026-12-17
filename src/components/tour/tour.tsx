@@ -323,17 +323,17 @@ function TourOverlay({ steps, onClose }: { steps: TourStep[]; onClose: () => voi
         style={{ left: pos.x, top: pos.y, width: cardW }}
       >
         <div className="mb-1.5 flex items-start gap-2">
-          <p className="tnum flex-1 pt-1 text-[11px] uppercase tracking-[0.06em] text-ink-3">
+          <p className="tnum flex-1 pt-1 text-[12px] uppercase tracking-[0.06em] text-ink-3">
             {index + 1} of {steps.length}
           </p>
           <IconButton label="Close the tour" size="sm" onClick={onClose} className="-mr-1 -mt-0.5">
             <X />
           </IconButton>
         </div>
-        <h2 id="tour-title" className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
+        <h2 id="tour-title" className="text-[16px] font-semibold tracking-[-0.01em] text-ink">
           {step.title}
         </h2>
-        <div id="tour-body" className="mt-1 text-[13px] leading-[1.5] text-ink-2">
+        <div id="tour-body" className="mt-1 text-[14px] leading-[1.5] text-ink-2">
           {step.body}
         </div>
 

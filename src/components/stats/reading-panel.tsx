@@ -146,9 +146,9 @@ export function ReadingPanel({
           { label: "At the page", value: history.minutes ? formatDuration(history.minutes) : "—", sub: history.minutes ? `over ${history.daysRead} ${history.daysRead === 1 ? "day" : "days"}` : "no sitting timed" },
         ].map((cell) => (
           <div key={cell.label} className="min-w-0">
-            <div className="text-[11.5px] text-ink-3">{cell.label}</div>
+            <div className="text-[12.5px] text-ink-3">{cell.label}</div>
             <div className="display-serif mt-1 text-[22px] leading-none text-ink tnum">{cell.value}</div>
-            <p className="mt-1 truncate text-[11px] text-ink-4 tnum">{cell.sub}</p>
+            <p className="mt-1 truncate text-[12px] text-ink-4 tnum">{cell.sub}</p>
           </div>
         ))}
       </div>
@@ -223,13 +223,13 @@ export function ReadingPanel({
 
       {history.books.length > 0 && (
         <div className="mt-5 hairline-t pt-4">
-          <p className="text-[11.5px] font-medium text-ink-3">Read in this window</p>
+          <p className="text-[12.5px] font-medium text-ink-3">Read in this window</p>
           <ul className="mt-2.5 flex flex-col gap-2.5">
             {history.books.slice(0, 6).map((b) => (
               <li key={b.book.id} className={`tint-${b.book.color} flex items-baseline gap-2`}>
                 <span className="size-2 shrink-0 rounded-full" style={{ background: "var(--tint)" }} />
-                <span className="min-w-0 flex-1 truncate text-[13px] text-ink">{b.book.title}</span>
-                <span className="shrink-0 text-[11.5px] text-ink-3 tnum">
+                <span className="min-w-0 flex-1 truncate text-[14px] text-ink">{b.book.title}</span>
+                <span className="shrink-0 text-[12.5px] text-ink-3 tnum">
                   {b.pages} pp
                   {b.minutes > 0 && ` · ${formatDuration(b.minutes)}`}
                   {b.finishedOn && ` · finished ${formatDate(b.finishedOn, { weekday: false })}`}
@@ -241,9 +241,9 @@ export function ReadingPanel({
       )}
 
       <div className="mt-5 hairline-t pt-4">
-        <p className="text-[11.5px] font-medium text-ink-3">Finishing</p>
+        <p className="text-[12.5px] font-medium text-ink-3">Finishing</p>
         {projections.length === 0 ? (
-          <p className="mt-2 text-[12.5px] text-ink-4">
+          <p className="mt-2 text-[13.5px] text-ink-4">
             No book is currently marked as reading.
           </p>
         ) : (
@@ -252,8 +252,8 @@ export function ReadingPanel({
               <li key={p.book.id} className={`tint-${p.book.color}`}>
                 <div className="flex items-baseline gap-2">
                   <span className="size-2 shrink-0 rounded-full" style={{ background: "var(--tint)" }} />
-                  <p className="min-w-0 flex-1 truncate text-[13px] text-ink">{p.book.title}</p>
-                  <p className="shrink-0 text-[11.5px] font-medium text-ink-2 tnum">
+                  <p className="min-w-0 flex-1 truncate text-[14px] text-ink">{p.book.title}</p>
+                  <p className="shrink-0 text-[12.5px] font-medium text-ink-2 tnum">
                     {finishLabel(p)}
                   </p>
                 </div>
@@ -264,13 +264,13 @@ export function ReadingPanel({
                     tint={p.book.color}
                     className="flex-1"
                   />
-                  <p className="shrink-0 text-[11px] text-ink-4 tnum">
+                  <p className="shrink-0 text-[12px] text-ink-4 tnum">
                     p.{p.book.current_page}/{p.book.total_pages}
                     {p.perDay > 0 && ` · ${fmt(p.perDay, 1)}/day`}
                     {p.finish && !p.farOut && ` · ${Math.max(0, diffDays(p.finish, todayISO()))}d left`}
                   </p>
                 </div>
-                <p className="mt-1 pl-4 text-[11px] text-ink-4">{sourceNote(p)}</p>
+                <p className="mt-1 pl-4 text-[12px] text-ink-4">{sourceNote(p)}</p>
               </li>
             ))}
           </ul>

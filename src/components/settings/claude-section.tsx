@@ -77,7 +77,7 @@ export function ClaudeSection() {
               Anyone with this link can read and change your planner. Keep it private.
             </Callout>
             <div className="flex flex-wrap items-center gap-2">
-              <code className="max-w-full overflow-x-auto rounded-md border border-line bg-sunken px-3 py-2 text-[12px] text-ink">
+              <code className="max-w-full overflow-x-auto rounded-md border border-line bg-sunken px-3 py-2 text-[13px] text-ink">
                 {url}
               </code>
               <Button variant="secondary" size="sm" onClick={() => copy(url)}>
@@ -85,7 +85,7 @@ export function ClaudeSection() {
                 {copied ? "Copied" : "Copy"}
               </Button>
             </div>
-            <ol className="ml-4 list-decimal space-y-1 text-[13px] text-ink-2">
+            <ol className="ml-4 list-decimal space-y-1 text-[14px] text-ink-2">
               <li>Open <b>claude.ai</b> → Settings → <b>Connectors</b> → <b>Add custom connector</b>.</li>
               <li>Name it <b>Qalamchi</b>, paste the link, and click Add.</li>
               <li>On your iPhone, the Claude app picks it up automatically. Just say what you did.</li>
@@ -93,7 +93,7 @@ export function ClaudeSection() {
           </div>
         ) : connected ? (
           <Row label="Connected" hint="Claude can use your planner through your connector link.">
-            <span className="inline-flex items-center gap-1.5 text-[13px] text-success">
+            <span className="inline-flex items-center gap-1.5 text-[14px] text-success">
               <Check className="size-3.5" aria-hidden />
               Active
             </span>

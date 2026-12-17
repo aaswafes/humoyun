@@ -98,7 +98,7 @@ export default function UmrPage() {
             onClick={() => setDate(today)}
             title="Jump to today"
             className={cn(
-              "h-7 rounded-md px-2 text-[12.5px] cursor-pointer transition-colors",
+              "h-7 rounded-md px-2 text-[13.5px] cursor-pointer transition-colors",
               isToday ? "text-ink-3" : "text-ink hover:bg-hover",
             )}
           >
@@ -127,11 +127,11 @@ export default function UmrPage() {
             {/* ---- the day, cut five ways ---- */}
             <section className="surface p-4" aria-label="The day" data-tour="umr.split">
               <div className="flex items-baseline gap-2">
-                <h2 className="text-[12.5px] font-medium text-ink">
+                <h2 className="text-[13.5px] font-medium text-ink">
                   {formatDate(date, { weekday: true })}
                 </h2>
                 <span className="flex-1" />
-                <span className="text-[11.5px] text-ink-4 tnum">
+                <span className="text-[12.5px] text-ink-4 tnum">
                   {fmtMin(unaccounted)} unaccounted
                 </span>
               </div>
@@ -151,11 +151,11 @@ export default function UmrPage() {
               <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-6">
                 {UMR_CATEGORIES.map((c) => (
                   <div key={c} className="min-w-0">
-                    <p className="truncate text-[11.5px] text-ink-3">{UMR_META[c].label}</p>
+                    <p className="truncate text-[12.5px] text-ink-3">{UMR_META[c].label}</p>
                     <p className="display-serif mt-1 text-[22px] leading-none text-ink tnum">
                       {fmtMin(day.totals[c])}
                     </p>
-                    <p className="mt-1 truncate text-[11px] text-ink-4">{UMR_META[c].gloss}</p>
+                    <p className="mt-1 truncate text-[12px] text-ink-4">{UMR_META[c].gloss}</p>
                   </div>
                 ))}
               </div>
@@ -172,8 +172,8 @@ export default function UmrPage() {
             {/* ---- what the day was made of ---- */}
             <section className="surface p-4" aria-label="Entries" data-tour="umr.entries">
               <div className="flex items-baseline gap-2">
-                <h2 className="text-[12.5px] font-medium text-ink">Where it went</h2>
-                <p className="min-w-0 flex-1 truncate text-[11.5px] text-ink-4">
+                <h2 className="text-[13.5px] font-medium text-ink">Where it went</h2>
+                <p className="min-w-0 flex-1 truncate text-[12.5px] text-ink-4">
                   prayers, habits, sleep and what you logged
                 </p>
               </div>
@@ -185,7 +185,7 @@ export default function UmrPage() {
               />
             </section>
 
-            <p className="flex items-start gap-2 pb-2 text-[11.5px] leading-relaxed text-ink-4">
+            <p className="flex items-start gap-2 pb-2 text-[12.5px] leading-relaxed text-ink-4">
               <Hourglass className="mt-0.5 size-3.5 shrink-0" aria-hidden />
               <span>
                 {ratioPhrase(prefs)}, settled {prefs.damWindow === "day" ? "each day" : "across the week"}.

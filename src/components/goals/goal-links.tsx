@@ -45,7 +45,7 @@ export function GoalLinks({ goal, stats }: { goal: Goal; stats: GoalStats }) {
     <section>
       <div className="flex items-center gap-2">
         <SubLabel>Also connected</SubLabel>
-        <span className="text-[11px] text-ink-4 tnum">
+        <span className="text-[12px] text-ink-4 tnum">
           {linkedBooks.length + linkedHabits.length}
         </span>
         <div className="flex-1" />
@@ -64,7 +64,7 @@ export function GoalLinks({ goal, stats }: { goal: Goal; stats: GoalStats }) {
             <>
               <MenuLabel>Books</MenuLabel>
               {books.length === 0 && (
-                <p className="px-2 pb-1.5 text-[12px] text-ink-4">No books on the shelf yet.</p>
+                <p className="px-2 pb-1.5 text-[13px] text-ink-4">No books on the shelf yet.</p>
               )}
               {books.map((book) => (
                 <MenuItem
@@ -79,7 +79,7 @@ export function GoalLinks({ goal, stats }: { goal: Goal; stats: GoalStats }) {
 
               <MenuLabel>Habits</MenuLabel>
               {habits.filter((h) => !h.archived).length === 0 && (
-                <p className="px-2 pb-1.5 text-[12px] text-ink-4">No habits running yet.</p>
+                <p className="px-2 pb-1.5 text-[13px] text-ink-4">No habits running yet.</p>
               )}
               {habits.filter((h) => !h.archived).map((habit) => (
                 <MenuItem
@@ -160,8 +160,8 @@ function LinkRow({
         <Icon className="size-3 text-[var(--tint-ink)]" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[13px] text-ink">{title}</span>
-        <span className="block truncate text-[11px] text-ink-3 tnum">{detail}</span>
+        <span className="block truncate text-[14px] text-ink">{title}</span>
+        <span className="block truncate text-[12px] text-ink-3 tnum">{detail}</span>
       </span>
       {value != null && (
         <span className="w-12 shrink-0">

@@ -108,7 +108,7 @@ export function HabitCard({
                 {...DRAG_OK}
                 onClick={() => onOpenDetail(habit.id)}
                 className={cn(
-                  "min-w-0 max-w-full text-left text-[13.5px] font-medium text-ink hover:text-accent cursor-pointer transition-colors",
+                  "min-w-0 max-w-full text-left text-[14px] font-medium text-ink hover:text-accent cursor-pointer transition-colors",
                   // The clipping lives on the span: an overflow-hidden button
                   // would clip the ::after that gives it a fingertip's height.
                   "touch:relative touch-hit [--touch-hit:-10px_-4px]",
@@ -127,7 +127,7 @@ export function HabitCard({
             {/* `relative` holds the phone's VisuallyHidden below. Unanchored, it
                 escapes the page's scroller to the root and stretches the
                 document, which iOS then scrolls — dragging the shell with it. */}
-            <p className="mt-0.5 truncate text-[11.5px] text-ink-4 max-md:relative">
+            <p className="mt-0.5 truncate text-[12.5px] text-ink-4 max-md:relative">
               {/* No room for the streak column on a phone, so the run leads this line. */}
               <span className="md:hidden">
                 <Flame
@@ -164,7 +164,7 @@ export function HabitCard({
           content={streak === 1 ? "1 scheduled day in a row" : `${streak} scheduled days in a row`}
           className="max-md:hidden"
         >
-          <span className="flex w-[40px] items-center justify-end gap-1 text-[12.5px] tnum">
+          <span className="flex w-[40px] items-center justify-end gap-1 text-[13.5px] tnum">
             <Flame
               className={cn("size-3.5 shrink-0", lit ? "text-[var(--tint)]" : "text-ink-4")}
               fill={lit ? "currentColor" : "none"}
@@ -312,9 +312,9 @@ function WeekPanel({
       <div className="flex flex-wrap items-start gap-x-8 gap-y-5">
         <div className="max-md:w-full">
           <div className="mb-2 flex items-baseline gap-2">
-            <p className="text-[11.5px] font-medium text-ink-3">This week</p>
+            <p className="text-[12.5px] font-medium text-ink-3">This week</p>
             {quota && (
-              <p className="text-[11.5px] text-ink-4 tnum">
+              <p className="text-[12.5px] text-ink-4 tnum">
                 <span className="text-ink-2">{quota.done}</span> of {quota.target}
               </p>
             )}
@@ -326,7 +326,7 @@ function WeekPanel({
               const locked = day.date > today;
               return (
                 <div key={day.date} className="flex w-9 flex-col items-center gap-1 max-md:w-auto max-md:min-w-0 max-md:flex-1">
-                  <span className={cn("text-[10.5px] font-medium", day.date === today ? "text-ink-3" : "text-ink-4")}>
+                  <span className={cn("text-[11px] font-medium", day.date === today ? "text-ink-3" : "text-ink-4")}>
                     {label}
                   </span>
                   <button
@@ -335,7 +335,7 @@ function WeekPanel({
                     onClick={() => setCount(habit.id, day.date, state === "done" ? 0 : Math.max(1, habit.target_count))}
                     aria-label={`${formatDate(day.date)} · ${DAY_STATE_LABEL[state]}. ${state === "done" ? "Clear" : "Mark done"}.`}
                     className={cn(
-                      "grid h-8 w-full place-items-center rounded-md text-[11.5px] font-medium tnum touch:h-10",
+                      "grid h-8 w-full place-items-center rounded-md text-[12.5px] font-medium tnum touch:h-10",
                       // Seven across leaves a narrow phone ~38px a day; each
                       // also answers in half the gap on either side.
                       "touch:relative touch-hit [--touch-hit:0px_-2px]",
@@ -368,7 +368,7 @@ function WeekPanel({
 
         <div className="min-w-[220px] flex-1">
           <div className="mb-2 flex items-center gap-2">
-            <p className="text-[11.5px] font-medium text-ink-3">
+            <p className="text-[12.5px] font-medium text-ink-3">
               Note for {formatDate(today, { weekday: false })}
             </p>
             <div className="flex-1" />
@@ -393,14 +393,14 @@ function WeekPanel({
                 if (next !== (todayLog?.note ?? "")) setNote(habit.id, today, next || null);
               }}
               placeholder="What made it easy or hard today?"
-              className="text-[12.5px] text-ink placeholder:text-ink-4 touch:px-2.5 touch:py-2"
+              className="text-[13.5px] text-ink placeholder:text-ink-4 touch:px-2.5 touch:py-2"
             />
           </div>
 
           {recentNotes.length > 0 && (
             <ul className="mt-2 space-y-1">
               {recentNotes.map((log) => (
-                <li key={log.id} className="flex gap-2 text-[11.5px] leading-snug">
+                <li key={log.id} className="flex gap-2 text-[12.5px] leading-snug">
                   <span className="shrink-0 text-ink-4 tnum">{formatDate(log.date, { weekday: false })}</span>
                   <span className="min-w-0 flex-1 truncate text-ink-3">{log.note}</span>
                 </li>
@@ -408,7 +408,7 @@ function WeekPanel({
               <li>
                 <button
                   onClick={() => onOpenDetail(habit.id)}
-                  className="inline-flex items-center gap-1 text-[11.5px] text-ink-4 hover:text-accent cursor-pointer transition-colors touch:relative touch-hit [--touch-hit:-12px_-6px]"
+                  className="inline-flex items-center gap-1 text-[12.5px] text-ink-4 hover:text-accent cursor-pointer transition-colors touch:relative touch-hit [--touch-hit:-12px_-6px]"
                 >
                   <MessageSquarePlus className="size-3" />
                   All notes and history

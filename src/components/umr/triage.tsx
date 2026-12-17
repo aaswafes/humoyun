@@ -86,7 +86,7 @@ export function UmrTriage({
       <div className={cn("surface p-3.5", className)} data-tour="umr.triage">
         <div className="flex items-center gap-2">
           <CheckCircle2 className="size-4 shrink-0 text-success" aria-hidden />
-          <p className="text-[12.5px] text-ink-2">Every recorded minute has a kind.</p>
+          <p className="text-[13.5px] text-ink-2">Every recorded minute has a kind.</p>
         </div>
       </div>
     );
@@ -95,8 +95,8 @@ export function UmrTriage({
   return (
     <div className={cn("surface p-3.5", className)} data-tour="umr.triage">
       <div className="flex items-baseline gap-2">
-        <h2 className="text-[12.5px] font-medium text-ink">Uncategorised</h2>
-        <p className="min-w-0 flex-1 truncate text-[11.5px] text-ink-4 tnum">
+        <h2 className="text-[13.5px] font-medium text-ink">Uncategorised</h2>
+        <p className="min-w-0 flex-1 truncate text-[12.5px] text-ink-4 tnum">
           {fmtMin(total)} across {rows.length} {rows.length === 1 ? "thing" : "things"} · answering once
           teaches it
         </p>
@@ -109,8 +109,8 @@ export function UmrTriage({
           {visible.map((row) => (
             <li key={row.key} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-2">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[13px] text-ink">{row.label}</p>
-                <p className="text-[11px] text-ink-4 tnum">
+                <p className="truncate text-[14px] text-ink">{row.label}</p>
+                <p className="text-[12px] text-ink-4 tnum">
                   {fmtMin(row.minutes)} · {row.entries.length}{" "}
                   {row.entries.length === 1 ? "entry" : "entries"}
                 </p>

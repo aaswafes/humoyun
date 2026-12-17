@@ -83,9 +83,9 @@ export function Fold({
               under it rather than losing its end — "over by 3h" is the part of
               Plan the day's line that matters, and it is the part cut first. */}
           <span className="flex min-w-0 items-center gap-1.5 max-md:flex-wrap max-md:gap-y-0">
-            <span className="shrink-0 text-[12.5px] font-medium text-ink-2">{title}</span>
+            <span className="shrink-0 text-[13.5px] font-medium text-ink-2">{title}</span>
             {!open && summary && (
-              <span className="min-w-0 truncate text-[12.5px] text-ink-3 tnum max-md:whitespace-normal">{summary}</span>
+              <span className="min-w-0 truncate text-[13.5px] text-ink-3 tnum max-md:whitespace-normal">{summary}</span>
             )}
           </span>
         </button>

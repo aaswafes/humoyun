@@ -125,9 +125,9 @@ export function WellbeingPanel({ data }: { data: WellbeingSummary }) {
           { label: "Steps", value: data.steps != null ? fmt(data.steps, 0) : "—", sub: data.water != null ? `${fmt(data.water, 1)} glasses water` : "a day" },
         ].map((cell) => (
           <div key={cell.label} className="min-w-0">
-            <div className="text-[11.5px] text-ink-3">{cell.label}</div>
+            <div className="text-[12.5px] text-ink-3">{cell.label}</div>
             <div className="display-serif mt-1 text-[22px] leading-none text-ink tnum">{cell.value}</div>
-            <p className="mt-1 truncate text-[11px] text-ink-4 tnum">{cell.sub}</p>
+            <p className="mt-1 truncate text-[12px] text-ink-4 tnum">{cell.sub}</p>
           </div>
         ))}
       </div>
@@ -197,7 +197,7 @@ export function WellbeingPanel({ data }: { data: WellbeingSummary }) {
       />
 
       {(data.best || data.worst) && (
-        <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1.5 text-[12px] text-ink-3">
+        <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1.5 text-[13px] text-ink-3">
           {data.best && (
             <span>Best day: {formatDate(data.best.date)} at {data.best.mood}/5</span>
           )}

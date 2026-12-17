@@ -38,7 +38,7 @@ function TabLabel({
     <span className="inline-flex items-center gap-1.5">
       {text}
       {count > 0 && (
-        <span className={cn("text-[11px] tnum", tone === "danger" ? "text-danger" : "text-ink-4")}>
+        <span className={cn("text-[12px] tnum", tone === "danger" ? "text-danger" : "text-ink-4")}>
           {count}
         </span>
       )}
@@ -217,7 +217,7 @@ function InboxSurface() {
             border, so the title and its close button stay put while the
             list scrolls. */}
         <div className="max-h-[70dvh] overflow-y-auto overscroll-contain p-5 max-md:max-h-[calc(var(--vvh-app)-var(--safe-top)-16px-52px)]">
-          <p className="mb-5 text-[12.5px] leading-relaxed text-ink-3">
+          <p className="mb-5 text-[13.5px] leading-relaxed text-ink-3">
             Every key acts on the selection when there is one, and on the row under the cursor
             otherwise. Nothing here is destructive without an undo.
           </p>

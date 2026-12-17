@@ -152,7 +152,7 @@ export function NewGoalDialog({
           on screen while you type and only the middle scrolls. */}
       <div className="max-h-[70dvh] overflow-y-auto overscroll-contain px-4 py-4 max-md:max-h-[calc(var(--vvh-app)-var(--safe-top)-120px)]">
         {/* ---- what ---- */}
-        <label htmlFor="new-goal-title" className="text-[12px] font-medium text-ink-2">
+        <label htmlFor="new-goal-title" className="text-[13px] font-medium text-ink-2">
           What are you aiming at?
         </label>
         <Input
@@ -168,10 +168,10 @@ export function NewGoalDialog({
         {/* ---- when ---- */}
         <div className="mt-5">
           <div className="flex items-baseline gap-2">
-            <span className="shrink-0 text-[12px] font-medium text-ink-2">By when?</span>
+            <span className="shrink-0 text-[13px] font-medium text-ink-2">By when?</span>
             {/* The one thing the old form asked you to choose is now the one
                 thing it tells you. */}
-            <span className="text-[11.5px] text-ink-4">
+            <span className="text-[12.5px] text-ink-4">
               {date
                 ? <>Files under <span className="font-medium text-ink-3">{TIMEFRAME_LABELS[frame]}</span></>
                 : "Optional — without a date it waits in Someday"}
@@ -186,7 +186,7 @@ export function NewGoalDialog({
                 aria-pressed={date === p.date}
                 onClick={() => setDate(p.date)}
                 className={cn(
-                  "h-7 rounded-full border px-2.5 text-[12px] cursor-pointer transition-colors",
+                  "h-7 rounded-full border px-2.5 text-[13px] cursor-pointer transition-colors",
                   // 36px chips, plus 4px of press area into the 8px gaps.
                   "relative touch:h-9 touch:px-3 touch-hit [--touch-hit:-4px_0px]",
                   date === p.date
@@ -215,7 +215,7 @@ export function NewGoalDialog({
           </div>
 
           {date && (
-            <p className="mt-1.5 text-[11.5px] text-ink-4 tnum">
+            <p className="mt-1.5 text-[12.5px] text-ink-4 tnum">
               Due {formatDate(date, { year: true })} · {friendlyDate(date)}
             </p>
           )}
@@ -224,8 +224,8 @@ export function NewGoalDialog({
         {/* ---- the first moves ---- */}
         <div className="mt-5">
           <div className="flex items-baseline gap-2">
-            <span className="shrink-0 text-[12px] font-medium text-ink-2">First tasks</span>
-            <span className="text-[11.5px] text-ink-4">
+            <span className="shrink-0 text-[13px] font-medium text-ink-2">First tasks</span>
+            <span className="text-[12.5px] text-ink-4">
               Optional — “read 30 pages friday 7am” keeps its Friday
             </span>
           </div>
@@ -238,9 +238,9 @@ export function NewGoalDialog({
                   className="group/draft flex items-center gap-2 rounded-md px-1.5 py-1 hover:bg-hover"
                 >
                   <span className="size-1.5 shrink-0 rounded-full bg-ink-4" aria-hidden />
-                  <span className="min-w-0 flex-1 truncate text-[13px] text-ink">{t.title}</span>
+                  <span className="min-w-0 flex-1 truncate text-[14px] text-ink">{t.title}</span>
                   {t.date && (
-                    <span className="shrink-0 text-[11.5px] text-ink-4 tnum">{friendlyDate(t.date)}</span>
+                    <span className="shrink-0 text-[12.5px] text-ink-4 tnum">{friendlyDate(t.date)}</span>
                   )}
                   <IconButton
                     size="sm"

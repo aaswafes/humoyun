@@ -93,10 +93,10 @@ export function QuranTracker({
     <section className="surface p-5">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-3">Quran</h2>
+          <h2 className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">Quran</h2>
           <p className="mt-1.5 flex items-baseline gap-2">
             <span className="display-serif tnum text-[32px] leading-none text-ink">{todayPages}</span>
-            <span className="text-[12.5px] text-ink-3">{todayPages === 1 ? "page today" : "pages today"}</span>
+            <span className="text-[13.5px] text-ink-3">{todayPages === 1 ? "page today" : "pages today"}</span>
           </p>
         </div>
 
@@ -110,7 +110,7 @@ export function QuranTracker({
       </div>
 
       <div className="mt-5">
-        <div className="flex items-baseline justify-between gap-3 text-[11.5px]">
+        <div className="flex items-baseline justify-between gap-3 text-[12.5px]">
           <span className="text-ink-2">
             Khatm progress
             {juz > 0 && <span className="text-ink-3"> · juz <span className="tnum">{juz}</span></span>}
@@ -120,7 +120,7 @@ export function QuranTracker({
           </span>
         </div>
         <Progress value={intoKhatm} max={KHATM_PAGES} tint="emerald" height={6} className="mt-2" />
-        <p className="mt-2 text-[11.5px] text-ink-3">
+        <p className="mt-2 text-[12.5px] text-ink-3">
           <span className="tnum">{KHATM_PAGES - intoKhatm}</span> pages to go
           {khatms > 0 && (
             <> · <span className="tnum">{khatms}</span> khatm{khatms > 1 ? "s" : ""} completed</>
@@ -130,21 +130,21 @@ export function QuranTracker({
 
       <JuzGrid className="hairline-t mt-4 pt-4" pagesRead={intoKhatm} onLog={(pages) => step(pages)} />
 
-      <p className="mt-4 text-[12px] leading-relaxed text-ink-3">{note}</p>
+      <p className="mt-4 text-[13px] leading-relaxed text-ink-3">{note}</p>
 
       {plannedToday && (
         <div className="mt-4 flex items-center gap-2.5 rounded-lg bg-hover px-2.5 py-2">
           <BookOpen className="size-3.5 shrink-0 text-ink-3" aria-hidden />
           <span
             className={cn(
-              "min-w-0 flex-1 truncate text-[12.5px]",
+              "min-w-0 flex-1 truncate text-[13.5px]",
               plannedToday.status === "done" ? "text-ink-3 line-through decoration-ink-4" : "text-ink-2",
             )}
           >
             {plannedToday.title}
           </span>
           {plannedToday.status === "done" ? (
-            <span className="inline-flex shrink-0 items-center gap-1 text-[11.5px] text-success">
+            <span className="inline-flex shrink-0 items-center gap-1 text-[12.5px] text-success">
               <Check className="size-3.5" aria-hidden />
               Logged
             </span>
@@ -159,15 +159,15 @@ export function QuranTracker({
       {catchUp && (
         <div className="mt-4 rounded-lg border border-line p-3">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-            <p className="text-[12.5px] font-medium text-ink">
+            <p className="text-[13.5px] font-medium text-ink">
               {catchUp.behindDays > 0 ? "Behind the plan" : "On the plan"}
             </p>
-            <p className="text-[11.5px] text-ink-3">
+            <p className="text-[12.5px] text-ink-3">
               finishes {formatDate(catchUp.endDate, { year: true })}
             </p>
           </div>
 
-          <p className="mt-1.5 text-[12px] leading-relaxed text-ink-2">
+          <p className="mt-1.5 text-[13px] leading-relaxed text-ink-2">
             {catchUp.behindDays > 0 ? (
               <>
                 <span className="tnum">{catchUp.behindDays}</span> reading{catchUp.behindDays > 1 ? "s" : ""} from
@@ -212,7 +212,7 @@ export function QuranTracker({
       )}
 
       <div className="hairline-t mt-4 flex flex-wrap items-center justify-between gap-3 pt-3">
-        <p className="text-[11.5px] text-ink-3">
+        <p className="text-[12.5px] text-ink-3">
           {upcoming > 0 ? (
             <><span className="tnum">{upcoming}</span> reading days scheduled ahead</>
           ) : (

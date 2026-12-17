@@ -38,7 +38,7 @@ export function PauseDialog({
   return (
     <Modal open={open} onClose={onClose} title="Pause this book" width={330}>
       <div className="px-4 py-4">
-        <p className="text-[13px] leading-relaxed text-ink-2">
+        <p className="text-[14px] leading-relaxed text-ink-2">
           {bookTitle} goes quiet until the day you pick.
           {upcoming > 0 && (
             <>
@@ -59,7 +59,7 @@ export function PauseDialog({
                 aria-pressed={active}
                 onClick={() => setDate(iso)}
                 className={cn(
-                  "h-7 cursor-pointer rounded-full border px-2.5 text-[12px] transition-colors",
+                  "h-7 cursor-pointer rounded-full border px-2.5 text-[13px] transition-colors",
                   active
                     ? "border-accent-line bg-accent-soft text-accent font-medium"
                     : "border-line text-ink-2 hover:bg-hover hover:text-ink",
@@ -75,7 +75,7 @@ export function PauseDialog({
           <MiniCalendar value={date} weekStart={weekStart} onChange={setDate} />
         </div>
 
-        <p className="mt-2.5 flex items-start gap-1.5 text-[11.5px] leading-relaxed text-ink-3">
+        <p className="mt-2.5 flex items-start gap-1.5 text-[12.5px] leading-relaxed text-ink-3">
           <PauseCircle className="mt-px size-3.5 shrink-0 text-warn" aria-hidden />
           Resuming on {formatDate(date)} rebuilds the plan from that day at the same pace.
         </p>

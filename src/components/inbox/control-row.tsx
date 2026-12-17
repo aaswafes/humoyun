@@ -111,7 +111,7 @@ function FiltersMenu() {
           type="button"
           aria-label={n ? `Filters, ${n} active` : "Filters"}
           className={cn(
-            "relative inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-[12.5px] cursor-pointer",
+            "relative inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-[13.5px] cursor-pointer",
             "touch-hit [--touch-hit:-8px_0px]",
             "transition-colors duration-150 ease-[var(--ease-out-apple)]",
             n ? "bg-accent-soft text-accent font-medium" : "text-ink-3 hover:bg-hover hover:text-ink",
@@ -126,7 +126,7 @@ function FiltersMenu() {
       <>
         <MenuLabel>Tags</MenuLabel>
         {allTags.length === 0 ? (
-          <p className="px-2 pb-1 text-[11.5px] leading-snug text-ink-4">
+          <p className="px-2 pb-1 text-[12.5px] leading-snug text-ink-4">
             None yet. Type <span className="text-ink-3">#focus</span> while adding a task.
           </p>
         ) : (
@@ -184,7 +184,7 @@ function FiltersMenu() {
           </MenuItem>
         ))}
         {f.group === "tag" && (
-          <p className="px-2 pb-1 pt-0.5 text-[11px] leading-snug text-ink-4">
+          <p className="px-2 pb-1 pt-0.5 text-[12px] leading-snug text-ink-4">
             A task with several tags sits under its first one.
           </p>
         )}
@@ -306,7 +306,7 @@ export function ControlRow({
             announce(`Selected all ${rows.length} tasks`);
           }}
           className={cn(
-            "relative inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-[12.5px] text-ink-3 hover:bg-hover hover:text-ink cursor-pointer transition-colors",
+            "relative inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-[13.5px] text-ink-3 hover:bg-hover hover:text-ink cursor-pointer transition-colors",
             "touch-hit [--touch-hit:-8px_0px]",
             // On touch the select panel carries its own Select all; one is enough.
             selecting && "touch:hidden",
@@ -320,7 +320,7 @@ export function ControlRow({
       <div className="flex-1" />
 
       {/* The one place a count is spoken on this surface. */}
-      <p aria-live="polite" aria-atomic="true" className="truncate text-[12px] text-ink-4 tnum">
+      <p aria-live="polite" aria-atomic="true" className="truncate text-[13px] text-ink-4 tnum">
         {summary}
       </p>
 

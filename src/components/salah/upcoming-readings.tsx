@@ -43,9 +43,9 @@ export function UpcomingReadings({ today, onPlan }: { today: string; onPlan: () 
   return (
     <section className="surface p-4">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-[13px] font-semibold text-ink">Reading queue</h2>
+        <h2 className="text-[14px] font-semibold text-ink">Reading queue</h2>
         {pending.length > 0 && (
-          <p className="tnum text-[11.5px] text-ink-3">{pending.length} left</p>
+          <p className="tnum text-[12.5px] text-ink-3">{pending.length} left</p>
         )}
       </div>
 
@@ -64,7 +64,7 @@ export function UpcomingReadings({ today, onPlan }: { today: string; onPlan: () 
       ) : (
         <>
           {overdue.length > 0 && (
-            <p className="mt-2 rounded-md bg-warn-soft px-2 py-1.5 text-[11.5px] leading-snug text-warn">
+            <p className="mt-2 rounded-md bg-warn-soft px-2 py-1.5 text-[12.5px] leading-snug text-warn">
               <span className="tnum">{overdue.length}</span> reading
               {overdue.length > 1 ? "s" : ""} from earlier days still open. They are held here, not lost.
             </p>
@@ -97,7 +97,7 @@ export function UpcomingReadings({ today, onPlan }: { today: string; onPlan: () 
                       <Check className="size-3 stroke-[3.5]" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[12.5px] text-ink-2">
+                      <span className="block truncate text-[13.5px] text-ink-2">
                         p.<span className="tnum">{task.page_from}</span>–
                         <span className="tnum">{task.page_to}</span>
                         <span className="text-ink-4">
@@ -105,7 +105,7 @@ export function UpcomingReadings({ today, onPlan }: { today: string; onPlan: () 
                           <span className="tnum">{juzOfPage(task.page_from ?? 1)}</span>
                         </span>
                       </span>
-                      <span className={cn("block text-[11px]", late ? "text-warn" : "text-ink-4")}>
+                      <span className={cn("block text-[12px]", late ? "text-warn" : "text-ink-4")}>
                         {friendlyDate(task.date as string)} · <span className="tnum">{pages}</span> pages
                       </span>
                     </span>
@@ -116,12 +116,12 @@ export function UpcomingReadings({ today, onPlan }: { today: string; onPlan: () 
           </ul>
 
           {pending.length > shown.length && (
-            <p className="mt-1.5 px-2 text-[11px] text-ink-4">
+            <p className="mt-1.5 px-2 text-[12px] text-ink-4">
               <span className="tnum">{pending.length - shown.length}</span> more further out.
             </p>
           )}
 
-          <p className="hairline-t mt-2.5 pt-2.5 text-[11px] leading-relaxed text-ink-4">
+          <p className="hairline-t mt-2.5 pt-2.5 text-[12px] leading-relaxed text-ink-4">
             Ticking one logs its pages against today, wherever it was scheduled.
           </p>
         </>

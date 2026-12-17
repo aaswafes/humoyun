@@ -42,7 +42,7 @@ export function ReadingGoal({
     >
       {(close) => (
         <div className="space-y-2">
-          <p className="px-0.5 text-[11.5px] text-ink-3">Books to finish in {year}</p>
+          <p className="px-0.5 text-[12.5px] text-ink-3">Books to finish in {year}</p>
           <NumberField
             label="Yearly book goal"
             value={draft}
@@ -70,7 +70,7 @@ export function ReadingGoal({
     return (
       <div className={cn("flex items-center gap-2", className)}>
         <Target className="size-3.5 text-ink-4" aria-hidden />
-        <p className="text-[12px] text-ink-3">
+        <p className="text-[13px] text-ink-3">
           No reading goal for {year}. {finished > 0 && `You have finished ${finished} so far.`}
         </p>
         {editor}
@@ -92,13 +92,13 @@ export function ReadingGoal({
       </VisuallyHidden>
 
       <div className="flex items-baseline gap-2">
-        <h3 className="shrink-0 text-[11.5px] text-ink-3">{year} goal</h3>
-        <span className="text-[12px] text-ink-3 tnum">
+        <h3 className="shrink-0 text-[12.5px] text-ink-3">{year} goal</h3>
+        <span className="text-[13px] text-ink-3 tnum">
           <span className="font-medium text-ink">{finished}</span> / {goal} books
         </span>
         <span className="ml-auto flex items-center gap-1">
           {/* Off the pace of a yearly goal is information, not an alarm. */}
-          <span className="inline-flex items-center gap-1 text-[11.5px] text-ink-3 tnum">
+          <span className="inline-flex items-center gap-1 text-[12.5px] text-ink-3 tnum">
             {pace.daysAhead >= 0
               ? <TrendingUp className="size-3 text-ink-4" aria-hidden />
               : <TrendingDown className="size-3 text-ink-4" aria-hidden />}
@@ -120,7 +120,7 @@ export function ReadingGoal({
             />
           ))}
           {finished > goal && (
-            <span className="ml-1 self-center text-[11px] font-medium text-ink-2 tnum">
+            <span className="ml-1 self-center text-[12px] font-medium text-ink-2 tnum">
               +{finished - goal}
             </span>
           )}
@@ -129,7 +129,7 @@ export function ReadingGoal({
         <Progress value={finished} max={goal} height={5} className="mt-2.5" />
       )}
 
-      <p className="mt-1.5 text-[11px] text-ink-4 tnum">
+      <p className="mt-1.5 text-[12px] text-ink-4 tnum">
         {pace.remaining > 0
           ? `${pace.remaining} to go · ${pace.daysLeftInYear} days left in the year`
           : `Goal met with ${pace.daysLeftInYear} days to spare.`}

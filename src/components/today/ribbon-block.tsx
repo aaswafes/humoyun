@@ -278,7 +278,7 @@ export function RibbonBlock({
     <span
       title={`${title} · ${clock} · ${formatDuration(length)}`}
       className={cn(
-        "group/block absolute rounded-[4px] text-[10.5px] font-medium leading-[14px]",
+        "group/block absolute rounded-[4px] text-[11px] font-medium leading-[14px]",
         // Holding an edge is exactly the press iOS would spend on the loupe.
         "touch:select-none touch:[-webkit-touch-callout:none]",
         task.color ? `tint-${task.color}` : "tint-slate",
@@ -315,7 +315,7 @@ export function RibbonBlock({
         <span
           className={cn(
             "pointer-events-none absolute -top-6 z-30 whitespace-nowrap rounded-md border border-line",
-            "bg-raised px-1.5 py-0.5 text-[11px] text-ink shadow-md tnum",
+            "bg-raised px-1.5 py-0.5 text-[12px] text-ink shadow-md tnum",
             grabbing === "start" ? "left-0" : "right-0",
           )}
         >

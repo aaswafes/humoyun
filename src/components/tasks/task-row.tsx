@@ -116,12 +116,12 @@ const TAG_TOUCH = "touch:relative touch:z-[1] touch-hit [--touch-hit:-2px_0px_-1
 /** Chip padding is negative-margined so a 28px hit box costs the row no height. */
 const CHIP =
   "inline-flex max-w-full items-center gap-1 rounded-md px-1.5 py-2 -my-2 " +
-  "text-[11.5px] leading-none cursor-pointer transition-colors duration-120 " +
+  "text-[12.5px] leading-none cursor-pointer transition-colors duration-120 " +
   "hover:bg-active text-ink-3 " +
   CHIP_TOUCH;
 
 const CHIP_STATIC =
-  "inline-flex max-w-full items-center gap-1 px-1.5 py-2 -my-2 text-[11.5px] leading-none text-ink-3";
+  "inline-flex max-w-full items-center gap-1 px-1.5 py-2 -my-2 text-[12.5px] leading-none text-ink-3";
 
 /**
  * The calm pass: a row states at most three facts about itself. Everything else
@@ -257,7 +257,7 @@ function TimeEditor({ task, onDone }: { task: Task; onDone: () => void }) {
   }
 
   const inputCls =
-    "h-7 w-full rounded-md border border-line bg-transparent px-2 text-center text-[13px] text-ink tnum touch:h-10 " +
+    "h-7 w-full rounded-md border border-line bg-transparent px-2 text-center text-[14px] text-ink tnum touch:h-10 " +
     "transition-[border-color,box-shadow] duration-150 hover:border-line-strong " +
     "focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent-soft";
 
@@ -1172,7 +1172,7 @@ function TaskRowBase({
                       setEditing(false);
                     }
                   }}
-                  className="min-w-0 flex-1 rounded-sm bg-transparent text-[13.5px] text-ink outline-none"
+                  className="min-w-0 flex-1 rounded-sm bg-transparent text-[14px] text-ink outline-none"
                 />
                 {/* Escape cancels a rename; a finger gets the word. It is pressed
                     without taking focus, so the field never blurs — which would
@@ -1181,7 +1181,7 @@ function TaskRowBase({
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={cancelRename}
-                  className="relative hidden shrink-0 self-center rounded-md px-1 text-[15px] text-ink-3 cursor-pointer touch:inline-flex touch-hit [--touch-hit:-12px_-4px]"
+                  className="relative hidden shrink-0 self-center rounded-md px-1 text-[16px] text-ink-3 cursor-pointer touch:inline-flex touch-hit [--touch-hit:-12px_-4px]"
                 >
                   Cancel
                 </button>
@@ -1193,7 +1193,7 @@ function TaskRowBase({
                 onClick={open}
                 onDoubleClick={(e) => { e.stopPropagation(); setEditing(true); }}
                 className={cn(
-                  "min-w-0 flex-1 truncate text-left text-[13.5px] leading-[1.45] cursor-pointer transition-colors",
+                  "min-w-0 flex-1 truncate text-left text-[14px] leading-[1.45] cursor-pointer transition-colors",
                   // On touch the press area is the whole text column, title and
                   // meta line both, out to the row's edges: a finger opens the
                   // task wherever it lands on it, the way a phone list works.

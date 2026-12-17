@@ -75,7 +75,7 @@ export function AppearanceExtras() {
                 aria-checked={a.palette === p}
                 onClick={() => set({ palette: p })}
                 className={cn(
-                  "flex items-center gap-2 rounded-lg border px-2 py-1.5 text-[12.5px] cursor-pointer",
+                  "flex items-center gap-2 rounded-lg border px-2 py-1.5 text-[13.5px] cursor-pointer",
                   "transition-colors duration-150",
                   a.palette === p
                     ? "border-accent-line bg-accent-soft text-ink"
@@ -134,7 +134,7 @@ export function AppearanceExtras() {
             {/* The specimen is set in the chosen face, so the menu is not the
                 only way to tell what you picked. */}
             <p
-              className="text-[15px] leading-snug text-ink-2"
+              className="text-[16px] leading-snug text-ink-2"
               style={{ fontFamily: SANS_FONTS[a.sans].stack }}
             >
               Bugun — oʻqish, gʻayrat, 0123456789

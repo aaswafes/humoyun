@@ -365,7 +365,7 @@ export function InlineComposer({
       <button
         onClick={() => setActive(true)}
         className={cn(
-          "flex w-full items-center gap-2 rounded-md px-1.5 py-1.5 text-left text-[13.5px] text-ink-4",
+          "flex w-full items-center gap-2 rounded-md px-1.5 py-1.5 text-left text-[14px] text-ink-4",
           "hover:bg-hover hover:text-ink-3 cursor-pointer transition-colors",
           // a whole-width row is its own target, so it grows rather than borrows
           "touch:min-h-11",
@@ -400,7 +400,7 @@ export function InlineComposer({
           }
         }}
         placeholder="Task name — try “friday 9am #deep !high”"
-        className="min-w-0 flex-1 bg-transparent text-[13.5px] text-ink outline-none placeholder:text-ink-4 touch:h-10"
+        className="min-w-0 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-ink-4 touch:h-10"
       />
     </div>
   );
@@ -478,7 +478,7 @@ function TrayTarget({
     <div
       ref={setNodeRef}
       className={cn(
-        "flex h-14 w-[86px] flex-col items-center justify-center gap-1 rounded-lg border text-[11.5px] font-medium",
+        "flex h-14 w-[86px] flex-col items-center justify-center gap-1 rounded-lg border text-[12.5px] font-medium",
         // a cell of the phone's 3×2 grid
         "max-md:h-12 max-md:w-auto",
         "transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out-apple)]",
@@ -514,8 +514,8 @@ function DragTray({ title }: { title: string }) {
         )}
       >
         <div className="hidden max-w-[150px] px-2 sm:block max-md:col-span-3 max-md:max-w-none max-md:pb-0.5">
-          <p className="truncate text-[12px] font-medium text-ink">{title || "Untitled"}</p>
-          <p className="text-[11px] text-ink-3">Drop to…</p>
+          <p className="truncate text-[13px] font-medium text-ink">{title || "Untitled"}</p>
+          <p className="text-[12px] text-ink-3">Drop to…</p>
         </div>
         {TRAY_TARGETS.map((t) => <TrayTarget key={t.id} {...t} />)}
       </div>
@@ -556,11 +556,11 @@ function GroupHeader({
           className={cn("size-3 shrink-0 text-ink-4 transition-transform duration-200", open && "rotate-90")}
         />
         {group.tint && <span className="size-2 shrink-0 rounded-full bg-[var(--tint)]" />}
-        <span className="truncate text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-3">
+        <span className="truncate text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">
           {group.label}
         </span>
         {/* One number per idea: the bar and the count said the same thing. */}
-        <span className="shrink-0 text-[11px] text-ink-4 tnum">
+        <span className="shrink-0 text-[12px] text-ink-4 tnum">
           {done > 0 ? `${done}/${group.tasks.length}` : group.tasks.length}
         </span>
       </button>
@@ -640,7 +640,7 @@ function SelectionBar({
           "max-md:grid max-md:w-full max-md:max-w-[420px] max-md:grid-cols-4 max-md:overflow-visible max-md:rounded-2xl max-md:p-1.5",
         )}
       >
-        <span className="shrink-0 whitespace-nowrap text-[12.5px] font-medium text-ink tnum max-md:col-span-3 max-md:px-2 max-md:text-[13px]">
+        <span className="shrink-0 whitespace-nowrap text-[13.5px] font-medium text-ink tnum max-md:col-span-3 max-md:px-2 max-md:text-[14px]">
           {tasks.length} selected
         </span>
         <span aria-hidden className="mx-1 h-5 w-px shrink-0 bg-line max-md:hidden" />
@@ -725,7 +725,7 @@ function SelectionBar({
             <>
               <MenuLabel>Add tag</MenuLabel>
               {tags.length === 0 && (
-                <p className="px-2 pb-1 text-[12px] text-ink-4">No tags yet — add one from a task.</p>
+                <p className="px-2 pb-1 text-[13px] text-ink-4">No tags yet — add one from a task.</p>
               )}
               {tags.map((tag) => (
                 <MenuItem
@@ -795,7 +795,7 @@ function SelectionBar({
  */
 const PANEL_CELL =
   "max-md:order-2 max-md:h-11 max-md:w-full max-md:flex-col max-md:gap-0.5 max-md:rounded-lg max-md:px-1 " +
-  "max-md:text-[11px] max-md:font-medium max-md:[&_svg]:size-4 max-md:[--touch-hit:0px]";
+  "max-md:text-[12px] max-md:font-medium max-md:[&_svg]:size-4 max-md:[--touch-hit:0px]";
 
 // =========================================================
 // TaskList
@@ -1138,7 +1138,7 @@ export function TaskList({
       <DragOverlay dropAnimation={null}>
         {dragging && (
           <div className="pointer-events-none w-[280px] max-w-[80vw] rounded-md border border-line bg-raised px-2 py-1.5 shadow-pop">
-            <p className="truncate text-[13.5px] text-ink">{dragging.title || "Untitled"}</p>
+            <p className="truncate text-[14px] text-ink">{dragging.title || "Untitled"}</p>
           </div>
         )}
       </DragOverlay>
@@ -1227,7 +1227,7 @@ export function TaskList({
       )}
 
       {!visible.length && (
-        <p className="px-1.5 py-2 text-[13px] text-ink-4">
+        <p className="px-1.5 py-2 text-[14px] text-ink-4">
           {hideDone && tasks.length ? "Everything here is done." : emptyDescription ?? emptyTitle}
         </p>
       )}
@@ -1281,16 +1281,16 @@ export function TaskSection({
             )}
           />
           <h2 className={cn(
-            "shrink-0 text-[11px] font-semibold uppercase tracking-[0.06em]",
+            "shrink-0 text-[12px] font-semibold uppercase tracking-[0.06em]",
             tone === "danger" ? "text-danger" : "text-ink-3",
           )}>
             {title}
           </h2>
           {count !== undefined && (
-            <span className="shrink-0 text-[11px] text-ink-4 tnum">{count}</span>
+            <span className="shrink-0 text-[12px] text-ink-4 tnum">{count}</span>
           )}
           {!open && summary && (
-            <span className="truncate text-[11.5px] text-ink-4">{summary}</span>
+            <span className="truncate text-[12.5px] text-ink-4">{summary}</span>
           )}
         </button>
         <div className="ml-auto">{accessory}</div>

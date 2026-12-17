@@ -102,11 +102,11 @@ export function TrashSection() {
       description="Deleted tasks, books, goals and projects wait here instead of going straight out. Nothing leaves on its own — empty the trash yourself when you are sure."
     >
       {rows === null ? (
-        <div className="flex items-center gap-2 py-6 text-[13px] text-ink-3">
+        <div className="flex items-center gap-2 py-6 text-[14px] text-ink-3">
           <Spinner /> Loading…
         </div>
       ) : rows.length === 0 ? (
-        <p className="py-6 text-[13px] text-ink-2">
+        <p className="py-6 text-[14px] text-ink-2">
           Nothing in the trash. Anything you delete from now on lands here first.
         </p>
       ) : (
@@ -118,8 +118,8 @@ export function TrashSection() {
                 className="flex items-center gap-3 px-3 py-2 hairline-b last:border-b-0"
               >
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[13px] text-ink">{entry.label}</span>
-                  <span className="block text-[11.5px] text-ink-3">
+                  <span className="block truncate text-[14px] text-ink">{entry.label}</span>
+                  <span className="block text-[12.5px] text-ink-3">
                     {TYPE_LABEL[entry.key] ?? entry.key} · deleted {ago(entry.deleted_at)}
                   </span>
                 </span>
@@ -153,7 +153,7 @@ export function TrashSection() {
               <Trash2 className="size-3.5" />
               Empty trash
             </Button>
-            <span className="text-[12px] text-ink-3 tnum">
+            <span className="text-[13px] text-ink-3 tnum">
               {rows.length} {rows.length === 1 ? "item" : "items"}
             </span>
           </div>

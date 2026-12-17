@@ -220,10 +220,10 @@ function TypedConfirm({
       <div className="p-5">
         <div className="flex items-start gap-3 rounded-lg bg-danger-soft p-3">
           <TriangleAlert className="mt-px size-4 shrink-0 text-danger" />
-          <p className="text-[12.5px] leading-relaxed text-ink-2">{description}</p>
+          <p className="text-[13.5px] leading-relaxed text-ink-2">{description}</p>
         </div>
 
-        <label htmlFor="typed-confirm" className="mt-4 block text-[12.5px] text-ink-3">
+        <label htmlFor="typed-confirm" className="mt-4 block text-[13.5px] text-ink-3">
           Type <span className="font-semibold text-ink">{word}</span> to confirm
         </label>
         <Input
@@ -491,7 +491,7 @@ export function DataSection() {
       >
         <div className="mt-1 overflow-hidden rounded-lg border border-line">
           <div className="flex items-center gap-3 border-b border-line bg-sunken px-3 py-2">
-            <span className="flex-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-3">
+            <span className="flex-1 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">
               Collections
             </span>
             <Button
@@ -514,8 +514,8 @@ export function DataSection() {
                     size="sm"
                     label={`Include ${LABELS[key]} in the export`}
                   />
-                  <span className="min-w-0 flex-1 truncate text-[13px] text-ink">{LABELS[key]}</span>
-                  <span className="shrink-0 text-[12px] text-ink-3 tnum">{byKey[key]}</span>
+                  <span className="min-w-0 flex-1 truncate text-[14px] text-ink">{LABELS[key]}</span>
+                  <span className="shrink-0 text-[13px] text-ink-3 tnum">{byKey[key]}</span>
                   <Button size="sm" variant="ghost" onClick={() => exportCsv(key)}>
                     <Table className="size-3.5" />
                     CSV
@@ -524,7 +524,7 @@ export function DataSection() {
               ))}
             </ul>
           ) : (
-            <p className="px-3 py-4 text-[12.5px] text-ink-4">Nothing to export yet.</p>
+            <p className="px-3 py-4 text-[13.5px] text-ink-4">Nothing to export yet.</p>
           )}
         </div>
 
@@ -533,7 +533,7 @@ export function DataSection() {
             <Download className="size-3.5" />
             Download {chosenRows} row{chosenRows === 1 ? "" : "s"}
           </Button>
-          <span className="flex items-center gap-2 text-[12.5px] text-ink-2">
+          <span className="flex items-center gap-2 text-[13.5px] text-ink-2">
             <Checkbox
               checked={exportPrefs}
               onChange={setExportPrefs}
@@ -626,7 +626,7 @@ export function DataSection() {
       <Modal open={!!pending} onClose={() => setPending(null)} width={520} title="What this import will do">
         {pending && (
           <div className="max-h-[64vh] overflow-y-auto p-5">
-            <p className="text-[13px] leading-relaxed text-ink-2">
+            <p className="text-[14px] leading-relaxed text-ink-2">
               <span className="font-medium text-ink">{pending.name}</span>
               {localDay(pending.data.exported_at)
                 ? <> was exported on <span className="tnum">{localDay(pending.data.exported_at)}</span>.</>
@@ -643,7 +643,7 @@ export function DataSection() {
                   { value: "replace", label: "Replace", title: "Each collection in the file is emptied first" },
                 ]}
               />
-              <p className="mt-2 text-[12px] leading-relaxed text-ink-3">
+              <p className="mt-2 text-[13px] leading-relaxed text-ink-3">
                 {mode === "add" && "Anything with an id you already have is skipped. The safest option, and the default."}
                 {mode === "merge" && "Rows with a matching id are overwritten by the file's version. Ids you do not have are added."}
                 {mode === "replace" && "Every collection present in the file is emptied first, then refilled from it. Collections not in the file are untouched."}
@@ -651,7 +651,7 @@ export function DataSection() {
             </div>
 
             <div className="mt-4 overflow-hidden rounded-lg border border-line">
-              <div className="grid grid-cols-[minmax(0,1fr)_54px_54px_54px] gap-2 border-b border-line bg-sunken px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-3">
+              <div className="grid grid-cols-[minmax(0,1fr)_54px_54px_54px] gap-2 border-b border-line bg-sunken px-3 py-1.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">
                 <span>Collection</span>
                 <span className="text-right">{mode === "replace" ? "In" : "Add"}</span>
                 <span className="text-right">{mode === "merge" ? "Update" : mode === "add" ? "Skip" : "Out"}</span>
@@ -664,14 +664,14 @@ export function DataSection() {
                   const first = mode === "replace" ? p.fresh.length + p.existing.length : p.fresh.length;
                   return (
                     <li key={p.key} className="border-b border-line px-3 py-1.5 last:border-b-0">
-                      <div className="grid grid-cols-[minmax(0,1fr)_54px_54px_54px] items-center gap-2 text-[12.5px]">
+                      <div className="grid grid-cols-[minmax(0,1fr)_54px_54px_54px] items-center gap-2 text-[13.5px]">
                         <span className="truncate text-ink">{LABELS[p.key]}</span>
                         <span className={cn("text-right tnum", first ? "text-success" : "text-ink-4")}>{first || "—"}</span>
                         <span className={cn("text-right tnum", second ? "text-ink-2" : "text-ink-4")}>{second || "—"}</span>
                         <span className={cn("text-right tnum", invalid ? "text-danger" : "text-ink-4")}>{invalid || "—"}</span>
                       </div>
                       {p.invalid.length > 0 && (
-                        <p className="mt-1 text-[11.5px] leading-snug text-ink-4">
+                        <p className="mt-1 text-[12.5px] leading-snug text-ink-4">
                           dropped: {p.invalid.map((i) => `${i.count} × ${i.reason}`).join(", ")}
                         </p>
                       )}
@@ -698,7 +698,7 @@ export function DataSection() {
                   label="Also import preferences"
                   className="mt-px"
                 />
-                <span className="min-w-0 flex-1 text-[12.5px] leading-relaxed text-ink-2">
+                <span className="min-w-0 flex-1 text-[13.5px] leading-relaxed text-ink-2">
                   Also take the preferences — theme, accent, city, working hours and calculation method.
                 </span>
               </div>
@@ -731,7 +731,7 @@ export function DataSection() {
         <div className="p-5">
           <div className="flex items-start gap-3 rounded-lg border border-line bg-sunken p-3">
             <CircleAlert className="mt-px size-4 shrink-0 text-ink-3" />
-            <p className="text-[12.5px] leading-relaxed text-ink-2">
+            <p className="text-[13.5px] leading-relaxed text-ink-2">
               You already have <span className="tnum font-medium text-ink">{total}</span> rows. The sample is
               added alongside them — nothing you have is touched, but ninety-one days of someone else&apos;s
               life will land on your calendar.

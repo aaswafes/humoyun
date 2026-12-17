@@ -153,7 +153,7 @@ function ThemeCard({
 
       <div className="flex items-center gap-1.5 px-1 pb-0.5">
         <Icon className={cn("size-3.5 shrink-0", active ? "text-accent" : "text-ink-3")} />
-        <span className={cn("flex-1 text-[12.5px] font-medium", active ? "text-accent" : "text-ink-2")}>
+        <span className={cn("flex-1 text-[13.5px] font-medium", active ? "text-accent" : "text-ink-2")}>
           {label}
         </span>
         {active && <Check className="size-3.5 shrink-0 text-accent" strokeWidth={3} />}
@@ -173,26 +173,26 @@ function AccentPreview() {
     <div className="rounded-lg bg-sunken p-3">
       <div className="flex items-center gap-2.5 rounded-md bg-selected px-2 py-1.5">
         <Checkbox checked={done} onChange={setDone} label="Preview task" size="sm" />
-        <span className={cn("min-w-0 flex-1 truncate text-[13px]", done ? "text-ink-4 line-through" : "text-ink")}>
+        <span className={cn("min-w-0 flex-1 truncate text-[14px]", done ? "text-ink-4 line-through" : "text-ink")}>
           Deep work — hardest thing first
         </span>
-        <span className="shrink-0 text-[11.5px] text-ink-3 tnum">8:00</span>
+        <span className="shrink-0 text-[12.5px] text-ink-3 tnum">8:00</span>
       </div>
 
       <div className="mt-2 flex flex-wrap items-center gap-2 px-2">
         <Button variant="primary" size="xs">Primary</Button>
         <Button size="xs">Secondary</Button>
-        <span className="rounded-md bg-accent-soft px-2 py-1 text-[11.5px] font-medium leading-none text-accent">
+        <span className="rounded-md bg-accent-soft px-2 py-1 text-[12.5px] font-medium leading-none text-accent">
           Selected
         </span>
-        <span className="rounded-md border border-accent-line px-2 py-1 text-[11.5px] font-medium leading-none text-ink-2">
+        <span className="rounded-md border border-accent-line px-2 py-1 text-[12.5px] font-medium leading-none text-ink-2">
           Outline
         </span>
       </div>
 
       <div className="mt-3 flex items-center gap-3 px-2">
         <Progress value={68} className="flex-1" />
-        <span className="shrink-0 text-[11.5px] text-ink-3 tnum">68%</span>
+        <span className="shrink-0 text-[12.5px] text-ink-3 tnum">68%</span>
       </div>
     </div>
   );
@@ -290,7 +290,7 @@ export function AppearanceSection() {
         <Row label="The palette" hint="Not editable — this is the reference, so you can name a colour when you pick one." stacked>
           <div className="flex flex-wrap gap-1.5">
             {TINTS.map((t) => (
-              <Badge key={t} tint={t} dot className="h-[22px] px-2 text-[11.5px]">
+              <Badge key={t} tint={t} dot className="h-[22px] px-2 text-[12.5px]">
                 {TINT_LABEL[t]}
               </Badge>
             ))}

@@ -59,7 +59,7 @@ export function ColumnHeader({
             if (e.key === "Enter") { e.preventDefault(); commit(); }
             if (e.key === "Escape") { setDraft(label); setEditing(false); }
           }}
-          className="min-w-0 flex-1 rounded-sm bg-hover px-1 -mx-1 text-[12.5px] font-medium text-ink outline-none"
+          className="min-w-0 flex-1 rounded-sm bg-hover px-1 -mx-1 text-[13.5px] font-medium text-ink outline-none"
         />
       ) : (
         <button
@@ -68,7 +68,7 @@ export function ColumnHeader({
           onClick={startEdit}
           title="Rename this column"
           className={cn(
-            "rounded-sm px-1 -mx-1 text-[12.5px] font-medium cursor-text transition-colors hover:bg-hover",
+            "rounded-sm px-1 -mx-1 text-[13.5px] font-medium cursor-text transition-colors hover:bg-hover",
             "relative touch-hit [--touch-hit:-12px_-6px]",
             tint ? "text-[var(--tint-ink)]" : "text-ink-2",
           )}
@@ -77,7 +77,7 @@ export function ColumnHeader({
         </button>
       )}
 
-      {!editing && <span className="text-[11px] text-ink-4 tnum">{count}</span>}
+      {!editing && <span className="text-[12px] text-ink-4 tnum">{count}</span>}
       <div className="flex-1" />
 
       <IconButton
@@ -143,7 +143,7 @@ export function HiddenColumns({ prefs }: { prefs: ColumnPrefs }) {
       trigger={
         <button
           type="button"
-          className="relative flex h-7 items-center gap-1.5 rounded-md px-2 text-[12.5px] text-ink-3 hover:bg-hover hover:text-ink cursor-pointer transition-colors touch-hit [--touch-hit:-8px_-4px]"
+          className="relative flex h-7 items-center gap-1.5 rounded-md px-2 text-[13.5px] text-ink-3 hover:bg-hover hover:text-ink cursor-pointer transition-colors touch-hit [--touch-hit:-8px_-4px]"
         >
           <EyeOff className="size-3.5" />
           {hidden.length} hidden

@@ -14,8 +14,8 @@ export function useSticky(key: string, fallback: boolean): [boolean, (next: bool
   return useStoredBool(key, fallback);
 }
 
-const CAPS = "text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-3";
-const PLAIN = "text-[12.5px] font-medium text-ink-2";
+const CAPS = "text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3";
+const PLAIN = "text-[13.5px] font-medium text-ink-2";
 
 /**
  * A folded section: quiet label, a summary that says what is inside, a
@@ -62,7 +62,7 @@ export function Disclosure({
           />
           <span className={cn("shrink-0", variant === "caps" ? CAPS : PLAIN)}>{label}</span>
           {summary != null && (
-            <span className="min-w-0 flex-1 truncate text-[12px] text-ink-3 tnum">{summary}</span>
+            <span className="min-w-0 flex-1 truncate text-[13px] text-ink-3 tnum">{summary}</span>
           )}
         </button>
         {action}

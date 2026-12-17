@@ -57,8 +57,8 @@ export function QazoSetup({
 
   return (
     <section data-tour="salah.qazo.setup" className="surface mx-auto w-full max-w-[560px] p-5 sm:p-6">
-      <h2 className="text-[17px] font-semibold text-ink">When did salah become fard on you?</h2>
-      <p className="mt-1 text-[13px] leading-relaxed text-ink-3">
+      <h2 className="text-[18px] font-semibold text-ink">When did salah become fard on you?</h2>
+      <p className="mt-1 text-[14px] leading-relaxed text-ink-3">
         Sizga namoz qachon farz bo&lsquo;lgan? Everything from that day until you started praying
         regularly is counted as qazo, and this tab helps you pay it back.
       </p>
@@ -114,15 +114,15 @@ export function QazoSetup({
 
       <div className="hairline-t mt-5 pt-4" aria-live="polite">
         {error ? (
-          <p role="alert" className="text-[13px] text-danger">{error}</p>
+          <p role="alert" className="text-[14px] text-danger">{error}</p>
         ) : ready ? (
-          <p className="text-[13px] leading-relaxed text-ink-2">
+          <p className="text-[14px] leading-relaxed text-ink-2">
             Fard since <b className="font-medium text-ink">{formatDate(farz, { weekday: false, year: true })}</b>. That is{" "}
             <span className="tnum">{days.toLocaleString()}</span> days ({spanLabel(days)}) —{" "}
             <b className="tnum font-semibold text-ink">{(days * prayers).toLocaleString()}</b> prayers to make up.
           </p>
         ) : (
-          <p className="text-[13px] text-ink-4">Fill in the dates and the count shows here.</p>
+          <p className="text-[14px] text-ink-4">Fill in the dates and the count shows here.</p>
         )}
       </div>
 

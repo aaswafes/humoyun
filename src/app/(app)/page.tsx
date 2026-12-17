@@ -143,8 +143,8 @@ export default function TodayPage() {
                 className="-mx-2 mt-1 flex w-[calc(100%+1rem)] items-center gap-1.5 rounded-md px-2 py-2 text-left cursor-pointer transition-colors duration-150 ease-[var(--ease-out-apple)] hover:bg-hover touch:min-h-11"
               >
                 <CalendarPlus className="size-3.5 shrink-0 text-ink-4" />
-                <span className="text-[12.5px] font-medium text-ink-2">Plan tomorrow</span>
-                <span className="ml-auto flex items-center gap-1.5 text-[12px] text-ink-3 tnum">
+                <span className="text-[13.5px] font-medium text-ink-2">Plan tomorrow</span>
+                <span className="ml-auto flex items-center gap-1.5 text-[13px] text-ink-3 tnum">
                   {formatDate(tomorrow)}
                   <ArrowRight className="size-3" />
                 </span>

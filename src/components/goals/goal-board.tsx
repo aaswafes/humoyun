@@ -105,9 +105,9 @@ function BoardColumn({
   return (
     <section className="group/col relative w-[250px] shrink-0 max-md:w-full">
       <div data-tour={frame === TIMEFRAMES[0] ? "goals.column" : undefined} className="mb-3 flex items-baseline gap-1.5 px-0.5">
-        <h2 className="text-[12.5px] font-medium text-ink-2">{TIMEFRAME_LABELS[frame]}</h2>
-        {range && <span className="text-[11px] text-ink-4">{range}</span>}
-        <span className="text-[11px] text-ink-4 tnum">{goals.length}</span>
+        <h2 className="text-[13.5px] font-medium text-ink-2">{TIMEFRAME_LABELS[frame]}</h2>
+        {range && <span className="text-[12px] text-ink-4">{range}</span>}
+        <span className="text-[12px] text-ink-4 tnum">{goals.length}</span>
         <div className="flex-1" />
         <IconButton
           label={`New goal due ${TIMEFRAME_LABELS[frame].toLowerCase()}`}
@@ -139,7 +139,7 @@ function BoardColumn({
         ))}
 
         {goals.length === 0 && (
-          <p className="px-1.5 py-2 text-[12px] leading-relaxed text-ink-4">
+          <p className="px-1.5 py-2 text-[13px] leading-relaxed text-ink-4">
             {TIMEFRAME_BLURB[frame]}
           </p>
         )}
@@ -228,10 +228,10 @@ export function GoalBoard({
       <DragOverlay dropAnimation={null}>
         {dragged && (
           <div className="w-[250px] rounded-lg border border-line bg-raised px-2.5 py-2 shadow-pop">
-            <p className="truncate text-[13.5px] font-medium text-ink">
+            <p className="truncate text-[14px] font-medium text-ink">
               {dragged.title || "Untitled goal"}
             </p>
-            <p className="mt-0.5 flex items-center gap-1 text-[11.5px] text-ink-4">
+            <p className="mt-0.5 flex items-center gap-1 text-[12.5px] text-ink-4">
               {dragged.end_date
                 ? formatDate(dragged.end_date, { weekday: false, year: true })
                 : <><CalendarOff className="size-3" /> no date</>}

@@ -57,7 +57,7 @@ function ColumnHeader({ columns, perDay }: { columns: Column[]; perDay: boolean 
       {columns.map((col, i) => (
         <span
           key={col.key}
-          className="w-[13px] shrink-0 text-center text-[10.5px] leading-none text-ink-4 tnum"
+          className="w-[13px] shrink-0 text-center text-[11px] leading-none text-ink-4 tnum"
         >
           {i % step === 0 ? (perDay ? col.label : `${col.label}`) : ""}
         </span>
@@ -135,10 +135,10 @@ function HabitMatrix({ rows, columns, perDay }: { rows: HabitRow[]; columns: Col
         {rows.map((row) => (
           <div key={row.habit.id} className={cn(`tint-${row.habit.color}`, "flex items-center gap-[3px] py-[3px]")}>
             <span className="flex w-[124px] shrink-0 items-baseline gap-1.5 pr-2">
-              <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink-2" title={row.habit.name}>
+              <span className="min-w-0 flex-1 truncate text-[13.5px] text-ink-2" title={row.habit.name}>
                 {row.habit.name}
               </span>
-              <span className="shrink-0 text-[11px] text-ink-4 tnum">
+              <span className="shrink-0 text-[12px] text-ink-4 tnum">
                 {row.hit}/{row.due}
               </span>
             </span>
@@ -182,8 +182,8 @@ function SalahGrid({ rows, columns }: { rows: SalahDay[]; columns: Column[] }) {
           return (
             <div key={name} className="flex items-center gap-[3px] py-[3px]">
               <span className="flex w-[124px] shrink-0 items-baseline gap-1.5 pr-2">
-                <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink-2">{PRAYER_LABELS[name]}</span>
-                <span className="shrink-0 text-[11px] text-ink-4 tnum">
+                <span className="min-w-0 flex-1 truncate text-[13.5px] text-ink-2">{PRAYER_LABELS[name]}</span>
+                <span className="shrink-0 text-[12px] text-ink-4 tnum">
                   {stat?.done ?? 0}/{rows.length}
                 </span>
               </span>
@@ -245,7 +245,7 @@ function SalahLegend() {
   return (
     <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
       {items.map((s) => (
-        <span key={s} className="inline-flex items-center gap-1 text-[11px] text-ink-4">
+        <span key={s} className="inline-flex items-center gap-1 text-[12px] text-ink-4">
           <span
             className="size-[9px] rounded-[2px] border"
             style={{
@@ -281,22 +281,22 @@ function GoalsPanel({ advanced, untouched }: { advanced: GoalEvidence[]; untouch
             <div key={goal.id} className={cn(`tint-${goal.color}`, "min-w-0")}>
               <div className="flex items-baseline gap-2">
                 <Flag className="size-3 shrink-0 translate-y-px" style={{ color: "var(--tint)" }} />
-                <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-ink">{goal.title}</span>
-                <span className="shrink-0 text-[11.5px] text-ink-3 tnum">
+                <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-ink">{goal.title}</span>
+                <span className="shrink-0 text-[12.5px] text-ink-3 tnum">
                   {closed} {plural(closed, "task")}
                 </span>
               </div>
-              <p className="mt-0.5 truncate pl-5 text-[11.5px] text-ink-4">{titles.join(" · ")}</p>
+              <p className="mt-0.5 truncate pl-5 text-[12.5px] text-ink-4">{titles.join(" · ")}</p>
               {progress != null && (
                 <div className="mt-1.5 flex items-center gap-2 pl-5">
                   <Progress value={progress} tint={goal.color} height={3} className="flex-1" />
-                  <span className="shrink-0 text-[11px] text-ink-4 tnum">{progress}%</span>
+                  <span className="shrink-0 text-[12px] text-ink-4 tnum">{progress}%</span>
                 </div>
               )}
             </div>
           ))}
           {untouched > 0 && (
-            <p className="pt-0.5 text-[11.5px] text-ink-4">
+            <p className="pt-0.5 text-[12.5px] text-ink-4">
               {untouched} active {plural(untouched, "goal")} got nothing this period.
             </p>
           )}
@@ -320,13 +320,13 @@ function BooksPanel({ books }: { books: BookEvidence[] }) {
             <div key={book.id} className={cn(`tint-${book.color}`, "min-w-0")}>
               <div className="flex items-baseline gap-2">
                 <BookOpen className="size-3 shrink-0 translate-y-px" style={{ color: "var(--tint)" }} />
-                <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-ink">{book.title}</span>
+                <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-ink">{book.title}</span>
                 {finishedOn && <Badge tint={book.color}>Finished</Badge>}
-                <span className="shrink-0 text-[11.5px] text-ink-3 tnum">{pages} pp</span>
+                <span className="shrink-0 text-[12.5px] text-ink-3 tnum">{pages} pp</span>
               </div>
               <div className="mt-1.5 flex items-center gap-2 pl-5">
                 <Progress value={progress} tint={book.color} height={3} className="flex-1" />
-                <span className="shrink-0 text-[11px] text-ink-4 tnum">
+                <span className="shrink-0 text-[12px] text-ink-4 tnum">
                   {progress}%
                   {minutes > 0 && ` · ${formatHours(minutes)}`}
                   {settled > 0 && ` · ${settled} pp carried`}
@@ -365,10 +365,10 @@ function SinksPanel({ sinks }: { sinks: ReturnType<typeof timeSinks> }) {
             {top.map((s, i) => (
               <div key={s.key} className={cn(s.tint ? `tint-${s.tint}` : "", "min-w-0")}>
                 <div className="flex items-baseline gap-2">
-                  <span className="w-4 shrink-0 text-[12.5px] leading-none text-ink-4 tnum">{i + 1}</span>
-                  <span className="min-w-0 flex-1 truncate text-[13px] text-ink" title={s.label}>{s.label}</span>
-                  <span className="shrink-0 text-[12.5px] font-medium text-ink tnum">{formatHours(s.minutes)}</span>
-                  <span className="w-9 shrink-0 text-right text-[11px] text-ink-4 tnum">
+                  <span className="w-4 shrink-0 text-[13.5px] leading-none text-ink-4 tnum">{i + 1}</span>
+                  <span className="min-w-0 flex-1 truncate text-[14px] text-ink" title={s.label}>{s.label}</span>
+                  <span className="shrink-0 text-[13.5px] font-medium text-ink tnum">{formatHours(s.minutes)}</span>
+                  <span className="w-9 shrink-0 text-right text-[12px] text-ink-4 tnum">
                     {Math.round(s.share * 100)}%
                   </span>
                 </div>
@@ -378,12 +378,12 @@ function SinksPanel({ sinks }: { sinks: ReturnType<typeof timeSinks> }) {
           </div>
           {rest.length > 0 && (
             <div className="mt-3 hairline-t pt-2">
-              <p className="text-[11.5px] leading-relaxed text-ink-4">
+              <p className="text-[12.5px] leading-relaxed text-ink-4">
                 Then {rest.map((s) => s.label).join(", ")} — {formatHours(restMinutes)} between them.
               </p>
             </div>
           )}
-          <p className="mt-2 text-[11px] text-ink-4">
+          <p className="mt-2 text-[12px] text-ink-4">
             What the calendar booked — durations and time slots, not tracked time.
           </p>
         </>
@@ -458,7 +458,7 @@ export function Evidence({
           ) : (
             <>
               <HabitMatrix rows={data.habits} columns={data.columns} perDay={data.perDay} />
-              <p className="mt-2 text-[11px] text-ink-4">
+              <p className="mt-2 text-[12px] text-ink-4">
                 {data.perDay
                   ? `Columns are days, ${dayName(days[0], "short")} to ${dayName(days[days.length - 1], "short")}.`
                   : "Columns are weeks — shade shows how much of each week landed."}

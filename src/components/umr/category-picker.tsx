@@ -38,9 +38,9 @@ export function CategoryPicker({
               `tint-${meta.tint}`,
               "inline-flex items-center gap-1.5 rounded-full border cursor-pointer",
               "transition-colors duration-150 active:scale-[0.97]",
-              size === "sm" ? "h-6 px-2 text-[11.5px]" : "h-7 px-2.5 text-[12.5px]",
+              size === "sm" ? "h-6 px-2 text-[12.5px]" : "h-7 px-2.5 text-[13.5px]",
               // A pill is the whole target; a thumb needs more than 24px of it.
-              "relative touch-hit touch:h-9 touch:px-3 touch:text-[13px] [--touch-hit:-4px_-3px]",
+              "relative touch-hit touch:h-9 touch:px-3 touch:text-[14px] [--touch-hit:-4px_-3px]",
               active
                 ? "border-transparent bg-[var(--tint-soft)] font-medium text-[var(--tint-ink)]"
                 : "border-line text-ink-3 hover:border-line-strong hover:text-ink-2",
@@ -65,9 +65,9 @@ export function CategoryPicker({
           onClick={() => onChange(null)}
           className={cn(
             "inline-flex items-center rounded-full border cursor-pointer transition-colors duration-150",
-            size === "sm" ? "h-6 px-2 text-[11.5px]" : "h-7 px-2.5 text-[12.5px]",
+            size === "sm" ? "h-6 px-2 text-[12.5px]" : "h-7 px-2.5 text-[13.5px]",
               // A pill is the whole target; a thumb needs more than 24px of it.
-              "relative touch-hit touch:h-9 touch:px-3 touch:text-[13px] [--touch-hit:-4px_-3px]",
+              "relative touch-hit touch:h-9 touch:px-3 touch:text-[14px] [--touch-hit:-4px_-3px]",
             value === null
               ? "border-line-strong bg-hover font-medium text-ink-2"
               : "border-line text-ink-4 hover:text-ink-3",
@@ -95,7 +95,7 @@ export function CategoryTag({
       className={cn(
         `tint-${meta.tint}`,
         "inline-flex items-center gap-1 rounded-full bg-[var(--tint-soft)] text-[var(--tint-ink)]",
-        size === "sm" ? "px-1.5 text-[10.5px]" : "px-2 py-0.5 text-[11.5px]",
+        size === "sm" ? "px-1.5 text-[11px]" : "px-2 py-0.5 text-[12.5px]",
         className,
       )}
     >

@@ -73,7 +73,7 @@ export function ArchivedList({
               <button
                 onClick={() => onOpenDetail(habit.id)}
                 className={cn(
-                  "block max-w-full text-left text-[13.5px] font-medium text-ink-2 hover:text-accent cursor-pointer transition-colors",
+                  "block max-w-full text-left text-[14px] font-medium text-ink-2 hover:text-accent cursor-pointer transition-colors",
                   // The span clips, not the button, so the touch-hit ::after survives.
                   "touch:relative touch-hit [--touch-hit:-10px_-4px]",
                 )}
@@ -82,13 +82,13 @@ export function ArchivedList({
               </button>
               {/* A phone gives the record and the reason two lines each rather
                   than cutting off the part that decides whether it comes back. */}
-              <p className="mt-0.5 truncate text-[11.5px] text-ink-4 tnum max-md:line-clamp-2 max-md:whitespace-normal">
+              <p className="mt-0.5 truncate text-[12.5px] text-ink-4 tnum max-md:line-clamp-2 max-md:whitespace-normal">
                 {cadenceLabel(habit, weekStart)} · {counts.size} days logged
                 {best > 1 && <> · best run {best}</>}
                 {last && <> · last on {formatDate(last, { weekday: false, year: true })}</>}
               </p>
               {meta.archivedReason && (
-                <p className="mt-1 max-w-[52ch] truncate text-[12px] italic text-ink-4 max-md:line-clamp-2 max-md:whitespace-normal">
+                <p className="mt-1 max-w-[52ch] truncate text-[13px] italic text-ink-4 max-md:line-clamp-2 max-md:whitespace-normal">
                   “{meta.archivedReason}”
                   {meta.archivedAt && (
                     <span className="not-italic text-ink-4"> — {formatDate(meta.archivedAt, { weekday: false, year: true })}</span>

@@ -172,7 +172,7 @@ export function LoginCard() {
         <h1 className="display-serif text-[44px] leading-none tracking-[-0.01em] text-ink">
           Qalamchi
         </h1>
-        <p className="mt-3 max-w-[30ch] text-[13.5px] leading-relaxed text-ink-3">
+        <p className="mt-3 max-w-[30ch] text-[14px] leading-relaxed text-ink-3">
           A calendar that knows what you are actually trying to do.
         </p>
       </div>
@@ -182,7 +182,7 @@ export function LoginCard() {
           <button
             type="button"
             onClick={() => switchMode("signin")}
-            className="mb-4 -ml-1 inline-flex items-center gap-1 rounded-md px-1 py-1 text-[12.5px] text-ink-3 hover:text-ink cursor-pointer transition-colors"
+            className="mb-4 -ml-1 inline-flex items-center gap-1 rounded-md px-1 py-1 text-[13.5px] text-ink-3 hover:text-ink cursor-pointer transition-colors"
           >
             <ChevronLeft className="size-3.5" />
             Back to sign in
@@ -190,8 +190,8 @@ export function LoginCard() {
         )}
 
         <div className="mb-5">
-          <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-ink">{copy.title}</h2>
-          <p className="mt-1 text-[12.5px] leading-relaxed text-ink-3">{copy.sub}</p>
+          <h2 className="text-[18px] font-semibold tracking-[-0.01em] text-ink">{copy.title}</h2>
+          <p className="mt-1 text-[13.5px] leading-relaxed text-ink-3">{copy.sub}</p>
         </div>
 
         {googleEnabled && passwordMode && (
@@ -202,7 +202,7 @@ export function LoginCard() {
               disabled={busy}
               className={cn(
                 "flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-line bg-raised",
-                "text-[13px] font-medium text-ink cursor-pointer",
+                "text-[14px] font-medium text-ink cursor-pointer",
                 "transition-[background-color,border-color] duration-150 hover:bg-hover hover:border-line-strong",
                 "disabled:cursor-not-allowed disabled:opacity-60",
               )}
@@ -212,7 +212,7 @@ export function LoginCard() {
             </button>
             <div className="my-4 flex items-center gap-3">
               <span className="h-px flex-1 bg-line" />
-              <span className="text-[11px] uppercase tracking-[0.06em] text-ink-4">or</span>
+              <span className="text-[12px] uppercase tracking-[0.06em] text-ink-4">or</span>
               <span className="h-px flex-1 bg-line" />
             </div>
           </>
@@ -255,7 +255,7 @@ export function LoginCard() {
                   <button
                     type="button"
                     onClick={() => switchMode("reset")}
-                    className="text-[11px] text-ink-3 hover:text-accent cursor-pointer transition-colors"
+                    className="text-[12px] text-ink-3 hover:text-accent cursor-pointer transition-colors"
                   >
                     Forgot?
                   </button>
@@ -291,12 +291,12 @@ export function LoginCard() {
           )}
 
           {capsOn && passwordMode && (
-            <p className="text-[11.5px] text-ink-3">Caps Lock is on.</p>
+            <p className="text-[12.5px] text-ink-3">Caps Lock is on.</p>
           )}
 
           {error && (
             <div role="alert" className="rounded-md bg-danger-soft px-2.5 py-2">
-              <p className="flex items-start gap-1.5 text-[12.5px] leading-snug text-danger">
+              <p className="flex items-start gap-1.5 text-[13.5px] leading-snug text-danger">
                 <AlertCircle className="mt-px size-3.5 shrink-0" />
                 {error}
               </p>
@@ -304,7 +304,7 @@ export function LoginCard() {
                 <button
                   type="button"
                   onClick={resendConfirmation}
-                  className="mt-1.5 ml-5 text-[12px] font-semibold text-danger underline underline-offset-2 cursor-pointer"
+                  className="mt-1.5 ml-5 text-[13px] font-semibold text-danger underline underline-offset-2 cursor-pointer"
                 >
                   Resend the confirmation email
                 </button>
@@ -313,7 +313,7 @@ export function LoginCard() {
           )}
 
           {notice && (
-            <p className="flex items-start gap-1.5 rounded-md bg-accent-soft px-2.5 py-2 text-[12.5px] leading-snug text-accent">
+            <p className="flex items-start gap-1.5 rounded-md bg-accent-soft px-2.5 py-2 text-[13.5px] leading-snug text-accent">
               <CheckCircle2 className="mt-px size-3.5 shrink-0" />
               {notice}
             </p>
@@ -331,7 +331,7 @@ export function LoginCard() {
           <button
             type="button"
             onClick={() => switchMode("magic")}
-            className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-md py-1.5 text-[12.5px] text-ink-3 hover:text-ink cursor-pointer transition-colors"
+            className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-md py-1.5 text-[13.5px] text-ink-3 hover:text-ink cursor-pointer transition-colors"
           >
             <KeyRound className="size-3.5" />
             Signed up with an email? Use a link instead
@@ -339,7 +339,7 @@ export function LoginCard() {
         )}
       </div>
 
-      <p className="mt-6 flex items-center justify-center gap-1.5 text-[11.5px] text-ink-4">
+      <p className="mt-6 flex items-center justify-center gap-1.5 text-[12.5px] text-ink-4">
         <Sparkles className="size-3" />
         Your data is yours. Row-level security, per account.
       </p>

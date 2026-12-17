@@ -109,9 +109,9 @@ function Headline({ s, config, onEdit }: { s: QazoSummary; config: QazoConfig; o
     <section data-tour="salah.qazo.total" className="surface p-5">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-[12px] text-ink-3">Qazo left</p>
+          <p className="text-[13px] text-ink-3">Qazo left</p>
           <p className="display-serif tnum mt-1.5 text-[44px] leading-none text-ink">{n(s.remaining)}</p>
-          <p className="tnum mt-2 text-[12.5px] text-ink-3">
+          <p className="tnum mt-2 text-[13.5px] text-ink-3">
             of {n(s.owedTotal)} · {n(s.doneTotal)} made up ({pct < 10 ? pct.toFixed(1) : Math.round(pct)}%)
           </p>
         </div>
@@ -120,7 +120,7 @@ function Headline({ s, config, onEdit }: { s: QazoSummary; config: QazoConfig; o
         </Button>
       </div>
       <Progress className="mt-4" value={s.doneTotal} max={Math.max(1, s.owedTotal)} height={6} />
-      <p className="mt-4 text-[13px] leading-relaxed text-ink-2">
+      <p className="mt-4 text-[14px] leading-relaxed text-ink-2">
         {s.frontier ? (
           s.frontier.through ? (
             <>
@@ -138,7 +138,7 @@ function Headline({ s, config, onEdit }: { s: QazoSummary; config: QazoConfig; o
           <>Nothing is owed between these dates.</>
         )}
       </p>
-      <p className="mt-1 text-[12px] text-ink-4">
+      <p className="mt-1 text-[13px] text-ink-4">
         Fard since {longDate(config.farz)}, regular since {longDate(config.regular)} ({spanLabel(s.owedDays)}).
       </p>
     </section>
@@ -153,8 +153,8 @@ function TodayPanel({ s, onBump }: { s: QazoSummary; onBump: (c: Partial<Record<
     <section data-tour="salah.qazo.today" className="surface p-5">
       <header className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
-          <h2 className="text-[14px] font-semibold text-ink">Made up today</h2>
-          <p className="tnum text-[12px] text-ink-3">{todayTotal} {todayTotal === 1 ? "prayer" : "prayers"}</p>
+          <h2 className="text-[15px] font-semibold text-ink">Made up today</h2>
+          <p className="tnum text-[13px] text-ink-3">{todayTotal} {todayTotal === 1 ? "prayer" : "prayers"}</p>
         </div>
         <Button
           variant="primary"
@@ -173,8 +173,8 @@ function TodayPanel({ s, onBump }: { s: QazoSummary; onBump: (c: Partial<Record<
           return (
             <li key={p} className="hairline-t flex items-center gap-3 py-2.5 first:border-t-0">
               <div className="min-w-0 flex-1">
-                <p className="text-[13.5px] font-medium text-ink">{QAZO_LABELS[p]}</p>
-                <p className="tnum text-[11.5px] text-ink-4">
+                <p className="text-[14px] font-medium text-ink">{QAZO_LABELS[p]}</p>
+                <p className="tnum text-[12.5px] text-ink-4">
                   {left > 0
                     ? `${n(left)} left · next ${formatDate(s.nextFor[p] as string, { weekday: false, year: true })}`
                     : "all made up"}
@@ -183,7 +183,7 @@ function TodayPanel({ s, onBump }: { s: QazoSummary; onBump: (c: Partial<Record<
               <IconButton label={`Undo one ${QAZO_LABELS[p]}`} disabled={!mine} onClick={() => onBump({ [p]: -1 })}>
                 <Minus />
               </IconButton>
-              <span className="tnum w-6 text-center text-[15px] font-semibold text-ink">{mine}</span>
+              <span className="tnum w-6 text-center text-[16px] font-semibold text-ink">{mine}</span>
               <IconButton label={`Made up one ${QAZO_LABELS[p]}`} disabled={left <= 0} onClick={() => onBump({ [p]: 1 })}>
                 <Plus />
               </IconButton>
@@ -191,7 +191,7 @@ function TodayPanel({ s, onBump }: { s: QazoSummary; onBump: (c: Partial<Record<
           );
         })}
       </ul>
-      <p className="mt-2 text-[11.5px] leading-relaxed text-ink-4">
+      <p className="mt-2 text-[12.5px] leading-relaxed text-ink-4">
         Tap + after each qazo you pray, or “One whole day” after all of a day&rsquo;s prayers.
       </p>
     </section>
@@ -244,7 +244,7 @@ function QazoGrid({
   return (
     <div data-tour="salah.qazo.month">
       <header className="flex items-center gap-1">
-        <p className="flex-1 text-[12.5px] font-medium text-ink-2">
+        <p className="flex-1 text-[13.5px] font-medium text-ink-2">
           {monthName(month)} <span className="tnum text-ink-3">{yearOf(month)}</span>
         </p>
         {month !== anchorMonth && (
@@ -260,7 +260,7 @@ function QazoGrid({
         </IconButton>
       </header>
 
-      <p className="tnum mt-1 text-[11.5px] text-ink-3">
+      <p className="tnum mt-1 text-[12.5px] text-ink-3">
         {madeHere} of {days.length * s.prayers.length} made up this month
       </p>
 
@@ -268,7 +268,7 @@ function QazoGrid({
         <div className="grid pb-1.5" style={columns}>
           <span />
           {s.prayers.map((p) => (
-            <span key={p} title={QAZO_LABELS[p]} className="text-center text-[10.5px] font-medium text-ink-4">
+            <span key={p} title={QAZO_LABELS[p]} className="text-center text-[11px] font-medium text-ink-4">
               {QAZO_LABELS[p].charAt(0)}
             </span>
           ))}
@@ -279,7 +279,7 @@ function QazoGrid({
           const isNext = day === s.frontier?.next;
           return (
             <div key={day} className={cn("grid items-center rounded-md", isNext && "bg-selected")} style={columns}>
-              <span className={cn("tnum text-center text-[10.5px]", isNext ? "font-semibold text-ink" : "text-ink-4")}>
+              <span className={cn("tnum text-center text-[11px]", isNext ? "font-semibold text-ink" : "text-ink-4")}>
                 {dayNumber(day)}
               </span>
               {s.prayers.map((p) => {
@@ -313,7 +313,7 @@ function QazoGrid({
         })}
       </div>
 
-      <p className="mt-3 text-[11.5px] leading-relaxed text-ink-4">
+      <p className="mt-3 text-[12.5px] leading-relaxed text-ink-4">
         Diamonds are made up; the blue ring in each column is that prayer&rsquo;s next one. Tap a dot to mark it
         made up — the same as +. Tap a filled one to take it back.
       </p>
@@ -348,15 +348,15 @@ function QazoStats({ s, today }: { s: QazoSummary; today: string }) {
       <section aria-label="Qazo at a glance" className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
         {tiles.map((t) => (
           <div key={t.label} className="min-w-0">
-            <p className="text-[11.5px] text-ink-3">{t.label}</p>
+            <p className="text-[12.5px] text-ink-3">{t.label}</p>
             <p className="display-serif tnum mt-1.5 text-[32px] leading-none text-ink">{t.value}</p>
-            <p className="tnum mt-1.5 truncate text-[11.5px] text-ink-4">{t.sub}</p>
+            <p className="tnum mt-1.5 truncate text-[12.5px] text-ink-4">{t.sub}</p>
           </div>
         ))}
       </section>
 
       <section className="hairline-t pt-5">
-        <h2 className="text-[13px] font-medium text-ink">The last 30 days</h2>
+        <h2 className="text-[14px] font-medium text-ink">The last 30 days</h2>
         <div
           role="img"
           aria-label={`${s.last30} qazo prayers made up in the last 30 days`}
@@ -377,11 +377,11 @@ function QazoStats({ s, today }: { s: QazoSummary; today: string }) {
       </section>
 
       <section className="hairline-t pt-5">
-        <h2 className="text-[13px] font-medium text-ink">Prayer by prayer</h2>
+        <h2 className="text-[14px] font-medium text-ink">Prayer by prayer</h2>
         <ul className="mt-3 grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
           {s.prayers.map((p) => (
             <li key={p}>
-              <div className="flex items-baseline justify-between text-[12.5px]">
+              <div className="flex items-baseline justify-between text-[13.5px]">
                 <span className="font-medium text-ink-2">{QAZO_LABELS[p]}</span>
                 <span className="tnum text-ink-3">
                   {n(s.done[p])} / {n(s.owedDays)}

@@ -104,7 +104,7 @@ export function Delta({
       <span
         title="No change from the period before"
         className={cn(
-          "inline-flex items-center gap-0.5 text-[11px] font-medium text-ink-4",
+          "inline-flex items-center gap-0.5 text-[12px] font-medium text-ink-4",
           className,
         )}
       >
@@ -125,7 +125,7 @@ export function Delta({
           : `${up ? "Up" : "Down"} ${fmt(Math.abs(value))} on the period before`
       }
       className={cn(
-        "inline-flex items-center gap-0.5 text-[11px] font-medium text-ink-3 tnum",
+        "inline-flex items-center gap-0.5 text-[12px] font-medium text-ink-3 tnum",
         className,
       )}
     >

@@ -69,7 +69,7 @@ export function GoalCheckIns({ goal, stats }: { goal: Goal; stats: GoalStats }) 
     <section>
       <div className="flex items-center gap-2">
         <SubLabel>Check-ins</SubLabel>
-        <span className="text-[11px] text-ink-4 tnum">{meta.checkins.length}</span>
+        <span className="text-[12px] text-ink-4 tnum">{meta.checkins.length}</span>
         <div className="flex-1" />
         <Select
           label="Check-in rhythm"
@@ -84,7 +84,7 @@ export function GoalCheckIns({ goal, stats }: { goal: Goal; stats: GoalStats }) 
       {/* An ask is not an emergency: the bell says it is due, the colour stays grey. */}
       <p
         className={cn(
-          "mt-1.5 flex items-center gap-1.5 text-[12px]",
+          "mt-1.5 flex items-center gap-1.5 text-[13px]",
           stats.needsCheckIn ? "text-ink-2" : "text-ink-3",
         )}
       >
@@ -106,7 +106,7 @@ export function GoalCheckIns({ goal, stats }: { goal: Goal; stats: GoalStats }) 
           className="w-[76px] text-center tnum"
         />
         {goal.target != null && (
-          <span className="shrink-0 text-[12px] text-ink-3 tnum">
+          <span className="shrink-0 text-[13px] text-ink-3 tnum">
             of {fmtNum(goal.target)}{goal.unit ? ` ${goal.unit}` : ""}
           </span>
         )}
@@ -141,21 +141,21 @@ export function GoalCheckIns({ goal, stats }: { goal: Goal; stats: GoalStats }) 
                 key={entry.id}
                 className="group/ci flex items-baseline gap-2 rounded-md px-1.5 py-[6px] transition-colors duration-150 hover:bg-hover"
               >
-                <span className="w-[62px] shrink-0 text-[11.5px] text-ink-3 tnum">
+                <span className="w-[62px] shrink-0 text-[12.5px] text-ink-3 tnum">
                   {entry.date === today ? "Today" : formatDate(entry.date, { weekday: false })}
                 </span>
-                <span className="shrink-0 text-[13px] font-medium text-ink tnum">{fmtNum(entry.value)}</span>
+                <span className="shrink-0 text-[14px] font-medium text-ink tnum">{fmtNum(entry.value)}</span>
                 {delta != null && delta !== 0 && (
                   <span
                     className={cn(
-                      "shrink-0 text-[11.5px] font-medium tnum",
+                      "shrink-0 text-[12.5px] font-medium tnum",
                       delta > 0 ? "text-success" : "text-ink-3",
                     )}
                   >
                     {delta > 0 ? "+" : ""}{fmtNum(delta)}
                   </span>
                 )}
-                <span className="min-w-0 flex-1 truncate text-[12px] text-ink-3">{entry.note}</span>
+                <span className="min-w-0 flex-1 truncate text-[13px] text-ink-3">{entry.note}</span>
                 <IconButton
                   label={`Delete the check-in from ${formatDate(entry.date, { weekday: false })}`}
                   size="sm"
@@ -178,7 +178,7 @@ export function GoalCheckIns({ goal, stats }: { goal: Goal; stats: GoalStats }) 
       )}
 
       {last && stats.needsCheckIn && (
-        <p className="mt-1.5 px-1.5 text-[11.5px] text-ink-4 tnum">
+        <p className="mt-1.5 px-1.5 text-[12.5px] text-ink-4 tnum">
           Last logged {formatDate(last.date, { weekday: false })} · {diffDays(today, last.date)} days ago
         </p>
       )}
@@ -257,7 +257,7 @@ function Sparkline({
           background: "var(--tint)",
         }}
       />
-      <div className="mt-1 flex justify-between text-[10.5px] text-ink-4 tnum">
+      <div className="mt-1 flex justify-between text-[11px] text-ink-4 tnum">
         <span>{formatDate(first.date, { weekday: false })}</span>
         {goal.target != null && <span>target {fmtNum(goal.target)}</span>}
         <span>{formatDate(last.date, { weekday: false })}</span>

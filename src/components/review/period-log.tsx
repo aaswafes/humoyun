@@ -152,7 +152,7 @@ export function PeriodLog({ period, weekStartDay }: { period: Period; weekStartD
                 </Button>
               </div>
             )}
-            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] text-ink-4 tnum">
+            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] text-ink-4 tnum">
               {entries.length > 1 && busiest && (
                 <span>
                   Best day: {formatDate(busiest.date, { weekday: true })} · {busiest.done.length}
@@ -179,7 +179,7 @@ export function PeriodLog({ period, weekStartDay }: { period: Period; weekStartD
         }
       >
         {slipped.length === 0 ? (
-          <div className="flex items-center gap-2 py-1 text-[13px] text-ink-3">
+          <div className="flex items-center gap-2 py-1 text-[14px] text-ink-3">
             <Check className="size-3.5 shrink-0 text-success" strokeWidth={2.5} />
             {over
               ? `Nothing slipped. Every task dated this ${noun} was closed.`
@@ -300,11 +300,11 @@ function DayGroup({ entry, divided, defaultOpen }: { entry: DayEntry; divided: b
             open && "rotate-90",
           )}
         />
-        <span className="w-5 shrink-0 text-[13px] font-medium text-ink-3 tnum">
+        <span className="w-5 shrink-0 text-[14px] font-medium text-ink-3 tnum">
           {dayNumber(entry.date)}
         </span>
-        <span className="text-[13px] font-medium text-ink-2">{dayName(entry.date, "long")}</span>
-        <span className="ml-auto text-[12px] text-ink-3 tnum">
+        <span className="text-[14px] font-medium text-ink-2">{dayName(entry.date, "long")}</span>
+        <span className="ml-auto text-[13px] text-ink-3 tnum">
           {entry.done.length} {plural(entry.done.length, "task")}
           {entry.open.length > 0 && ` · ${entry.open.length} left`}
         </span>
@@ -348,7 +348,7 @@ function SlippedRow({
         aria-label={`Move ${task.title || "task"} to ${formatDate(target)}`}
         title={`Move to ${formatDate(target)}`}
         className={cn(
-          "inline-flex h-7 shrink-0 items-center gap-1 rounded-md px-2 text-[12px] font-medium cursor-pointer",
+          "inline-flex h-7 shrink-0 items-center gap-1 rounded-md px-2 text-[13px] font-medium cursor-pointer",
           "text-ink-3 hover:bg-hover hover:text-ink active:scale-[0.97]",
           "transition-[background-color,color,transform] duration-150 ease-[var(--ease-out-apple)]",
         )}

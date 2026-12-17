@@ -66,7 +66,7 @@ export function ConsumptionTabs({ active }: { active: ConsumptionTab }) {
             role="tab"
             aria-selected={selected}
             className={cn(
-              "group flex h-7 items-center gap-1.5 rounded-md px-2.5 text-[13px] cursor-pointer",
+              "group flex h-7 items-center gap-1.5 rounded-md px-2.5 text-[14px] cursor-pointer",
               "touch:h-9 touch:px-3",
               "transition-colors duration-120",
               selected
@@ -77,7 +77,7 @@ export function ConsumptionTabs({ active }: { active: ConsumptionTab }) {
             <Icon className={cn("size-3.5 shrink-0", selected ? "text-ink" : "text-ink-4")} />
             <span>{t(key)}</span>
             {count > 0 && (
-              <span className={cn("text-[11px] tnum", selected ? "text-ink-3" : "text-ink-4")}>
+              <span className={cn("text-[12px] tnum", selected ? "text-ink-3" : "text-ink-4")}>
                 {count}
               </span>
             )}

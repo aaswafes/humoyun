@@ -88,7 +88,7 @@ export function ZikrReport({
         />
         {/* Beside four segments and two arrows a phone has ~60px left for the
             range, so there it takes its own line under the controls. */}
-        <p className="min-w-0 flex-1 truncate text-[12.5px] text-ink-3 max-sm:order-last max-sm:basis-full">
+        <p className="min-w-0 flex-1 truncate text-[13.5px] text-ink-3 max-sm:order-last max-sm:basis-full">
           {range.label}
         </p>
         {period !== "all" && (
@@ -111,9 +111,9 @@ export function ZikrReport({
           <p className="display-serif tnum text-[32px] leading-none text-ink">
             {groupNumber(scoped.total)}
           </p>
-          <p className="mt-2 text-[12px] text-ink-3">recorded</p>
+          <p className="mt-2 text-[13px] text-ink-3">recorded</p>
         </div>
-        <p className="flex-1 pb-1 text-[11.5px] leading-relaxed text-ink-3">
+        <p className="flex-1 pb-1 text-[12.5px] leading-relaxed text-ink-3">
           across <span className="tnum">{groupNumber(scoped.days)}</span>{" "}
           {scoped.days === 1 ? "day" : "days"}
           {perDay > 0 && (
@@ -125,15 +125,15 @@ export function ZikrReport({
       <Bars buckets={range.buckets} period={period} />
 
       <section className="hairline-t mt-6 pt-4">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-3">Which ones</p>
+        <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">Which ones</p>
         {ranked.length === 0 ? (
           <MiniEmpty className="py-6">Nothing recorded in this stretch.</MiniEmpty>
         ) : (
           <ul className="mt-3 space-y-2.5">
             {ranked.map((row) => (
               <li key={row.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3">
-                <span className="truncate text-[12.5px] text-ink-2">{labelOf(row.id)}</span>
-                <span className="tnum text-[12px] text-ink-3">
+                <span className="truncate text-[13.5px] text-ink-2">{labelOf(row.id)}</span>
+                <span className="tnum text-[13px] text-ink-3">
                   {groupNumber(row.count)}
                   <span className="ml-1.5 text-ink-4">
                     {Math.round((row.count / (scoped.total || 1)) * 100)}%
@@ -151,7 +151,7 @@ export function ZikrReport({
       <Heatmap perDay={stats.perDay} today={today} weekStart={weekStart} />
 
       <section className="hairline-t mt-6 pt-4">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-3">History</p>
+        <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">History</p>
         {history.length === 0 ? (
           <MiniEmpty className="py-6">No day in this stretch holds anything.</MiniEmpty>
         ) : (
@@ -160,10 +160,10 @@ export function ZikrReport({
               {history.slice(0, shown).map((row) => (
                 <li key={row.date} className="hairline-t py-2.5">
                   <div className="flex items-baseline justify-between gap-3">
-                    <span className="text-[12.5px] text-ink-2">{formatDate(row.date, { year: true })}</span>
-                    <span className="tnum text-[12.5px] font-medium text-ink">{groupNumber(row.total)}</span>
+                    <span className="text-[13.5px] text-ink-2">{formatDate(row.date, { year: true })}</span>
+                    <span className="tnum text-[13.5px] font-medium text-ink">{groupNumber(row.total)}</span>
                   </div>
-                  <p className="mt-0.5 text-[11.5px] leading-relaxed text-ink-4">
+                  <p className="mt-0.5 text-[12.5px] leading-relaxed text-ink-4">
                     {Object.entries(row.counts)
                       .sort((a, b) => b[1] - a[1])
                       .map(([id, n]) => `${labelOf(id)} ${groupNumber(n)}`)
@@ -205,7 +205,7 @@ function Bars({
         {buckets.map((bucket, i) => (
           <div key={bucket.key} className="flex min-w-0 flex-1 flex-col items-center gap-1">
             {!crowded && (
-              <span className="tnum text-[10px] text-ink-4">
+              <span className="tnum text-[11px] text-ink-4">
                 {bucket.count > 0 ? shortNumber(bucket.count) : ""}
               </span>
             )}
@@ -218,7 +218,7 @@ function Bars({
                 style={{ height: `${(bucket.count / peak) * 100}%` }}
               />
             </span>
-            <span className="tnum truncate text-[10.5px] text-ink-4">
+            <span className="tnum truncate text-[11px] text-ink-4">
               {crowded && i % 2 === 1 ? "" : bucket.label}
             </span>
           </div>
@@ -282,7 +282,7 @@ function Heatmap({
 
   return (
     <section className="hairline-t mt-6 pt-4">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-3">The last year</p>
+      <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">The last year</p>
       {/* A year is wider than a phone or an iPad's column, so it scrolls
           inside its own box. RTL on that box makes the scroll start at the
           right-hand end — this week, not last November — with the weeks inside
@@ -315,7 +315,7 @@ function Heatmap({
         </div>
       </div>
 
-      <div className="mt-2 flex items-center gap-1.5 text-[11px] text-ink-4">
+      <div className="mt-2 flex items-center gap-1.5 text-[12px] text-ink-4">
         <span>Less</span>
         {LEVEL_OPACITY.map((_, level) => (
           <Swatch key={level} level={level} />
@@ -344,12 +344,12 @@ export function ZikrLifetime({ stats, today }: { stats: ZikrStats; today: string
 
   return (
     <section className="surface p-4">
-      <h2 className="text-[13px] font-medium text-ink">Lifetime</h2>
+      <h2 className="text-[14px] font-medium text-ink">Lifetime</h2>
 
       <p className="display-serif tnum mt-3 text-[32px] leading-none text-ink">
         {groupNumber(stats.total)}
       </p>
-      <p className="mt-2 text-[11.5px] leading-relaxed text-ink-3">
+      <p className="mt-2 text-[12.5px] leading-relaxed text-ink-3">
         recorded in all
         {stats.firstDate && <> since {formatDate(stats.firstDate, { year: true })}</>}
       </p>
@@ -377,10 +377,10 @@ export function ZikrLifetime({ stats, today }: { stats: ZikrStats; today: string
 function Stat({ label, value, suffix }: { label: string; value: string; suffix?: string }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[11px] text-ink-4">{label}</dt>
+      <dt className="text-[12px] text-ink-4">{label}</dt>
       <dd className="mt-0.5 flex flex-wrap items-baseline gap-x-1">
-        <span className="tnum text-[15px] font-medium text-ink">{value}</span>
-        {suffix && <span className="truncate text-[11px] text-ink-4">{suffix}</span>}
+        <span className="tnum text-[16px] font-medium text-ink">{value}</span>
+        {suffix && <span className="truncate text-[12px] text-ink-4">{suffix}</span>}
       </dd>
     </div>
   );

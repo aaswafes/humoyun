@@ -39,7 +39,7 @@ function DateChip({
           aria-label={date ? `${label}: ${formatDate(date)}. Change the date` : `${label}: pick a date`}
           className={cn(
             "relative inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-md px-1.5",
-            "text-[12px] tnum transition-colors hover:bg-hover touch-hit",
+            "text-[13px] tnum transition-colors hover:bg-hover touch-hit",
             date ? (late ? "text-danger" : "text-ink-3") : "text-ink-4",
           )}
         >
@@ -123,7 +123,7 @@ export function ProjectMilestones({
               <button
                 onClick={() => openInspector(task.id)}
                 className={cn(
-                  "min-w-0 flex-1 truncate text-left text-[13px] cursor-pointer touch:self-stretch",
+                  "min-w-0 flex-1 truncate text-left text-[14px] cursor-pointer touch:self-stretch",
                   task.status === "done" ? "text-ink-3 line-through decoration-ink-4/60" : "text-ink",
                 )}
               >
@@ -160,7 +160,7 @@ export function ProjectMilestones({
           aria-label="New milestone"
           placeholder="Add a milestone"
           // 16px type on touch (globals.css) needs the taller box.
-          className="h-7 flex-1 text-[13px] text-ink placeholder:text-ink-4 touch:h-10"
+          className="h-7 flex-1 text-[14px] text-ink placeholder:text-ink-4 touch:h-10"
         />
         <DateChip date={draftDate} label="New milestone" onChange={setDraftDate} />
         <IconButton size="sm" label="Add milestone" disabled={!draft.trim()} onClick={commit}>

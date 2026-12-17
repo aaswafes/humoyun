@@ -18,7 +18,7 @@ function Stat({ value, label }: { value: string; label: string }) {
   return (
     <div className="min-w-0">
       <p className="display-serif tnum select-none text-[22px] leading-none text-ink">{value}</p>
-      <p className="mt-1 truncate text-[11.5px] text-ink-3">{label}</p>
+      <p className="mt-1 truncate text-[12.5px] text-ink-3">{label}</p>
     </div>
   );
 }
@@ -92,7 +92,7 @@ export function CloseDay({ date, now, className }: { date: string; now: number; 
     <>
       {closedAt ? (
         <div className={cn("flex items-center gap-1", className)}>
-          <span className="inline-flex h-7 items-center gap-1.5 rounded-full px-2 text-[12px] text-ink-3 tnum">
+          <span className="inline-flex h-7 items-center gap-1.5 rounded-full px-2 text-[13px] text-ink-3 tnum">
             <Check className="size-3.5 text-success" aria-hidden />
             Closed
             {closedTime && formatTime(closedTime.getHours() * 60 + closedTime.getMinutes(), hour12)}

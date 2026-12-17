@@ -41,7 +41,7 @@ export function NightMonth({
   return (
     <div data-tour="salah.tahajjud.month">
       <header className="flex items-center gap-1">
-        <p className="flex-1 text-[12.5px] font-medium text-ink-2">
+        <p className="flex-1 text-[13.5px] font-medium text-ink-2">
           {monthName(month)} <span className="tnum text-ink-3">{yearOf(month)}</span>
         </p>
         {!isCurrentMonth && (
@@ -59,7 +59,7 @@ export function NightMonth({
 
       <div className="mt-3 grid grid-cols-7 gap-y-0.5">
         {headers.map((h, i) => (
-          <span key={i} aria-hidden className="pb-1 text-center text-[10.5px] font-medium text-ink-4">
+          <span key={i} aria-hidden className="pb-1 text-center text-[11px] font-medium text-ink-4">
             {h}
           </span>
         ))}
@@ -90,7 +90,7 @@ export function NightMonth({
             >
               <span
                 className={cn(
-                  "tnum grid size-7 place-items-center rounded-full text-[12px]",
+                  "tnum grid size-7 place-items-center rounded-full text-[13px]",
                   night
                     ? "bg-accent-soft font-semibold text-accent"
                     : future ? "text-ink-4" : "text-ink-3",
@@ -106,10 +106,10 @@ export function NightMonth({
 
       <div className="hairline-t mt-4 pt-4">
         <p className="display-serif tnum text-[32px] leading-none text-ink">{kept}</p>
-        <p className="mt-2 text-[12px] text-ink-3">
+        <p className="mt-2 text-[13px] text-ink-3">
           {kept === 1 ? "night" : "nights"} kept in {monthName(month)}
         </p>
-        <p className="mt-3 text-[11.5px] leading-relaxed text-ink-3">
+        <p className="mt-3 text-[12.5px] leading-relaxed text-ink-3">
           {isFuture ? (
             <>This month has not started yet.</>
           ) : (
@@ -119,7 +119,7 @@ export function NightMonth({
             </>
           )}
         </p>
-        <p className="mt-2 text-[11.5px] leading-relaxed text-ink-4">
+        <p className="mt-2 text-[12.5px] leading-relaxed text-ink-4">
           Each square is the night that ends that morning. Tap one to mark it kept; the card holds its rakat and time.
         </p>
       </div>

@@ -58,7 +58,7 @@ function QueueRow({ book, index, count, series, onOpen, onStart, onMove }: Queue
         <GripVertical className="size-3.5" />
       </button>
 
-      <span className="w-4 shrink-0 text-right text-[11.5px] text-ink-4 tnum">{index + 1}</span>
+      <span className="w-4 shrink-0 text-right text-[12.5px] text-ink-4 tnum">{index + 1}</span>
 
       <span
         aria-hidden
@@ -72,13 +72,13 @@ function QueueRow({ book, index, count, series, onOpen, onStart, onMove }: Queue
             type="button"
             {...DRAG_OK}
             onClick={() => onOpen(book)}
-            className="min-w-0 truncate text-left text-[13px] font-medium text-ink cursor-pointer transition-colors hover:text-accent"
+            className="min-w-0 truncate text-left text-[14px] font-medium text-ink cursor-pointer transition-colors hover:text-accent"
           >
             {book.title || "Untitled"}
           </button>
           {series && <Badge tint={book.color}>{series}</Badge>}
         </div>
-        <p className="truncate text-[11.5px] text-ink-3 tnum">
+        <p className="truncate text-[12.5px] text-ink-3 tnum">
           {book.author || "Unknown author"} · {book.total_pages} pages
         </p>
       </div>

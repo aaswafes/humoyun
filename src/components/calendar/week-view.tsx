@@ -86,7 +86,7 @@ function WeekBar({ dates }: { dates: string[] }) {
       {/* Two facts the bars cannot show. The done count is already in the page
           header and the busiest day is the tallest bar, so both left the line
           and stayed in the spoken description. */}
-      <p className="text-[12px] text-ink-3 tnum max-md:px-1">
+      <p className="text-[13px] text-ink-3 tnum max-md:px-1">
         <span className="text-ink-2">{formatDuration(summary.minutes)}</span> scheduled
         <span className="mx-1.5 text-ink-4">·</span>
         <span className="text-ink-2">{formatDuration(free * 60)}</span> free

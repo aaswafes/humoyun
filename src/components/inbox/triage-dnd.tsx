@@ -233,7 +233,7 @@ export function TriageDnd({ children }: { children: React.ReactNode }) {
           <div className="pointer-events-none w-[min(360px,80vw)] rotate-[-1deg] rounded-lg border border-line bg-raised px-2 py-1 shadow-pop">
             <TaskGlance task={dragged[0]} showDate dense />
             {dragged.length > 1 && (
-              <p className="px-1 pb-1 text-[11.5px] text-ink-3 tnum">
+              <p className="px-1 pb-1 text-[12.5px] text-ink-3 tnum">
                 + {dragged.length - 1} more
               </p>
             )}

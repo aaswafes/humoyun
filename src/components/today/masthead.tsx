@@ -80,10 +80,10 @@ export function Masthead({ date, now }: { date: string; now: number }) {
           {dayNumber(date)}
         </span>
         <div className="pb-1">
-          <h2 className="text-[19px] font-semibold leading-tight tracking-[-0.015em] text-ink">
+          <h2 className="text-[20px] font-semibold leading-tight tracking-[-0.015em] text-ink">
             {dayName(date)}
           </h2>
-          <p className="mt-0.5 text-[13px] text-ink-3 tnum">
+          <p className="mt-0.5 text-[14px] text-ink-3 tnum">
             {monthName(date)} {yearOf(date)}
           </p>
         </div>
@@ -94,7 +94,7 @@ export function Masthead({ date, now }: { date: string; now: number }) {
           per line. There it dissolves instead — Close the day stays on the
           date's row and the sentence takes a full line of its own. */}
       <div className="flex min-w-0 flex-1 items-end justify-between gap-4 pb-1 max-md:contents">
-        <p className="min-w-0 max-w-[46ch] text-[12.5px] leading-snug text-ink-3 max-md:order-last max-md:max-w-none max-md:basis-full max-md:text-[13px] max-md:text-balance">
+        <p className="min-w-0 max-w-[46ch] text-[13.5px] leading-snug text-ink-3 max-md:order-last max-md:max-w-none max-md:basis-full max-md:text-[14px] max-md:text-balance">
           {sentence}
         </p>
         {/* The ghost button's padding hangs into the gutter, so its words line

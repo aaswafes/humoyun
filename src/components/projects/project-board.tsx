@@ -69,8 +69,8 @@ function BoardColumn({
   return (
     <section className="group/col relative w-[250px] shrink-0 max-md:w-full">
       <div className="mb-3 flex items-baseline gap-1.5 px-0.5">
-        <h2 className="text-[12.5px] font-medium text-ink-2">{STATUS_LABEL[status]}</h2>
-        <span className="text-[11px] text-ink-4 tnum">{projects.length}</span>
+        <h2 className="text-[13.5px] font-medium text-ink-2">{STATUS_LABEL[status]}</h2>
+        <span className="text-[12px] text-ink-4 tnum">{projects.length}</span>
         <div className="flex-1" />
         <IconButton
           label={`New ${STATUS_LABEL[status].toLowerCase()} project`}
@@ -100,7 +100,7 @@ function BoardColumn({
         ))}
 
         {projects.length === 0 && (
-          <p className="px-1.5 py-2 text-[12px] leading-relaxed text-ink-4">
+          <p className="px-1.5 py-2 text-[13px] leading-relaxed text-ink-4">
             {STATUS_BLURB[status]}
           </p>
         )}
@@ -191,10 +191,10 @@ export function ProjectBoard({
           // The overlay's wrapper is sized to the card that was lifted; on a
           // phone that card is the screen's width, not a 250px column's.
           <div className="w-[250px] rounded-lg border border-line bg-raised px-2.5 py-2 shadow-pop max-md:w-full">
-            <p className="truncate text-[13.5px] font-medium text-ink">
+            <p className="truncate text-[14px] font-medium text-ink">
               {dragged.name || "Untitled project"}
             </p>
-            <p className="mt-0.5 text-[11.5px] text-ink-4 tnum">
+            <p className="mt-0.5 text-[12.5px] text-ink-4 tnum">
               {index.stats(dragged.id).done} of {index.stats(dragged.id).total} done
             </p>
           </div>

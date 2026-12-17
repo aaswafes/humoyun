@@ -121,13 +121,13 @@ function Chip({
             "group/chip inline-flex h-7 max-w-[240px] items-center gap-1.5 rounded-md border border-line bg-raised pl-1.5 pr-2",
             // No touch-none: a finger lifts the chip by holding it (the touch
             // sensor), so a swipe that starts on one still scrolls the page.
-            "text-[12.5px] text-ink",
+            "text-[13.5px] text-ink",
             DRAG_BODY_CLASS,
             "transition-[background-color,border-color,transform,opacity] duration-150 ease-[var(--ease-out-apple)]",
             "hover:border-line-strong hover:bg-hover active:scale-[0.97]",
             // Rows of chips wrap 6px apart, so the chip itself grows on touch
             // and borrows only 2px above and below.
-            "relative touch:h-10 touch:text-[13px] touch-hit [--touch-hit:-2px_0px]",
+            "relative touch:h-10 touch:text-[14px] touch-hit [--touch-hit:-2px_0px]",
             // A phone already gives most chips a line each; let the title have it.
             "max-md:max-w-full",
             task.color && `tint-${task.color}`,
@@ -139,7 +139,7 @@ function Chip({
             <span aria-hidden className="size-1.5 shrink-0 rounded-full" style={{ background: "var(--tint)" }} />
           )}
           <span className="min-w-0 truncate">{task.title || "Untitled"}</span>
-          <span className={cn("shrink-0 text-[11.5px] tnum", estimate ? "text-ink-3" : "text-ink-4")}>
+          <span className={cn("shrink-0 text-[12.5px] tnum", estimate ? "text-ink-3" : "text-ink-4")}>
             {estimate ? formatDuration(estimate) : "—"}
           </span>
         </button>
@@ -153,7 +153,7 @@ function Chip({
               Next free slot · {formatTime(suggestion, hour12)}
             </MenuItem>
           ) : (
-            <p className="px-2 pb-1 text-[11.5px] text-ink-4">No free slot left today.</p>
+            <p className="px-2 pb-1 text-[12.5px] text-ink-4">No free slot left today.</p>
           )}
 
           {slots.length > 0 && (
@@ -163,7 +163,7 @@ function Chip({
                 return (
                   <MenuItem key={m} onClick={() => { onSchedule(task, m); close(); }}>
                     <span className="tnum">{formatTime(m, hour12)}</span>
-                    {busy && <span className="ml-1.5 text-[11.5px] text-ink-4">busy</span>}
+                    {busy && <span className="ml-1.5 text-[12.5px] text-ink-4">busy</span>}
                   </MenuItem>
                 );
               })}
@@ -182,10 +182,10 @@ function Chip({
                   aria-pressed={active}
                   onClick={() => onEstimate(task, m)}
                   className={cn(
-                    "h-7 cursor-pointer rounded-md px-2 text-[12px] font-medium tnum",
+                    "h-7 cursor-pointer rounded-md px-2 text-[13px] font-medium tnum",
                     "transition-[background-color,color,transform] duration-150 ease-[var(--ease-out-apple)] active:scale-[0.95]",
                     // These wrap 4px apart, so they grow rather than borrow.
-                    "touch:h-11 touch:min-w-11 touch:px-3 touch:text-[13.5px]",
+                    "touch:h-11 touch:min-w-11 touch:px-3 touch:text-[14px]",
                     active ? "bg-accent-soft text-accent" : "bg-hover text-ink-2 hover:bg-active hover:text-ink",
                   )}
                 >
@@ -498,7 +498,7 @@ export function PlanStrip({ date, minutesNow }: { date: string; minutesNow: numb
               )}
             </div>
           ) : (
-            <p className="mt-3 text-[12.5px] text-ink-3">
+            <p className="mt-3 text-[13.5px] text-ink-3">
               {timed.length
                 ? "Everything today has a time on it."
                 : "Nothing to place — add a task and it lands here."}
@@ -511,7 +511,7 @@ export function PlanStrip({ date, minutesNow }: { date: string; minutesNow: numb
                 truncate to "1…". There a long day labels every other hour and
                 lets each label run into the blank slot beside it; the last
                 hour has no slot beside it to run into, so it stays blank. */}
-            <div aria-hidden className="flex text-[10.5px] text-ink-4 tnum">
+            <div aria-hidden className="flex text-[11px] text-ink-4 tnum">
               {hours.map((h, i) => (
                 <span
                   key={h}
@@ -612,7 +612,7 @@ export function PlanStrip({ date, minutesNow }: { date: string; minutesNow: numb
                     {(roomy || phone) && (
                       <span
                         className={cn(
-                          "text-[10.5px] leading-none text-ink-4",
+                          "text-[11px] leading-none text-ink-4",
                           !roomy && "md:hidden",
                           !phone && "max-md:hidden",
                         )}
@@ -627,7 +627,7 @@ export function PlanStrip({ date, minutesNow }: { date: string; minutesNow: numb
 
             <VisuallyHidden id={ribbonId}>{ribbonSummary}</VisuallyHidden>
 
-            <p className="mt-2 flex items-center gap-1.5 text-[11px] leading-snug text-ink-4">
+            <p className="mt-2 flex items-center gap-1.5 text-[12px] leading-snug text-ink-4">
               <Clock className="size-3 shrink-0" aria-hidden />
               {/* A finger has no M, no Alt and no arrow keys — it gets its own sentence. */}
               <span className="touch:hidden">
@@ -644,9 +644,9 @@ export function PlanStrip({ date, minutesNow }: { date: string; minutesNow: numb
 
           <DragOverlay dropAnimation={null}>
             {dragging && (
-              <span className="inline-flex h-7 items-center gap-1.5 rounded-md border border-accent-line bg-raised px-2 text-[12.5px] text-ink shadow-md">
+              <span className="inline-flex h-7 items-center gap-1.5 rounded-md border border-accent-line bg-raised px-2 text-[13.5px] text-ink shadow-md">
                 {dragging.title || "Untitled"}
-                <span className="text-[11.5px] text-ink-3 tnum">{formatDuration(blockLength(dragging))}</span>
+                <span className="text-[12.5px] text-ink-3 tnum">{formatDuration(blockLength(dragging))}</span>
               </span>
             )}
           </DragOverlay>

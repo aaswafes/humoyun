@@ -129,12 +129,12 @@ export function SalahPanel({
               <div className="text-center">
                 <p className="display-serif text-[22px] leading-none text-ink tnum">
                   {pctOf(kept, total)}
-                  <span className="text-[12.5px]">%</span>
+                  <span className="text-[13.5px]">%</span>
                 </p>
-                <p className="mt-0.5 text-[10.5px] text-ink-4">on time</p>
+                <p className="mt-0.5 text-[11px] text-ink-4">on time</p>
               </div>
             </Ring>
-            <p className="text-[11px] text-ink-4 tnum">
+            <p className="text-[12px] text-ink-4 tnum">
               {pctOf(jamaah, Math.max(1, kept))}% of those in jamaah
             </p>
           </div>
@@ -182,7 +182,7 @@ export function SalahPanel({
 
                           <text
                             x={0} y={top + 17}
-                            className="text-[12px]"
+                            className="text-[13px]"
                             fill="var(--ink-2)"
                           >
                             {PRAYER_LABELS[p.name]}
@@ -212,7 +212,7 @@ export function SalahPanel({
 
                           <text
                             x={w} y={top + 17} textAnchor="end"
-                            className="text-[11.5px] tnum"
+                            className="text-[12.5px] tnum"
                             fill={isolating ? "var(--ink-2)" : "var(--ink-3)"}
                           >
                             {isolating ? selectedSum(p) : `${pctOf(onTime(p), p.total)}%`}

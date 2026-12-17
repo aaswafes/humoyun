@@ -173,7 +173,7 @@ function ProjectSheetBody({
               so iOS never zooms, and without it the name shrank to 16px.
               Touch only: with a mouse the field's own size applies, and a
               19px parent would just enlarge the line's strut by a pixel. */}
-          <div className="touch:text-[19px]">
+          <div className="touch:text-[20px]">
             <AutoTextarea
               value={name}
               onChange={setName}
@@ -185,7 +185,7 @@ function ProjectSheetBody({
               placeholder="Name this project"
               // On touch, padding the margin gives back: a one-line field
               // that answers to a 40px fingertip without moving a pixel.
-              className="text-[19px] font-semibold leading-[1.28] tracking-[-0.01em] text-ink placeholder:text-ink-4 touch:-my-2 touch:py-2"
+              className="text-[20px] font-semibold leading-[1.28] tracking-[-0.01em] text-ink placeholder:text-ink-4 touch:-my-2 touch:py-2"
             />
             <FlagLine flags={flags} className="mt-2" />
           </div>
@@ -199,7 +199,7 @@ function ProjectSheetBody({
               tint={project.color}
               height={5}
             />
-            <p className="mt-1.5 text-[12.5px] text-ink-3 tnum">
+            <p className="mt-1.5 text-[13.5px] text-ink-3 tnum">
               {stats.total === 0 ? (
                 "Nothing to do yet"
               ) : (
@@ -212,7 +212,7 @@ function ProjectSheetBody({
           </div>
 
           <div>
-            <span className="text-[12px] font-medium text-ink-3">What done looks like</span>
+            <span className="text-[13px] font-medium text-ink-3">What done looks like</span>
             <AutoTextarea
               value={brief}
               onChange={setBrief}
@@ -224,7 +224,7 @@ function ProjectSheetBody({
                 }
               }}
               placeholder="The sentence you will be able to say when this project is finished."
-              className="mt-1 text-[13.5px] text-ink-2 placeholder:text-ink-4 touch:-mb-2 touch:-mt-1 touch:py-2"
+              className="mt-1 text-[14px] text-ink-2 placeholder:text-ink-4 touch:-mb-2 touch:-mt-1 touch:py-2"
             />
           </div>
 
@@ -297,9 +297,9 @@ function ProjectSheetBody({
         {/* ================= The work ================= */}
         <section>
           <div className="mb-1 flex items-baseline gap-2">
-            <h2 className="text-[12.5px] font-medium text-ink-2">Tasks</h2>
+            <h2 className="text-[13.5px] font-medium text-ink-2">Tasks</h2>
             {stats.open > 0 && (
-              <span className="text-[12px] text-ink-4 tnum">{stats.open} open</span>
+              <span className="text-[13px] text-ink-4 tnum">{stats.open} open</span>
             )}
           </div>
           <TaskList

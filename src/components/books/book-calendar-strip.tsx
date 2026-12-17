@@ -121,7 +121,7 @@ export function BookCalendarStrip({
       <div className="flex flex-wrap gap-x-5 gap-y-4">
         {visible.map((monthStart) => (
           <div key={monthStart} className="w-[196px]">
-            <p className="mb-1 text-[11px] font-medium text-ink-3">
+            <p className="mb-1 text-[12px] font-medium text-ink-3">
               {monthName(monthStart, true)}
               {yearOf(monthStart) !== yearOf(today) && (
                 <span className="ml-1 text-ink-4 tnum">{yearOf(monthStart)}</span>
@@ -130,7 +130,7 @@ export function BookCalendarStrip({
 
             <div className="grid grid-cols-7">
               {headers.map((h, i) => (
-                <span key={i} className="grid h-4 place-items-center text-[10.5px] font-medium text-ink-4">
+                <span key={i} className="grid h-4 place-items-center text-[11px] font-medium text-ink-4">
                   {h}
                 </span>
               ))}
@@ -159,7 +159,7 @@ export function BookCalendarStrip({
         </Button>
       )}
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink-4">
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-ink-4">
         <Legend swatch="done" label={`${counts.done + counts.logged} read`} />
         {counts.missed > 0 && <Legend swatch="missed" label={`${counts.missed} missed`} />}
         {counts.planned > 0 && <Legend swatch="planned" label={`${counts.planned} ahead`} />}
@@ -199,7 +199,7 @@ function DayCell({
   const n = dayNumber(iso);
 
   const box = cn(
-    "grid size-7 place-items-center rounded-[6px] text-[11.5px] tnum",
+    "grid size-7 place-items-center rounded-[6px] text-[12.5px] tnum",
     "transition-[background-color,color,box-shadow,transform] duration-150 ease-[var(--ease-out-apple)]",
     isToday && "ring-1 ring-accent ring-offset-1 ring-offset-[var(--canvas)]",
     // A missed reading day is a fact, not a failure: the dashed edge tells it

@@ -147,7 +147,7 @@ export function Heatmap({
           {months.map((m) => (
             <span
               key={m.col}
-              className="absolute top-0 text-[10.5px] font-medium leading-none text-ink-3"
+              className="absolute top-0 text-[11px] font-medium leading-none text-ink-3"
               style={{ left: m.col * pitch }}
             >
               {m.text}
@@ -163,7 +163,7 @@ export function Heatmap({
               <span
                 key={row}
                 aria-hidden
-                className="text-[10.5px] leading-none text-ink-4"
+                className="text-[11px] leading-none text-ink-4"
                 style={{ lineHeight: `${cellSize}px` }}
               >
                 {row % 2 === 1 ? dayNameOf((weekStart + row) % 7, "min") : ""}
@@ -234,7 +234,7 @@ export function Heatmap({
           {tipIndex != null && (
             <div
               role="tooltip"
-              className="pointer-events-none absolute z-20 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink px-2 py-1 text-[11px] font-medium leading-none text-canvas shadow-md anim-fade"
+              className="pointer-events-none absolute z-20 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink px-2 py-1 text-[12px] font-medium leading-none text-canvas shadow-md anim-fade"
               style={{
                 left: Math.max(30, Math.min(gridW - 30, Math.floor(tipIndex / 7) * pitch + cellSize / 2)),
                 bottom: gridH - (tipIndex % 7) * pitch + 5,
@@ -252,7 +252,7 @@ export function Heatmap({
 /** Less → More key, plus the two shapes that are not a shade of the tint. */
 export function HeatmapLegend({ habit, className }: { habit: Habit; className?: string }) {
   return (
-    <div className={cn(`tint-${habit.color}`, "flex items-center gap-2 text-[11px] text-ink-3", className)}>
+    <div className={cn(`tint-${habit.color}`, "flex items-center gap-2 text-[12px] text-ink-3", className)}>
       <span className="flex items-center gap-1">
         <span>Less</span>
         {[0, 0.25, 0.5, 0.75, 1].map((step) => (

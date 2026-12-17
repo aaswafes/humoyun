@@ -111,7 +111,7 @@ export default function GoalsPage() {
           <span className="lg:ml-1.5">Review</span>
           {/* How many goals want something is a fact, not an alarm. */}
           {needing > 0 && (
-            <span className="ml-1.5 rounded-full bg-hover px-1 text-[10.5px] font-medium text-ink-3 tnum">
+            <span className="ml-1.5 rounded-full bg-hover px-1 text-[11px] font-medium text-ink-3 tnum">
               {needing}
             </span>
           )}
@@ -218,7 +218,7 @@ export default function GoalsPage() {
                   </div>
                 }
               >
-                <p className="max-w-[640px] pb-1 text-[12.5px] leading-relaxed text-ink-3">
+                <p className="max-w-[640px] pb-1 text-[13.5px] leading-relaxed text-ink-3">
                   {HINT[view]}
                 </p>
               </Fold>

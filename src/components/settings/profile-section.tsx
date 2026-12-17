@@ -121,9 +121,9 @@ function PasswordForm({ email }: { email: string | null }) {
         {password.length > 0 && (
           <div className="-mt-1.5">
             <div className="flex items-baseline justify-between gap-3">
-              <span className="text-[11.5px] font-medium text-ink-2">{strength.label}</span>
+              <span className="text-[12.5px] font-medium text-ink-2">{strength.label}</span>
               {strength.missing.length > 0 && (
-                <span className="truncate text-[11.5px] text-ink-4">
+                <span className="truncate text-[12.5px] text-ink-4">
                   add {strength.missing.slice(0, 2).join(", ")}
                 </span>
               )}
@@ -208,14 +208,14 @@ export function ProfileSection() {
           <span className="display-serif text-[22px] leading-none">{initial.toUpperCase()}</span>
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[14px] font-semibold leading-tight text-ink">
+          <p className="truncate text-[15px] font-semibold leading-tight text-ink">
             {nameDraft.trim() || "Unnamed"}
           </p>
-          <p className="mt-0.5 truncate text-[12.5px] text-ink-3">{accountLabel(email) ?? "Not signed in"}</p>
+          <p className="mt-0.5 truncate text-[13.5px] text-ink-3">{accountLabel(email) ?? "Not signed in"}</p>
         </div>
         <span
           className={cn(
-            "inline-flex items-center gap-1 text-[11.5px] font-medium text-success",
+            "inline-flex items-center gap-1 text-[12.5px] font-medium text-success",
             "transition-opacity duration-200 ease-[var(--ease-out-apple)]",
             saved ? "opacity-100" : "opacity-0",
           )}
@@ -273,7 +273,7 @@ export function ProfileSection() {
                     aria-label={`Use ${p} as the avatar`}
                     onClick={() => commitAvatar(p)}
                     className={cn(
-                      "grid size-8 cursor-pointer place-items-center rounded-md text-[15px] leading-none touch:size-10",
+                      "grid size-8 cursor-pointer place-items-center rounded-md text-[16px] leading-none touch:size-10",
                       "transition-[background-color,transform] duration-150 ease-[var(--ease-out-apple)] active:scale-[0.94]",
                       active ? "bg-accent-soft text-accent ring-1 ring-accent-line" : "bg-hover text-ink-2 hover:bg-active",
                     )}
@@ -291,7 +291,7 @@ export function ProfileSection() {
             label="Member since"
             hint={daysHere > 0 ? `${daysHere} days of your life in here so far.` : "Day one."}
           >
-            <span className="text-[13px] text-ink-2 tnum">{formatDate(createdISO, { year: true })}</span>
+            <span className="text-[14px] text-ink-2 tnum">{formatDate(createdISO, { year: true })}</span>
           </Row>
         )}
       </Group>

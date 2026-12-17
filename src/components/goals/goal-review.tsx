@@ -133,11 +133,11 @@ export function GoalReview({
       <div>
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <span className="display-serif text-[32px] leading-none text-ink tnum">{entries.length}</span>
-          <span className="text-[13px] text-ink-2">
+          <span className="text-[14px] text-ink-2">
             of {activeCount} active {activeCount === 1 ? "goal wants" : "goals want"} something from you
           </span>
         </div>
-        <p className="mt-1.5 text-[12px] text-ink-4 tnum">
+        <p className="mt-1.5 text-[13px] text-ink-4 tnum">
           Week of {formatDate(startOfWeek(today, weekStart), { weekday: false })} –{" "}
           {formatDate(endOfWeek(today, weekStart), { weekday: false })} · worst first
         </p>
@@ -169,7 +169,7 @@ export function GoalReview({
           ))}
         </div>
         {filter !== "all" && (
-          <p className="mt-2 text-[12.5px] leading-relaxed text-ink-3">{ATTENTION_BLURB[filter]}</p>
+          <p className="mt-2 text-[13.5px] leading-relaxed text-ink-3">{ATTENTION_BLURB[filter]}</p>
         )}
       </Fold>
 
@@ -187,7 +187,7 @@ export function GoalReview({
                 <button
                   onClick={() => onOpen(entry.goal.id)}
                   className={cn(
-                    "block max-w-full cursor-pointer truncate text-left text-[13.5px] font-medium text-ink",
+                    "block max-w-full cursor-pointer truncate text-left text-[14px] font-medium text-ink",
                     "after:absolute after:inset-0 after:rounded-lg after:content-['']",
                   )}
                 >
@@ -196,8 +196,8 @@ export function GoalReview({
 
                 <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1">
                   <Badge tint={entry.goal.color}>{HORIZON_LABEL[entry.goal.horizon]}</Badge>
-                  <span className="text-[11.5px] text-ink-3 tnum">{formatGoalRange(entry.goal)}</span>
-                  <span className="text-[11.5px] text-ink-3 tnum">{pct(stats.overall)}</span>
+                  <span className="text-[12.5px] text-ink-3 tnum">{formatGoalRange(entry.goal)}</span>
+                  <span className="text-[12.5px] text-ink-3 tnum">{pct(stats.overall)}</span>
                 </div>
 
                 {/* Outlined pills for every flag turned a list of goals into a
@@ -278,7 +278,7 @@ function QuickCheckIn({ goal }: { goal: Goal }) {
     >
       {(close) => (
         <div>
-          <p className="px-0.5 pb-1.5 text-[11.5px] text-ink-3">
+          <p className="px-0.5 pb-1.5 text-[12.5px] text-ink-3">
             Where does {goal.title || "this goal"} actually stand today?
           </p>
           <div className="flex items-center gap-1.5">
@@ -294,7 +294,7 @@ function QuickCheckIn({ goal }: { goal: Goal }) {
               className="w-[76px] text-center tnum"
             />
             {goal.target != null && (
-              <span className="text-[12px] text-ink-3 tnum">
+              <span className="text-[13px] text-ink-3 tnum">
                 of {fmtNum(goal.target)}{goal.unit ? ` ${goal.unit}` : ""}
               </span>
             )}
@@ -338,7 +338,7 @@ function FilterChip({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px]",
+        "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-[13px]",
         "touch:min-h-10 touch:px-3",
         "transition-[background-color,border-color,color] duration-150",
         active

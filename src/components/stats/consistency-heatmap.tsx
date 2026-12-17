@@ -248,7 +248,7 @@ export function ConsistencyHeatmap({
                           <text
                             key={`${d}-${i}`}
                             x={gut + i * step + L.cell / 2} y={11}
-                            textAnchor="middle" className="text-[10.5px]" fill="var(--ink-4)"
+                            textAnchor="middle" className="text-[11px]" fill="var(--ink-4)"
                           >
                             {d}
                           </text>
@@ -257,7 +257,7 @@ export function ConsistencyHeatmap({
                           <text
                             key={wk}
                             x={gut - 8} y={L.headerH + i * step + L.cell / 2 + 3.5}
-                            textAnchor="end" className="text-[10.5px] tnum" fill="var(--ink-4)"
+                            textAnchor="end" className="text-[11px] tnum" fill="var(--ink-4)"
                           >
                             {formatDate(wk, { weekday: false })}
                           </text>
@@ -269,7 +269,7 @@ export function ConsistencyHeatmap({
                           i === 0 || monthName(wk) !== monthName(weeks.list[i - 1]) ? (
                             <text
                               key={wk} x={gut + i * step} y={10}
-                              className="text-[10.5px]" fill="var(--ink-4)"
+                              className="text-[11px]" fill="var(--ink-4)"
                             >
                               {monthName(wk, true)}
                             </text>
@@ -279,7 +279,7 @@ export function ConsistencyHeatmap({
                           <text
                             key={di}
                             x={gut - 6} y={L.headerH + di * step + L.cell / 2 + 3.5}
-                            textAnchor="end" className="text-[10.5px]" fill="var(--ink-4)"
+                            textAnchor="end" className="text-[11px]" fill="var(--ink-4)"
                           >
                             {dowHeaders[di]}
                           </text>
@@ -328,7 +328,7 @@ export function ConsistencyHeatmap({
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <div className="flex items-center gap-1.5">
-              <span className="text-[11px] text-ink-4">Less</span>
+              <span className="text-[12px] text-ink-4">Less</span>
               <span className="size-2.5 rounded-[3px] bg-hover" />
               {LEVEL_OPACITY.map((o) => (
                 <span
@@ -337,7 +337,7 @@ export function ConsistencyHeatmap({
                   style={{ background: "var(--accent)", opacity: o }}
                 />
               ))}
-              <span className="text-[11px] text-ink-4">More</span>
+              <span className="text-[12px] text-ink-4">More</span>
             </div>
             <Legend
               items={[

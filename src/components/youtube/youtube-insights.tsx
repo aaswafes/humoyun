@@ -20,14 +20,14 @@ function Stat({
 }) {
   return (
     <div className="min-w-0">
-      <p className="text-[11.5px] text-ink-3">{label}</p>
+      <p className="text-[12.5px] text-ink-3">{label}</p>
       <p className="mt-1 flex items-baseline gap-1.5">
         <span className={cn("display-serif text-[22px] leading-none tnum", positive ? "text-ink" : "text-ink-4")}>
           {display}
         </span>
-        <span className="text-[11.5px] text-ink-4">{unit}</span>
+        <span className="text-[12.5px] text-ink-4">{unit}</span>
       </p>
-      <p className="mt-0.5 truncate text-[11px] text-ink-4 tnum">{footnote}</p>
+      <p className="mt-0.5 truncate text-[12px] text-ink-4 tnum">{footnote}</p>
     </div>
   );
 }
@@ -86,10 +86,10 @@ export function YoutubeInsights({
             open && "rotate-90",
           )}
         />
-        <span className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-3">
+        <span className="shrink-0 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">
           Insights
         </span>
-        <span className="min-w-0 flex-1 truncate text-[12px] text-ink-3 tnum">{summary}</span>
+        <span className="min-w-0 flex-1 truncate text-[13px] text-ink-3 tnum">{summary}</span>
       </button>
 
       {open && (

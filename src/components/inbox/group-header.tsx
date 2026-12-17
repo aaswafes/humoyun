@@ -71,7 +71,7 @@ export function DayHeader({
 
       <div className="flex-1" />
       {total > 0 && (
-        <span className="shrink-0 text-[11px] text-ink-4 tnum">
+        <span className="shrink-0 text-[12px] text-ink-4 tnum">
           {done}/{total}
         </span>
       )}
@@ -92,10 +92,10 @@ function DayLabel({ iso, label, today }: { iso: string; label: string; today: bo
         {dayNumber(iso)}
       </span>
       <span className="flex min-w-0 items-baseline gap-2">
-        <span className={cn("text-[13px] font-semibold", today ? "text-accent" : "text-ink")}>
+        <span className={cn("text-[14px] font-semibold", today ? "text-accent" : "text-ink")}>
           {label}
         </span>
-        <span className="truncate text-[11.5px] text-ink-3">{monthName(iso, true)}</span>
+        <span className="truncate text-[12.5px] text-ink-3">{monthName(iso, true)}</span>
       </span>
     </>
   );
@@ -122,13 +122,13 @@ export function LabelHeader({
     <StickyHeader sticky={sticky}>
       <span
         className={cn(
-          "truncate text-[12px] font-semibold",
+          "truncate text-[13px] font-semibold",
           tone === "danger" ? "text-danger" : "text-ink-2",
         )}
       >
         {title}
       </span>
-      {count !== undefined && <span className="shrink-0 text-[11px] text-ink-4 tnum">{count}</span>}
+      {count !== undefined && <span className="shrink-0 text-[12px] text-ink-4 tnum">{count}</span>}
       {meta}
       <div className="flex-1" />
       {action}
@@ -165,13 +165,13 @@ export function CollapsibleHeader({
         />
         <span
           className={cn(
-            "truncate text-[12px] font-semibold",
+            "truncate text-[13px] font-semibold",
             tone === "danger" ? "text-danger" : "text-ink-2",
           )}
         >
           {title}
         </span>
-        {count !== undefined && <span className="shrink-0 text-[11px] text-ink-4 tnum">{count}</span>}
+        {count !== undefined && <span className="shrink-0 text-[12px] text-ink-4 tnum">{count}</span>}
       </button>
       {meta}
       <div className="flex-1" />

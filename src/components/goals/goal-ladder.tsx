@@ -361,7 +361,7 @@ export function GoalLadder({
                 className={cn(`tint-${dragged.color}`, "size-2.5 shrink-0 rounded-full")}
                 style={{ background: "var(--tint)" }}
               />
-              <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-ink">
+              <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-ink">
                 {dragged.title || "Untitled goal"}
               </span>
             </div>
@@ -444,7 +444,7 @@ function LadderColumn({
           onClick={() => onCreate(horizon)}
           className={cn(
             "flex w-full cursor-pointer items-center gap-2 rounded-lg",
-            "px-2.5 text-left text-[12.5px] text-ink-4 transition-colors duration-150",
+            "px-2.5 text-left text-[13.5px] text-ink-4 transition-colors duration-150",
             "hover:bg-hover hover:text-ink-3",
             goals.length
               ? "h-8 touch:h-11"

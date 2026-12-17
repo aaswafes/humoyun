@@ -47,7 +47,7 @@ export function FilterBar({
             }
             className={cn(
               "inline-flex h-8 items-center gap-1.5 rounded-md border border-line px-2.5 touch:h-10",
-              "text-[12.5px] font-medium cursor-pointer transition-colors duration-150",
+              "text-[13.5px] font-medium cursor-pointer transition-colors duration-150",
               count ? "text-ink" : "text-ink-3 hover:bg-hover hover:text-ink-2",
             )}
           >
@@ -55,7 +55,7 @@ export function FilterBar({
             Filters
             {count > 0 && (
               <span
-                className="rounded-full bg-accent-soft px-1.5 text-[11px] font-medium text-accent tnum"
+                className="rounded-full bg-accent-soft px-1.5 text-[12px] font-medium text-accent tnum"
                 aria-hidden
               >
                 {count}
@@ -87,7 +87,7 @@ export function FilterBar({
                         aria-hidden
                       />
                       <span className="min-w-0 flex-1 truncate">{t.name}</span>
-                      <span className="shrink-0 text-[11px] text-ink-4 tnum">
+                      <span className="shrink-0 text-[12px] text-ink-4 tnum">
                         {`${t.tasks}×`}
                       </span>
                     </span>
@@ -126,7 +126,7 @@ export function FilterBar({
             className={cn(
               usage?.tint ? `tint-${usage.tint}` : "tint-slate",
               "inline-flex h-8 max-w-[200px] items-center gap-1 rounded-full px-2.5 cursor-pointer",
-              "bg-[var(--tint-soft)] text-[var(--tint-ink)] text-[12px] font-medium",
+              "bg-[var(--tint-soft)] text-[var(--tint-ink)] text-[13px] font-medium",
               "transition-[filter] duration-150 hover:brightness-95 dark:hover:brightness-110",
             )}
           >
@@ -138,14 +138,14 @@ export function FilterBar({
       })}
 
       {compare && (
-        <span className="inline-flex h-8 items-center gap-1.5 text-[11.5px] text-ink-4">
+        <span className="inline-flex h-8 items-center gap-1.5 text-[12.5px] text-ink-4">
           <GitCompareArrows className="size-3.5" aria-hidden />
           {compareLabel}
         </span>
       )}
 
       {filteredNote && (
-        <p className="w-full text-[11.5px] leading-snug text-ink-4">{filteredNote}</p>
+        <p className="w-full text-[12.5px] leading-snug text-ink-4">{filteredNote}</p>
       )}
     </div>
   );

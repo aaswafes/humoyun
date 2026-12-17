@@ -61,7 +61,7 @@ export function MediaCover({ item, className }: { item: Media; className?: strin
           </span>
           <div className="absolute inset-0 flex items-end p-3">
             <span
-              className="display-serif line-clamp-5 text-[17px] leading-[1.18]"
+              className="display-serif line-clamp-5 text-[18px] leading-[1.18]"
               style={{ color: "var(--tint-ink)" }}
             >
               {item.title || "Untitled"}

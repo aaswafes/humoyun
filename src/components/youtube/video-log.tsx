@@ -55,7 +55,7 @@ export function VideoLog({ item, className }: { item: Media; className?: string 
       bodyClassName="pb-1 pt-2"
     >
       {watched.length === 0 ? (
-        <p className="text-[12.5px] leading-relaxed text-ink-3">
+        <p className="text-[13.5px] leading-relaxed text-ink-3">
           Tick a watch block off on your calendar and it lands here, with the day you watched it.
         </p>
       ) : (
@@ -69,14 +69,14 @@ export function VideoLog({ item, className }: { item: Media; className?: string 
                 key={t.id}
                 className={cn("flex items-center gap-2 px-2 py-[6px]", i > 0 && "hairline-t")}
               >
-                <span className="w-[78px] shrink-0 text-[12px] text-ink-2 tnum">
+                <span className="w-[78px] shrink-0 text-[13px] text-ink-2 tnum">
                   {t.date ? formatDate(t.date) : "No date"}
                 </span>
-                <span className="min-w-0 flex-1 truncate text-[12px] font-medium text-ink tnum">
+                <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-ink tnum">
                   {single ? "Watched" : videoRangeLabel(range)}
                 </span>
                 {t.duration_min ? (
-                  <span className="inline-flex shrink-0 items-center gap-1 text-[11.5px] text-ink-4 tnum">
+                  <span className="inline-flex shrink-0 items-center gap-1 text-[12.5px] text-ink-4 tnum">
                     <Clock className="size-3" aria-hidden />
                     {formatDuration(t.duration_min)}
                   </span>

@@ -77,8 +77,8 @@ export function QuickLog({
   return (
     <div className={cn("surface p-3.5", className)} data-tour="umr.log">
       <div className="flex items-baseline gap-2">
-        <h2 className="text-[12.5px] font-medium text-ink">Log time</h2>
-        <p className="min-w-0 flex-1 truncate text-[11.5px] text-ink-4">
+        <h2 className="text-[13.5px] font-medium text-ink">Log time</h2>
+        <p className="min-w-0 flex-1 truncate text-[12.5px] text-ink-4">
           for what the app cannot see — sleep, meals, a walk, an hour on the phone
         </p>
       </div>
@@ -95,14 +95,14 @@ export function QuickLog({
           placeholder="min"
           value={minutes}
           onChange={(e) => setMinutes(e.target.value.replace(/[^\d]/g, ""))}
-          className="h-7 w-[68px] text-[12.5px] tnum"
+          className="h-7 w-[68px] text-[13.5px] tnum"
         />
         <Input
           aria-label="What it was"
           placeholder="What was it?"
           value={label}
           onChange={(e) => setLabel(e.target.value)}
-          className="h-7 min-w-[140px] flex-1 text-[12.5px]"
+          className="h-7 min-w-[140px] flex-1 text-[13.5px]"
         />
         <Button type="submit" size="sm" variant="primary" disabled={!valid}>
           <Plus className="size-3.5" />
@@ -117,8 +117,8 @@ export function QuickLog({
             type="button"
             onClick={() => submit(n)}
             className={cn(
-              "h-6 rounded-md px-2 text-[11.5px] text-ink-3 cursor-pointer tnum",
-              "relative touch-hit touch:h-9 touch:bg-hover touch:px-3 touch:text-[13px] [--touch-hit:-4px_-3px]",
+              "h-6 rounded-md px-2 text-[12.5px] text-ink-3 cursor-pointer tnum",
+              "relative touch-hit touch:h-9 touch:bg-hover touch:px-3 touch:text-[14px] [--touch-hit:-4px_-3px]",
               "transition-colors hover:bg-hover hover:text-ink",
             )}
           >

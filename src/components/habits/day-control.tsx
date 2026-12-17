@@ -45,7 +45,7 @@ export function DayControl({
           box,
           reach,
           "inline-flex items-center gap-1.5 rounded-full border border-dashed border-line-strong px-2.5",
-          "text-[12px] font-medium text-ink-3 cursor-pointer transition-colors duration-150",
+          "text-[13px] font-medium text-ink-3 cursor-pointer transition-colors duration-150",
           "hover:border-ink-3 hover:text-ink-2 active:scale-[0.97]",
           className,
         )}
@@ -68,7 +68,7 @@ export function DayControl({
           box,
           reach,
           "inline-flex items-center gap-1.5 rounded-full border px-2.5 cursor-pointer",
-          "text-[12px] font-medium transition-[background-color,border-color,color,transform] duration-150 ease-[var(--ease-out-apple)]",
+          "text-[13px] font-medium transition-[background-color,border-color,color,transform] duration-150 ease-[var(--ease-out-apple)]",
           "active:scale-[0.97]",
           complete
             ? "border-transparent text-[var(--tint-ink)]"
@@ -114,7 +114,7 @@ export function DayControl({
         aria-live="polite"
         aria-label={`${habit.name} ${when}: ${countLabel(habit, count)}`}
         className={cn(
-          "min-w-[38px] text-center text-[12px] font-medium leading-none tnum",
+          "min-w-[38px] text-center text-[13px] font-medium leading-none tnum",
           complete ? "text-[var(--tint-ink)]" : "text-ink-2",
         )}
       >

@@ -180,7 +180,7 @@ function ChartTooltip({ tip, width, animate }: { tip: TipState; width: number; a
       )}
       style={{ left, top: tip.y - 10, width: cardW }}
     >
-      <p className="truncate text-[11.5px] font-semibold leading-tight text-ink">{tip.title}</p>
+      <p className="truncate text-[12.5px] font-semibold leading-tight text-ink">{tip.title}</p>
       <div className="mt-1 flex flex-col gap-0.5">
         {tip.rows.map((r) => (
           <div key={r.label} className="flex items-center gap-1.5">
@@ -190,10 +190,10 @@ function ChartTooltip({ tip, width, animate }: { tip: TipState; width: number; a
                 style={swatchStyle(r.color, r.pattern ?? "solid", r.mark)}
               />
             )}
-            <span className={cn("min-w-0 flex-1 truncate text-[11px]", r.muted ? "text-ink-4" : "text-ink-3")}>
+            <span className={cn("min-w-0 flex-1 truncate text-[12px]", r.muted ? "text-ink-4" : "text-ink-3")}>
               {r.label}
             </span>
-            <span className={cn("shrink-0 text-[11px] font-medium tnum", r.muted ? "text-ink-3" : "text-ink")}>
+            <span className={cn("shrink-0 text-[12px] font-medium tnum", r.muted ? "text-ink-3" : "text-ink")}>
               {r.value}
             </span>
           </div>
@@ -317,7 +317,7 @@ export function Chart({
       </VisuallyHidden>
 
       {nav && focused && (
-        <p className="mt-1.5 text-[11px] leading-snug text-ink-4">
+        <p className="mt-1.5 text-[12px] leading-snug text-ink-4">
           {nav.hint ??
             `Arrow keys step through the data${nav.step?.vertical ? " · up and down move a row" : ""}`}
           {" · Home and End jump to the ends"}
@@ -344,7 +344,7 @@ function DataTable({ spec }: { spec: TableSpec }) {
   return (
     <div className="mt-4 max-h-[320px] overflow-auto rounded-md border border-line">
       <table className="w-full border-collapse text-left">
-        <caption className="px-2.5 py-1.5 text-left text-[11.5px] text-ink-4">{spec.caption}</caption>
+        <caption className="px-2.5 py-1.5 text-left text-[12.5px] text-ink-4">{spec.caption}</caption>
         <thead>
           <tr>
             {spec.columns.map((c, i) => (
@@ -352,7 +352,7 @@ function DataTable({ spec }: { spec: TableSpec }) {
                 key={c}
                 scope="col"
                 className={cn(
-                  "sticky top-0 z-10 whitespace-nowrap bg-raised px-2.5 py-1.5 text-[11px]",
+                  "sticky top-0 z-10 whitespace-nowrap bg-raised px-2.5 py-1.5 text-[12px]",
                   "font-semibold uppercase tracking-[0.06em] text-ink-3 hairline-b",
                   i > 0 && "text-right",
                 )}
@@ -369,7 +369,7 @@ function DataTable({ spec }: { spec: TableSpec }) {
                 <td
                   key={ci}
                   className={cn(
-                    "whitespace-nowrap px-2.5 py-1 text-[12px]",
+                    "whitespace-nowrap px-2.5 py-1 text-[13px]",
                     ci === 0 ? "text-ink-2" : "text-right text-ink tnum",
                   )}
                 >
@@ -381,7 +381,7 @@ function DataTable({ spec }: { spec: TableSpec }) {
         </tbody>
       </table>
       {spec.rows.length > rows.length && (
-        <p className="px-2.5 py-1.5 text-[11px] text-ink-4">
+        <p className="px-2.5 py-1.5 text-[12px] text-ink-4">
           Showing the first <span className="tnum">{rows.length}</span> of{" "}
           <span className="tnum">{spec.rows.length}</span> rows — the CSV export carries all of them.
         </p>
@@ -426,11 +426,11 @@ export function Panel({
           )}
         >
           <span className="min-w-0 flex-1">
-            <span className="block text-[13.5px] font-semibold tracking-[-0.01em] text-ink">
+            <span className="block text-[14px] font-semibold tracking-[-0.01em] text-ink">
               {title}
             </span>
             {subtitle && (
-              <span className="mt-1.5 block max-w-[76ch] text-[12.5px] leading-[1.6] text-ink-3">
+              <span className="mt-1.5 block max-w-[76ch] text-[13.5px] leading-[1.6] text-ink-3">
                 {subtitle}
               </span>
             )}
@@ -460,7 +460,7 @@ export function Panel({
                   onClick={() => setShowTable((v) => !v)}
                   aria-expanded={showTable}
                   className={cn(
-                    "ml-auto inline-flex h-7 items-center gap-1 rounded-md px-2 text-[11.5px] touch:h-9",
+                    "ml-auto inline-flex h-7 items-center gap-1 rounded-md px-2 text-[12.5px] touch:h-9",
                     "cursor-pointer transition-colors duration-150",
                     showTable ? "bg-hover text-ink" : "text-ink-4 hover:bg-hover hover:text-ink-2",
                   )}
@@ -484,7 +484,7 @@ export function Panel({
 }
 
 export function PanelNote({ children }: { children: React.ReactNode }) {
-  return <p className="mt-3 text-[11.5px] leading-relaxed text-ink-4">{children}</p>;
+  return <p className="mt-3 text-[12.5px] leading-relaxed text-ink-4">{children}</p>;
 }
 
 // ---------------------------------------------------------
@@ -517,7 +517,7 @@ export function Legend({
     return (
       <ul className={cn("flex flex-wrap items-center gap-x-3.5 gap-y-1", className)}>
         {items.map((it) => (
-          <li key={it.key} className="flex items-center gap-1.5 text-[11px] text-ink-3">
+          <li key={it.key} className="flex items-center gap-1.5 text-[12px] text-ink-3">
             <span
               className="size-2 shrink-0 rounded-[3px]"
               style={{ ...swatchStyle(it.color, it.pattern, it.mark), opacity: it.opacity }}
@@ -544,7 +544,7 @@ export function Legend({
             aria-pressed={picked}
             onClick={() => onToggle(it.key)}
             className={cn(
-              "inline-flex h-7 items-center gap-1.5 rounded-md px-1.5 text-[11px] cursor-pointer",
+              "inline-flex h-7 items-center gap-1.5 rounded-md px-1.5 text-[12px] cursor-pointer",
               "transition-[background-color,color,opacity] duration-150",
               picked && "bg-hover text-ink font-medium",
               !picked && showing && "text-ink-2 hover:bg-hover",
@@ -615,7 +615,7 @@ export function GridY({
           />
           <text
             x={x0 - 6} y={y(t) + 3.5} textAnchor="end"
-            className="text-[10.5px] tnum" fill="var(--ink-4)"
+            className="text-[11px] tnum" fill="var(--ink-4)"
           >
             {format(t)}
           </text>
@@ -637,7 +637,7 @@ export function AxisText({
   return (
     <text
       x={x} y={y} textAnchor={anchor}
-      className="text-[10.5px] tnum"
+      className="text-[11px] tnum"
       fill={strong ? "var(--ink-2)" : "var(--ink-4)"}
       aria-hidden
     >
@@ -662,7 +662,7 @@ export function UnitLabel({
   return (
     <text
       x={x} y={y} textAnchor={anchor}
-      className="text-[10.5px]"
+      className="text-[11px]"
       fill={fill}
       aria-hidden
     >

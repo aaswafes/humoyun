@@ -135,7 +135,7 @@ export function ShelfGroup({
       {empty && (
         <div
           className={cn(
-            "mt-1 rounded-lg border border-dashed py-6 text-center text-[12px] transition-colors duration-150",
+            "mt-1 rounded-lg border border-dashed py-6 text-center text-[13px] transition-colors duration-150",
             over ? "border-accent text-accent" : "border-line text-ink-4",
           )}
         >

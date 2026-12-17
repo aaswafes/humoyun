@@ -45,9 +45,9 @@ function Stat({
   return (
     <div className="flex items-baseline gap-2 py-[3px]">
       <Icon className="size-3 shrink-0 translate-y-[2px] text-ink-4" aria-hidden />
-      <span className="text-[12px] text-ink-3">{label}</span>
-      <span className="ml-auto text-[12px] font-medium text-ink tnum">{value}</span>
-      {hint && <span className="text-[11px] text-ink-4 tnum">{hint}</span>}
+      <span className="text-[13px] text-ink-3">{label}</span>
+      <span className="ml-auto text-[13px] font-medium text-ink tnum">{value}</span>
+      {hint && <span className="text-[12px] text-ink-4 tnum">{hint}</span>}
     </div>
   );
 }
@@ -148,7 +148,7 @@ export function DayView({
         <div className="pt-1 max-md:hidden">
           <p
             className={cn(
-              "text-[12px] font-medium",
+              "text-[13px] font-medium",
               isToday ? "text-accent" : "text-ink-3",
             )}
           >
@@ -158,7 +158,7 @@ export function DayView({
             <span className="display-serif text-[44px] leading-[1.05] text-ink tnum">
               {dayNumber(date)}
             </span>
-            <span className="text-[13px] text-ink-2">
+            <span className="text-[14px] text-ink-2">
               {monthName(date)} <span className="text-ink-3 tnum">{yearOf(date)}</span>
             </span>
           </div>
@@ -168,7 +168,7 @@ export function DayView({
             them said nothing the numbers did not. */}
         <div className="mt-5 flex items-center gap-2 max-md:hidden">
           <Progress value={done} max={Math.max(1, total)} height={4} className="flex-1" />
-          <span className="shrink-0 text-[12px] text-ink-3 tnum">
+          <span className="shrink-0 text-[13px] text-ink-3 tnum">
             {done}<span className="text-ink-4">/{total}</span>
           </span>
         </div>
@@ -206,7 +206,7 @@ export function DayView({
           // Loose ends are information, not an alert: a line of quiet text and
           // the one button that clears them, on spacing rather than a card.
           <div className="mt-5 max-md:mt-1 max-md:flex max-md:items-center max-md:gap-3">
-            <p className="text-[12px] leading-snug text-ink-3 max-md:min-w-0 max-md:flex-1">
+            <p className="text-[13px] leading-snug text-ink-3 max-md:min-w-0 max-md:flex-1">
               {carryOver.length} unfinished {carryOver.length === 1 ? "task" : "tasks"} on{" "}
               {friendlyDate(addDays(date, -1)).toLowerCase()}.
             </p>
@@ -221,7 +221,7 @@ export function DayView({
           <div className="mb-1.5 flex items-baseline justify-between max-md:hidden">
             <SectionLabel>Unscheduled</SectionLabel>
             {untimed.length > 0 && (
-              <span className="text-[11px] text-ink-4 tnum">{untimed.length}</span>
+              <span className="text-[12px] text-ink-4 tnum">{untimed.length}</span>
             )}
           </div>
 
@@ -241,8 +241,8 @@ export function DayView({
                 listOpen && "rotate-90",
               )}
             />
-            <span className="shrink-0 text-[12px] font-medium text-ink-2">Unscheduled</span>
-            <span className="min-w-0 flex-1 truncate text-[11.5px] text-ink-4 tnum">
+            <span className="shrink-0 text-[13px] font-medium text-ink-2">Unscheduled</span>
+            <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink-4 tnum">
               {untimed.length ? `${untimed.length} without a time` : "nothing yet"}
             </span>
           </button>

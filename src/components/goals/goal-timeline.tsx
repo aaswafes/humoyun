@@ -159,7 +159,7 @@ export function GoalTimeline({
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div className="flex items-baseline gap-3">
           <span className="display-serif text-[32px] leading-none text-ink tnum">{heading}</span>
-          <span className="text-[12.5px] text-ink-3 tnum">
+          <span className="text-[13.5px] text-ink-3 tnum">
             {bars.length} {bars.length === 1 ? "goal" : "goals"}
             {milestoneCount > 0 && ` · ${milestoneCount} ${milestoneCount === 1 ? "milestone" : "milestones"}`}
           </span>
@@ -194,7 +194,7 @@ export function GoalTimeline({
           {/* month scale */}
           <div className="flex hairline-b">
             <div className="w-[212px] shrink-0 px-3 py-2 hairline-r max-md:hidden">
-              <span className="text-[11.5px] font-medium text-ink-4">Goal</span>
+              <span className="text-[12.5px] font-medium text-ink-4">Goal</span>
             </div>
             {/* mx-3 on a phone keeps the bars off the card's edge; the rows'
                 bands and gridlines carry the same inset, so dates line up. */}
@@ -204,7 +204,7 @@ export function GoalTimeline({
                   key={column.key}
                   style={{ width: `${column.width}%` }}
                   className={cn(
-                    "text-center text-[11px] font-medium text-ink-3",
+                    "text-center text-[12px] font-medium text-ink-3",
                     zoom === "quarter" ? "pb-4 pt-2" : "py-2",
                     // A phone's months are ~28px wide, too narrow to share
                     // with the Today pill, so the pill gets a line above them.
@@ -219,7 +219,7 @@ export function GoalTimeline({
                 <span
                   key={line.key}
                   className={cn(
-                    "pointer-events-none absolute bottom-[3px] -translate-x-1/2 text-[10.5px] text-ink-4 tnum",
+                    "pointer-events-none absolute bottom-[3px] -translate-x-1/2 text-[11px] text-ink-4 tnum",
                     // Thirteen labels in a phone's width run into each other;
                     // every other one still names the week under each line.
                     i % 2 === 1 && "max-md:hidden",
@@ -231,7 +231,7 @@ export function GoalTimeline({
               ))}
               {todayLeft != null && (
                 <span
-                  className="absolute top-1.5 z-[2] -translate-x-1/2 rounded-full bg-accent px-1.5 py-[1px] text-[10.5px] font-medium text-accent-ink"
+                  className="absolute top-1.5 z-[2] -translate-x-1/2 rounded-full bg-accent px-1.5 py-[1px] text-[11px] font-medium text-accent-ink"
                   style={{ left: `${todayLeft}%` }}
                 >
                   Today
@@ -299,7 +299,7 @@ export function GoalTimeline({
                       <GoalDot goal={bar.goal} />
                       <span
                         className={cn(
-                          "min-w-0 flex-1 truncate text-[12.5px]",
+                          "min-w-0 flex-1 truncate text-[13.5px]",
                           bar.goal.status === "done" ? "text-ink-3 line-through decoration-ink-4/60" : "text-ink",
                         )}
                       >
@@ -315,7 +315,7 @@ export function GoalTimeline({
                           />
                         );
                       })()}
-                      <span className="shrink-0 text-[11px] text-ink-3 tnum">{pct(bar.progress)}</span>
+                      <span className="shrink-0 text-[12px] text-ink-3 tnum">{pct(bar.progress)}</span>
                     </button>
 
                     {/* A phone row's band has no in-flow content, so it needs a
@@ -377,7 +377,7 @@ export function GoalTimeline({
           open={loose.open}
           onToggle={loose.toggle}
         >
-          <p className="mb-2 text-[12.5px] leading-relaxed text-ink-3">
+          <p className="mb-2 text-[13.5px] leading-relaxed text-ink-3">
             These have no start or end date, so they cannot overlap with anything. Open one to give it a range.
           </p>
           <div className="flex flex-wrap gap-1.5 touch:gap-2">
@@ -387,13 +387,13 @@ export function GoalTimeline({
                 onClick={() => onOpen(goal.id)}
                 className={cn(
                   "inline-flex max-w-[260px] cursor-pointer items-center gap-1.5 rounded-full border border-line",
-                  "bg-raised px-2.5 py-1 text-[12.5px] text-ink transition-colors duration-150 hover:bg-hover",
+                  "bg-raised px-2.5 py-1 text-[13.5px] text-ink transition-colors duration-150 hover:bg-hover",
                   "touch:min-h-10 touch:px-3",
                 )}
               >
                 <GoalDot goal={goal} />
                 <span className="truncate">{goal.title || "Untitled goal"}</span>
-                <span className="shrink-0 text-[11px] text-ink-4">{HORIZON_LABEL[goal.horizon]}</span>
+                <span className="shrink-0 text-[12px] text-ink-4">{HORIZON_LABEL[goal.horizon]}</span>
               </button>
             ))}
           </div>

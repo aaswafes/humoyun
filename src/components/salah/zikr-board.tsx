@@ -43,7 +43,7 @@ export function ZikrBoard({
     <div className="flex flex-col gap-6">
       {sets.length > 0 && (
         <section>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-3">Sets</p>
+          <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">Sets</p>
           {/* grid-cols-1, not the implicit auto column: auto grows to fit the
               nowrap make-up line and pushed the tiles out past the card. */}
           <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -66,7 +66,7 @@ export function ZikrBoard({
 
       <section>
         {sets.length > 0 && (
-          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-3">Zikr</p>
+          <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">Zikr</p>
         )}
         {/* Two across on a phone: every button stays a big thumb target and
             the whole board fits on one screen instead of a column to scroll. */}
@@ -129,14 +129,14 @@ function PressTile({
       )}
       style={{ background: "var(--tint-soft)" }}
     >
-      <span className="text-[13px] font-medium leading-snug text-ink">{label}</span>
+      <span className="text-[14px] font-medium leading-snug text-ink">{label}</span>
       {/* On a phone a set's make-up drops under its number when the two do
           not fit side by side, rather than being cut off mid-name. */}
       <span className="flex items-baseline justify-between gap-2 max-sm:flex-wrap max-sm:gap-y-0.5">
-        <span className="tnum text-[17px] font-semibold" style={{ color: "var(--tint-ink)" }}>
+        <span className="tnum text-[18px] font-semibold" style={{ color: "var(--tint-ink)" }}>
           +{groupNumber(amount)}
         </span>
-        {note && <span className="min-w-0 truncate text-[11px] text-ink-3 max-sm:whitespace-normal">{note}</span>}
+        {note && <span className="min-w-0 truncate text-[12px] text-ink-3 max-sm:whitespace-normal">{note}</span>}
       </span>
     </button>
   );
@@ -149,7 +149,7 @@ function GhostTile({ label, onClick, className }: { label: string; onClick: () =
       onClick={onClick}
       className={cn(
         "flex min-h-[84px] cursor-pointer items-center justify-center gap-1.5 rounded-lg",
-        "border border-dashed border-line text-[12.5px] text-ink-3",
+        "border border-dashed border-line text-[13.5px] text-ink-3",
         "transition-colors duration-150 ease-[var(--ease-out-apple)] hover:border-line-strong hover:text-ink-2",
         className,
       )}
@@ -180,7 +180,7 @@ export function ZikrToday({
     .filter((row) => row.count > 0);
 
   if (rows.length === 0) {
-    return <p className="text-[12.5px] text-ink-4">{emptyLabel}</p>;
+    return <p className="text-[13.5px] text-ink-4">{emptyLabel}</p>;
   }
 
   return (
@@ -193,8 +193,8 @@ export function ZikrToday({
           className={`tint-${item.tint} inline-flex h-8 items-center gap-2 rounded-full pl-3 pr-1`}
           style={{ background: "var(--tint-soft)" }}
         >
-          <span className="text-[12px] text-ink-2">{item.label}</span>
-          <span className="tnum text-[12px] font-medium text-ink">{groupNumber(count)}</span>
+          <span className="text-[13px] text-ink-2">{item.label}</span>
+          <span className="tnum text-[13px] font-medium text-ink">{groupNumber(count)}</span>
           <IconButton
             size="sm"
             label={`Take ${item.step} off ${item.label}`}

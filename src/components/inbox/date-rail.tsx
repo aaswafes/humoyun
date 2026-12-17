@@ -70,11 +70,11 @@ export function DateRail() {
   return (
     <div className="flex flex-col gap-6">
       <section aria-label="Send to">
-        <h2 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-3">
+        <h2 className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">
           {dragging ? "Drop to schedule" : "Send to"}
         </h2>
 
-        <p className={cn("mt-1 mb-2 truncate text-[12px]", armed || dragging ? "text-ink-3" : "text-ink-4")}>
+        <p className={cn("mt-1 mb-2 truncate text-[13px]", armed || dragging ? "text-ink-3" : "text-ink-4")}>
           {dragging
             ? `Moving ${dragIds.length} ${dragIds.length === 1 ? "task" : "tasks"}`
             : label}
@@ -95,7 +95,7 @@ export function DateRail() {
                         : "Pick a task first — click a row or press J"
                     }
                     className={cn(
-                      "flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-[12.5px] cursor-pointer touch:h-11 touch:text-[13.5px]",
+                      "flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-[13.5px] cursor-pointer touch:h-11 touch:text-[14px]",
                       "transition-[background-color,color,box-shadow,transform] duration-150 ease-[var(--ease-out-apple)]",
                       "active:scale-[0.985]",
                       isOver
@@ -109,11 +109,11 @@ export function DateRail() {
                   >
                     <p.icon className={cn("size-3.5 shrink-0", isOver ? "" : "text-ink-4")} />
                     <span className="min-w-0 flex-1 truncate">{p.label}</span>
-                    <span className={cn("shrink-0 text-[11px] tnum", isOver ? "opacity-70" : "text-ink-4")}>
+                    <span className={cn("shrink-0 text-[12px] tnum", isOver ? "opacity-70" : "text-ink-4")}>
                       {p.iso ? formatDate(p.iso, { weekday: false }) : "Inbox"}
                     </span>
                     <span
-                      className={cn("w-4 shrink-0 text-right text-[11px] tnum", isOver ? "opacity-80" : "text-ink-4")}
+                      className={cn("w-4 shrink-0 text-right text-[12px] tnum", isOver ? "opacity-80" : "text-ink-4")}
                       title={n > 0 ? `${n} open` : undefined}
                     >
                       {n > 0 ? n : ""}

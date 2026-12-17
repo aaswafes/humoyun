@@ -43,12 +43,12 @@ const TOTAL = GLOBAL.length + GO_TO.length;
 function ShortcutRow({ item }: { item: Shortcut }) {
   return (
     <li className="flex items-center gap-3 py-[3.5px]">
-      <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink-3">{item.label}</span>
+      <span className="min-w-0 flex-1 truncate text-[13.5px] text-ink-3">{item.label}</span>
       <span className="flex shrink-0 items-center gap-1">
         {item.keys.map((k, i) => <Kbd key={`${k}-${i}`}>{k}</Kbd>)}
         {item.alt && (
           <>
-            <span className="px-0.5 text-[10.5px] text-ink-4">or</span>
+            <span className="px-0.5 text-[11px] text-ink-4">or</span>
             {item.alt.map((k, i) => <Kbd key={`alt-${k}-${i}`}>{k}</Kbd>)}
           </>
         )}
@@ -80,10 +80,10 @@ export function ShortcutsCard() {
           aria-hidden
         />
         <Keyboard className="size-3.5 shrink-0 text-ink-4" aria-hidden />
-        <span id="shortcuts-heading" className="shrink-0 text-[12.5px] font-semibold text-ink-2">
+        <span id="shortcuts-heading" className="shrink-0 text-[13.5px] font-semibold text-ink-2">
           Keyboard shortcuts
         </span>
-        <span className="min-w-0 flex-1 truncate text-[12px] text-ink-3 tnum">
+        <span className="min-w-0 flex-1 truncate text-[13px] text-ink-3 tnum">
           {TOTAL} of them · ⌘K opens the palette
         </span>
       </button>
@@ -91,14 +91,14 @@ export function ShortcutsCard() {
       <FoldRegion open={open}>
         <div className="grid gap-x-12 gap-y-7 pl-[22px] pt-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
           <div>
-            <p className="text-[12px] font-medium text-ink-2">Anywhere</p>
+            <p className="text-[13px] font-medium text-ink-2">Anywhere</p>
             <ul className="mt-2">
               {GLOBAL.map((s) => <ShortcutRow key={s.label} item={s} />)}
             </ul>
           </div>
 
           <div>
-            <p className="text-[12px] font-medium text-ink-2">
+            <p className="text-[13px] font-medium text-ink-2">
               Go to <span className="font-normal text-ink-4">— press G, then</span>
             </p>
             <ul className="mt-2 grid gap-x-8 sm:grid-cols-2">
@@ -106,7 +106,7 @@ export function ShortcutsCard() {
             </ul>
           </div>
 
-          <p className="text-[11.5px] leading-relaxed text-ink-4 md:col-span-2">
+          <p className="text-[12.5px] leading-relaxed text-ink-4 md:col-span-2">
             ⌘ is Ctrl on Windows and Linux. Shortcuts pause while you are typing in a field.
           </p>
         </div>

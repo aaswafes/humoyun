@@ -80,7 +80,7 @@ export function BookCard({
         )}
         {meta?.dueToday && !resting && !finished && (
           <span
-            className="absolute right-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-raised px-1.5 py-[3px] text-[10.5px] font-medium leading-none text-ink-2 shadow-sm"
+            className="absolute right-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-raised px-1.5 py-[3px] text-[11px] font-medium leading-none text-ink-2 shadow-sm"
             title="A reading block is due today"
           >
             <span aria-hidden className="size-1.5 rounded-full bg-accent" />
@@ -90,8 +90,8 @@ export function BookCard({
       </div>
 
       <div className="min-w-0">
-        <p className="truncate text-[13px] font-medium leading-snug text-ink">{book.title || "Untitled"}</p>
-        <p className="mt-0.5 truncate text-[11.5px] text-ink-3" title={identity}>{identity}</p>
+        <p className="truncate text-[14px] font-medium leading-snug text-ink">{book.title || "Untitled"}</p>
+        <p className="mt-0.5 truncate text-[12.5px] text-ink-3" title={identity}>{identity}</p>
       </div>
 
       <div className="min-w-0">
@@ -102,7 +102,7 @@ export function BookCard({
         </div>
         <p
           className={cn(
-            "mt-1 h-[13px] truncate text-[10.5px] leading-[13px] text-ink-4 tnum",
+            "mt-1 h-[13px] truncate text-[11px] leading-[13px] text-ink-4 tnum",
             "opacity-0 transition-opacity duration-200 ease-[var(--ease-out-apple)]",
             "group-hover/book:opacity-100 group-focus-visible/book:opacity-100",
           )}

@@ -36,8 +36,8 @@ export function QiblaCompass() {
   return (
     <div>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <p className="text-[12px] text-ink-3">From {profile.city}</p>
-        <p className="text-[12px] text-ink-3">
+        <p className="text-[13px] text-ink-3">From {profile.city}</p>
+        <p className="text-[13px] text-ink-3">
           <span className="font-medium text-ink-2">{point}</span> ·{" "}
           <span className="tnum">{distance.toLocaleString()}</span> km
         </p>
@@ -109,7 +109,7 @@ export function QiblaCompass() {
         roughly {compassPointName(bearing)} — and about {distance.toLocaleString()} kilometres away.
       </VisuallyHidden>
 
-      <p className="mt-3 text-[11.5px] leading-relaxed text-ink-4">
+      <p className="mt-3 text-[12.5px] leading-relaxed text-ink-4">
         Measured clockwise from <span className="text-ink-3">true</span> north. A phone compass points at
         magnetic north, which is a few degrees off in most places — worth allowing for before you draw a
         line on the floor.

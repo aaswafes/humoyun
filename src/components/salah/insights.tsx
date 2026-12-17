@@ -67,7 +67,7 @@ export function PrayerInsights({ today, t }: { today: string; t: TimesTriple }) 
         </MiniEmpty>
       ) : (
         <>
-          <p className="mt-3 text-[13px] leading-relaxed text-ink-2">
+          <p className="mt-3 text-[14px] leading-relaxed text-ink-2">
             Over the last <span className="tnum">{days}</span> days,{" "}
             <span className="font-medium text-ink">{PRAYER_LABELS[weakest.name]}</span> is the one that most
             often gets handled later —{" "}
@@ -78,7 +78,7 @@ export function PrayerInsights({ today, t }: { today: string; t: TimesTriple }) 
             <span className="tnum">{formatTime(windows[weakest.name].end, hour12)}</span>.
           </p>
           {strongest.name !== weakest.name && strongest.counts.jamaah > 0 && (
-            <p className="mt-1.5 text-[13px] leading-relaxed text-ink-3">
+            <p className="mt-1.5 text-[14px] leading-relaxed text-ink-3">
               <span className="font-medium text-ink-2">{PRAYER_LABELS[strongest.name]}</span> is the steadiest:{" "}
               <span className="tnum">{strongest.counts.jamaah}</span> of{" "}
               <span className="tnum">{strongest.total}</span> in jamaah.
@@ -104,7 +104,7 @@ export function PrayerInsights({ today, t }: { today: string; t: TimesTriple }) 
             ))}
           </ul>
 
-          <p className="mt-3 text-[11.5px] leading-relaxed text-ink-4">
+          <p className="mt-3 text-[12.5px] leading-relaxed text-ink-4">
             &ldquo;Usually marked&rdquo; is the median gap between the adhan and the moment you tapped it, counting
             only marks made on the day itself and inside the window. Anything filled in later is left out
             rather than guessed at.
@@ -132,21 +132,21 @@ function InsightRow({
   return (
     <li className="hairline-t py-3">
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-[13px] font-medium text-ink">{PRAYER_LABELS[name]}</span>
-        <span className="tnum text-[11.5px] text-ink-4">
+        <span className="text-[14px] font-medium text-ink">{PRAYER_LABELS[name]}</span>
+        <span className="tnum text-[12.5px] text-ink-4">
           {formatTime(start, hour12)} – {formatTime(end, hour12)}
         </span>
       </div>
 
       <CompositionBar className="mt-2" counts={counts} order={COMPOSITION} height={6} />
 
-      <p className="mt-2 text-[11.5px] leading-relaxed text-ink-3">
+      <p className="mt-2 text-[12.5px] leading-relaxed text-ink-3">
         <span className="tnum font-medium text-ink-2">{Math.round(handledRate * 100)}%</span> recorded ·{" "}
         <span className="tnum">{counts.jamaah}</span> jamaah ·{" "}
         <span className="tnum">{counts.qadha}</span> qadha
       </p>
 
-      <p className="mt-1 text-[11.5px] leading-relaxed text-ink-4">
+      <p className="mt-1 text-[12.5px] leading-relaxed text-ink-4">
         {lagMedian == null || lagSamples < 3 ? (
           <>Window runs {formatDuration(length)} — not enough marks yet to see a habit.</>
         ) : (

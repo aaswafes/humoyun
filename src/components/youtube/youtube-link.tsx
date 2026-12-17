@@ -35,7 +35,7 @@ export function OpenOnYoutube({
         rel="noreferrer noopener"
         className={cn(
           "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-line px-2.5",
-          "text-[12px] text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink active:scale-[0.97]",
+          "text-[13px] text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink active:scale-[0.97]",
           className,
         )}
         title={urlLabel(url)}

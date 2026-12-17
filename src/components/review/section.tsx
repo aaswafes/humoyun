@@ -54,7 +54,7 @@ export function Section({
           {!headless && (
             <>
               <SectionLabel>{label}</SectionLabel>
-              {note && <span className="hidden text-[11.5px] text-ink-4 sm:block">{note}</span>}
+              {note && <span className="hidden text-[12.5px] text-ink-4 sm:block">{note}</span>}
             </>
           )}
           {action && (
@@ -137,14 +137,14 @@ export function Fold({
           className={cn(
             "shrink-0",
             tone === "section"
-              ? "text-[13px] font-medium text-ink"
-              : "text-[12.5px] font-medium text-ink-2",
+              ? "text-[14px] font-medium text-ink"
+              : "text-[13.5px] font-medium text-ink-2",
           )}
         >
           {label}
         </span>
         {summary && (
-          <span className="min-w-0 truncate text-[12.5px] text-ink-3 tnum">{summary}</span>
+          <span className="min-w-0 truncate text-[13.5px] text-ink-3 tnum">{summary}</span>
         )}
       </button>
 
@@ -176,8 +176,8 @@ export function Panel({
   return (
     <div className={cn("min-w-0", className)}>
       <div className="mb-2.5 flex min-h-6 items-center gap-2">
-        <h3 className="shrink-0 text-[12.5px] font-medium text-ink-2">{title}</h3>
-        {meta && <span className="min-w-0 truncate text-[11.5px] text-ink-4 tnum">{meta}</span>}
+        <h3 className="shrink-0 text-[13.5px] font-medium text-ink-2">{title}</h3>
+        {meta && <span className="min-w-0 truncate text-[12.5px] text-ink-4 tnum">{meta}</span>}
         {action && <div className="ml-auto flex items-center gap-1">{action}</div>}
       </div>
       {children}
@@ -195,8 +195,8 @@ export function Line({
 }) {
   return (
     <div className={cn("flex items-baseline gap-2 py-1", className)}>
-      <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink-3">{label}</span>
-      <span className="shrink-0 text-[12.5px] font-medium text-ink tnum">{value}</span>
+      <span className="min-w-0 flex-1 truncate text-[13.5px] text-ink-3">{label}</span>
+      <span className="shrink-0 text-[13.5px] font-medium text-ink tnum">{value}</span>
     </div>
   );
 }

@@ -149,10 +149,10 @@ export function SalahSection() {
     >
       <div className="mb-6 rounded-lg bg-sunken p-4">
         <div className="flex items-baseline justify-between gap-3">
-          <p className="text-[12.5px] font-semibold text-ink-2">
+          <p className="text-[13.5px] font-semibold text-ink-2">
             Today in {city.trim() || "your location"}
           </p>
-          <p className="text-[12px] text-ink-3">
+          <p className="text-[13px] text-ink-3">
             {PRAYER_LABELS[cursor.next]} in{" "}
             <span className="tnum text-ink-2">{formatDuration(Math.max(0, cursor.minutesUntil))}</span>
           </p>
@@ -171,7 +171,7 @@ export function SalahSection() {
               >
                 <p
                   className={cn(
-                    "text-[11px] font-medium",
+                    "text-[12px] font-medium",
                     active ? "text-accent" : "text-ink-3",
                   )}
                 >
@@ -185,7 +185,7 @@ export function SalahSection() {
           })}
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-[12px] text-ink-4">
+        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px] text-ink-4">
           <span className="inline-flex items-center gap-1.5">
             <Sunrise className="size-3.5" />
             Sunrise <span className="tnum text-ink-3">{formatTime(times.sunrise, hour12)}</span>
@@ -228,7 +228,7 @@ export function SalahSection() {
                   aria-label="Choose a city preset"
                   className={cn(
                     "flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-line bg-raised px-2.5",
-                    "text-[13px] text-ink transition-colors duration-150 hover:border-line-strong",
+                    "text-[14px] text-ink transition-colors duration-150 hover:border-line-strong",
                   )}
                 >
                   <MapPin className="size-3.5 text-ink-3" />
@@ -310,13 +310,13 @@ export function SalahSection() {
                 <Crosshair className="size-3.5" />
                 Use my location
               </Button>
-              <span className="text-[12px] text-ink-4">
+              <span className="text-[13px] text-ink-4">
                 Fills the two fields from your device. The city name stays as you wrote it.
               </span>
             </div>
 
             {reverted && (
-              <p role="status" className="mt-2 text-[12px] text-ink-3">
+              <p role="status" className="mt-2 text-[13px] text-ink-3">
                 {reverted === "latitude" ? "Latitude" : "Longitude"} was not a usable number, so the saved value{" "}
                 <span className="tnum text-ink-2">{reverted === "latitude" ? latitude : longitude}</span> was put back.
               </p>
@@ -360,10 +360,10 @@ export function SalahSection() {
           stacked
         >
           <div className="w-full max-w-[420px] overflow-x-auto">
-            <table className="w-full min-w-[320px] text-[12.5px]">
+            <table className="w-full min-w-[320px] text-[13.5px]">
               <caption className="sr-only">Fajr and Isha today under six calculation methods</caption>
               <thead>
-                <tr className="text-left text-[11px] uppercase tracking-[0.06em] text-ink-3">
+                <tr className="text-left text-[12px] uppercase tracking-[0.06em] text-ink-3">
                   <th scope="col" className="pb-1.5 font-semibold">Method</th>
                   <th scope="col" className="pb-1.5 text-right font-semibold">Fajr</th>
                   <th scope="col" className="pb-1.5 text-right font-semibold">Isha</th>
@@ -402,10 +402,10 @@ export function SalahSection() {
         description="Calculated exactly the same way as today."
       >
         <div className="mt-1 overflow-x-auto">
-          <table className="w-full min-w-[420px] text-[12.5px]">
+          <table className="w-full min-w-[420px] text-[13.5px]">
             <caption className="sr-only">Prayer times for the next seven days</caption>
             <thead>
-              <tr className="text-[11px] uppercase tracking-[0.06em] text-ink-3">
+              <tr className="text-[12px] uppercase tracking-[0.06em] text-ink-3">
                 <th scope="col" className="pb-1.5 text-left font-semibold">Day</th>
                 {PRAYER_NAMES.map((n) => (
                   <th key={n} scope="col" className="pb-1.5 text-right font-semibold">{PRAYER_LABELS[n]}</th>

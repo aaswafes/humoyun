@@ -49,9 +49,9 @@ export function Fold({
               shown && "rotate-90",
             )}
           />
-          <span className="shrink-0 text-[12.5px] font-medium text-ink-2">{label}</span>
+          <span className="shrink-0 text-[13.5px] font-medium text-ink-2">{label}</span>
           {summary && (
-            <span className="min-w-0 flex-1 truncate text-[12px] text-ink-4 tnum">{summary}</span>
+            <span className="min-w-0 flex-1 truncate text-[13px] text-ink-4 tnum">{summary}</span>
           )}
         </button>
         {action}

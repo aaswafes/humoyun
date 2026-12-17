@@ -38,12 +38,12 @@ export function DamMeter({
       <div className="flex items-baseline gap-2">
         <span className={cn(`tint-${meta.tint}`, "flex items-center gap-1.5")}>
           <Gamepad2 className="size-3.5 shrink-0" style={{ color: "var(--tint)" }} aria-hidden />
-          <span className="text-[12.5px] font-medium text-ink">{meta.label}</span>
+          <span className="text-[13.5px] font-medium text-ink">{meta.label}</span>
         </span>
-        <span className="text-[11.5px] text-ink-4">{windowWord}</span>
+        <span className="text-[12.5px] text-ink-4">{windowWord}</span>
         <span className="flex-1" />
         {over && (
-          <span className="flex items-center gap-1 text-[11.5px] font-medium text-danger">
+          <span className="flex items-center gap-1 text-[12.5px] font-medium text-danger">
             <AlertTriangle className="size-3" aria-hidden />
             over budget
           </span>
@@ -73,7 +73,7 @@ export function DamMeter({
         />
       </div>
 
-      <dl className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1 text-[11.5px]">
+      <dl className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1 text-[12.5px]">
         <span className="flex gap-1.5">
           <dt className="text-ink-4">Earned</dt>
           <dd className="text-ink-2 tnum">{fmtMin(budget)}</dd>
@@ -89,7 +89,7 @@ export function DamMeter({
       </dl>
 
       {!compact && (
-        <p className="mt-2.5 text-[11.5px] leading-relaxed text-ink-4">
+        <p className="mt-2.5 text-[12.5px] leading-relaxed text-ink-4">
           {ratioPhrase(prefs)}.{" "}
           {over
             ? `Another ${fmtMin(-left)} of Taʼlim at this rate would square it.`
@@ -115,7 +115,7 @@ export function DamChip({ balance, className }: { balance: DamBalance; className
     <span
       title={words}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11.5px] tnum",
+        "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[12.5px] tnum",
         over ? "bg-danger-soft text-danger" : "bg-hover text-ink-2",
         className,
       )}

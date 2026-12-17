@@ -125,15 +125,15 @@ function RailCardBody({
       {cover}
 
       <div className="min-w-0 flex-1 pt-0.5">
-        <p className={cn("truncate text-[13px] font-medium leading-snug text-ink", onOpen ? "pr-14" : "pr-7")}>
+        <p className={cn("truncate text-[14px] font-medium leading-snug text-ink", onOpen ? "pr-14" : "pr-7")}>
           {title}
         </p>
-        {subtitle && <p className="truncate text-[11.5px] leading-snug text-ink-3">{subtitle}</p>}
+        {subtitle && <p className="truncate text-[12.5px] leading-snug text-ink-3">{subtitle}</p>}
         {meta}
         {footer}
         {/* What the drop will do, before anything is dropped. It is a hint,
             not the headline, so it sits in the quietest ink on the card. */}
-        <p className="mt-1 truncate text-[11px] leading-snug text-ink-4 tnum">{preview}</p>
+        <p className="mt-1 truncate text-[12px] leading-snug text-ink-4 tnum">{preview}</p>
       </div>
 
       <div className="absolute right-0.5 top-0.5 flex items-center gap-0.5">
@@ -189,7 +189,7 @@ function BookCard({ book, date }: { book: Book; date: string }) {
       onAction={() => scheduleBookOnDay(book.id, date)}
       cover={
         <CoverBlock tint={book.color}>
-          <span className="display-serif text-[15px] leading-none text-[var(--tint-ink)]">
+          <span className="display-serif text-[16px] leading-none text-[var(--tint-ink)]">
             {book.title.trim().charAt(0).toUpperCase() || "?"}
           </span>
         </CoverBlock>
@@ -208,7 +208,7 @@ function BookCard({ book, date }: { book: Book; date: string }) {
         />
       }
       footer={
-        <p className="mt-1 text-[11px] leading-snug text-ink-4 tnum">
+        <p className="mt-1 text-[12px] leading-snug text-ink-4 tnum">
           p.{book.current_page}/{book.total_pages}
           <span className="mx-1">·</span>
           {perDay}/day
@@ -301,7 +301,7 @@ function MediaCard({ item, date }: { item: Media; date: string }) {
         )
       }
       footer={
-        <p className="mt-1 text-[11px] leading-snug text-ink-4 tnum">
+        <p className="mt-1 text-[12px] leading-snug text-ink-4 tnum">
           {single ? (
             <>
               {MEDIA_KIND_LABELS[item.kind]}
@@ -377,7 +377,7 @@ function UnscheduledCard({ task, date }: { task: Task; date: string }) {
       subtitle={task.notes}
       footer={
         (task.priority > 0 || task.duration_min || task.tags.length > 0) ? (
-          <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] leading-snug text-ink-4 tnum">
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[12px] leading-snug text-ink-4 tnum">
             {task.priority > 0 && (
               // A priority is a fact about the task, not an alarm on the shelf.
               <span className="inline-flex items-center gap-1">
@@ -538,7 +538,7 @@ export function RightRail({
             )}
           >
             <Icon className="size-4" />
-            <span className="text-[11px] font-medium text-ink-3 tnum">{counts[key]}</span>
+            <span className="text-[12px] font-medium text-ink-3 tnum">{counts[key]}</span>
           </button>
         ))}
       </aside>
@@ -548,7 +548,7 @@ export function RightRail({
   return (
     <aside className="flex w-[292px] shrink-0 flex-col border-l border-line pl-4 max-md:hidden" data-tour="calendar.rail">
       <div className="flex items-center gap-1 pb-1">
-        <p className="min-w-0 flex-1 truncate text-[11.5px] text-ink-4">
+        <p className="min-w-0 flex-1 truncate text-[12.5px] text-ink-4">
           Drag onto any day · buttons use {friendlyDate(date).toLowerCase()}
         </p>
         <IconButton label="Hide the rail" size="md" onClick={() => onOpenChange(false)}>
@@ -582,8 +582,8 @@ export function RailSheet({
     <Sheet open={open} onClose={onClose} width={400}>
       <div className="flex items-center gap-2 px-4 pb-2 pt-3 hairline-b">
         <div className="min-w-0 flex-1">
-          <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-ink">Books &amp; shelves</h2>
-          <p className="truncate text-[12.5px] text-ink-3">
+          <h2 className="text-[18px] font-semibold tracking-[-0.01em] text-ink">Books &amp; shelves</h2>
+          <p className="truncate text-[13.5px] text-ink-3">
             Buttons schedule on {friendlyDate(date).toLowerCase()}
           </p>
         </div>

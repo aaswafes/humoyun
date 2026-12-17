@@ -124,7 +124,7 @@ export function VideoCard({
         )}
         {meta?.dueToday && !resting && !finished && (
           <span
-            className="absolute right-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-raised px-1.5 py-[3px] text-[10.5px] font-medium leading-none text-ink-2 shadow-sm"
+            className="absolute right-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-raised px-1.5 py-[3px] text-[11px] font-medium leading-none text-ink-2 shadow-sm"
             title="A watch block is due today"
           >
             <span aria-hidden className="size-1.5 rounded-full bg-accent" />
@@ -149,8 +149,8 @@ export function VideoCard({
       </div>
 
       <div className="min-w-0">
-        <p className="truncate text-[13px] font-medium leading-snug text-ink">{item.title || "Untitled"}</p>
-        <p className="mt-0.5 truncate text-[11.5px] text-ink-3" title={identity}>{identity}</p>
+        <p className="truncate text-[14px] font-medium leading-snug text-ink">{item.title || "Untitled"}</p>
+        <p className="mt-0.5 truncate text-[12.5px] text-ink-3" title={identity}>{identity}</p>
       </div>
 
       <div className="min-w-0">
@@ -160,7 +160,7 @@ export function VideoCard({
           ) : single ? (
             // Never a bar for a one-video title: it would only ever read empty
             // or full, and "1 of 1" says nothing.
-            <span className="inline-flex h-[18px] items-center rounded-[5px] bg-hover px-1.5 text-[11px] font-medium leading-none text-ink-2">
+            <span className="inline-flex h-[18px] items-center rounded-[5px] bg-hover px-1.5 text-[12px] font-medium leading-none text-ink-2">
               {statusWord(item)}
             </span>
           ) : (
@@ -168,7 +168,7 @@ export function VideoCard({
           )}
         </div>
 
-        <p className="mt-1 flex h-[13px] items-baseline gap-1 text-[10.5px] leading-[13px] tnum">
+        <p className="mt-1 flex h-[13px] items-baseline gap-1 text-[11px] leading-[13px] tnum">
           <span className="shrink-0 truncate text-ink-3">{primary}</span>
           {extra && (
             <span

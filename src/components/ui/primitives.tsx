@@ -29,10 +29,10 @@ const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
 };
 
 const BUTTON_SIZES: Record<ButtonSize, string> = {
-  xs: "h-6 px-2 text-[12px] rounded-sm gap-1",
-  sm: "h-7 px-2.5 text-[13px]",
-  md: "h-8 px-3 text-[13.5px]",
-  lg: "h-10 px-4 text-[15px] rounded-lg",
+  xs: "h-6 px-2 text-[13px] rounded-sm gap-1",
+  sm: "h-7 px-2.5 text-[14px]",
+  md: "h-8 px-3 text-[14px]",
+  lg: "h-10 px-4 text-[16px] rounded-lg",
 };
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -168,7 +168,7 @@ export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttribute
         className={cn(
           // Taller on touch: the type there is 16px (globals.css keeps iOS
           // from zooming), and it needs the room.
-          "w-full h-8 px-2.5 rounded-md bg-transparent border border-line text-[13.5px] text-ink touch:h-10",
+          "w-full h-8 px-2.5 rounded-md bg-transparent border border-line text-[14px] text-ink touch:h-10",
           "transition-[border-color,box-shadow] duration-150",
           "hover:border-line-strong focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft",
           className,
@@ -185,7 +185,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTML
       <textarea
         ref={ref}
         className={cn(
-          "w-full px-2.5 py-2 rounded-md bg-transparent border border-line text-[13.5px] text-ink resize-none",
+          "w-full px-2.5 py-2 rounded-md bg-transparent border border-line text-[14px] text-ink resize-none",
           "transition-[border-color,box-shadow] duration-150 leading-relaxed",
           "hover:border-line-strong focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft",
           className,
@@ -285,7 +285,7 @@ export function Segmented<T extends string>({
               // Neighbours touch, so the press area only grows up and down.
               "touch-hit [--touch-hit:-8px_0px]",
               "transition-[color,background-color,box-shadow] duration-200 ease-[var(--ease-out-apple)]",
-              size === "sm" ? "h-6 px-2 text-[12px]" : "h-7 px-2.5 text-[13px]",
+              size === "sm" ? "h-6 px-2 text-[13px]" : "h-7 px-2.5 text-[14px]",
               active
                 ? "bg-raised text-ink shadow-[0_1px_3px_rgba(0,0,0,0.10),0_0_0_0.5px_rgba(0,0,0,0.06)]"
                 : "text-ink-3 hover:text-ink-2",
@@ -317,7 +317,7 @@ export function Badge({
       onClick={onClick}
       className={cn(
         tint ? `tint-${tint}` : "tint-slate",
-        "inline-flex items-center gap-1 h-[19px] px-1.5 rounded-[5px] text-[11.5px] font-medium leading-none",
+        "inline-flex items-center gap-1 h-[19px] px-1.5 rounded-[5px] text-[12.5px] font-medium leading-none",
         "bg-[var(--tint-soft)] text-[var(--tint-ink)] max-w-[160px] truncate",
         onClick && "cursor-pointer hover:brightness-95 dark:hover:brightness-110 transition-[filter]",
         className,
@@ -401,7 +401,7 @@ export function Kbd({ children, className }: { children: React.ReactNode; classN
     <kbd
       className={cn(
         "inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] px-1",
-        "bg-hover text-ink-3 text-[10.5px] font-medium font-sans leading-none border border-line",
+        "bg-hover text-ink-3 text-[11px] font-medium font-sans leading-none border border-line",
         // A keyboard shortcut is noise on a phone that has no keyboard.
         "touch:hidden",
         className,
@@ -427,7 +427,7 @@ export function Divider({ className, vertical }: { className?: string; vertical?
 
 export function SectionLabel({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-3", className)}>
+    <div className={cn("text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3", className)}>
       {children}
     </div>
   );
@@ -449,8 +449,8 @@ export function EmptyState({
           <Icon className="size-5" />
         </div>
       )}
-      <p className="text-[14px] font-medium text-ink">{title}</p>
-      {description && <p className="mt-1 max-w-[34ch] text-[13px] leading-relaxed text-ink-3">{description}</p>}
+      <p className="text-[15px] font-medium text-ink">{title}</p>
+      {description && <p className="mt-1 max-w-[34ch] text-[14px] leading-relaxed text-ink-3">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
@@ -475,7 +475,7 @@ export function Tooltip({
       <span
         role="tooltip"
         className={cn(
-          "pointer-events-none absolute z-50 whitespace-nowrap rounded-md px-2 py-1 text-[11.5px] font-medium",
+          "pointer-events-none absolute z-50 whitespace-nowrap rounded-md px-2 py-1 text-[12.5px] font-medium",
           "bg-ink text-canvas opacity-0 scale-95 transition-[opacity,transform] duration-150 ease-[var(--ease-out-apple)]",
           "group-hover/tt:opacity-100 group-hover/tt:scale-100 shadow-md",
           side === "top" && "bottom-[calc(100%+6px)] left-1/2 -translate-x-1/2",

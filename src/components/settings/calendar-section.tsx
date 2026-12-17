@@ -55,7 +55,7 @@ function DayBar({ start, end, hour12 }: { start: number; end: number; hour12: bo
           style={{ left: `${(start / 1440) * 100}%`, width: `${((end - start) / 1440) * 100}%` }}
         />
       </div>
-      <div className="mt-1.5 flex justify-between text-[10.5px] text-ink-4 tnum">
+      <div className="mt-1.5 flex justify-between text-[11px] text-ink-4 tnum">
         {ticks.map((h) => (
           <span key={h}>{formatTime((h % 24) * 60, hour12)}</span>
         ))}
@@ -90,7 +90,7 @@ function WeekLoad({
     <div aria-describedby={describedBy} className="w-full max-w-[440px] space-y-1">
       {days.map((d) => (
         <div key={d.date} className="flex items-center gap-2.5">
-          <span className={cn("w-8 shrink-0 text-[11px] font-medium", d.working ? "text-ink-2" : "text-ink-4")}>
+          <span className={cn("w-8 shrink-0 text-[12px] font-medium", d.working ? "text-ink-2" : "text-ink-4")}>
             {dayNameOf(d.dow, "short")}
           </span>
           <div className="relative h-5 flex-1 overflow-hidden rounded-[5px] bg-hover">
@@ -116,7 +116,7 @@ function WeekLoad({
               />
             ))}
           </div>
-          <span className="w-[52px] shrink-0 text-right text-[11px] text-ink-4 tnum">
+          <span className="w-[52px] shrink-0 text-right text-[12px] text-ink-4 tnum">
             {d.outside ? `${d.outside} out` : d.blocks.length ? `${d.blocks.length}` : "—"}
           </span>
         </div>
@@ -216,7 +216,7 @@ export function CalendarSection() {
                 <span
                   key={`${d}-${i}`}
                   className={cn(
-                    "grid h-6 w-8 place-items-center rounded-md text-[11px] font-medium",
+                    "grid h-6 w-8 place-items-center rounded-md text-[12px] font-medium",
                     i === 0 ? "bg-accent-soft text-accent" : "text-ink-3",
                   )}
                 >
@@ -260,7 +260,7 @@ export function CalendarSection() {
                 key={`start-${workStart}-${hour12}`}
                 value={workStart} onChange={setStart} hour12={hour12} label="Working hours start"
               />
-              <span className="text-[13px] text-ink-4">to</span>
+              <span className="text-[14px] text-ink-4">to</span>
               <TimeField
                 key={`end-${workEnd}-${hour12}`}
                 value={workEnd} onChange={setEnd} hour12={hour12} label="Working hours end"
@@ -306,7 +306,7 @@ export function CalendarSection() {
                   aria-pressed={on}
                   onClick={() => toggleWorkDay(dow)}
                   className={cn(
-                    "h-7 min-w-[46px] cursor-pointer rounded-md px-2 text-[12px] font-medium",
+                    "h-7 min-w-[46px] cursor-pointer rounded-md px-2 text-[13px] font-medium",
                     "transition-[background-color,color] duration-150",
                     on
                       ? "bg-accent-soft text-accent ring-1 ring-accent-line"

@@ -15,7 +15,7 @@ export function LocationLine({ className }: { className?: string }) {
   const madhab = profile.madhab === "hanafi" ? "Hanafi" : "Shafi'i";
 
   return (
-    <div className={cn("flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11.5px] text-ink-3", className)}>
+    <div className={cn("flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12.5px] text-ink-3", className)}>
       <MapPin className="size-3.5 shrink-0 text-ink-4" aria-hidden />
       <span className="text-ink-2">{profile.city}</span>
       <span aria-hidden className="text-ink-4">·</span>

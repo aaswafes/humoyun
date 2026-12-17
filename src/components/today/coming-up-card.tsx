@@ -70,19 +70,19 @@ export function ComingUpCard({ date }: { date: string }) {
         >
           <span className="w-8 shrink-0">
             <span className={cn(
-              "block text-[11px]",
+              "block text-[12px]",
               day.weekend ? "text-ink-4" : "text-ink-3",
             )}>
               {dayName(day.iso, "short")}
             </span>
-            <span className="block text-[13px] leading-tight text-ink-2 tnum">{dayNumber(day.iso)}</span>
+            <span className="block text-[14px] leading-tight text-ink-2 tnum">{dayNumber(day.iso)}</span>
           </span>
 
           <span className="min-w-0 flex-1">
-            <span className={cn("block truncate text-[13px]", day.count ? "text-ink" : "text-ink-4")}>
+            <span className={cn("block truncate text-[14px]", day.count ? "text-ink" : "text-ink-4")}>
               {day.first?.title || (day.weekend ? "Clear weekend day" : "Nothing planned")}
             </span>
-            <span className="block truncate text-[11.5px] text-ink-3 tnum">
+            <span className="block truncate text-[12.5px] text-ink-3 tnum">
               {day.count
                 ? `${day.count} task${day.count === 1 ? "" : "s"}${
                     day.firstTimed ? ` · first at ${formatTime(day.firstTimed.start_min, hour12)}` : " · none timed"

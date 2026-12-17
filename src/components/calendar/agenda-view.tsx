@@ -100,10 +100,10 @@ function WeekHeader({ weekStartDate, byDate }: { weekStartDate: string; byDate: 
       )}
       style={{ height: WEEK_H }}
     >
-      <span className="whitespace-nowrap text-[11.5px] font-medium text-ink-3 tnum">
+      <span className="whitespace-nowrap text-[12.5px] font-medium text-ink-3 tnum">
         Week {summary.week}
       </span>
-      <span className="whitespace-nowrap text-[11.5px] text-ink-4 tnum">
+      <span className="whitespace-nowrap text-[12.5px] text-ink-4 tnum">
         {formatDate(summary.start, { weekday: false })} – {formatDate(summary.end, { weekday: false })}
       </span>
 
@@ -137,7 +137,7 @@ function WeekHeader({ weekStartDate, byDate }: { weekStartDate: string; byDate: 
 
       {/* The days below each carry their own count; the week only adds up the
           hours. The full roll-up is in the description. */}
-      <span className="whitespace-nowrap text-[11.5px] text-ink-4 tnum max-md:ml-auto" aria-hidden>
+      <span className="whitespace-nowrap text-[12.5px] text-ink-4 tnum max-md:ml-auto" aria-hidden>
         {formatDuration(summary.minutes)}
       </span>
       <VisuallyHidden>{description}</VisuallyHidden>
@@ -182,24 +182,24 @@ function DayGroup({
       >
         <span
           className={cn(
-            "grid h-[26px] min-w-[26px] place-items-center rounded-full px-1 text-[17px] leading-none display-serif tnum",
+            "grid h-[26px] min-w-[26px] place-items-center rounded-full px-1 text-[18px] leading-none display-serif tnum",
             isToday ? "bg-accent text-accent-ink" : "text-ink",
           )}
         >
           {dayNumber(date)}
         </span>
-        <span className="text-[13.5px] font-semibold tracking-[-0.01em] text-ink">
+        <span className="text-[14px] font-semibold tracking-[-0.01em] text-ink">
           {friendly}
         </span>
         {showDate && (
-          <span className="text-[12px] text-ink-3 tnum">
+          <span className="text-[13px] text-ink-3 tnum">
             {formatDate(date, { weekday: false, year: yearOf(date) !== yearOf(today) })}
           </span>
         )}
         {minutes > 0 && (
-          <span className="text-[11.5px] text-ink-4 tnum">{formatDuration(minutes)}</span>
+          <span className="text-[12.5px] text-ink-4 tnum">{formatDuration(minutes)}</span>
         )}
-        <span className="ml-auto text-[11.5px] text-ink-3 tnum">
+        <span className="ml-auto text-[12.5px] text-ink-3 tnum">
           {done}<span className="text-ink-4">/{tasks.length}</span>
         </span>
         <IconButton
@@ -303,7 +303,7 @@ export function AgendaView({ anchor, preview }: { anchor: string; preview: DropP
         {overdue.length > 0 && (
           <section>
             <header className="sticky top-0 z-20 flex items-baseline gap-2.5 px-1 py-2 bg-canvas hairline-b">
-              <span className="text-[13.5px] font-semibold tracking-[-0.01em] text-danger">Overdue</span>
+              <span className="text-[14px] font-semibold tracking-[-0.01em] text-danger">Overdue</span>
               <div className="ml-auto">
                 <Button size="sm" onClick={pullOverdue}>
                   Move {overdue.length === 1 ? "it" : `all ${overdue.length}`} to today
@@ -319,7 +319,7 @@ export function AgendaView({ anchor, preview }: { anchor: string; preview: DropP
                 <button
                   type="button"
                   onClick={() => setOverdueLimit(overdue.length)}
-                  className="mt-1 h-7 cursor-pointer rounded-md px-1.5 text-[12.5px] text-ink-3 transition-colors hover:bg-hover hover:text-ink touch:h-11"
+                  className="mt-1 h-7 cursor-pointer rounded-md px-1.5 text-[13.5px] text-ink-3 transition-colors hover:bg-hover hover:text-ink touch:h-11"
                 >
                   Show {overdue.length - overdueLimit} more overdue
                 </button>

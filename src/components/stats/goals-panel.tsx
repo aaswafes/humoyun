@@ -66,9 +66,9 @@ export function GoalsPanel({ data, days }: { data: GoalSummary; days: number }) 
           { label: "Unattached", value: String(data.unattached), sub: "closed tasks serving nothing" },
         ].map((cell) => (
           <div key={cell.label} className="min-w-0">
-            <div className="text-[11.5px] text-ink-3">{cell.label}</div>
+            <div className="text-[12.5px] text-ink-3">{cell.label}</div>
             <div className="display-serif mt-1 text-[22px] leading-none text-ink tnum">{cell.value}</div>
-            <p className="mt-1 truncate text-[11px] text-ink-4 tnum">{cell.sub}</p>
+            <p className="mt-1 truncate text-[12px] text-ink-4 tnum">{cell.sub}</p>
           </div>
         ))}
       </div>
@@ -78,9 +78,9 @@ export function GoalsPanel({ data, days }: { data: GoalSummary; days: number }) 
           <li key={r.goal.id} className={cn(`tint-${r.goal.color}`, "min-w-0")}>
             <div className="flex items-baseline gap-2">
               <span className="size-2 shrink-0 rounded-full" style={{ background: "var(--tint)" }} />
-              <span className="min-w-0 flex-1 truncate text-[13px] text-ink">{r.goal.title}</span>
+              <span className="min-w-0 flex-1 truncate text-[14px] text-ink">{r.goal.title}</span>
               {/* Quiet, not alarming: a goal nothing touched is information. */}
-              <span className="shrink-0 text-[11.5px] text-ink-3 tnum">
+              <span className="shrink-0 text-[12.5px] text-ink-3 tnum">
                 {r.closed ? `${r.closed} closed` : "no work"}
               </span>
             </div>
@@ -92,7 +92,7 @@ export function GoalsPanel({ data, days }: { data: GoalSummary; days: number }) 
                 height={3}
                 className="flex-1"
               />
-              <span className="shrink-0 text-[11px] text-ink-4 tnum">
+              <span className="shrink-0 text-[12px] text-ink-4 tnum">
                 {r.pct != null
                   ? `${r.pct}%`
                   : r.goal.unit

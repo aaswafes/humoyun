@@ -463,7 +463,7 @@ export default function StatsPage() {
               <LibraryPanel shelves={shelfStats} days={days.length} />
             </div>
 
-            <p className="max-w-[76ch] text-[11.5px] leading-relaxed text-ink-4">
+            <p className="max-w-[76ch] text-[12.5px] leading-relaxed text-ink-4">
               Every figure here is computed from your own records across these{" "}
               <span className="tnum">{days.length}</span> days. Nothing is estimated, smoothed or
               filled in for you — where a reading would need a bigger sample to be honest, it says so

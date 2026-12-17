@@ -87,7 +87,7 @@ export function SessionLog({
         <Button size="sm" variant="primary" disabled={!canLog} onClick={log}>
           Log session
         </Button>
-        <p className="text-[11.5px] text-ink-4 tnum">
+        <p className="text-[12.5px] text-ink-4 tnum">
           {left > 0
             ? `Takes you to p.${endPage}${minutes > 0 && pages > 0 ? ` · ${Math.round(minutes / pages * 10) / 10} min a page` : ""}`
             : "Every page is already read."}
@@ -101,17 +101,17 @@ export function SessionLog({
               key={s.id}
               className={cn("group/session flex items-center gap-2 px-2 py-[6px]", i > 0 && "hairline-t")}
             >
-              <span className="w-[78px] shrink-0 text-[12px] text-ink-2 tnum">{formatDate(s.date)}</span>
-              <span className="shrink-0 text-[12px] font-medium text-ink tnum">
+              <span className="w-[78px] shrink-0 text-[13px] text-ink-2 tnum">{formatDate(s.date)}</span>
+              <span className="shrink-0 text-[13px] font-medium text-ink tnum">
                 {s.pages} pp
               </span>
               {s.minutes > 0 && (
-                <span className="inline-flex shrink-0 items-center gap-1 text-[11.5px] text-ink-3 tnum">
+                <span className="inline-flex shrink-0 items-center gap-1 text-[12.5px] text-ink-3 tnum">
                   <Clock className="size-3" aria-hidden />
                   {formatDuration(s.minutes)}
                 </span>
               )}
-              <span className="min-w-0 flex-1 truncate text-right text-[11.5px] text-ink-4 tnum">
+              <span className="min-w-0 flex-1 truncate text-right text-[12.5px] text-ink-4 tnum">
                 to p.{s.end_page}
               </span>
               <IconButton
@@ -136,7 +136,7 @@ export function SessionLog({
         </div>
       )}
 
-      <p className="text-[11.5px] leading-relaxed text-ink-4">
+      <p className="text-[12.5px] leading-relaxed text-ink-4">
         Deleting a sitting removes it from your pace history. It never rewinds the bookmark —
         that number is yours to set.
       </p>

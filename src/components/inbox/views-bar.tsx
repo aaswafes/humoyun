@@ -96,7 +96,7 @@ export function ViewsMenu() {
               if (e.key === "Escape") { e.stopPropagation(); setRenaming(null); }
             }}
             aria-label={`Rename ${view.name}`}
-            className="h-7 text-[12.5px]"
+            className="h-7 text-[13.5px]"
           />
         </div>
       );
@@ -114,10 +114,10 @@ export function ViewsMenu() {
             aria-pressed={isActive}
             title={describeFilters(view.filters, LABELS)}
             className={cn(
-              "flex min-w-0 flex-1 items-center gap-1.5 rounded-md px-1 py-1 text-left text-[13px] cursor-pointer",
+              "flex min-w-0 flex-1 items-center gap-1.5 rounded-md px-1 py-1 text-left text-[14px] cursor-pointer",
               // The name keeps its summary line close; the press area reaches
               // down over that line instead, so name and summary are one target.
-              "touch:relative touch:pb-0.5 touch:pt-2.5 touch:text-[15px] touch-hit [--touch-hit:0px_0px_-16px_0px]",
+              "touch:relative touch:pb-0.5 touch:pt-2.5 touch:text-[16px] touch-hit [--touch-hit:0px_0px_-16px_0px]",
               isActive ? "text-accent" : "text-ink hover:text-ink",
             )}
           >
@@ -185,7 +185,7 @@ export function ViewsMenu() {
             </button>
           </span>
 
-          <p className="basis-full truncate px-1 pb-1 pl-[22px] text-[11px] text-ink-4">
+          <p className="basis-full truncate px-1 pb-1 pl-[22px] text-[12px] text-ink-4">
             {view.tab === "all" ? "" : `${view.tab} · `}
             {describeFilters(view.filters, LABELS)}
           </p>
@@ -203,7 +203,7 @@ export function ViewsMenu() {
           type="button"
           aria-label={active ? `Saved views — ${active.name} applied` : "Saved views"}
           className={cn(
-            "relative inline-flex h-7 max-w-[180px] shrink-0 items-center gap-1.5 rounded-md px-2 text-[12.5px] cursor-pointer",
+            "relative inline-flex h-7 max-w-[180px] shrink-0 items-center gap-1.5 rounded-md px-2 text-[13.5px] cursor-pointer",
             "touch-hit [--touch-hit:-8px_0px]",
             "transition-colors duration-150 ease-[var(--ease-out-apple)]",
             active ? "text-ink font-medium hover:bg-hover" : "text-ink-3 hover:bg-hover hover:text-ink",
@@ -218,7 +218,7 @@ export function ViewsMenu() {
       {(close) => (
         <>
           {views.length === 0 ? (
-            <p className="px-2 py-2 text-[12px] leading-snug text-ink-4">
+            <p className="px-2 py-2 text-[13px] leading-snug text-ink-4">
               A view remembers a tab and its filters. Name the one you are looking at below.
             </p>
           ) : (
@@ -253,7 +253,7 @@ export function ViewsMenu() {
                 }}
                 placeholder="Save this view — “Deep work”"
                 aria-label="Name for a new saved view"
-                className="h-7 text-[12.5px]"
+                className="h-7 text-[13.5px]"
               />
               <Button
                 variant="primary"
@@ -261,12 +261,12 @@ export function ViewsMenu() {
                 disabled={!newName.trim()}
                 onClick={() => persist(close)}
                 // Level with the field, which is 40px tall on touch.
-                className="touch:h-10 touch:px-3 touch:text-[13px]"
+                className="touch:h-10 touch:px-3 touch:text-[14px]"
               >
                 Save
               </Button>
             </div>
-            <p className="mt-1 px-0.5 text-[11px] text-ink-4 tnum">
+            <p className="mt-1 px-0.5 text-[12px] text-ink-4 tnum">
               {rows.length} {rows.length === 1 ? "row" : "rows"} on screen
             </p>
           </div>

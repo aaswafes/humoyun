@@ -19,14 +19,14 @@ function Stat({
 }) {
   return (
     <div className="min-w-0">
-      <p className="text-[11.5px] text-ink-3">{label}</p>
+      <p className="text-[12.5px] text-ink-3">{label}</p>
       <p className="mt-1 flex items-baseline gap-1.5">
         <span className={cn("display-serif text-[22px] leading-none tnum", positive ? "text-ink" : "text-ink-4")}>
           {display}
         </span>
-        <span className="text-[11.5px] text-ink-4">{unit}</span>
+        <span className="text-[12.5px] text-ink-4">{unit}</span>
       </p>
-      <p className="mt-0.5 flex items-baseline gap-1.5 text-[11px] text-ink-4 tnum">
+      <p className="mt-0.5 flex items-baseline gap-1.5 text-[12px] text-ink-4 tnum">
         <span className="truncate">{footnote}</span>
         {delta && delta.value !== 0 && (
           // A slower month is information, not a failure — it stays grey.

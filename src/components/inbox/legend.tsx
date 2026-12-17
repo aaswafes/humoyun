@@ -11,7 +11,7 @@ import { TRIAGE_LEGEND } from "./triage-keys";
  */
 function KeyCap({ children }: { children: React.ReactNode }) {
   return (
-    <kbd className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] border border-line bg-hover px-1 font-sans text-[10.5px] font-medium leading-none text-ink-3">
+    <kbd className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] border border-line bg-hover px-1 font-sans text-[11px] font-medium leading-none text-ink-3">
       {children}
     </kbd>
   );
@@ -27,7 +27,7 @@ export function LegendList() {
     <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
       {TRIAGE_LEGEND.map((section) => (
         <div key={section.title}>
-          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-4">
+          <p className="mb-1.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-4">
             {section.title}
           </p>
           <ul className="flex flex-col gap-1.5">
@@ -38,7 +38,7 @@ export function LegendList() {
                     <KeyCap key={k}>{k}</KeyCap>
                   ))}
                 </span>
-                <span className="min-w-0 flex-1 truncate text-[12px] text-ink-3">{item.label}</span>
+                <span className="min-w-0 flex-1 truncate text-[13px] text-ink-3">{item.label}</span>
               </li>
             ))}
           </ul>

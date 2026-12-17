@@ -78,7 +78,7 @@ export function RailEmpty({
 }) {
   return (
     <div className="px-2 pb-1 pt-0.5">
-      <p className="text-[12.5px] leading-relaxed text-ink-3">{children}</p>
+      <p className="text-[13.5px] leading-relaxed text-ink-3">{children}</p>
       {action && <div className="mt-2.5">{action}</div>}
     </div>
   );
@@ -90,7 +90,7 @@ export function RailLink({ href, children }: { href: string; children: React.Rea
     <Link
       href={href}
       className={cn(
-        "relative inline-flex h-7 items-center gap-1.5 rounded-md bg-hover px-2.5 text-[12.5px] font-medium text-ink",
+        "relative inline-flex h-7 items-center gap-1.5 rounded-md bg-hover px-2.5 text-[13.5px] font-medium text-ink",
         "cursor-pointer transition-[background-color,transform] duration-150 ease-[var(--ease-out-apple)]",
         "hover:bg-active active:scale-[0.97] touch-hit [--touch-hit:-8px_-4px]",
       )}
@@ -169,7 +169,7 @@ export function RailMeta({
   className?: string;
 }) {
   return (
-    <p className={cn("flex items-baseline justify-between gap-2 text-[11.5px] text-ink-3 tnum", className)}>
+    <p className={cn("flex items-baseline justify-between gap-2 text-[12.5px] text-ink-3 tnum", className)}>
       <span className="min-w-0 truncate">{children}</span>
       {value != null && <span className="shrink-0 font-medium text-ink-3">{value}</span>}
     </p>

@@ -132,7 +132,7 @@ function MiniTimeline({
         )}
       </div>
 
-      <div className="mt-1 flex items-baseline justify-between text-[10.5px] text-ink-4 tnum">
+      <div className="mt-1 flex items-baseline justify-between text-[11px] text-ink-4 tnum">
         <span>{formatTime(from, hour12)}</span>
         <span>{formatTime(Math.round((from + to) / 2), hour12)}</span>
         <span>{formatTime(to === 1440 ? 1439 : to, hour12)}</span>
@@ -179,8 +179,8 @@ function SalahRow({ date, hour12 }: { date: string; hour12: boolean }) {
             )}
           >
             <StateMark status={status} />
-            <span className="text-[10.5px] font-medium text-ink-2">{PRAYER_LABELS[name]}</span>
-            <span className={cn("text-[10.5px] tnum", state.text)}>
+            <span className="text-[11px] font-medium text-ink-2">{PRAYER_LABELS[name]}</span>
+            <span className={cn("text-[11px] tnum", state.text)}>
               {formatTime(times[name], hour12)}
             </span>
           </button>
@@ -226,7 +226,7 @@ function HabitsDue({
     <section className="mt-4">
       <div className="mb-1 flex items-baseline justify-between">
         <SectionLabel>Habits due</SectionLabel>
-        <span className="text-[11px] text-ink-4 tnum">
+        <span className="text-[12px] text-ink-4 tnum">
           {due.filter((h) => isHabitComplete(h, index.get(h.id)?.get(date))).length}/{due.length}
         </span>
       </div>
@@ -264,7 +264,7 @@ function HabitsDue({
 
             <span
               className={cn(
-                "min-w-0 flex-1 truncate text-[13px]",
+                "min-w-0 flex-1 truncate text-[14px]",
                 complete ? "text-ink-3 line-through decoration-ink-4/60" : "text-ink",
               )}
             >
@@ -272,12 +272,12 @@ function HabitsDue({
             </span>
 
             {habit.target_count > 1 && (
-              <span className="shrink-0 text-[11px] text-ink-3 tnum">
+              <span className="shrink-0 text-[12px] text-ink-3 tnum">
                 {count}/{habit.target_count}
               </span>
             )}
             {streak > 0 && (
-              <span className="shrink-0 text-[11px] text-[var(--tint-ink)] tnum">{streak}d</span>
+              <span className="shrink-0 text-[12px] text-[var(--tint-ink)] tnum">{streak}d</span>
             )}
           </button>
         );
@@ -320,14 +320,14 @@ function ReadingBlocks({ tasks }: { tasks: Task[] }) {
         <div key={book.id} className={`tint-${book.color} px-1 py-1`}>
           <div className="flex items-baseline gap-2">
             <BookOpen className="size-3 shrink-0 translate-y-[1px] text-[var(--tint-ink)]" aria-hidden />
-            <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink">{book.title}</span>
-            <span className={cn("shrink-0 text-[11px] tnum", span.done ? "text-success" : "text-ink-3")}>
+            <span className="min-w-0 flex-1 truncate text-[13.5px] text-ink">{book.title}</span>
+            <span className={cn("shrink-0 text-[12px] tnum", span.done ? "text-success" : "text-ink-3")}>
               p.{span.from}–{span.to}
             </span>
           </div>
           <div className="mt-1 flex items-center gap-2">
             <Progress value={book.current_page} max={Math.max(1, book.total_pages)} tint={book.color} height={3} />
-            <span className="shrink-0 text-[10.5px] text-ink-4 tnum">
+            <span className="shrink-0 text-[11px] text-ink-4 tnum">
               {Math.round((book.current_page / Math.max(1, book.total_pages)) * 100)}%
             </span>
           </div>
@@ -380,11 +380,11 @@ export function DayDetail({ date }: { date: string }) {
     <>
       <div className="flex items-center gap-2">
         <Progress value={done} max={Math.max(1, total)} height={3} className="flex-1" />
-        <span className="shrink-0 text-[11.5px] text-ink-3 tnum">
+        <span className="shrink-0 text-[12.5px] text-ink-3 tnum">
           {done}<span className="text-ink-4">/{total}</span>
         </span>
         {planned > 0 && (
-          <span className="inline-flex shrink-0 items-center gap-1 text-[11.5px] text-ink-3 tnum">
+          <span className="inline-flex shrink-0 items-center gap-1 text-[12.5px] text-ink-3 tnum">
             <Clock className="size-3" aria-hidden />
             {formatDuration(planned)}
           </span>
@@ -614,7 +614,7 @@ export function DayPeek({ date, onClose }: { date: string; onClose: () => void }
           <div className="min-w-0 flex-1">
             <p
               className={cn(
-                "text-[11.5px] font-medium",
+                "text-[12.5px] font-medium",
                 isToday ? "text-accent" : "text-ink-3",
               )}
             >
@@ -624,7 +624,7 @@ export function DayPeek({ date, onClose }: { date: string; onClose: () => void }
               <span className="display-serif text-[22px] leading-none text-ink tnum">
                 {dayNumber(date)}
               </span>
-              <span className="truncate text-[12.5px] text-ink-2">
+              <span className="truncate text-[13.5px] text-ink-2">
                 {monthName(date)} <span className="text-ink-3 tnum">{yearOf(date)}</span>
               </span>
             </div>
@@ -648,7 +648,7 @@ export function DayPeek({ date, onClose }: { date: string; onClose: () => void }
               onClick={pushUnfinished}
               title={`Move every unfinished task to ${dayName(addDays(date, 1))}`}
               className={cn(
-                "relative flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2 text-[12.5px] font-medium text-ink-2",
+                "relative flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2 text-[13.5px] font-medium text-ink-2",
                 "transition-colors duration-150 hover:bg-hover hover:text-ink active:scale-[0.975]",
                 "touch-hit [--touch-hit:-8px_-2px]",
               )}
@@ -662,7 +662,7 @@ export function DayPeek({ date, onClose }: { date: string; onClose: () => void }
             type="button"
             onClick={openDayView}
             className={cn(
-              "relative ml-auto flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2 text-[12.5px] font-medium",
+              "relative ml-auto flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2 text-[13.5px] font-medium",
               "text-accent transition-colors duration-150 hover:bg-accent-soft active:scale-[0.975]",
               "touch-hit [--touch-hit:-8px_-2px]",
             )}

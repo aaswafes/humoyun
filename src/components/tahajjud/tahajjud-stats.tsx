@@ -114,16 +114,16 @@ export function TahajjudStats({
       <section aria-label="Tahajjud at a glance" className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
         {tiles.map((tile) => (
           <div key={tile.label} className="min-w-0">
-            <p className="text-[11.5px] text-ink-3">{tile.label}</p>
+            <p className="text-[12.5px] text-ink-3">{tile.label}</p>
             <p className="display-serif tnum mt-1.5 text-[32px] leading-none text-ink">{tile.value}</p>
-            <p className="tnum mt-1.5 truncate text-[11.5px] text-ink-4">{tile.sub}</p>
+            <p className="tnum mt-1.5 truncate text-[12.5px] text-ink-4">{tile.sub}</p>
           </div>
         ))}
       </section>
 
       <section className="hairline-t pt-5">
-        <h2 className="text-[13px] font-medium text-ink">The last year</h2>
-        <p className="mt-1 text-[12px] text-ink-3">
+        <h2 className="text-[14px] font-medium text-ink">The last year</h2>
+        <p className="mt-1 text-[13px] text-ink-3">
           <span className="tnum">{yearKept}</span> {yearKept === 1 ? "night" : "nights"} kept across{" "}
           <span className="tnum">{WEEKS}</span> weeks.
         </p>
@@ -136,7 +136,7 @@ export function TahajjudStats({
           <div role="img" aria-describedby={summaryId} className="flex w-max gap-[3px]">
             <div className="mr-1.5 flex flex-col gap-[3px] pt-[18px]">
               {Array.from({ length: 7 }, (_, i) => (
-                <span key={i} className="h-[11px] text-[10.5px] leading-[11px] text-ink-4">
+                <span key={i} className="h-[11px] text-[11px] leading-[11px] text-ink-4">
                   {i % 2 ? dayNameOf((i + weekStart) % 7, "short") : ""}
                 </span>
               ))}
@@ -145,7 +145,7 @@ export function TahajjudStats({
               const opensMonth = week.find((d) => d.endsWith("-01"));
               return (
                 <div key={week[0]} className="flex flex-col gap-[3px]">
-                  <span className="h-[15px] w-[11px] overflow-visible whitespace-nowrap text-[10.5px] leading-[15px] text-ink-4">
+                  <span className="h-[15px] w-[11px] overflow-visible whitespace-nowrap text-[11px] leading-[15px] text-ink-4">
                     {opensMonth ? monthName(opensMonth, true) : ""}
                   </span>
                   {week.map((day) => {
@@ -171,8 +171,8 @@ export function TahajjudStats({
       </section>
 
       <section className="hairline-t pt-5">
-        <h2 className="text-[13px] font-medium text-ink">Which nights you rise</h2>
-        <p className="mt-1 text-[12px] text-ink-3">
+        <h2 className="text-[14px] font-medium text-ink">Which nights you rise</h2>
+        <p className="mt-1 text-[13px] text-ink-3">
           {strongest && strongest.kept > 0 ? (
             <>
               Most often the night into {dayNameOf(strongest.wd, "long")}, counting since{" "}
@@ -187,11 +187,11 @@ export function TahajjudStats({
             const pct = row.of ? Math.round((row.kept / row.of) * 100) : 0;
             return (
               <li key={row.wd} className="grid grid-cols-[40px_minmax(0,1fr)_88px] items-center gap-3">
-                <span className="text-[12px] text-ink-2">{dayNameOf(row.wd, "short")}</span>
+                <span className="text-[13px] text-ink-2">{dayNameOf(row.wd, "short")}</span>
                 <span className="h-2 overflow-hidden rounded-full bg-hover" aria-hidden>
                   <span className="block h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
                 </span>
-                <span className="tnum text-right text-[12px] text-ink-3">
+                <span className="tnum text-right text-[13px] text-ink-3">
                   {row.kept} of {row.of} <span className="text-ink-4">· {pct}%</span>
                 </span>
               </li>
@@ -215,7 +215,7 @@ export function TahajjudStats({
           {history.slice(0, shown).map((date) => {
             const night = index.get(date) as TahajjudNight;
             return (
-              <li key={date} className="hairline-b flex items-baseline justify-between gap-3 py-2 text-[12.5px]">
+              <li key={date} className="hairline-b flex items-baseline justify-between gap-3 py-2 text-[13.5px]">
                 <span className="text-ink-2">{formatDate(date, { year: date.slice(0, 4) !== current.slice(0, 4) })}</span>
                 <span className="tnum text-ink-3">
                   {night.rakat != null ? `${night.rakat} rakat` : "—"}

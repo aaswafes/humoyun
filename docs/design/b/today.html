@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Today · Qalamchi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  --ground: #f8f8f8; --surface: #ffffff; --raised: #eeeeee; --active: #e9e9e9;
+  --border: #e6e6e6; --rule: #f0f0f0; --control: #d4d4d4;
+  --text: #0a0a0a; --muted: #6b6b6b; --primary: #141414; --hue: #1d5fbf;
+  --radius-card: 8px; --radius-control: 6px; --gap: 12px; --pad: 32px; --control-height: 36px;
+  --font: "Geist", Inter, system-ui, sans-serif; --mono: "Geist Mono", ui-monospace, monospace;
+  --mark-cut: #f8f8f8;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--text); font: 14px/20px var(--font); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, ol { margin: 0; } ul, ol { padding: 0; list-style: none; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--hue); outline-offset: 2px; border-radius: 4px; }
+.ico { width: 16px; height: 16px; flex: none; }
+.t { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; } /* times, as the timetable sets them */
+.num { font-variant-numeric: tabular-nums; }
+
+.app { display: grid; grid-template-columns: 256px minmax(0, 1fr); min-height: 100vh; }
+.sidebar { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; padding: 20px 14px 16px; overflow: auto; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; }
+.brand .mark { color: var(--text); }
+.brand-name { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
+.brand .scope { margin-left: auto; color: var(--muted); font-size: 12px; }
+.search-btn { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+.search-btn kbd { margin-left: auto; font: 12px var(--font); color: var(--muted); }
+.group-label { margin: 24px 10px 6px; font-size: 12px; color: var(--muted); }
+.nav-item { display: flex; align-items: center; gap: 10px; height: 32px; margin-bottom: 2px; padding: 0 10px; border-radius: 6px; color: #4b4b4b; transition: background-color .15s ease, color .15s ease; }
+.nav-item:hover { background: #efefef; color: var(--text); }
+.nav-item[aria-current="page"] { background: var(--active); color: var(--text); font-weight: 500; }
+.nav-item .count { margin-left: auto; font-size: 12px; color: var(--text); font-variant-numeric: tabular-nums; }
+.sidebar .bottom { margin-top: auto; }
+.phonebar { display: none; }
+
+/* fluid canvas: 32px gutters; rows on a 12-column grid with one 12px gap */
+.canvas { min-width: 0; padding: 32px var(--pad) 40px 8px; }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap); }
+.title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.title-row h1 { font-size: 24px; line-height: 30px; font-weight: 700; letter-spacing: -0.02em; }
+.title-row .sub { margin-top: 4px; color: var(--muted); }
+.title-row .sub b { color: var(--text); font-weight: 500; }
+.btn { display: inline-flex; align-items: center; gap: 8px; height: var(--control-height); padding: 0 14px; border-radius: var(--radius-control); border: 0; background: #e5e5e5; font-weight: 500; cursor: pointer; white-space: nowrap; transition: background-color .15s ease, transform .12s ease; }
+.btn:hover { background: #dcdcdc; }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--primary); color: #fff; }
+.btn.primary:hover { background: #333; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); min-width: 0; }
+.card > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 16px 20px 0; }
+.card h2 { font-size: 16px; font-weight: 500; letter-spacing: -0.01em; }
+.card header .meta { color: var(--muted); }
+.card header .end { margin-left: auto; }
+.link { display: inline-flex; align-items: center; gap: 2px; font-weight: 500; }
+.link .ico { width: 14px; height: 14px; }
+.link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* the timetable: one card, six columns divided by 1px rules */
+.board { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.slot { position: relative; padding: 18px 20px 18px; }
+.slot + .slot { border-left: 1px solid var(--border); }
+.slot .n { color: var(--muted); }
+.slot .time { margin-top: 6px; font-size: 30px; line-height: 36px; font-weight: 400; letter-spacing: -0.04em; }
+.slot .st { display: flex; align-items: center; gap: 6px; margin-top: 8px; color: var(--text); }
+.slot .st .ico { width: 14px; height: 14px; stroke-width: 2; }
+.slot.sun .time, .slot.sun .st { color: var(--muted); }
+.slot.next::before { content: ""; position: absolute; left: -1px; right: -1px; top: -1px; height: 2px; background: var(--hue); border-radius: 2px 2px 0 0; }
+.slot.next .n { color: var(--text); font-weight: 500; }
+.slot.next .st { color: var(--hue); font-weight: 500; }
+
+/* the rest of today, as a ledger */
+.ledger { grid-column: span 8; }
+.ledger table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.ledger th { height: 36px; padding: 0 12px; text-align: left; font-weight: 400; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--border); }
+.ledger th:first-child, .ledger td:first-child { padding-left: 20px; }
+.ledger th:last-child, .ledger td:last-child { padding-right: 20px; }
+.ledger td { height: 56px; padding: 8px 12px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+.ledger .r { text-align: right; }
+.ledger td.when { width: 128px; white-space: nowrap; }
+.ledger .sub { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); }
+.ledger .task { font-weight: 500; }
+tr.current td { border-bottom: 0; }
+tr.current td.when, tr.current .left { color: var(--hue); }
+tr.current .left { font-weight: 500; }
+.progress-row td { padding: 0 !important; height: 2px !important; border: 0 !important; }
+.bar2 { height: 2px; background: var(--rule); }
+.bar2 i { display: block; height: 2px; background: var(--hue); }
+tr.prayer td { height: 44px; color: var(--muted); }
+tr.prayer .task { font-weight: 500; color: var(--text); }
+.box { width: 18px; height: 18px; border: 1.5px solid #8a8a8a; border-radius: 4px; display: inline-block; vertical-align: middle; }
+.boxbtn { width: 36px; height: 36px; display: inline-grid; place-items: center; border: 0; background: none; border-radius: 6px; cursor: pointer; }
+.boxbtn:hover { background: var(--raised); }
+.done-line { display: flex; align-items: center; gap: 10px; padding: 14px 20px 16px; color: var(--muted); }
+.done-line b { color: var(--text); font-weight: 500; white-space: nowrap; }
+.done-line .link { margin-left: auto; color: var(--text); }
+
+.side { grid-column: span 4; display: grid; gap: var(--gap); align-content: start; }
+.kv { padding: 8px 20px 10px; }
+.kv li { display: flex; align-items: center; gap: 10px; height: 44px; }
+.kv li + li { border-top: 1px solid var(--rule); }
+.kv .v { margin-left: auto; font-variant-numeric: tabular-nums; }
+.kv .v.muted { color: var(--muted); }
+.kv .ok { color: var(--text); }
+.kv .ok .ico { width: 14px; height: 14px; stroke-width: 2; }
+.tomorrow { padding: 16px 20px 18px; }
+.tomorrow .line { display: flex; align-items: baseline; gap: 12px; height: 36px; align-items: center; }
+.tomorrow .line + .line { border-top: 1px solid var(--rule); }
+.tomorrow .lines { margin-top: 8px; }
+.tomorrow .line .what { flex: 1; }
+.ph-when { display: none; }
+.tomorrow .line .t { font-size: 16px; }
+.tomorrow .line .v { margin-left: auto; color: var(--muted); }
+
+/* the week: seven columns, each a day's tasks and its five prayers */
+.week { grid-column: 1 / -1; }
+.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 12px 0 0; }
+.day { padding: 4px 20px 18px; }
+.day + .day { border-left: 1px solid var(--rule); }
+.day .dn { color: var(--muted); }
+.day.today .dn { color: var(--text); font-weight: 500; }
+.day .tasks { margin-top: 6px; font-size: 20px; line-height: 26px; }
+.day .tasks small { font-size: 13px; color: var(--muted); }
+.day.future .tasks { color: var(--muted); }
+.five { display: flex; gap: 3px; margin-top: 10px; }
+.five i { width: 12px; height: 12px; border-radius: 3px; background: var(--text); }
+.five i.no { background: transparent; border: 1.5px solid #c9c9c9; }
+.day.today .five i:not(.no) { background: var(--text); }
+
+@media (max-width: 1180px) {
+  .ledger, .side { grid-column: 1 / -1; }
+  .side { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 860px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 20; background: var(--ground); transform: translateX(-100%); transition: transform .2s ease; }
+  .sidebar.open { transform: none; }
+  .phonebar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 8px 0 4px; background: var(--ground); border-bottom: 1px solid var(--border); }
+  .phonebar-title { font-weight: 700; font-size: 16px; }
+  .icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; border-radius: 6px; cursor: pointer; }
+  .icon-btn .ico { width: 20px; height: 20px; }
+  .phonebar .btn { margin-left: auto; }
+  .canvas { padding: 20px 16px 32px; }
+  .title-row .btn { display: none; }
+  .grid > * { grid-column: 1 / -1 !important; }
+  .board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .slot { padding: 14px 14px 16px; }
+  .slot + .slot { border-left: 0; }
+  .slot:nth-child(3n+2), .slot:nth-child(3n+3) { border-left: 1px solid var(--border); }
+  .slot:nth-child(n+4) { border-top: 1px solid var(--border); }
+  .slot .time { font-size: 22px; line-height: 28px; }
+  .slot .st { font-size: 12px; }
+  .side { grid-template-columns: 1fr; }
+  .ledger thead, .ledger td.when, .ledger td:nth-child(3) { display: none; }
+  .ledger td { height: auto; padding-top: 12px; padding-bottom: 12px; }
+  .ledger td:nth-child(2) { padding-left: 20px; }
+  .ph-when { display: inline; font-family: var(--mono); }
+  .done-line { flex-wrap: wrap; }
+  .done-line .link { margin-left: 0; }
+  .week .meta { display: none; }
+  .days { grid-template-columns: repeat(7, minmax(72px, 1fr)); overflow-x: auto; }
+  .day { padding: 4px 12px 16px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; } }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<aside class="sidebar" id="nav" aria-label="Main navigation">
+  <div class="brand"><svg class="mark" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8c2.6 3.9 6.2 7.3 6.2 11.1 0 1.6-.6 2.9-1.6 4L12 22.2l-4.6-5.3c-1-1.1-1.6-2.4-1.6-4C5.8 9.1 9.4 5.7 12 1.8Z" fill="currentColor"/><path d="M12 11.2v8.6" stroke="var(--mark-cut, #fff)" stroke-width="1.4" stroke-linecap="round"/><circle cx="12" cy="10.4" r="1.6" fill="var(--mark-cut, #fff)"/></svg><span class="brand-name">Qalamchi</span><span class="scope">Tashkent</span></div>
+  <a class="search-btn" href="#search"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Search</span><kbd>Ctrl K</kbd></a>
+  <nav>
+    <p class="group-label">Plan</p>
+    <a class="nav-item" href="#today" aria-current="page"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span>Today</span></a>
+    <a class="nav-item" href="#calendar"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Calendar</span></a>
+    <a class="nav-item" href="#inbox"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg><span>Inbox</span><span class="count" aria-label="8 to sort">8</span></a>
+    <a class="nav-item" href="#projects"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg><span>Projects</span></a>
+    <a class="nav-item" href="#umr"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22h14M5 2h14M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2"/></svg><span>Umr</span></a>
+    <p class="group-label">Track</p>
+    <a class="nav-item" href="#habits"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><span>Habits</span></a>
+    <a class="nav-item" href="#salah"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span>Salah</span></a>
+    <a class="nav-item" href="#library"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg><span>Consumption</span></a>
+    <p class="group-label">Reflect</p>
+    <a class="nav-item" href="#goals"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Goals</span></a>
+    <a class="nav-item" href="#stats"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M18 17V9M13 17V5M8 17v-3"/></svg><span>Stats</span></a>
+    <a class="nav-item" href="#review"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg><span>Weekly review</span></a>
+  </nav>
+  <div class="bottom"><a class="nav-item" href="#settings"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span>Settings</span></a></div>
+</aside>
+<div class="main">
+
+<header class="phonebar">
+  <button class="icon-btn menu-toggle" type="button" aria-label="Open menu" aria-controls="nav" onclick="document.getElementById('nav').classList.toggle('open')"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <span class="phonebar-title">Today</span>
+  <a class="btn" href="#new"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New</a>
+</header>
+<main class="canvas">
+  <div class="title-row">
+    <div>
+      <h1>Today</h1>
+      <p class="sub">Thursday 17 December · 8 Rajab 1448 · <b>4 open</b>, 5 done</p>
+    </div>
+    <a class="btn" href="#new"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New task</a>
+  </div>
+  <div class="grid">
+    <section class="card board" aria-label="Prayer times, Tashkent">
+      <div class="slot"><p class="n">Fajr</p><p class="time t">06:03</p><p class="st"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>In jamaah</p></div>
+      <div class="slot sun"><p class="n">Sunrise</p><p class="time t">07:43</p><p class="st">Fajr time ends</p></div>
+      <div class="slot"><p class="n">Dhuhr</p><p class="time t">12:20</p><p class="st"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>In jamaah</p></div>
+      <div class="slot"><p class="n">Asr</p><p class="time t">15:14</p><p class="st"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>In jamaah</p></div>
+      <div class="slot"><p class="n">Maghrib</p><p class="time t">16:55</p><p class="st"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>In jamaah</p></div>
+      <div class="slot next"><p class="n">Isha</p><p class="time t">18:29</p><p class="st">In 58 min</p></div>
+    </section>
+
+    <section class="card ledger" aria-labelledby="led-h">
+      <header><h2 id="led-h">Rest of today</h2><span class="meta">4 to go</span><a class="link end" href="#calendar">Calendar<svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></header>
+      <table>
+        <thead><tr><th>Time</th><th>Task</th><th class="r">Length</th><th class="r"><span class="sr">Mark done</span></th></tr></thead>
+        <tbody>
+          <tr class="current"><td class="when t">17:05–18:20</td><td><span class="task">Meal prep for the week</span><span class="sub left"><span class="ph-when">17:05–18:20 · </span>49 min left · ends 9 min before Isha</span></td><td class="r num">75 min</td><td class="r"><button class="btn primary" type="button"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Done</button></td></tr>
+          <tr class="progress-row" aria-hidden="true"><td colspan="4"><div class="bar2"><i style="width:35%"></i></div></td></tr>
+          <tr class="prayer"><td class="when t">18:29</td><td><span class="task">Isha</span><span class="sub"><span class="ph-when">18:29 · </span>Prayer</span></td><td class="r">—</td><td class="r"></td></tr>
+          <tr><td class="when t">20:35–21:35</td><td><span class="task">Tafsir circle after Isha</span><span class="sub"><span class="ph-when">20:35–21:35 · </span>After Isha</span></td><td class="r num">60 min</td><td class="r"><button class="boxbtn" type="button" aria-label="Mark Tafsir circle after Isha done"><span class="box"></span></button></td></tr>
+          <tr><td class="when ">Anytime</td><td><span class="task">Deep Work, pages 191–200</span><span class="sub"><span class="ph-when">Anytime · </span>Cal Newport · page 190 of 296</span></td><td class="r num">10 pages</td><td class="r"><button class="boxbtn" type="button" aria-label="Mark Deep Work, pages 191–200 done"><span class="box"></span></button></td></tr>
+          <tr><td class="when ">Anytime</td><td><span class="task">Pharmacy refill</span><span class="sub"><span class="ph-when">Anytime · </span>From yesterday</span></td><td class="r num">—</td><td class="r"><button class="boxbtn" type="button" aria-label="Mark Pharmacy refill done"><span class="box"></span></button></td></tr>
+        </tbody>
+      </table>
+      <p class="done-line"><b>5 done</b><span>Qur'an after Fajr · Deep work · Standup · Invoice · Client call</span><a class="link" href="#done">Show<svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></p>
+    </section>
+
+    <div class="side">
+      <section class="card" aria-labelledby="hab-h">
+        <header><h2 id="hab-h">Habits</h2><span class="meta">3 of 5</span><a class="link end" href="#habits">All<svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></header>
+        <ul class="kv">
+          <li><span class="ok" aria-label="Done"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span>Fajr in jamaah</span><span class="v num">21 days</span></li>
+          <li><span class="box" aria-label="Not done"></span><span>Read 20 pages</span><span class="v t">10/20</span></li>
+          <li><span class="box" aria-label="Not done"></span><span>Journal</span><span class="v muted">Not yet</span></li>
+          <li><span class="ok" aria-label="Done"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span>10,000 steps</span><span class="v t">11,240</span></li>
+          <li><span class="ok" aria-label="Done"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span>Eight glasses of water</span><span class="v t">8/8</span></li>
+        </ul>
+      </section>
+      <section class="card tomorrow" aria-labelledby="tom-h">
+        <header style="padding:0"><h2 id="tom-h">Tomorrow</h2><span class="meta">Friday 18 · 7 tasks</span><a class="link end" href="#plan">Plan<svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></header>
+        <div class="lines">
+          <p class="line"><span class="t">12:20</span><span class="what">Jumu'ah</span><span class="v">Prayer</span></p>
+          <p class="line"><span class="t">13:55</span><span class="what">Dentist</span><span class="v">1 h</span></p>
+        </div>
+      </section>
+    </div>
+
+    <section class="card week" aria-labelledby="wk-h">
+      <header><h2 id="wk-h">This week</h2><span class="meta num">31 of 64 tasks done</span><a class="link end" href="#review">Weekly review<svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></header>
+      <div class="days">
+        <div class="day"><p class="dn">Mon 14</p><p class="tasks num">6<small>/9</small></p><div class="five" role="img" aria-label="5 of 5 prayers"><i></i><i></i><i></i><i></i><i></i></div></div>
+        <div class="day"><p class="dn">Tue 15</p><p class="tasks num">11<small>/11</small></p><div class="five" role="img" aria-label="5 of 5 prayers"><i></i><i></i><i></i><i></i><i></i></div></div>
+        <div class="day"><p class="dn">Wed 16</p><p class="tasks num">9<small>/11</small></p><div class="five" role="img" aria-label="5 of 5 prayers"><i></i><i></i><i></i><i></i><i></i></div></div>
+        <div class="day today"><p class="dn">Thu 17</p><p class="tasks num">5<small>/9</small></p><div class="five" role="img" aria-label="4 of 5 prayers"><i></i><i></i><i></i><i></i><i class="no"></i></div></div>
+        <div class="day future"><p class="dn">Fri 18</p><p class="tasks num">0<small>/9</small></p><div class="five" role="img" aria-label="0 of 5 prayers"><i class="no"></i><i class="no"></i><i class="no"></i><i class="no"></i><i class="no"></i></div></div>
+        <div class="day future"><p class="dn">Sat 19</p><p class="tasks num">0<small>/7</small></p><div class="five" role="img" aria-label="0 of 5 prayers"><i class="no"></i><i class="no"></i><i class="no"></i><i class="no"></i><i class="no"></i></div></div>
+        <div class="day future"><p class="dn">Sun 20</p><p class="tasks num">0<small>/8</small></p><div class="five" role="img" aria-label="0 of 5 prayers"><i class="no"></i><i class="no"></i><i class="no"></i><i class="no"></i><i class="no"></i></div></div>
+      </div>
+    </section>
+  </div>
+</main>
+</div>
+</div>
+</body>
+</html>

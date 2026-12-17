@@ -174,13 +174,13 @@ function SummaryContent({
         <div className="max-h-[62vh] overflow-y-auto px-4 py-3">
           <pre
             ref={preRef}
-            className="whitespace-pre-wrap break-words font-mono text-[11.5px] leading-relaxed text-ink-2"
+            className="whitespace-pre-wrap break-words font-mono text-[12.5px] leading-relaxed text-ink-2"
           >
             {text}
           </pre>
         </div>
         <div className="flex items-center justify-between gap-2 border-t border-line px-4 py-3">
-          <span className="text-[11.5px] text-ink-4 tnum">
+          <span className="text-[12.5px] text-ink-4 tnum">
             {lines} {plural(lines, "line")}
           </span>
           <div className="flex items-center gap-2">

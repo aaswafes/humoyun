@@ -115,18 +115,18 @@ export function SalahCard({ date, minutesNow }: { date: string; minutesNow: numb
       accessory={
         <span className="flex items-center gap-2">
           {streak > 0 && (
-            <span className="inline-flex items-center gap-1 text-[11.5px] text-ink-3 tnum">
+            <span className="inline-flex items-center gap-1 text-[12.5px] text-ink-3 tnum">
               <Flame className="size-3 text-ink-4" />
               {streak}
             </span>
           )}
-          <span className="text-[11.5px] font-medium text-ink-3 tnum">{logged}/5</span>
+          <span className="text-[12.5px] font-medium text-ink-3 tnum">{logged}/5</span>
         </span>
       }
       footer={
         active ? (
           <div>
-            <p className="flex items-baseline justify-between gap-2 text-[12px] tnum">
+            <p className="flex items-baseline justify-between gap-2 text-[13px] tnum">
               <span className="min-w-0 truncate text-ink-3">
                 <span className="font-medium text-ink-2">{prayerLabel(active.name, date)}</span> window
                 {activeDone ? " · prayed" : ""}
@@ -137,13 +137,13 @@ export function SalahCard({ date, minutesNow }: { date: string; minutesNow: numb
             </p>
             {/* Grey, not accent: the window filling up is context, not the page's one action. */}
             <Progress value={activeElapsed} max={activeSpan} tint="slate" height={3} className="mt-1.5" />
-            <p className="mt-1 text-[11px] text-ink-4 tnum">
+            <p className="mt-1 text-[12px] text-ink-4 tnum">
               closes {formatTime(active.end % 1440, hour12)}
               {upcoming ? ` · ${prayerLabel(upcoming.name, date)} next at ${formatTime(upcoming.start, hour12)}` : ""}
             </p>
           </div>
         ) : upcoming ? (
-          <p className="flex items-baseline justify-between gap-2 text-[12px] tnum">
+          <p className="flex items-baseline justify-between gap-2 text-[13px] tnum">
             <span className="truncate text-ink-3">
               Next · <span className="font-medium text-ink-2">{prayerLabel(upcoming.name, date)}</span>{" "}
               {formatTime(upcoming.start, hour12)}
@@ -151,7 +151,7 @@ export function SalahCard({ date, minutesNow }: { date: string; minutesNow: numb
             <span className="shrink-0 font-medium text-ink-3">in {formatDuration(upcoming.start - minutesNow)}</span>
           </p>
         ) : (
-          <p className="text-[12px] text-ink-3 tnum">
+          <p className="text-[13px] text-ink-3 tnum">
             Fajr opens {formatTime(times.fajr, hour12)} — the day is done.
           </p>
         )
@@ -189,7 +189,7 @@ export function SalahCard({ date, minutesNow }: { date: string; minutesNow: numb
               {Icon && <Icon className="size-2.5 stroke-[3]" />}
             </span>
 
-            <span className={cn("min-w-0 flex-1 truncate text-[13px]", pending ? "text-ink-3" : "text-ink")}>
+            <span className={cn("min-w-0 flex-1 truncate text-[14px]", pending ? "text-ink-3" : "text-ink")}>
               {label}
             </span>
 
@@ -198,7 +198,7 @@ export function SalahCard({ date, minutesNow }: { date: string; minutesNow: numb
             {status !== "none" && (
               <span
                 className={cn(
-                  "shrink-0 text-[11px]",
+                  "shrink-0 text-[12px]",
                   status === "jamaah" ? "font-medium text-success" : "text-ink-4",
                 )}
               >
@@ -209,7 +209,7 @@ export function SalahCard({ date, minutesNow }: { date: string; minutesNow: numb
             {isNow && (
               <span
                 className={cn(
-                  "shrink-0 rounded-full px-1.5 py-px text-[11px] font-medium",
+                  "shrink-0 rounded-full px-1.5 py-px text-[12px] font-medium",
                   status === "none" ? "bg-accent-soft text-accent" : "bg-hover text-ink-3",
                 )}
               >
@@ -217,7 +217,7 @@ export function SalahCard({ date, minutesNow }: { date: string; minutesNow: numb
               </span>
             )}
 
-            <span className={cn("shrink-0 text-[12px] tnum", pending ? "text-ink-4" : "text-ink-3")}>
+            <span className={cn("shrink-0 text-[13px] tnum", pending ? "text-ink-4" : "text-ink-3")}>
               {formatTime(at, hour12)}
             </span>
           </RailRow>

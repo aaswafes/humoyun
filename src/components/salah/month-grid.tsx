@@ -48,7 +48,7 @@ export function MonthGrid({ today }: { today: string }) {
   return (
     <div data-tour="salah.month">
       <header className="flex items-center gap-1">
-        <p className="flex-1 text-[12.5px] font-medium text-ink-2">
+        <p className="flex-1 text-[13.5px] font-medium text-ink-2">
           {monthName(month)} <span className="tnum text-ink-3">{yearOf(month)}</span>
         </p>
         {!isCurrentMonth && (
@@ -76,7 +76,7 @@ export function MonthGrid({ today }: { today: string }) {
               <span
                 key={name}
                 title={PRAYER_LABELS[name]}
-                className="text-center text-[10.5px] font-medium text-ink-4"
+                className="text-center text-[11px] font-medium text-ink-4"
               >
                 {PRAYER_LABELS[name].charAt(0)}
               </span>
@@ -93,7 +93,7 @@ export function MonthGrid({ today }: { today: string }) {
                 <span
                   title={friday ? "Jumu'ah" : undefined}
                   className={cn(
-                    "tnum text-center text-[10.5px]",
+                    "tnum text-center text-[11px]",
                     isToday ? "font-semibold text-ink" : friday ? "font-medium text-ink-3" : "text-ink-4",
                   )}
                 >
@@ -133,9 +133,9 @@ export function MonthGrid({ today }: { today: string }) {
           <p className="display-serif tnum text-[32px] leading-none text-ink">
             {rate === null ? "—" : `${rate}%`}
           </p>
-          <p className="mt-2 text-[12px] text-ink-3">recorded in {monthName(month)}</p>
+          <p className="mt-2 text-[13px] text-ink-3">recorded in {monthName(month)}</p>
 
-          <p className="mt-3 text-[11.5px] leading-relaxed text-ink-3">
+          <p className="mt-3 text-[12.5px] leading-relaxed text-ink-3">
             {elapsed.length ? (
               <>
                 <span className="tnum">{handled}</span> of <span className="tnum">{elapsed.length * 5}</span>{" "}
@@ -149,7 +149,7 @@ export function MonthGrid({ today }: { today: string }) {
             )}
           </p>
 
-          <p className="mt-2 text-[11.5px] leading-relaxed text-ink-4">
+          <p className="mt-2 text-[12.5px] leading-relaxed text-ink-4">
             Tap any square to record a past prayer. Qadha counts as handled.
           </p>
 

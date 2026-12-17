@@ -101,7 +101,7 @@ export function KhatmPlanner({
           the keyboard; a second scroller inside it made two nested scrolls,
           and Safari's vh is the large viewport besides. */}
       <div className="max-h-[74dvh] overflow-y-auto p-5 max-md:max-h-none max-md:overflow-visible">
-        <p className="text-[13px] leading-relaxed text-ink-2">
+        <p className="text-[14px] leading-relaxed text-ink-2">
           A khatm is {KHATM_PAGES} pages, thirty juz. Choose how you want to carve it up and every
           reading day is scheduled as a task carrying its own page range.
         </p>
@@ -154,7 +154,7 @@ export function KhatmPlanner({
               onChange={setJuzText}
               options={JUZ_PRESETS.map((p) => ({ value: p.value, label: p.label }))}
             />
-            <p className="mt-2 text-[11.5px] leading-relaxed text-ink-4">
+            <p className="mt-2 text-[12.5px] leading-relaxed text-ink-4">
               Every reading ends on a juz boundary, so the plan lines up with how the mushaf is divided
               rather than with round page numbers.
             </p>
@@ -219,8 +219,8 @@ export function KhatmPlanner({
                     aria-label={`${off ? "Read on" : "Skip"} ${label}`}
                     onClick={() => setSkip(off ? skip.filter((d) => d !== index) : [...skip, index])}
                     className={cn(
-                      "h-7 flex-1 cursor-pointer rounded-md border text-[11.5px] font-medium",
-                      "touch:h-10 touch:text-[13px]",
+                      "h-7 flex-1 cursor-pointer rounded-md border text-[12.5px] font-medium",
+                      "touch:h-10 touch:text-[14px]",
                       "transition-[background-color,border-color,color] duration-150 ease-[var(--ease-out-apple)]",
                       off
                         ? "border-transparent bg-hover text-ink-4 line-through"
@@ -232,7 +232,7 @@ export function KhatmPlanner({
                 );
               })}
             </div>
-            <p className="mt-1 text-[11.5px] text-ink-4">Days marked here are left empty.</p>
+            <p className="mt-1 text-[12.5px] text-ink-4">Days marked here are left empty.</p>
           </div>
         </div>
 
@@ -243,18 +243,18 @@ export function KhatmPlanner({
           </div>
         </div>
 
-        <div className="mt-5 rounded-lg bg-hover px-3 py-2.5 text-[12.5px] leading-relaxed text-ink-2">
+        <div className="mt-5 rounded-lg bg-hover px-3 py-2.5 text-[13.5px] leading-relaxed text-ink-2">
           <span className="tnum font-medium text-ink">{perDay}</span> pages a day ·{" "}
           <span className="tnum font-medium text-ink">{entries.length}</span> readings · finishes{" "}
           <span className="font-medium text-ink">{last ? formatDate(last.date, { year: true }) : "—"}</span>
-          <span className="mt-1 block text-[11.5px] text-ink-3">
+          <span className="mt-1 block text-[12.5px] text-ink-3">
             From p.<span className="tnum">{startPage}</span> (juz{" "}
             <span className="tnum">{juzOfPage(startPage)}</span>) to p.
             <span className="tnum">{KHATM_PAGES}</span> — about{" "}
             <span className="tnum">{(perDay / (KHATM_PAGES / JUZ_COUNT)).toFixed(1)}</span> juz a day.
           </span>
           {entries.length > 200 && (
-            <span className="mt-1 block text-[11.5px] text-warn">
+            <span className="mt-1 block text-[12.5px] text-warn">
               That is {entries.length} rows on your calendar. A larger daily portion keeps it lighter.
             </span>
           )}

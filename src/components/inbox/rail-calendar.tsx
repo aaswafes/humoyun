@@ -37,7 +37,7 @@ export function RailCalendar({
   return (
     <div className={cn("select-none", className)}>
       <div className="mb-1.5 flex items-center justify-between">
-        <div className="text-[12.5px] font-semibold text-ink">
+        <div className="text-[13.5px] font-semibold text-ink">
           {monthName(cursor, true)} <span className="text-ink-3 tnum">{yearOf(cursor)}</span>
         </div>
         <div className="flex items-center gap-0.5">
@@ -52,7 +52,7 @@ export function RailCalendar({
 
       <div className="grid grid-cols-7 gap-y-0.5">
         {headers.map((h, i) => (
-          <div key={i} className="grid h-5 place-items-center text-[10.5px] font-semibold uppercase text-ink-4">
+          <div key={i} className="grid h-5 place-items-center text-[11px] font-semibold uppercase text-ink-4">
             {h}
           </div>
         ))}
@@ -73,8 +73,8 @@ export function RailCalendar({
                     // 28px under a cursor, up to 40px under a finger — never
                     // wider than its column, which the 256px desktop rail
                     // (on a big touch screen) makes narrower than that.
-                    "relative grid size-7 place-items-center rounded-md text-[12.5px] tnum cursor-pointer",
-                    "touch:h-10 touch:w-full touch:max-w-10 touch:text-[13.5px]",
+                    "relative grid size-7 place-items-center rounded-md text-[13.5px] tnum cursor-pointer",
+                    "touch:h-10 touch:w-full touch:max-w-10 touch:text-[14px]",
                     "transition-[background-color,color,transform] duration-150 ease-[var(--ease-out-apple)]",
                     "active:scale-[0.92]",
                     !inMonth && "text-ink-4",

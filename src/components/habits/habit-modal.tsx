@@ -187,7 +187,7 @@ export function HabitModal({
                       aria-pressed={on}
                       onClick={() => setDays((prev) => (on ? prev.filter((d) => d !== day) : [...prev, day]))}
                       className={cn(
-                        "h-8 flex-1 rounded-md text-[12px] font-medium cursor-pointer transition-colors duration-150 touch:h-10",
+                        "h-8 flex-1 rounded-md text-[13px] font-medium cursor-pointer transition-colors duration-150 touch:h-10",
                         on ? "bg-accent text-accent-ink" : "bg-hover text-ink-2 hover:bg-active",
                         submitted && daysError && "ring-1 ring-danger",
                       )}
@@ -198,7 +198,7 @@ export function HabitModal({
                 })}
               </div>
               {submitted && daysError && (
-                <p className="mt-1 text-[11.5px] text-danger">{daysError}</p>
+                <p className="mt-1 text-[12.5px] text-danger">{daysError}</p>
               )}
             </>
           )}
@@ -206,7 +206,7 @@ export function HabitModal({
           {cadence === "custom" && (
             <div className="mt-2.5 flex items-center gap-2.5">
               <Stepper value={perWeek} min={1} max={7} onChange={setPerWeek} label="Times a week" />
-              <span className="text-[13px] text-ink-2">times a week, any day you like</span>
+              <span className="text-[14px] text-ink-2">times a week, any day you like</span>
             </div>
           )}
         </Group>
@@ -241,7 +241,7 @@ export function HabitModal({
                   title={SLOT_HINT[choice]}
                   onClick={() => setSlot(choice)}
                   className={cn(
-                    "flex h-8 items-center justify-center gap-1.5 rounded-md text-[12px] font-medium touch:h-10",
+                    "flex h-8 items-center justify-center gap-1.5 rounded-md text-[13px] font-medium touch:h-10",
                     "cursor-pointer transition-colors duration-150",
                     on ? "bg-accent text-accent-ink" : "bg-hover text-ink-2 hover:bg-active",
                   )}
@@ -288,7 +288,7 @@ export function HabitModal({
         )}
         <div className="flex-1" />
         {submitted && blocker && (
-          <p id={problemId} role="alert" className="text-[11.5px] text-danger max-md:order-first max-md:basis-full">{blocker}</p>
+          <p id={problemId} role="alert" className="text-[12.5px] text-danger max-md:order-first max-md:basis-full">{blocker}</p>
         )}
         <Button size="sm" onClick={onClose}>Cancel</Button>
         <Button
@@ -321,10 +321,10 @@ function Group({
     <div className="mt-5" role="group" aria-labelledby={id}>
       <div className="mb-2 flex items-baseline gap-2">
         {/* The label never wraps on a narrow phone; its hint does instead. */}
-        <span id={id} className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-3 max-md:shrink-0">
+        <span id={id} className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3 max-md:shrink-0">
           {label}
         </span>
-        {hint && <span className="text-[11.5px] text-ink-4">{hint}</span>}
+        {hint && <span className="text-[12.5px] text-ink-4">{hint}</span>}
       </div>
       {children}
     </div>
@@ -353,7 +353,7 @@ function Stepper({
       >
         <Minus className="size-3.5" />
       </button>
-      <span aria-live="polite" className="w-8 text-center text-[13.5px] font-medium text-ink tnum">{value}</span>
+      <span aria-live="polite" className="w-8 text-center text-[14px] font-medium text-ink tnum">{value}</span>
       <button
         type="button"
         aria-label={`Increase ${label.toLowerCase()}`}

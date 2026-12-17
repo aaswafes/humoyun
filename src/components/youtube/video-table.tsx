@@ -123,7 +123,7 @@ export function VideoTable({
                     onClick={() => onSort(col.key)}
                     className={cn(
                       "inline-flex h-6 items-center gap-1 rounded-sm px-1 -mx-1 cursor-pointer",
-                      "text-[11px] font-semibold uppercase tracking-[0.06em] transition-colors",
+                      "text-[12px] font-semibold uppercase tracking-[0.06em] transition-colors",
                       active ? "text-ink" : "text-ink-3 hover:text-ink-2",
                       col.numeric && "w-full justify-end",
                     )}
@@ -163,38 +163,38 @@ export function VideoTable({
                       <button
                         type="button"
                         onClick={() => onOpen(item)}
-                        className="block max-w-full truncate text-left text-[13px] font-medium text-ink cursor-pointer transition-colors hover:text-accent"
+                        className="block max-w-full truncate text-left text-[14px] font-medium text-ink cursor-pointer transition-colors hover:text-accent"
                       >
                         {item.title || "Untitled"}
                       </button>
-                      {sub && <span className="block truncate text-[11px] text-ink-4">{sub}</span>}
+                      {sub && <span className="block truncate text-[12px] text-ink-4">{sub}</span>}
                     </div>
                   </div>
                 </td>
 
-                <td className="hidden truncate px-2 py-1.5 text-[12.5px] text-ink-2 sm:table-cell">
+                <td className="hidden truncate px-2 py-1.5 text-[13.5px] text-ink-2 sm:table-cell">
                   {item.channel || <Dash />}
                 </td>
 
-                <td className="hidden px-2 py-1.5 text-[12.5px] text-ink-2 md:table-cell">
+                <td className="hidden px-2 py-1.5 text-[13.5px] text-ink-2 md:table-cell">
                   {MEDIA_KIND_LABELS[item.kind]}
                 </td>
 
                 {/* Genre carries the topic beside it — two facets, one column,
                     so the table does not grow a column per facet. */}
-                <td className="hidden truncate px-2 py-1.5 text-[12.5px] lg:table-cell">
+                <td className="hidden truncate px-2 py-1.5 text-[13.5px] lg:table-cell">
                   {item.genre ? <span className="text-ink-2">{item.genre}</span> : <Dash />}
-                  {item.topic && <span className="ml-1.5 text-[11.5px] text-ink-4">{item.topic}</span>}
+                  {item.topic && <span className="ml-1.5 text-[12.5px] text-ink-4">{item.topic}</span>}
                 </td>
 
                 {/* One video is one sitting. "1" would read as a count worth tracking. */}
-                <td className="px-2 py-1.5 text-right text-[12.5px] text-ink-2 tnum">
+                <td className="px-2 py-1.5 text-right text-[13.5px] text-ink-2 tnum">
                   {single ? <Dash /> : total.toLocaleString()}
                 </td>
 
                 <td className="px-2 py-1.5">
                   {single ? (
-                    <div className="text-right text-[12.5px]"><Dash /></div>
+                    <div className="text-right text-[13.5px]"><Dash /></div>
                   ) : (
                     <div className="flex items-center justify-end gap-2">
                       <Progress
@@ -203,20 +203,20 @@ export function VideoTable({
                         height={4}
                         className="hidden w-[64px] sm:block"
                       />
-                      <span className="w-[52px] text-right text-[12.5px] text-ink-2 tnum">
+                      <span className="w-[52px] text-right text-[13.5px] text-ink-2 tnum">
                         {watched}/{total}
                       </span>
                     </div>
                   )}
                 </td>
 
-                <td className="hidden px-2 py-1.5 text-right text-[12.5px] tnum md:table-cell">
+                <td className="hidden px-2 py-1.5 text-right text-[13.5px] tnum md:table-cell">
                   {single || perDay <= 0
                     ? <Dash />
                     : <span className="text-ink-2">{round1(perDay)} vid/d</span>}
                 </td>
 
-                <td className="hidden px-2 py-1.5 text-right text-[12.5px] tnum lg:table-cell">
+                <td className="hidden px-2 py-1.5 text-right text-[13.5px] tnum lg:table-cell">
                   {finish ? <span className="text-ink-2">{shortDate(finish)}</span> : <Dash />}
                 </td>
 

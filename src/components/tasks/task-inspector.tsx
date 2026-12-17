@@ -73,7 +73,7 @@ function InspectorRow({
   // The label column is scaffolding, the value is the content — so the labels
   // sit a step back rather than competing with what they name.
   const labelCls = cn(
-    "flex w-[76px] shrink-0 items-center gap-1.5 text-[12px] text-ink-4",
+    "flex w-[76px] shrink-0 items-center gap-1.5 text-[13px] text-ink-4",
     align === "start" && "pt-1.5",
     align === "start" && field && "touch:pt-3",
     align === "center" && wraps && "max-md:pt-1.5",
@@ -128,8 +128,8 @@ function Fold({
         className="group flex w-full items-center gap-2 py-2.5 text-left cursor-pointer touch:min-h-11"
       >
         <Icon className="size-3.5 shrink-0 text-ink-4" />
-        <span className="shrink-0 text-[12.5px] font-medium text-ink-2">{title}</span>
-        <span className="min-w-0 flex-1 truncate text-[12px] text-ink-4">{summary}</span>
+        <span className="shrink-0 text-[13.5px] font-medium text-ink-2">{title}</span>
+        <span className="min-w-0 flex-1 truncate text-[13px] text-ink-4">{summary}</span>
         <ChevronRight
           className={cn(
             "size-3.5 shrink-0 text-ink-4 transition-transform duration-200 group-hover:text-ink-3",
@@ -184,16 +184,16 @@ function LinkPicker({
           placeholder="Search tasks…"
           enterKeyHint="search"
           onChange={(e) => setQuery(e.target.value)}
-          className="h-7 min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-ink-4 touch:h-10"
+          className="h-7 min-w-0 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-ink-4 touch:h-10"
         />
       </div>
       {results.length === 0 ? (
-        <p className="px-2 py-2 text-[12px] text-ink-4">No matching task.</p>
+        <p className="px-2 py-2 text-[13px] text-ink-4">No matching task.</p>
       ) : (
         results.map((t) => (
           <MenuItem key={t.id} onClick={() => onPick(t.id)}>
             <span className="block truncate">{t.title || "Untitled"}</span>
-            <span className="mt-0.5 block text-[11.5px] text-ink-4">
+            <span className="mt-0.5 block text-[12.5px] text-ink-4">
               {t.date ? friendlyDate(t.date) : "Inbox"}
               {t.status === "done" ? " · done" : ""}
             </span>
@@ -490,7 +490,7 @@ export function TaskInspector() {
             label={current.status === "done" ? "Mark as not done" : "Mark as done"}
           />
           {/* the blocked state is stated once, by the line under the title */}
-          <span className="ml-1 flex-1 truncate text-[12px] text-ink-4">
+          <span className="ml-1 flex-1 truncate text-[13px] text-ink-4">
             {current.date ? friendlyDate(current.date) : "Inbox"}
           </span>
 
@@ -560,14 +560,14 @@ export function TaskInspector() {
               on the wrapper is that 1em, so the title keeps its size there.
               Touch only: the textarea sits on this line box, and a desktop
               line box must stay exactly as it was. */}
-          <div className="touch:text-[17px]">
+          <div className="touch:text-[18px]">
             <AutoTextarea
               value={current.title}
               onChange={(v) => set({ title: v })}
               placeholder="Untitled"
               aria-label="Task title"
               className={cn(
-                "px-1 text-[17px] font-semibold leading-snug tracking-[-0.01em] text-ink",
+                "px-1 text-[18px] font-semibold leading-snug tracking-[-0.01em] text-ink",
                 // one line of title is a 23px strip to aim at; on touch the
                 // field reaches past it, the margin giving the room back
                 "touch:-my-2.5 touch:py-2.5",
@@ -577,7 +577,7 @@ export function TaskInspector() {
           </div>
 
           {openBlockers.length > 0 && (
-            <p className="mt-1.5 flex items-start gap-1.5 px-1 text-[12px] leading-snug text-ink-3">
+            <p className="mt-1.5 flex items-start gap-1.5 px-1 text-[13px] leading-snug text-ink-3">
               <Ban className="mt-px size-3.5 shrink-0" />
               Waiting on {openBlockers.length} unfinished{" "}
               {openBlockers.length === 1 ? "task" : "tasks"} — see Dependencies.
@@ -591,7 +591,7 @@ export function TaskInspector() {
                 <Popover
                   className="w-[262px] p-2"
                   trigger={
-                    <button className={cn("h-7 rounded-md px-2 text-left text-[13px] text-ink hover:bg-hover cursor-pointer transition-colors", FIELD_HIT)}>
+                    <button className={cn("h-7 rounded-md px-2 text-left text-[14px] text-ink hover:bg-hover cursor-pointer transition-colors", FIELD_HIT)}>
                       {current.date ? friendlyDate(current.date) : <span className="text-ink-4">Add date</span>}
                     </button>
                   }
@@ -684,7 +684,7 @@ export function TaskInspector() {
                     onClick={() => set({ priority: i })}
                     aria-pressed={current.priority === i}
                     className={cn(
-                      "h-7 rounded-md px-2 text-[12.5px] font-medium cursor-pointer transition-colors",
+                      "h-7 rounded-md px-2 text-[13.5px] font-medium cursor-pointer transition-colors",
                       FIELD_HIT,
                       current.priority === i ? "bg-hover text-ink" : "text-ink-4 hover:bg-hover hover:text-ink-2",
                       current.priority === i && PRIORITY_CLASS[i],
@@ -723,10 +723,10 @@ export function TaskInspector() {
                       onBlur={(e) => set({ duration_min: e.target.value ? Number(e.target.value) : null })}
                       className="h-7 w-[74px] text-center tnum"
                     />
-                    <span className="text-[12px] text-ink-4">minutes</span>
+                    <span className="text-[13px] text-ink-4">minutes</span>
                     {/* one line, not a number beside a bar saying the same thing */}
                     {current.actual_min > 0 && (
-                      <span className="ml-auto text-[12px] text-ink-3 tnum">
+                      <span className="ml-auto text-[13px] text-ink-3 tnum">
                         {formatDuration(current.actual_min)} spent
                         {current.duration_min && current.actual_min > current.duration_min
                           ? ` · ${formatDuration(current.actual_min - current.duration_min)} over`
@@ -768,7 +768,7 @@ export function TaskInspector() {
                     onClick={() => convertTo(opt.kind)}
                     aria-pressed={current.kind === opt.kind}
                     className={cn(
-                      "flex h-7 items-center gap-1.5 rounded-md px-2 text-[12.5px] font-medium cursor-pointer transition-colors",
+                      "flex h-7 items-center gap-1.5 rounded-md px-2 text-[13.5px] font-medium cursor-pointer transition-colors",
                       FIELD_HIT,
                       current.kind === opt.kind ? "bg-hover text-ink" : "text-ink-4 hover:bg-hover hover:text-ink-2",
                     )}
@@ -801,7 +801,7 @@ export function TaskInspector() {
                 trigger={
                   <button
                     className={cn(
-                      "flex h-7 items-center gap-2 rounded-md px-2 text-[13px] hover:bg-hover cursor-pointer transition-colors",
+                      "flex h-7 items-center gap-2 rounded-md px-2 text-[14px] hover:bg-hover cursor-pointer transition-colors",
                       FIELD_HIT,
                       current.color && `tint-${current.color}`,
                     )}
@@ -849,7 +849,7 @@ export function TaskInspector() {
                     }
                   }}
                   placeholder="Add tag"
-                  className="h-7 w-[88px] bg-transparent text-[12.5px] text-ink outline-none placeholder:text-ink-4 touch:h-10 touch:w-[120px]"
+                  className="h-7 w-[88px] bg-transparent text-[13.5px] text-ink outline-none placeholder:text-ink-4 touch:h-10 touch:w-[120px]"
                 />
                 {/* Enter adds a tag; a finger gets the same as a button it can
                     see, once there is something to add. */}
@@ -893,7 +893,7 @@ export function TaskInspector() {
               <Popover
                 className="w-[190px]"
                 trigger={
-                  <button className={cn("h-7 rounded-md px-2 text-[13px] text-ink hover:bg-hover cursor-pointer transition-colors", FIELD_HIT)}>
+                  <button className={cn("h-7 rounded-md px-2 text-[14px] text-ink hover:bg-hover cursor-pointer transition-colors", FIELD_HIT)}>
                     {current.recurrence
                       ? recurrenceLabel(current.recurrence)
                       : <span className="text-ink-4">Never</span>}
@@ -934,7 +934,7 @@ export function TaskInspector() {
                 trigger={
                   // The truncation lives on the inner span: a button that
                   // clipped its own overflow would clip its fingertip ::after too.
-                  <button className={cn("h-7 max-w-full rounded-md px-2 text-left text-[13px] text-ink hover:bg-hover cursor-pointer transition-colors", FIELD_HIT)}>
+                  <button className={cn("h-7 max-w-full rounded-md px-2 text-left text-[14px] text-ink hover:bg-hover cursor-pointer transition-colors", FIELD_HIT)}>
                     <span className="block truncate">
                       {project ? (project.name || "Untitled project") : <span className="text-ink-4">Not linked</span>}
                     </span>
@@ -971,7 +971,7 @@ export function TaskInspector() {
               <Popover
                 className="max-h-[260px] w-[240px] overflow-y-auto"
                 trigger={
-                  <button className={cn("h-7 max-w-full rounded-md px-2 text-left text-[13px] text-ink hover:bg-hover cursor-pointer transition-colors", FIELD_HIT)}>
+                  <button className={cn("h-7 max-w-full rounded-md px-2 text-left text-[14px] text-ink hover:bg-hover cursor-pointer transition-colors", FIELD_HIT)}>
                     <span className="block truncate">
                       {goal ? goal.title : <span className="text-ink-4">Not linked</span>}
                     </span>
@@ -1011,7 +1011,7 @@ export function TaskInspector() {
                 placeholder="Write anything…"
                 aria-label="Notes"
                 minRows={2}
-                className="px-1 text-[13.5px] text-ink-2"
+                className="px-1 text-[14px] text-ink-2"
               />
             </Fold>
 
@@ -1055,7 +1055,7 @@ export function TaskInspector() {
                       if (e.key === "ArrowDown" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); moveChecklist(i, 1); }
                     }}
                     className={cn(
-                      "min-w-0 flex-1 bg-transparent text-[13px] outline-none touch:self-stretch",
+                      "min-w-0 flex-1 bg-transparent text-[14px] outline-none touch:self-stretch",
                       item.done ? "text-ink-4 line-through" : "text-ink",
                     )}
                   />
@@ -1137,7 +1137,7 @@ export function TaskInspector() {
             </div>
             <button
               onClick={() => setChecklist([...current.checklist, { id: uid(), text: "", done: false }])}
-              className="mt-1 flex items-center gap-1.5 rounded-md px-1 py-1 text-[12.5px] text-ink-4 hover:bg-hover hover:text-ink-3 cursor-pointer transition-colors touch:min-h-11 touch:w-full"
+              className="mt-1 flex items-center gap-1.5 rounded-md px-1 py-1 text-[13.5px] text-ink-4 hover:bg-hover hover:text-ink-3 cursor-pointer transition-colors touch:min-h-11 touch:w-full"
             >
               <Plus className="size-3.5" /> Add item
             </button>
@@ -1165,7 +1165,7 @@ export function TaskInspector() {
                     aria-label={`Subtask ${i + 1}`}
                     onChange={(e) => patch("tasks", sub.id, { title: e.target.value })}
                     className={cn(
-                      "min-w-0 flex-1 bg-transparent text-[13px] outline-none touch:self-stretch",
+                      "min-w-0 flex-1 bg-transparent text-[14px] outline-none touch:self-stretch",
                       sub.status === "done" ? "text-ink-4 line-through" : "text-ink",
                     )}
                   />
@@ -1278,7 +1278,7 @@ export function TaskInspector() {
             >
             <div className="space-y-2">
               <div>
-                <p className="mb-1 px-1 text-[12px] text-ink-4">Blocked by</p>
+                <p className="mb-1 px-1 text-[13px] text-ink-4">Blocked by</p>
                 <div className="flex flex-wrap items-center gap-1">
                   {blockerIds.map((id) => (
                     <span key={id} className="group/link inline-flex items-center">
@@ -1312,7 +1312,7 @@ export function TaskInspector() {
               </div>
 
               <div>
-                <p className="mb-1 px-1 text-[12px] text-ink-4">Blocks</p>
+                <p className="mb-1 px-1 text-[13px] text-ink-4">Blocks</p>
                 <div className="flex flex-wrap items-center gap-1">
                   {blocksIds.map((id) => (
                     <span key={id} className="inline-flex items-center">
@@ -1359,16 +1359,16 @@ export function TaskInspector() {
                 <li key={`${entry.at}-${i}`} className="flex items-start gap-2">
                   <entry.icon className={cn("mt-px size-3.5 shrink-0 text-ink-4", entry.tone)} />
                   <div className="min-w-0 flex-1">
-                    <p className="text-[12.5px] leading-snug text-ink-2">
+                    <p className="text-[13.5px] leading-snug text-ink-2">
                       {entry.label}
                       {entry.detail && <span className="ml-1.5 text-ink-3 tnum">{entry.detail}</span>}
                     </p>
                   </div>
-                  <span className="shrink-0 text-[11.5px] text-ink-4 tnum">{stamp(entry.at, hour12)}</span>
+                  <span className="shrink-0 text-[12.5px] text-ink-4 tnum">{stamp(entry.at, hour12)}</span>
                 </li>
               ))}
             </ol>
-            <p className="mt-2 px-0.5 text-[11.5px] text-ink-4">
+            <p className="mt-2 px-0.5 text-[12.5px] text-ink-4">
               Last edited {stamp(current.updated_at, hour12) || "—"}
             </p>
             </Fold>
@@ -1381,8 +1381,8 @@ export function TaskInspector() {
                 summary={`${book.title} · pages ${current.page_from}–${current.page_to}`}
                 defaultOpen={false}
               >
-                <p className="px-1 text-[13px] text-ink">{book.title}</p>
-                <p className="mt-0.5 px-1 text-[11.5px] text-ink-4 tnum">
+                <p className="px-1 text-[14px] text-ink">{book.title}</p>
+                <p className="mt-0.5 px-1 text-[12.5px] text-ink-4 tnum">
                   Pages {current.page_from}–{current.page_to} · {book.current_page}/{book.total_pages} read
                 </p>
                 <Progress value={book.current_page} max={book.total_pages} className="mt-2" tint={book.color} />

@@ -75,7 +75,7 @@ function LeftoverAction({
       className="touch:h-8 touch:w-auto touch:gap-1.5 touch:bg-hover touch:px-2.5 touch:text-ink-2 touch:[--touch-hit:-6px_-2px]"
     >
       <Icon />
-      <span className="hidden text-[13px] font-medium touch:inline">{word}</span>
+      <span className="hidden text-[14px] font-medium touch:inline">{word}</span>
     </IconButton>
   );
 }
@@ -137,10 +137,10 @@ export function Leftovers({ today }: { today: string }) {
       {/* At 320px the actions do not fit beside the title; they wrap to a
           line of their own instead of breaking the title in two. */}
       <header className="flex items-center gap-2 px-3 py-2.5 hairline-b max-md:flex-wrap max-md:gap-y-1">
-        <h2 className="text-[13px] font-semibold tracking-[-0.008em] text-ink max-md:whitespace-nowrap">
+        <h2 className="text-[14px] font-semibold tracking-[-0.008em] text-ink max-md:whitespace-nowrap">
           Left from {friendlyDate(yesterday).toLowerCase()}
         </h2>
-        <span className="text-[11.5px] tnum text-ink-3">{left.length}</span>
+        <span className="text-[12.5px] tnum text-ink-3">{left.length}</span>
         {/* Wider apart on touch, so the two grown press areas do not overlap. */}
         <div className="ml-auto flex items-center gap-1 touch:gap-2">
           <Button size="xs" variant="ghost" onClick={moveAll} className="[--touch-hit:-10px_-4px]">
@@ -162,7 +162,7 @@ export function Leftovers({ today }: { today: string }) {
               "max-md:flex-wrap max-md:gap-y-2 max-md:py-2.5",
             )}
           >
-            <span className="min-w-0 flex-1 truncate text-[13px] text-ink max-md:basis-full max-md:whitespace-normal max-md:[overflow-wrap:anywhere]">
+            <span className="min-w-0 flex-1 truncate text-[14px] text-ink max-md:basis-full max-md:whitespace-normal max-md:[overflow-wrap:anywhere]">
               {task.title || "Untitled"}
             </span>
             <div className="flex shrink-0 items-center gap-0.5 touch:gap-1.5">

@@ -172,10 +172,10 @@ export function MenuItem({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "flex w-full items-center gap-2 rounded-md px-2 py-[6px] text-[13px] text-left cursor-pointer",
+        "flex w-full items-center gap-2 rounded-md px-2 py-[6px] text-[14px] text-left cursor-pointer",
         // A menu row is the whole target, so on a touch screen the row itself
         // grows to a fingertip instead of borrowing an invisible margin.
-        "touch:py-[11px] touch:text-[15px]",
+        "touch:py-[11px] touch:text-[16px]",
         "transition-colors duration-100 disabled:opacity-40 disabled:pointer-events-none",
         danger ? "text-danger hover:bg-danger-soft" : "text-ink hover:bg-hover",
         className,
@@ -184,7 +184,7 @@ export function MenuItem({
       {Icon && <Icon className="size-4 shrink-0 text-ink-3" />}
       <span className="flex-1 truncate">{children}</span>
       {checked && <Check className="size-3.5 text-accent" />}
-      {shortcut && <span className="text-[11px] text-ink-4 tnum">{shortcut}</span>}
+      {shortcut && <span className="text-[12px] text-ink-4 tnum">{shortcut}</span>}
     </button>
   );
 }
@@ -194,7 +194,7 @@ export function MenuSeparator() {
 }
 
 export function MenuLabel({ children }: { children: React.ReactNode }) {
-  return <div className="px-2 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink-4">{children}</div>;
+  return <div className="px-2 pb-1 pt-1.5 text-[12px] font-semibold uppercase tracking-wide text-ink-4">{children}</div>;
 }
 
 // =========================================================
@@ -256,7 +256,7 @@ export function Modal({
       >
         {title && (
           <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
-            <h2 className="text-[14.5px] font-semibold text-ink">{title}</h2>
+            <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
             <button
               onClick={onClose}
               aria-label="Close"
@@ -539,19 +539,19 @@ export function ConfirmDialog({
   return (
     <Modal open={open} onClose={onClose} width={380}>
       <div className="p-5">
-        <h3 className="text-[15px] font-semibold text-ink">{title}</h3>
-        {description && <p className="mt-1.5 text-[13px] leading-relaxed text-ink-2">{description}</p>}
+        <h3 className="text-[16px] font-semibold text-ink">{title}</h3>
+        {description && <p className="mt-1.5 text-[14px] leading-relaxed text-ink-2">{description}</p>}
         <div className="mt-5 flex justify-end gap-2">
           <button
             onClick={onClose}
-            className="h-8 rounded-md border border-line bg-raised px-3 text-[13px] font-medium text-ink hover:bg-hover cursor-pointer transition-colors touch:h-11 touch:flex-1 touch:text-[15px]"
+            className="h-8 rounded-md border border-line bg-raised px-3 text-[14px] font-medium text-ink hover:bg-hover cursor-pointer transition-colors touch:h-11 touch:flex-1 touch:text-[16px]"
           >
             Cancel
           </button>
           <button
             onClick={() => { onConfirm(); onClose(); }}
             className={cn(
-              "h-8 rounded-md px-3 text-[13px] font-medium cursor-pointer transition-colors touch:h-11 touch:flex-1 touch:text-[15px]",
+              "h-8 rounded-md px-3 text-[14px] font-medium cursor-pointer transition-colors touch:h-11 touch:flex-1 touch:text-[16px]",
               tone === "danger"
                 ? "bg-danger text-white hover:brightness-110"
                 : "bg-accent text-accent-ink hover:bg-accent-hover",

@@ -52,18 +52,18 @@ export function Field({
   return (
     <div className={cn("min-w-0", className)}>
       <div className="mb-1 flex items-baseline gap-1.5">
-        <label htmlFor={id} className="text-[12px] font-medium text-ink-2">
+        <label htmlFor={id} className="text-[13px] font-medium text-ink-2">
           {label}
           {required && <span className="ml-0.5 text-danger" aria-hidden>*</span>}
         </label>
-        {hint && <span className="ml-auto text-[11px] text-ink-4">{hint}</span>}
+        {hint && <span className="ml-auto text-[12px] text-ink-4">{hint}</span>}
       </div>
       {control}
       {description && !error && (
-        <p id={descId} className="mt-1 text-[11.5px] leading-snug text-ink-4">{description}</p>
+        <p id={descId} className="mt-1 text-[12.5px] leading-snug text-ink-4">{description}</p>
       )}
       {error && (
-        <p id={errId} role="alert" className="mt-1 text-[11.5px] leading-snug text-danger">{error}</p>
+        <p id={errId} role="alert" className="mt-1 text-[12.5px] leading-snug text-danger">{error}</p>
       )}
     </div>
   );
@@ -122,9 +122,9 @@ export function Select<T extends string>({
             "transition-[border-color,box-shadow] duration-150 cursor-pointer",
             "hover:border-line-strong focus-visible:border-accent disabled:pointer-events-none disabled:opacity-40",
             invalid && "border-danger",
-            size === "sm" ? "h-7 text-[12.5px]" : "h-8 text-[13px]",
+            size === "sm" ? "h-7 text-[13.5px]" : "h-8 text-[14px]",
             // The one dropdown in the app; on touch it is a thumb-sized field.
-            "touch:h-10 touch:text-[15px]",
+            "touch:h-10 touch:text-[16px]",
             className,
           )}
         >
@@ -146,7 +146,7 @@ export function Select<T extends string>({
             >
               <span className="block truncate">{opt.label}</span>
               {opt.description && (
-                <span className="mt-0.5 block truncate text-[11.5px] text-ink-4">{opt.description}</span>
+                <span className="mt-0.5 block truncate text-[12.5px] text-ink-4">{opt.description}</span>
               )}
             </MenuItem>
           ))}
@@ -172,10 +172,10 @@ export function Toggle({
   return (
     <div className={cn("flex items-start gap-3", className)}>
       <div className="min-w-0 flex-1">
-        <label htmlFor={inputId} className="block text-[13px] font-medium text-ink cursor-pointer">
+        <label htmlFor={inputId} className="block text-[14px] font-medium text-ink cursor-pointer">
           {label}
         </label>
-        {description && <p className="mt-0.5 text-[11.5px] leading-snug text-ink-3">{description}</p>}
+        {description && <p className="mt-0.5 text-[12.5px] leading-snug text-ink-3">{description}</p>}
       </div>
       <button
         id={inputId}
@@ -214,7 +214,7 @@ export function MiniEmpty({
 }) {
   return (
     <div className={cn("px-1 py-3 text-center", className)}>
-      <p className="text-[12px] leading-snug text-ink-4">{children}</p>
+      <p className="text-[13px] leading-snug text-ink-4">{children}</p>
       {action && <div className="mt-1.5 flex justify-center">{action}</div>}
     </div>
   );

@@ -41,9 +41,9 @@ export function InsightLines({ insights }: { insights: Insight[] }) {
             return (
               <li key={insight.key} className="flex items-start gap-2.5">
                 <Icon className="mt-[4px] size-3.5 shrink-0 text-ink-4" aria-hidden />
-                <p className="text-[13.5px] leading-[1.55] text-ink">
+                <p className="text-[14px] leading-[1.55] text-ink">
                   {insight.text}{" "}
-                  <span className="text-[11.5px] text-ink-4 tnum">({insight.evidence})</span>
+                  <span className="text-[12.5px] text-ink-4 tnum">({insight.evidence})</span>
                 </p>
               </li>
             );
@@ -58,7 +58,7 @@ export function InsightLines({ insights }: { insights: Insight[] }) {
             onClick={() => setShowHeld((v) => !v)}
             aria-expanded={showHeld}
             className={cn(
-              "mt-3 -ml-1.5 inline-flex h-7 items-center gap-1 rounded-md px-1.5 text-[11.5px] touch:h-9",
+              "mt-3 -ml-1.5 inline-flex h-7 items-center gap-1 rounded-md px-1.5 text-[12.5px] touch:h-9",
               "cursor-pointer text-ink-4 transition-colors duration-150 hover:bg-hover hover:text-ink-2",
             )}
           >
@@ -76,7 +76,7 @@ export function InsightLines({ insights }: { insights: Insight[] }) {
               style={{ animation: "hm-pop-in 200ms var(--ease-out-apple) both" }}
             >
               {held.map((insight) => (
-                <li key={insight.key} className="pl-6 text-[11.5px] leading-snug text-ink-4">
+                <li key={insight.key} className="pl-6 text-[12.5px] leading-snug text-ink-4">
                   {insight.shortfall}
                 </li>
               ))}

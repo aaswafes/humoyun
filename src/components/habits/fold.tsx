@@ -63,11 +63,11 @@ export function Fold({
             open && "rotate-90",
           )}
         />
-        <span className="shrink-0 text-[13px] font-medium text-ink-2 transition-colors duration-150 group-hover/fold:text-ink">
+        <span className="shrink-0 text-[14px] font-medium text-ink-2 transition-colors duration-150 group-hover/fold:text-ink">
           {label}
         </span>
         {summary != null && (
-          <span className="min-w-0 truncate text-[12px] text-ink-4 tnum max-md:mt-px max-md:line-clamp-2 max-md:whitespace-normal">
+          <span className="min-w-0 truncate text-[13px] text-ink-4 tnum max-md:mt-px max-md:line-clamp-2 max-md:whitespace-normal">
             {summary}
           </span>
         )}

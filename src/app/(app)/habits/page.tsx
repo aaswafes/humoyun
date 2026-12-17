@@ -191,7 +191,7 @@ export default function HabitsPage() {
       className="hairline-t pt-3"
       tour="habits.archived"
     >
-      <p className="mb-1 max-w-[64ch] text-[12.5px] leading-relaxed text-ink-4">
+      <p className="mb-1 max-w-[64ch] text-[13.5px] leading-relaxed text-ink-4">
         Archived habits stop appearing on your day but keep every log, every note and the reason you
         put them down. Restore one and the streak picks up exactly where it left off.
       </p>
@@ -261,9 +261,9 @@ export default function HabitsPage() {
             <section data-tour="habits.list">
               <div className="mb-2 flex flex-wrap items-baseline gap-2">
                 <SectionLabel>All habits</SectionLabel>
-                <span className="text-[11px] text-ink-4 tnum">{active.length}</span>
+                <span className="text-[12px] text-ink-4 tnum">{active.length}</span>
                 <div className="flex-1" />
-                <span className="hidden text-[11.5px] text-ink-4 xl:block">
+                <span className="hidden text-[12.5px] text-ink-4 xl:block">
                   Drag to reorder · click a square to log that day
                 </span>
               </div>
@@ -385,7 +385,7 @@ function SlotHeader({ slot, first }: { slot: Slot; first: boolean }) {
       className={cn("flex items-center gap-1.5 px-2", first ? "pb-2" : "pb-2 pt-6")}
     >
       <Icon className="size-3 shrink-0 text-ink-4" aria-hidden />
-      <span className="text-[11.5px] font-medium text-ink-3">{SLOT_LABEL[slot]}</span>
+      <span className="text-[12.5px] font-medium text-ink-3">{SLOT_LABEL[slot]}</span>
     </div>
   );
 }

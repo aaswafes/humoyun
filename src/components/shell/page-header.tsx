@@ -47,10 +47,10 @@ export function PageHeader({
       )}
 
       <div className="flex min-w-0 items-baseline gap-2.5 max-md:h-[var(--topbar-h)] max-md:flex-1 max-md:items-center">
-        <h1 className="truncate text-[15px] font-semibold tracking-[-0.01em] text-ink max-md:text-[17px] max-md:shrink-0 max-md:max-w-full">
+        <h1 className="truncate text-[16px] font-semibold tracking-[-0.01em] text-ink max-md:text-[18px] max-md:shrink-0 max-md:max-w-full">
           {title}
         </h1>
-        {subtitle && <p className="truncate text-[12.5px] text-ink-3">{subtitle}</p>}
+        {subtitle && <p className="truncate text-[13.5px] text-ink-3">{subtitle}</p>}
       </div>
 
       <div className="flex-1 max-md:hidden" />

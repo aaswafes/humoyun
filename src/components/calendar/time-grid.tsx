@@ -156,7 +156,7 @@ function SalahBands({
               style={{ top: scale.yFor(w.start) + 2 }}
               className={cn(
                 "pointer-events-auto absolute right-1.5 flex h-7 cursor-pointer items-center gap-1 rounded-full",
-                "border border-line px-2 material text-[11px] font-semibold",
+                "border border-line px-2 material text-[12px] font-semibold",
                 "transition-[color,background-color,transform] duration-150 active:scale-[0.96]",
                 "touch-hit [--touch-hit:-8px_0px]",
                 state.text,
@@ -245,7 +245,7 @@ function EventBlock({
       <div className="flex items-start gap-1">
         <p
           className={cn(
-            "min-w-0 flex-1 truncate text-[11.5px] font-medium leading-[1.25]",
+            "min-w-0 flex-1 truncate text-[12.5px] font-medium leading-[1.25]",
             done ? "text-ink-4 line-through decoration-ink-4/60" : "text-[var(--tint-ink)]",
           )}
         >
@@ -267,7 +267,7 @@ function EventBlock({
       </div>
 
       {height >= 30 && (
-        <p className="truncate text-[10.5px] leading-[1.3] text-ink-3 tnum">
+        <p className="truncate text-[11px] leading-[1.3] text-ink-3 tnum">
           {range}
           <span className="mx-1 text-ink-4">·</span>
           {formatDuration(duration)}
@@ -279,13 +279,13 @@ function EventBlock({
           {task.tags.slice(0, 3).map((tag) => (
             <span
               key={tag}
-              className="rounded-[4px] bg-hover px-1 text-[10.5px] leading-[15px] text-ink-3"
+              className="rounded-[4px] bg-hover px-1 text-[11px] leading-[15px] text-ink-3"
             >
               {tag}
             </span>
           ))}
           {task.tags.length > 3 && (
-            <span className="text-[10.5px] leading-[15px] text-ink-4 tnum">+{task.tags.length - 3}</span>
+            <span className="text-[11px] leading-[15px] text-ink-4 tnum">+{task.tags.length - 3}</span>
           )}
         </div>
       )}
@@ -1260,7 +1260,7 @@ export function TimeGrid({
               >
                 <span
                   className={cn(
-                    "text-[11px] font-medium",
+                    "text-[12px] font-medium",
                     isToday ? "text-accent" : "text-ink-3",
                   )}
                 >
@@ -1268,14 +1268,14 @@ export function TimeGrid({
                 </span>
                 <span
                   className={cn(
-                    "grid h-[22px] min-w-[22px] place-items-center rounded-full px-1 text-[13px] leading-none display-serif tnum",
+                    "grid h-[22px] min-w-[22px] place-items-center rounded-full px-1 text-[14px] leading-none display-serif tnum",
                     isToday ? "bg-accent text-accent-ink" : "text-ink",
                   )}
                 >
                   {dayNumber(date)}
                 </span>
                 {load > 0 && (
-                  <span className="text-[10.5px] text-ink-4 tnum">{load}</span>
+                  <span className="text-[11px] text-ink-4 tnum">{load}</span>
                 )}
               </button>
             );
@@ -1294,7 +1294,7 @@ export function TimeGrid({
         >
           <div
             style={{ width: GUTTER }}
-            className={cn("shrink-0 pr-2 pt-1.5 text-right text-[10.5px] font-medium text-ink-4", pinGutter)}
+            className={cn("shrink-0 pr-2 pt-1.5 text-right text-[11px] font-medium text-ink-4", pinGutter)}
           >
             All-day
           </div>
@@ -1318,7 +1318,7 @@ export function TimeGrid({
           </div>
           {/* The open window is the working day unless something pushed it
               wider, so printing both was the same sentence twice. */}
-          <p className="pl-2 text-[11px] text-ink-4 tnum">
+          <p className="pl-2 text-[12px] text-ink-4 tnum">
             {expanded
               ? "Whole day"
               : `${formatTime(scale.from, hour12)} – ${formatTime(scale.to === DAY_MIN ? 0 : scale.to, hour12)}`}
@@ -1354,7 +1354,7 @@ export function TimeGrid({
               return (
                 <span
                   key={h}
-                  className="absolute right-2 -translate-y-1/2 text-[10.5px] text-ink-4 tnum"
+                  className="absolute right-2 -translate-y-1/2 text-[11px] text-ink-4 tnum"
                   style={{ top: y }}
                 >
                   {formatTime((h % 24) * 60, hour12)}
@@ -1426,7 +1426,7 @@ export function TimeGrid({
               >
                 <div className="h-px w-full bg-accent" />
                 <div className="absolute -left-[3px] -top-[3px] size-[7px] rounded-full bg-accent" />
-                <span className="absolute right-1 -top-[8px] rounded-full material px-1 text-[10.5px] font-medium text-accent tnum">
+                <span className="absolute right-1 -top-[8px] rounded-full material px-1 text-[11px] font-medium text-accent tnum">
                   {formatTime(nowMin, hour12)}
                 </span>
               </div>
@@ -1450,7 +1450,7 @@ export function TimeGrid({
                   style={{ top: band.top, height: band.height }}
                   className={cn(
                     "absolute inset-x-0 z-30 flex cursor-pointer items-center justify-center gap-1.5",
-                    "bg-sunken text-[11px] text-ink-4 transition-colors duration-150",
+                    "bg-sunken text-[12px] text-ink-4 transition-colors duration-150",
                     "hover:text-accent [&:hover_svg]:text-accent touch-hit [--touch-hit:-7px_0px]",
                     band.from === 0 ? "hairline-b" : "hairline-t",
                     // A phone's strip is a week wide but a screen is three days:
@@ -1604,7 +1604,7 @@ function SelectionBar({
           "material shadow-lg anim-slide",
         )}
       >
-        <span className="px-1.5 text-[12.5px] font-medium text-ink tnum">
+        <span className="px-1.5 text-[13.5px] font-medium text-ink tnum">
           {count} selected
         </span>
         <span className="mx-0.5 h-4 w-px bg-line" />
@@ -1743,7 +1743,7 @@ function DayColumn({
           <span
             className={cn(
               "inline-flex items-center gap-1 rounded-full border border-line px-2 py-[3px]",
-              "material text-[11px] font-medium text-ink shadow-sm tnum",
+              "material text-[12px] font-medium text-ink shadow-sm tnum",
             )}
           >
             {label.copy && <Copy className="size-3 text-accent" aria-hidden />}
@@ -1848,10 +1848,10 @@ function PendingComposer({
         enterKeyHint="done"
         placeholder="New event"
         // 16px on a touch screen (globals.css), so the field needs the height.
-        className="h-[22px] w-full bg-transparent px-1.5 text-[11.5px] font-medium text-ink outline-none placeholder:text-ink-4 touch:h-8"
+        className="h-[22px] w-full bg-transparent px-1.5 text-[12.5px] font-medium text-ink outline-none placeholder:text-ink-4 touch:h-8"
       />
       <div className="touch:flex touch:items-start">
-        <p className="px-1.5 pb-1 text-[10.5px] text-ink-3 tnum touch:min-w-0 touch:flex-1 touch:truncate">
+        <p className="px-1.5 pb-1 text-[11px] text-ink-3 tnum touch:min-w-0 touch:flex-1 touch:truncate">
           {range}
           <span className="mx-1 text-ink-4">·</span>
           {formatDuration(end - start)}

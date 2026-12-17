@@ -58,7 +58,7 @@ function PresetButton({
       title={title}
       onClick={onClick}
       className={cn(
-        "h-7 shrink-0 rounded-md px-2 text-[11.5px] font-medium text-ink-3 cursor-pointer",
+        "h-7 shrink-0 rounded-md px-2 text-[12.5px] font-medium text-ink-3 cursor-pointer",
         "transition-[background-color,color,transform] duration-150 ease-[var(--ease-out-apple)]",
         "hover:bg-active hover:text-ink active:scale-[0.97]",
         // Hover-revealed, yet always taking ~200px of the row: on a phone that

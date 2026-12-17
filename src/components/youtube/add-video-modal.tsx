@@ -151,7 +151,7 @@ export function AddVideoModal({ open, onClose }: { open: boolean; onClose: () =>
                 onKeyDown={(e) => { if (e.key === "Enter" && canSave) save(); }}
               />
             </Field>
-            {linkHint && <p className="-mt-1 text-[11px] text-ink-4">{linkHint}</p>}
+            {linkHint && <p className="-mt-1 text-[12px] text-ink-4">{linkHint}</p>}
 
             <div className="grid grid-cols-2 gap-3">
               <Field label="Channel" hint="optional">
@@ -253,7 +253,7 @@ export function AddVideoModal({ open, onClose }: { open: boolean; onClose: () =>
           </div>
         </div>
 
-        <p className="mt-5 border-t border-line pt-4 text-[12px] leading-relaxed text-ink-3">
+        <p className="mt-5 border-t border-line pt-4 text-[13px] leading-relaxed text-ink-3">
           {single
             ? "Goes to your watch-later list unscheduled. Drag it onto a day in Calendar when you want to watch it — one video is one sitting, so it lands as one block."
             : "Goes to your watch-later list unscheduled. Drag it onto a day in Calendar, or open it and use Plan, when you want the videos laid out day by day."}
