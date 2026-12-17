@@ -151,7 +151,7 @@ export async function POST(request: NextRequest) {
     .maybeSingle();
 
   const weekStart = typeof profile?.week_start === "number" ? profile.week_start : 1;
-  const hour12 = (profile?.prefs as Record<string, unknown> | null)?.hour12 !== false;
+  const hour12 = (profile?.prefs as Record<string, unknown> | null)?.hour12 === true;
 
   const parsed = parseTask(text, weekStart);
   const title = parsed.title.trim() || text;

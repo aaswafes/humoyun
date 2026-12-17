@@ -31,7 +31,7 @@ export async function loadUser(db: SupabaseClient, userId: string): Promise<User
     db,
     userId,
     tz: (data?.timezone as string) || "Asia/Tashkent",
-    hour12: prefs.hour12 !== false,
+    hour12: prefs.hour12 === true,
     weekStart: typeof data?.week_start === "number" ? data.week_start : 1,
     prefs,
   };

@@ -178,7 +178,12 @@ export function formatTime(min: number | null | undefined, hour12 = true): strin
 export function formatRange(start: number | null, end: number | null, hour12 = true) {
   if (start == null) return "";
   if (end == null) return formatTime(start, hour12);
-  return `${formatTime(start, hour12)} – ${formatTime(end, hour12)}`;
+  // Two bare clock times close up around the dash, as a timetable prints them
+  // ("17:05–18:20"); set in mono, the spaced form reads as two separate
+  // numbers. Times with AM/PM are words, and words need the spaces.
+  return hour12
+    ? `${formatTime(start, hour12)} – ${formatTime(end, hour12)}`
+    : `${formatTime(start, hour12)}–${formatTime(end, hour12)}`;
 }
 
 /** Parse loose human time input: "9", "9:30", "930", "9pm", "21:15". */

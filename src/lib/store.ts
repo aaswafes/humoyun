@@ -708,7 +708,7 @@ export const useStore = create<StoreState>((set, get) => ({
   sidebarOpen: true,
   commandOpen: false,
   inspectorTaskId: null,
-  hour12: true,
+  hour12: false,
   toasts: [],
   soloNeedsSeed: false,
   pendingWrites: 0,
@@ -736,7 +736,7 @@ export const useStore = create<StoreState>((set, get) => ({
       set({
         ...collections,
         profile,
-        hour12: (profile.prefs as Record<string, unknown>)?.hour12 !== false,
+        hour12: (profile.prefs as Record<string, unknown>)?.hour12 === true,
         soloNeedsSeed: !saved?.seeded,
         ready: true,
         loading: false,
@@ -768,7 +768,7 @@ export const useStore = create<StoreState>((set, get) => ({
       set({
         ...(cols as unknown as CollectionState),
         profile,
-        hour12: (profile?.prefs as Record<string, unknown> | undefined)?.hour12 !== false,
+        hour12: (profile?.prefs as Record<string, unknown> | undefined)?.hour12 === true,
         ready: true,
       });
     }
@@ -850,7 +850,7 @@ export const useStore = create<StoreState>((set, get) => ({
       set({
         ...(next as Partial<StoreState>),
         profile,
-        hour12: (profile?.prefs as Record<string, unknown> | undefined)?.hour12 !== false,
+        hour12: (profile?.prefs as Record<string, unknown> | undefined)?.hour12 === true,
         ready: true,
         offline: false,
       });
