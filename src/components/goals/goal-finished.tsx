@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import { diffDays, formatDate, monthName, yearOf } from "@/lib/date";
 import type { Goal } from "@/lib/types";
-import { Badge, Button, EmptyState, IconButton } from "@/components/ui/primitives";
+import { Button, EmptyState, IconButton } from "@/components/ui/primitives";
 import { Fold, useFold } from "./goal-fold";
 import {
   finishedOn, formatTarget, HORIZON_LABEL, STATUS_LABEL, type GoalIndex,
@@ -74,7 +74,7 @@ export function GoalFinished({
         icon={Trophy}
         title="Nothing finished yet"
         description="Mark a goal complete and it lands here with everything it took: the target you hit, the tasks you closed, and how long it ran."
-        action={<Button variant="primary" size="sm" onClick={onBrowse}>Open the ladder</Button>}
+        action={<Button variant="secondary" size="sm" onClick={onBrowse}>Open the ladder</Button>}
       />
     );
   }
@@ -103,14 +103,16 @@ export function GoalFinished({
             <p className="mt-1.5 text-[13px] text-ink-3 tnum">{receipts}</p>
           </div>
 
-          <div className="space-y-6">
+          {/* One ledger card; each month is a group header row above its
+              goals, and the finish date reads straight down the right. */}
+          <div className="overflow-hidden rounded-lg border border-line bg-raised">
             {groups.map((group) => (
-              <section key={group.key}>
-                <div className="mb-1.5 flex items-baseline gap-2">
-                  <h2 className="text-[13.5px] font-medium text-ink-2">{group.label}</h2>
-                  <span className="text-[12px] text-ink-4 tnum">{group.goals.length}</span>
+              <section key={group.key} className="border-line [&:not(:first-of-type)]:border-t">
+                <div className="flex h-10 items-center gap-2 border-b border-line-soft px-5 max-md:px-4">
+                  <h2 className="text-[13px] font-medium text-ink-2">{group.label}</h2>
+                  <span className="text-[12px] text-ink-3 tnum">{group.goals.length}</span>
                 </div>
-                <div className="-mx-2">
+                <div className="divide-y divide-line-soft">
                   {group.goals.map((goal) => (
                     <FinishedRow
                       key={goal.id}
@@ -135,15 +137,15 @@ export function GoalFinished({
           open={archive.open}
           onToggle={archive.toggle}
         >
-          <div className="-mx-2">
+          <div className="mt-1 divide-y divide-line-soft overflow-hidden rounded-lg border border-line bg-raised">
             {archived.map((goal) => (
               <div
                 key={goal.id}
-                className="group/row relative flex items-center gap-2 rounded-md px-2 py-1.5 transition-colors duration-150 hover:bg-hover touch:min-h-11"
+                className="group/row relative flex min-h-11 items-center gap-3 px-5 transition-colors duration-150 hover:bg-hover max-md:px-4"
               >
                 {goal.status === "paused"
                   ? <Pause className="size-3.5 shrink-0 text-ink-3" />
-                  : <Ban className="size-3.5 shrink-0 text-ink-4" />}
+                  : <Ban className="size-3.5 shrink-0 text-ink-3" />}
                 <button
                   onClick={() => onOpen(goal.id)}
                   className={cn(
@@ -154,11 +156,11 @@ export function GoalFinished({
                 >
                   {goal.title || "Untitled goal"}
                 </button>
-                <span className="shrink-0 text-[12.5px] text-ink-4">{STATUS_LABEL[goal.status]}</span>
+                <span className="shrink-0 text-[13px] text-ink-3">{STATUS_LABEL[goal.status]}</span>
                 <IconButton
                   label={`Reactivate ${goal.title || "goal"}`}
                   size="sm"
-                  className="opacity-0 transition-opacity focus-visible:opacity-100 group-hover/row:opacity-100 touch:opacity-100"
+                  className="relative z-[1] -mr-1 opacity-0 transition-opacity focus-visible:opacity-100 group-hover/row:opacity-100 touch:opacity-100"
                   onClick={() => restore(goal)}
                 >
                   <Undo2 />
@@ -174,7 +176,7 @@ export function GoalFinished({
           icon={Trophy}
           title="Nothing finished yet"
           description="Everything you have set aside is above. Finish a goal and it gets its own entry here."
-          action={<Button variant="primary" size="sm" onClick={onBrowse}>Open the ladder</Button>}
+          action={<Button variant="secondary" size="sm" onClick={onBrowse}>Open the ladder</Button>}
         />
       )}
     </div>
@@ -205,8 +207,9 @@ function FinishedRow({
   ].filter(Boolean).join(" · ");
 
   return (
-    <div className="group/row relative flex items-start gap-2.5 rounded-md px-2 py-2 transition-colors duration-150 hover:bg-hover">
-      <CircleCheck className="mt-[2px] size-4 shrink-0 text-success" />
+    <div className="group/row relative flex items-start gap-3 px-5 py-2.5 transition-colors duration-150 hover:bg-hover max-md:px-4">
+      {/* Done is ink (B): the tick is grey, the goal's colour is its dot. */}
+      <CircleCheck className="mt-[2px] size-4 shrink-0 text-ink-3" />
 
       <div className="min-w-0 flex-1">
         <button
@@ -220,26 +223,30 @@ function FinishedRow({
           {goal.title || "Untitled goal"}
         </button>
 
-        <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12.5px] text-ink-3">
-          <Badge tint={goal.color}>{HORIZON_LABEL[goal.horizon]}</Badge>
+        <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-ink-3">
+          <span className="inline-flex items-center gap-1.5">
+            <span className={cn(`tint-${goal.color}`, "size-2 shrink-0 rounded-full")} style={{ background: "var(--tint)" }} />
+            {HORIZON_LABEL[goal.horizon]}
+          </span>
           {target && (
-            <span className={cn("inline-flex items-center gap-1 tnum", hit && "text-success")}>
+            <span className={cn("inline-flex items-center gap-1 tnum", hit && "text-ink-2")}>
               <Target className="size-3" />
               {target}
+              {hit && <span className="sr-only">(target hit)</span>}
             </span>
           )}
-          {receipts && <span className="min-w-0 truncate tnum text-ink-4">{receipts}</span>}
+          {receipts && <span className="min-w-0 truncate tnum">{receipts}</span>}
         </div>
       </div>
 
-      <span className="shrink-0 pt-0.5 text-[12.5px] text-ink-4 tnum">
+      <span className="shrink-0 text-[13px] leading-5 text-ink-3 tnum">
         {formatDate(on, { weekday: false })}
       </span>
 
       <IconButton
         label={`Reopen ${goal.title || "goal"}`}
         size="sm"
-        className="opacity-0 transition-opacity focus-visible:opacity-100 group-hover/row:opacity-100 touch:opacity-100"
+        className="relative z-[1] -mr-1 opacity-0 transition-opacity focus-visible:opacity-100 group-hover/row:opacity-100 touch:opacity-100"
         onClick={onRestore}
       >
         <Undo2 />

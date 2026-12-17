@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { CalendarDays, Flag, Plus, Trash2 } from "lucide-react";
+import { CalendarDays, Plus, Trash2 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import { formatDate, isPast, todayISO } from "@/lib/date";
@@ -41,25 +41,29 @@ export function GoalMilestones({ goal, stats }: { goal: Goal; stats: GoalStats }
     <section>
       <div className="flex items-center gap-2">
         <SubLabel>Milestones</SubLabel>
-        <span className="text-[12px] text-ink-4 tnum">
-          {stats.milestoneTotal ? `${stats.milestoneDone}/${stats.milestoneTotal}` : "0"}
+        <span className="text-[12px] text-ink-3 tnum">
+          {stats.milestoneTotal ? `${stats.milestoneDone} of ${stats.milestoneTotal}` : "0"}
         </span>
       </div>
 
-      <div className="mt-1.5">
-        {list.length === 0 ? (
-          <MiniEmpty
-            action={
-              <Button size="xs" onClick={() => setComposing(true)}>
-                <Plus className="size-3.5" />
-                Add the first one
-              </Button>
-            }
-          >
-            Checkpoints with dates. They plot on the timeline and can drive the bar.
-          </MiniEmpty>
-        ) : (
-          list.map((milestone) => (
+      {list.length === 0 && !composing ? (
+        <MiniEmpty
+          className="mt-1.5"
+          action={
+            <Button size="xs" onClick={() => setComposing(true)}>
+              <Plus className="size-3.5" />
+              Add the first one
+            </Button>
+          }
+        >
+          Checkpoints with dates. They plot on the timeline and can drive the bar.
+        </MiniEmpty>
+      ) : (
+        // A small ledger: one rule-separated row per milestone, earliest
+        // first (sortMilestones, which also orders "Week 2" before
+        // "Week 10"), and the composer as its last row.
+        <div className="mt-1.5 divide-y divide-line-soft overflow-hidden rounded-lg border border-line">
+          {list.map((milestone) => (
             <MilestoneRow
               key={milestone.id}
               goal={goal}
@@ -69,12 +73,10 @@ export function GoalMilestones({ goal, stats }: { goal: Goal; stats: GoalStats }
               onDate={(date) => updateMilestone(goal, milestone.id, { date })}
               onDelete={() => removeMilestone(goal, milestone.id)}
             />
-          ))
-        )}
+          ))}
 
-        {composing || list.length > 0 ? (
-          <div className="mt-0.5 flex items-center gap-2 rounded-md px-1.5 py-[6px] transition-colors duration-150 focus-within:bg-hover">
-            <Plus className="size-4 shrink-0 text-ink-4" />
+          <div className="flex min-h-11 items-center gap-3 px-3 transition-colors duration-150 focus-within:bg-hover">
+            <Plus className="size-4 shrink-0 text-ink-3" />
             <input
               ref={inputRef}
               value={draft}
@@ -89,8 +91,8 @@ export function GoalMilestones({ goal, stats }: { goal: Goal; stats: GoalStats }
               className="min-w-0 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-ink-4"
             />
           </div>
-        ) : null}
-      </div>
+        </div>
+      )}
     </section>
   );
 }
@@ -107,15 +109,15 @@ function MilestoneRow({
 }) {
   const weekStart = useStore((s) => s.profile?.week_start ?? 1);
   const [title, setTitle] = React.useState(milestone.title);
+  // A date that has passed unreached is a real failure, so it alone is red.
   const missed = !milestone.done && !!milestone.date && isPast(milestone.date);
 
   // The row is a container, not a control: everything in it is its own button.
   return (
-    <div className="group/ms flex items-center gap-2 rounded-md px-1.5 py-[5px] transition-colors duration-150 hover:bg-hover">
+    <div className="group/ms flex min-h-11 items-center gap-3 px-3 transition-colors duration-150 hover:bg-hover">
       <Checkbox
         checked={milestone.done}
         onChange={onToggle}
-        tint={goal.color}
         size="sm"
         label={milestone.done
           ? `Mark “${milestone.title || "milestone"}” as not reached`
@@ -132,10 +134,7 @@ function MilestoneRow({
           else setTitle(milestone.title);
         }}
         onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
-        className={cn(
-          "min-w-0 flex-1 text-[14px]",
-          milestone.done && "text-ink-3 line-through decoration-ink-4/60",
-        )}
+        className={cn("min-w-0 flex-1 text-[14px]", milestone.done && "text-ink-3")}
       />
 
       <Popover
@@ -146,11 +145,11 @@ function MilestoneRow({
             size="xs"
             variant="ghost"
             className={cn(
-              "shrink-0 gap-1 font-normal tnum",
-              missed ? "text-danger" : milestone.date ? "text-ink-3" : "text-ink-4",
+              "-mr-1 shrink-0 gap-1 text-[13px] font-normal tnum",
+              missed ? "text-danger" : "text-ink-3",
             )}
           >
-            <CalendarDays className="size-3" />
+            {!milestone.date && <CalendarDays className="size-3" />}
             {milestone.date ? formatDate(milestone.date, { weekday: false }) : "No date"}
           </Button>
         }
@@ -177,7 +176,7 @@ function MilestoneRow({
         label={`Delete milestone ${milestone.title || ""}`.trim()}
         size="sm"
         tone="danger"
-        className="shrink-0 opacity-0 transition-opacity focus-visible:opacity-100 group-hover/ms:opacity-100 touch:opacity-100"
+        className="-mr-1 shrink-0 opacity-0 transition-opacity focus-visible:opacity-100 group-hover/ms:opacity-100 touch:opacity-100"
         onClick={onDelete}
       >
         <Trash2 />
@@ -186,25 +185,29 @@ function MilestoneRow({
   );
 }
 
-/** Milestone diamonds for the timeline strip. */
+/**
+ * A milestone on the timeline: a small diamond that reads on the ink fill and
+ * on the grey track alike. Open is an outline, reached is filled.
+ */
 export function MilestoneMark({
-  milestone, tint, left, title,
+  milestone, left, title,
 }: {
   milestone: Milestone;
-  tint: string;
   left: number;
   title: string;
 }) {
   return (
     <span
       aria-hidden
-      className={cn(tint, "pointer-events-none absolute top-1/2 z-[1] -translate-x-1/2 -translate-y-1/2")}
+      className="pointer-events-none absolute top-1/2 z-[1] -translate-x-1/2 -translate-y-1/2"
       style={{ left: `${left}%` }}
       title={title}
     >
-      <Flag
-        className={cn("size-3", milestone.done ? "text-success" : "text-ink-2")}
-        strokeWidth={2.5}
+      <span
+        className={cn(
+          "block size-2 rotate-45 rounded-[1px] border-[1.5px]",
+          milestone.done ? "border-raised bg-ink-3" : "border-ink bg-raised",
+        )}
       />
     </span>
   );

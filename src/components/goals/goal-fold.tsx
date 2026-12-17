@@ -47,7 +47,7 @@ export function Fold({
   children: React.ReactNode;
   /** controls that stay reachable while the panel is folded */
   actions?: React.ReactNode;
-  /** true section header — uppercase, for the two or three that earn it */
+  /** a true section header, for the two or three that earn it: a step bigger, in ink */
   strong?: boolean;
   className?: string;
   bodyClassName?: string;
@@ -61,7 +61,8 @@ export function Fold({
           aria-controls={id}
           onClick={onToggle}
           className={cn(
-            "flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-md py-1.5 text-left",
+            "flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-md text-left",
+            strong ? "py-2" : "py-1.5",
             "transition-colors duration-150",
             // Folds sit in generous space, so the press area can grow into it.
             "relative touch-hit [--touch-hit:-7px_0px]",
@@ -70,15 +71,16 @@ export function Fold({
           <ChevronRight
             aria-hidden
             className={cn(
-              "size-3.5 shrink-0 text-ink-4 transition-transform duration-200 ease-[var(--ease-out-apple)]",
+              "size-3.5 shrink-0 text-ink-3 transition-transform duration-200 ease-[var(--ease-out-apple)]",
               open && "rotate-90",
             )}
           />
           <span
             className={cn(
               "shrink-0",
+              // Sentence case at every level (B): weight and ink do the ranking.
               strong
-                ? "text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3"
+                ? "text-[15px] font-medium text-ink"
                 : "text-[13.5px] font-medium text-ink-2",
             )}
           >
@@ -106,9 +108,8 @@ export function Fold({
 }
 
 /**
- * The quiet heading inside a group. Uppercase micro-labels are reserved for the
- * two or three headers that genuinely divide a screen; everything below that
- * level says its piece in sentence case and gets out of the way.
+ * The quiet heading inside a group: it says its piece in sentence case and
+ * gets out of the way.
  */
 export function SubLabel({
   children, className,

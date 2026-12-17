@@ -12,11 +12,10 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { CornerDownRight, GripVertical, Plus } from "lucide-react";
 import { cn } from "@/lib/cn";
-import type { Goal, Horizon, Tint } from "@/lib/types";
-import { Badge, IconButton } from "@/components/ui/primitives";
+import type { Goal, Horizon } from "@/lib/types";
 import { useAppSensors, useDragBody } from "@/components/ui/drag";
 import { MenuItem, MenuLabel, MenuSeparator } from "@/components/ui/overlays";
-import { GoalCard } from "./goal-card";
+import { GoalCard, GoalDot } from "./goal-card";
 import { HORIZON_BLURB, HORIZON_LABEL, HORIZONS, type GoalIndex } from "./goal-model";
 import { columnLabel, isHidden, setColumnPref, useColumnPrefs, type ColumnPrefs } from "./column-prefs";
 import { ColumnHeader, HiddenColumns } from "./column-header";
@@ -38,7 +37,6 @@ const HOLD_STILL: SortingStrategy = () => null;
 
 interface Link {
   id: string;
-  color: Tint;
   x1: number; y1: number;
   x2: number; y2: number;
   lit: boolean;
@@ -143,7 +141,6 @@ export function GoalLadder({
       if (!goal || !parentId || !parentBox) return;
       next.push({
         id,
-        color: goal.color,
         x1: parentBox.right - hb.left,
         y1: parentBox.top - hb.top + parentBox.height / 2,
         x2: box.left - hb.left,
@@ -295,7 +292,7 @@ export function GoalLadder({
       <div className="overflow-x-auto overscroll-x-contain pb-3 pl-7 max-md:overflow-visible max-md:pb-2 max-md:pl-0">
         {/* The columns are the ladder's rungs — they need to read as five
             separate places, not one block, so the gutter between them is wide. */}
-        <div ref={hostRef} className="relative flex min-w-max gap-10 max-md:min-w-0 max-md:flex-col max-md:gap-8">
+        <div ref={hostRef} className="relative flex min-w-max gap-8 max-md:min-w-0 max-md:flex-col">
           <svg
             className={cn(
               "pointer-events-none absolute inset-0 size-full transition-opacity duration-200 max-md:hidden",
@@ -307,11 +304,13 @@ export function GoalLadder({
             {links.map((link) => {
               const dx = Math.max(20, (link.x2 - link.x1) / 2);
               return (
-                <g key={link.id} className={`tint-${link.color}`}>
+                // Lines are structure, not identity: grey at rest, ink when the
+                // hovered goal's lineage lights up. The tint stays on the dots.
+                <g key={link.id}>
                   <path
                     d={`M ${link.x1} ${link.y1} C ${link.x1 + dx} ${link.y1}, ${link.x2 - dx} ${link.y2}, ${link.x2} ${link.y2}`}
                     fill="none"
-                    stroke={link.lit ? "var(--tint)" : "var(--line-strong)"}
+                    stroke={link.lit ? "var(--ink-3)" : "var(--line-strong)"}
                     strokeWidth={link.lit ? 1.5 : 1}
                     strokeLinecap="round"
                     className="transition-[stroke,stroke-width] duration-200"
@@ -320,7 +319,7 @@ export function GoalLadder({
                     cx={link.x2}
                     cy={link.y2}
                     r={link.lit ? 2.5 : 1.75}
-                    fill={link.lit ? "var(--tint)" : "var(--line-strong)"}
+                    fill={link.lit ? "var(--ink-3)" : "var(--line-strong)"}
                     className="transition-[fill,r] duration-200"
                   />
                 </g>
@@ -355,19 +354,14 @@ export function GoalLadder({
 
       <DragOverlay dropAnimation={{ duration: 180, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }}>
         {dragged && (
-          <div className="w-[240px] cursor-grabbing rounded-lg border border-accent-line bg-raised p-2.5 shadow-pop">
+          <div className="w-[240px] cursor-grabbing rounded-lg border border-line-strong bg-raised p-3 shadow-pop">
             <div className="flex items-center gap-2">
-              <span
-                className={cn(`tint-${dragged.color}`, "size-2.5 shrink-0 rounded-full")}
-                style={{ background: "var(--tint)" }}
-              />
+              <GoalDot goal={dragged} />
               <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-ink">
                 {dragged.title || "Untitled goal"}
               </span>
             </div>
-            <div className="mt-1.5 pl-[18px]">
-              <Badge tint={dragged.color}>{HORIZON_LABEL[dragged.horizon]}</Badge>
-            </div>
+            <p className="mt-1 pl-4 text-[12px] text-ink-3">{HORIZON_LABEL[dragged.horizon]}</p>
           </div>
         )}
       </DragOverlay>
@@ -400,9 +394,12 @@ function LadderColumn({
   const { setNodeRef, isOver } = useDroppable({ id: `${COL}${horizon}` });
   const ids = React.useMemo(() => goals.map((g) => g.id), [goals]);
   const columnHinted = !!hint && "horizon" in hint && hint.horizon === horizon;
+  const empty = goals.length === 0;
 
   return (
-    <section className="group/col relative z-10 w-[240px] shrink-0 max-md:w-full">
+    // An empty rung is a header and one quiet line, and narrower, so the
+    // rungs that hold goals get the room — not a tall dashed box.
+    <section className={cn("group/col relative z-10 shrink-0 max-md:w-full", empty ? "w-[196px]" : "w-[240px]")}>
       {/* The column header is the only place the horizon needs saying — every
           card below it inherits the answer, so none of them repeats it. */}
       <ColumnHeader
@@ -416,7 +413,7 @@ function LadderColumn({
         ref={setNodeRef}
         className={cn(
           "space-y-2 rounded-lg transition-colors duration-150",
-          (columnHinted || (isOver && activeId)) && "bg-hover ring-1 ring-accent-line",
+          (columnHinted || (isOver && activeId)) && "bg-hover ring-1 ring-line-strong",
         )}
       >
         <SortableContext items={ids} strategy={HOLD_STILL}>
@@ -438,24 +435,21 @@ function LadderColumn({
           ))}
         </SortableContext>
 
-        {/* A column that already has cards does not need a dashed box to say
-            "more goes here" — the row alone is enough. */}
+        {/* One quiet line, with or without cards above it. Empty, it also
+            says what the rung is for — inline on a phone, where the stacked
+            rung has the width, and as the tooltip in a narrow column. */}
         <button
           onClick={() => onCreate(horizon)}
+          title={empty ? HORIZON_BLURB[horizon] : undefined}
           className={cn(
-            "flex w-full cursor-pointer items-center gap-2 rounded-lg",
-            "px-2.5 text-left text-[13.5px] text-ink-4 transition-colors duration-150",
-            "hover:bg-hover hover:text-ink-3",
-            goals.length
-              ? "h-8 touch:h-11"
-              : "min-h-[76px] border border-dashed border-line py-2.5 hover:border-line-strong",
+            "flex h-8 w-full cursor-pointer items-center gap-2 rounded-md px-2.5 text-left",
+            "text-[13px] text-ink-3 transition-colors duration-150 hover:bg-hover hover:text-ink touch:h-11",
           )}
         >
           <Plus className="size-3.5 shrink-0" />
-          {goals.length ? (
-            <span>Add {HORIZON_LABEL[horizon].toLowerCase()} goal</span>
-          ) : (
-            <span className="leading-relaxed">{HORIZON_BLURB[horizon]}</span>
+          <span className="shrink-0">Add {HORIZON_LABEL[horizon].toLowerCase()} goal</span>
+          {empty && (
+            <span className="min-w-0 truncate text-ink-3 md:hidden">· {HORIZON_BLURB[horizon]}</span>
           )}
         </button>
       </div>

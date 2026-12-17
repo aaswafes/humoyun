@@ -156,207 +156,227 @@ export function GoalTimeline({
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div className="flex items-baseline gap-3">
-          <span className="display-serif text-[32px] leading-none text-ink tnum">{heading}</span>
-          <span className="text-[13.5px] text-ink-3 tnum">
-            {bars.length} {bars.length === 1 ? "goal" : "goals"}
-            {milestoneCount > 0 && ` · ${milestoneCount} ${milestoneCount === 1 ? "milestone" : "milestones"}`}
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <Segmented value={zoom} options={ZOOM_OPTIONS} onChange={setZoom} size="sm" />
-          <div className="flex items-center gap-1">
-            <IconButton
-              label={zoom === "quarter" ? "Previous quarter" : "Previous year"}
-              onClick={() => stepBy(-1)}
-            >
-              <ChevronLeft />
-            </IconButton>
-            <Button size="sm" variant="ghost" onClick={() => setAnchor(today)}>
-              Today
-            </Button>
-            <IconButton
-              label={zoom === "quarter" ? "Next quarter" : "Next year"}
-              onClick={() => stepBy(1)}
-            >
-              <ChevronRight />
-            </IconButton>
+      {/* One card: a header with the period and its steppers, then the chart
+          as a ledger — the month scale is its column header row. */}
+      <div className="overflow-hidden rounded-lg border border-line bg-raised">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-5 pb-3 pt-4 max-md:px-4">
+          {/* On a phone the controls take the second line, so the count
+              keeps its words instead of truncating to "1…". */}
+          <div className="flex min-w-0 flex-1 items-baseline gap-2.5 max-md:basis-full">
+            <h2 className="text-[16px] font-medium tracking-[-0.01em] text-ink tnum">{heading}</h2>
+            <span className="truncate text-[14px] text-ink-3 tnum">
+              {bars.length} {bars.length === 1 ? "goal" : "goals"}
+              {milestoneCount > 0 && ` · ${milestoneCount} ${milestoneCount === 1 ? "milestone" : "milestones"}`}
+            </span>
           </div>
-        </div>
-      </div>
-
-      <div className="overflow-x-auto overscroll-x-contain">
-        {/* Below md the 212px name column folds into each row — the name on
-            one line, its bar across the full width under it — so the whole
-            year fits the screen instead of three months beside a gutter. */}
-        <div className="min-w-[760px] surface overflow-hidden max-md:min-w-0">
-          {/* month scale */}
-          <div className="flex hairline-b">
-            <div className="w-[212px] shrink-0 px-3 py-2 hairline-r max-md:hidden">
-              <span className="text-[12.5px] font-medium text-ink-4">Goal</span>
-            </div>
-            {/* mx-3 on a phone keeps the bars off the card's edge; the rows'
-                bands and gridlines carry the same inset, so dates line up. */}
-            <div className="relative flex flex-1 max-md:mx-3">
-              {columns.map((column, i) => (
-                <div
-                  key={column.key}
-                  style={{ width: `${column.width}%` }}
-                  className={cn(
-                    "text-center text-[12px] font-medium text-ink-3",
-                    zoom === "quarter" ? "pb-4 pt-2" : "py-2",
-                    // A phone's months are ~28px wide, too narrow to share
-                    // with the Today pill, so the pill gets a line above them.
-                    todayLeft != null && "max-md:pt-6",
-                    i > 0 && "hairline-l",
-                  )}
-                >
-                  {column.label}
-                </div>
-              ))}
-              {zoom === "quarter" && gridlines.map((line, i) => (
-                <span
-                  key={line.key}
-                  className={cn(
-                    "pointer-events-none absolute bottom-[3px] -translate-x-1/2 text-[11px] text-ink-4 tnum",
-                    // Thirteen labels in a phone's width run into each other;
-                    // every other one still names the week under each line.
-                    i % 2 === 1 && "max-md:hidden",
-                  )}
-                  style={{ left: `${line.left}%` }}
-                >
-                  {line.label}
-                </span>
-              ))}
-              {todayLeft != null && (
-                <span
-                  className="absolute top-1.5 z-[2] -translate-x-1/2 rounded-full bg-accent px-1.5 py-[1px] text-[11px] font-medium text-accent-ink"
-                  style={{ left: `${todayLeft}%` }}
-                >
-                  Today
-                </span>
-              )}
+          <div className="flex items-center gap-2">
+            <Segmented value={zoom} options={ZOOM_OPTIONS} onChange={setZoom} size="sm" />
+            <div className="flex items-center gap-0.5">
+              <IconButton
+                label={zoom === "quarter" ? "Previous quarter" : "Previous year"}
+                onClick={() => stepBy(-1)}
+              >
+                <ChevronLeft />
+              </IconButton>
+              <Button size="sm" variant="ghost" onClick={() => setAnchor(today)}>
+                Today
+              </Button>
+              <IconButton
+                label={zoom === "quarter" ? "Next quarter" : "Next year"}
+                onClick={() => stepBy(1)}
+              >
+                <ChevronRight />
+              </IconButton>
             </div>
           </div>
+        </div>
 
-          {visible.length === 0 ? (
-            <EmptyState
-              icon={CalendarRange}
-              title={`Nothing scheduled in ${heading}`}
-              description="Goals appear here once they have a start and an end date. Open a goal to give it a range, or step to another period."
-            />
-          ) : (
-            <div className="relative">
-              {/* gridlines sit under the bars (and, on a phone, under the
-                  name lines too, which cover them with the surface colour) */}
-              <div className="pointer-events-none absolute inset-y-0 left-[212px] right-0 max-md:left-3 max-md:right-3">
-                {gridlines.map((line) => (
-                  <div
-                    key={line.key}
-                    className="absolute inset-y-0 w-px bg-line"
-                    style={{ left: `${line.left}%` }}
-                  />
-                ))}
-                {todayLeft != null && (
-                  <div className="absolute inset-y-0 w-px bg-accent" style={{ left: `${todayLeft}%` }}>
-                    <span className="absolute top-0 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-accent" />
-                  </div>
-                )}
+        <div className="overflow-x-auto overscroll-x-contain">
+          {/* Below md the name column folds into each row — the name on one
+              line, its bar across the full width under it — so the whole
+              year fits the screen instead of three months beside a gutter. */}
+          <div className="min-w-[760px] max-md:min-w-0">
+            {/* month scale: the ledger's header row */}
+            <div className="flex border-y border-line">
+              <div className="flex w-[240px] shrink-0 items-center px-5 hairline-r max-md:hidden">
+                <span className="text-[12px] text-ink-3">Goal</span>
               </div>
-
-              {visible.map((bar) => {
-                const stats = index.stats(bar.goal.id);
-                const summary = [
-                  HORIZON_LABEL[bar.goal.horizon],
-                  formatGoalRange(bar.goal),
-                  pct(bar.progress),
-                  stats.subtreeTotal ? `${stats.subtreeDone}/${stats.subtreeTotal} tasks` : null,
-                  stats.milestoneTotal ? `${stats.milestoneDone}/${stats.milestoneTotal} milestones` : null,
-                ].filter(Boolean).join(" · ");
-
-                return (
+              {/* mx-4 on a phone keeps the bars off the card's edge; the rows'
+                  bands and gridlines carry the same inset, so dates line up. */}
+              <div className="relative flex flex-1 max-md:mx-4">
+                {columns.map((column, i) => (
                   <div
-                    key={bar.goal.id}
+                    key={column.key}
+                    style={{ width: `${column.width}%` }}
                     className={cn(
-                      "relative flex items-stretch transition-colors duration-150 hover:bg-hover max-md:flex-col",
-                      bar.goal.id === openId && "bg-selected",
+                      "text-center text-[12px] text-ink-3",
+                      zoom === "quarter" ? "pb-4 pt-2.5" : "py-2.5",
+                      // A phone's months are ~28px wide, too narrow to share
+                      // with the Today pill, so the pill gets a line above them.
+                      todayLeft != null && "max-md:pt-6",
+                      i > 0 && "hairline-l",
                     )}
                   >
-                    <button
-                      onClick={() => onOpen(bar.goal.id)}
-                      className={cn(
-                        "flex w-[212px] shrink-0 cursor-pointer items-center gap-1.5 px-3 py-1.5 text-left md:hairline-r",
-                        // Phone: the name line spans the row.
-                        "max-md:w-full max-md:bg-raised max-md:pb-0.5 max-md:pt-2",
-                        // Phone or finger: the whole row, bar band included,
-                        // is the press area — a 17px bar is no target — and a
-                        // touch screen with the desktop layout gets taller rows.
-                        "max-md:after:absolute max-md:after:inset-0 max-md:after:content-['']",
-                        "touch:after:absolute touch:after:inset-0 touch:after:content-[''] md:touch:py-[11px]",
-                      )}
-                    >
-                      <GoalDot goal={bar.goal} />
-                      <span
-                        className={cn(
-                          "min-w-0 flex-1 truncate text-[13.5px]",
-                          bar.goal.status === "done" ? "text-ink-3 line-through decoration-ink-4/60" : "text-ink",
-                        )}
-                      >
-                        {bar.goal.title || "Untitled goal"}
-                      </span>
-                      {(() => {
-                        const kind = stats.overdue ? "overdue" : stats.needsCheckIn ? "checkin" : stats.stalled ? "stalled" : null;
-                        if (!kind) return null;
-                        const Icon = ATTENTION_ICON[kind];
-                        return (
-                          <Icon
-                            className={cn("size-3 shrink-0", kind === "overdue" ? "text-danger" : "text-ink-4")}
-                          />
-                        );
-                      })()}
-                      <span className="shrink-0 text-[12px] text-ink-3 tnum">{pct(bar.progress)}</span>
-                    </button>
-
-                    {/* A phone row's band has no in-flow content, so it needs a
-                        height of its own; taps fall through to the name's
-                        stretched press area, which opens the same goal. */}
-                    <div className="relative flex-1 py-1.5 max-md:pointer-events-none max-md:mx-3 max-md:h-6 max-md:flex-none max-md:py-0 touch:pointer-events-none">
-                      <button
-                        onClick={() => onOpen(bar.goal.id)}
-                        title={`${bar.goal.title || "Untitled goal"} — ${summary}`}
-                        style={{ left: `${bar.left}%`, width: `${bar.width}%` }}
-                        className={cn(
-                          `tint-${bar.goal.color}`,
-                          "absolute top-1/2 h-[17px] -translate-y-1/2 cursor-pointer overflow-hidden rounded-full",
-                          "bg-[var(--tint-soft)]",
-                          "transition-[filter,transform] duration-150 hover:brightness-95 dark:hover:brightness-110",
-                          bar.clippedStart && "rounded-l-[3px]",
-                          bar.clippedEnd && "rounded-r-[3px]",
-                          bar.goal.status === "dropped" && "opacity-50",
-                        )}
-                      >
-                        <span
-                          className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500 ease-[var(--ease-out-apple)]"
-                          style={{ width: `${Math.max(bar.progress * 100, 0)}%`, background: "var(--tint)" }}
-                        />
-                      </button>
-
-                      {bar.milestones.map(({ milestone, left }) => (
-                        <MilestoneMark
-                          key={milestone.id}
-                          milestone={milestone}
-                          tint={`tint-${bar.goal.color}`}
-                          left={left}
-                          title={`${milestone.title || "Milestone"} — ${formatDate(milestone.date as string, { weekday: false })}${milestone.done ? " · reached" : ""}`}
-                        />
-                      ))}
-                    </div>
+                    {column.label}
                   </div>
-                );
-              })}
+                ))}
+                {zoom === "quarter" && gridlines.map((line, i) => (
+                  <span
+                    key={line.key}
+                    className={cn(
+                      "pointer-events-none absolute bottom-[3px] -translate-x-1/2 text-[11px] text-ink-3 tnum",
+                      // Thirteen labels in a phone's width run into each other;
+                      // every other one still names the week under each line.
+                      i % 2 === 1 && "max-md:hidden",
+                    )}
+                    style={{ left: `${line.left}%` }}
+                  >
+                    {line.label}
+                  </span>
+                ))}
+                {/* Today is "now": one of the screen's two accents (the
+                    line under it is the other). */}
+                {todayLeft != null && (
+                  <span
+                    className="absolute top-1.5 z-[2] -translate-x-1/2 rounded-sm bg-accent px-1.5 py-[1px] text-[11px] font-medium text-accent-ink"
+                    style={{ left: `${todayLeft}%` }}
+                  >
+                    Today
+                  </span>
+                )}
+              </div>
             </div>
-          )}
+
+            {visible.length === 0 ? (
+              <EmptyState
+                icon={CalendarRange}
+                title={`Nothing scheduled in ${heading}`}
+                description="Goals appear here once they have a start and an end date. Open a goal to give it a range, or step to another period."
+              />
+            ) : (
+              <div className="relative">
+                {/* gridlines sit under the bars (and, on a phone, under the
+                    name lines too, which cover them with the card colour) */}
+                <div className="pointer-events-none absolute inset-y-0 left-[240px] right-0 max-md:left-4 max-md:right-4">
+                  {gridlines.map((line) => (
+                    <div
+                      key={line.key}
+                      className="absolute inset-y-0 w-px bg-line-soft"
+                      style={{ left: `${line.left}%` }}
+                    />
+                  ))}
+                  {todayLeft != null && (
+                    <div className="absolute inset-y-0 w-px bg-accent" style={{ left: `${todayLeft}%` }} />
+                  )}
+                </div>
+
+                <div className="divide-y divide-line-soft">
+                  {visible.map((bar) => {
+                    const stats = index.stats(bar.goal.id);
+                    const summary = [
+                      HORIZON_LABEL[bar.goal.horizon],
+                      formatGoalRange(bar.goal),
+                      pct(bar.progress),
+                      stats.subtreeTotal ? `${stats.subtreeDone}/${stats.subtreeTotal} tasks` : null,
+                      stats.milestoneTotal ? `${stats.milestoneDone}/${stats.milestoneTotal} milestones` : null,
+                    ].filter(Boolean).join(" · ");
+                    const done = bar.goal.status === "done";
+
+                    return (
+                      <div
+                        key={bar.goal.id}
+                        className={cn(
+                          "relative flex min-h-11 items-stretch transition-colors duration-150 hover:bg-hover max-md:flex-col",
+                          bar.goal.id === openId && "bg-selected",
+                        )}
+                      >
+                        <button
+                          onClick={() => onOpen(bar.goal.id)}
+                          className={cn(
+                            "flex w-[240px] shrink-0 cursor-pointer items-center gap-2 px-5 text-left md:hairline-r",
+                            // Phone: the name line spans the row.
+                            "max-md:w-full max-md:bg-raised max-md:px-4 max-md:pb-0.5 max-md:pt-2.5",
+                            // Phone or finger: the whole row, bar band included,
+                            // is the press area — a thin bar is no target.
+                            "max-md:after:absolute max-md:after:inset-0 max-md:after:content-['']",
+                            "touch:after:absolute touch:after:inset-0 touch:after:content-['']",
+                          )}
+                        >
+                          {/* A fixed slot keeps icon and dot titles on one edge. */}
+                          <span className="flex w-3.5 shrink-0 justify-center"><GoalDot goal={bar.goal} /></span>
+                          <span
+                            className={cn(
+                              "min-w-0 flex-1 truncate text-[14px]",
+                              done ? "text-ink-3" : "text-ink",
+                            )}
+                          >
+                            {bar.goal.title || "Untitled goal"}
+                          </span>
+                          {(() => {
+                            const kind = stats.overdue ? "overdue" : stats.needsCheckIn ? "checkin" : stats.stalled ? "stalled" : null;
+                            if (!kind) return null;
+                            const Icon = ATTENTION_ICON[kind];
+                            return (
+                              <>
+                                <Icon className={cn("size-3 shrink-0", kind === "overdue" ? "text-danger" : "text-ink-3")} />
+                                <span className="sr-only">
+                                  {kind === "overdue" ? "Overdue" : kind === "checkin" ? "Check-in due" : "Stalled"}
+                                </span>
+                              </>
+                            );
+                          })()}
+                          <span className="shrink-0 text-[13px] text-ink-2 tnum">{pct(bar.progress)}</span>
+                        </button>
+
+                        {/* A phone row's band has no in-flow content, so it needs a
+                            height of its own; taps fall through to the name's
+                            stretched press area, which opens the same goal. */}
+                        <div className="relative flex-1 max-md:pointer-events-none max-md:mx-4 max-md:h-6 max-md:flex-none touch:pointer-events-none">
+                          {/* The button is a 28px band; the bar drawn inside it
+                              is 8px. Ink for what is done, a grey track for the
+                              rest — the goal's colour stays on its dot. */}
+                          <button
+                            onClick={() => onOpen(bar.goal.id)}
+                            title={`${bar.goal.title || "Untitled goal"} — ${summary}`}
+                            aria-label={`${bar.goal.title || "Untitled goal"}: ${summary}`}
+                            style={{ left: `${bar.left}%`, width: `${bar.width}%` }}
+                            className="group/bar absolute top-1/2 flex h-7 -translate-y-1/2 cursor-pointer items-center"
+                          >
+                            <span
+                              className={cn(
+                                "relative h-2 w-full overflow-hidden rounded-full bg-active transition-colors duration-150",
+                                "group-hover/bar:bg-control-hover",
+                                bar.clippedStart && "rounded-l-[2px]",
+                                bar.clippedEnd && "rounded-r-[2px]",
+                                bar.goal.status === "dropped" && "opacity-50",
+                              )}
+                            >
+                              <span
+                                className={cn(
+                                  "absolute inset-y-0 left-0 rounded-full transition-[width] duration-500 ease-[var(--ease-out-apple)]",
+                                  done ? "bg-ink-3" : "bg-ink",
+                                )}
+                                style={{ width: `${Math.max(bar.progress * 100, 0)}%` }}
+                              />
+                            </span>
+                          </button>
+
+                          {bar.milestones.map(({ milestone, left }) => (
+                            <MilestoneMark
+                              key={milestone.id}
+                              milestone={milestone}
+                              left={left}
+                              title={`${milestone.title || "Milestone"} — ${formatDate(milestone.date as string, { weekday: false })}${milestone.done ? " · reached" : ""}`}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -377,7 +397,7 @@ export function GoalTimeline({
           open={loose.open}
           onToggle={loose.toggle}
         >
-          <p className="mb-2 text-[13.5px] leading-relaxed text-ink-3">
+          <p className="mb-2 text-[13px] leading-relaxed text-ink-3">
             These have no start or end date, so they cannot overlap with anything. Open one to give it a range.
           </p>
           <div className="flex flex-wrap gap-1.5 touch:gap-2">
@@ -386,14 +406,14 @@ export function GoalTimeline({
                 key={goal.id}
                 onClick={() => onOpen(goal.id)}
                 className={cn(
-                  "inline-flex max-w-[260px] cursor-pointer items-center gap-1.5 rounded-full border border-line",
-                  "bg-raised px-2.5 py-1 text-[13.5px] text-ink transition-colors duration-150 hover:bg-hover",
-                  "touch:min-h-10 touch:px-3",
+                  "inline-flex h-8 max-w-[280px] cursor-pointer items-center gap-2 rounded-md border border-line",
+                  "bg-raised px-2.5 text-[13px] text-ink transition-colors duration-150 hover:bg-hover",
+                  "touch:h-10 touch:px-3",
                 )}
               >
                 <GoalDot goal={goal} />
                 <span className="truncate">{goal.title || "Untitled goal"}</span>
-                <span className="shrink-0 text-[12px] text-ink-4">{HORIZON_LABEL[goal.horizon]}</span>
+                <span className="shrink-0 text-[12px] text-ink-3">{HORIZON_LABEL[goal.horizon]}</span>
               </button>
             ))}
           </div>

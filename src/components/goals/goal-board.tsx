@@ -17,7 +17,7 @@ import {
 } from "@/lib/timeframe";
 import { IconButton } from "@/components/ui/primitives";
 import { useAppSensors, useDragBody } from "@/components/ui/drag";
-import { GoalCard } from "./goal-card";
+import { BOARD_COLS, GoalDot, GoalRow } from "./goal-card";
 import type { GoalIndex } from "./goal-model";
 
 const COL = "frame:";
@@ -45,14 +45,14 @@ function dueDateFor(frame: Timeframe, today = todayISO()): string | null {
   }
 }
 
-function BoardCard({
+function BoardRow({
   goal, index, onOpen, activeId, tour,
 }: {
   goal: Goal;
   index: GoalIndex;
   onOpen: (id: string) => void;
   activeId: string | null;
-  /** `data-tour` anchor — the board's first card only. */
+  /** `data-tour` anchor — the board's first row only. */
   tour?: string;
 }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
@@ -63,7 +63,7 @@ function BoardCard({
 
   return (
     <div ref={setNodeRef} data-tour={tour} className={cn("relative", isDragging && "opacity-40")}>
-      <GoalCard
+      <GoalRow
         goal={goal}
         stats={index.stats(goal.id)}
         onOpen={onOpen}
@@ -75,9 +75,13 @@ function BoardCard({
             {...listeners}
             data-no-drag
             aria-label={`Move ${goal.title || "goal"} to another timeframe`}
-            // A finger lifts the card itself by holding it, and a stacked
-            // phone column has no gutter for the grip to sit in.
-            className="grid size-5 cursor-grab place-items-center rounded text-ink-4 hover:text-ink-2 active:cursor-grabbing max-md:hidden touch:hidden"
+            // The keyboard's way in; a mouse grabs the row itself. A finger
+            // lifts the row by holding it, so a phone has no grip at all.
+            className={cn(
+              "grid h-7 w-4 cursor-grab place-items-center rounded-sm text-ink-4 opacity-0 transition-opacity",
+              "hover:text-ink-2 focus-visible:opacity-100 group-hover/goal:opacity-100 active:cursor-grabbing",
+              "max-md:hidden touch:hidden",
+            )}
           >
             <GripVertical className="size-3.5" />
           </button>
@@ -87,7 +91,13 @@ function BoardCard({
   );
 }
 
-function BoardColumn({
+/**
+ * One timeframe of the ledger. With goals in it, it is a group: a header line
+ * and its rows. Empty, it folds to a single quiet line — seven tall empty
+ * columns were most of what the old board showed. Either way the whole group
+ * is a drop target, so an empty shelf can still be filled by dragging.
+ */
+function BoardGroup({
   frame, goals, index, onOpen, onCreate, activeId, firstId,
 }: {
   frame: Timeframe;
@@ -96,62 +106,93 @@ function BoardColumn({
   onOpen: (id: string) => void;
   onCreate: (frame: Timeframe) => void;
   activeId: string | null;
-  /** The board's first card, which the page tour points at. */
+  /** The board's first row, which the page tour points at. */
   firstId: string | null;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: `${COL}${frame}` });
   const range = timeframeRange(frame);
+  const label = TIMEFRAME_LABELS[frame];
+  const target = isOver && !!activeId;
+  const tour = frame === TIMEFRAMES[0] ? "goals.column" : undefined;
+
+  // Said while something is held over the group: dropping writes a date.
+  const due = dueDateFor(frame);
+  const dropLine = due
+    ? `Drop to make it due ${formatDate(due, { weekday: false, year: true })}`
+    : "Drop to clear its date";
 
   return (
-    <section className="group/col relative w-[250px] shrink-0 max-md:w-full">
-      <div data-tour={frame === TIMEFRAMES[0] ? "goals.column" : undefined} className="mb-3 flex items-baseline gap-1.5 px-0.5">
-        <h2 className="text-[13.5px] font-medium text-ink-2">{TIMEFRAME_LABELS[frame]}</h2>
-        {range && <span className="text-[12px] text-ink-4">{range}</span>}
-        <span className="text-[12px] text-ink-4 tnum">{goals.length}</span>
-        <div className="flex-1" />
-        <IconButton
-          label={`New goal due ${TIMEFRAME_LABELS[frame].toLowerCase()}`}
-          size="sm"
-          className="opacity-0 transition-opacity duration-150 focus-visible:opacity-100 group-hover/col:opacity-100 touch:opacity-100"
+    <section
+      ref={setNodeRef}
+      aria-label={label}
+      className={cn(
+        "group/col border-line transition-colors duration-150 [&:not(:first-of-type)]:border-t",
+        target && "bg-hover",
+      )}
+    >
+      {goals.length === 0 ? (
+        <button
+          type="button"
+          data-tour={tour}
           onClick={() => onCreate(frame)}
+          aria-label={`New goal due ${label.toLowerCase()}`}
+          className={cn(
+            "flex h-10 w-full cursor-pointer items-center gap-2 px-5 text-left transition-colors duration-150 max-md:px-4",
+            "hover:bg-hover touch:h-11",
+          )}
         >
-          <Plus />
-        </IconButton>
-      </div>
-
-      <div
-        ref={setNodeRef}
-        className={cn(
-          // A stacked phone shelf only needs to stay big enough to drop on.
-          "min-h-[72px] space-y-2 rounded-lg p-1 -m-1 transition-colors duration-150 max-md:min-h-11",
-          isOver && activeId && "bg-hover ring-1 ring-accent-line",
-        )}
-      >
-        {goals.map((goal) => (
-          <BoardCard
-            key={goal.id}
-            goal={goal}
-            index={index}
-            onOpen={onOpen}
-            activeId={activeId}
-            tour={goal.id === firstId ? "goals.card" : undefined}
+          <span className="shrink-0 text-[13px] text-ink-3">{label}</span>
+          {range && <span className="shrink-0 text-[12px] text-ink-3 tnum">{range}</span>}
+          <span className="min-w-0 flex-1 truncate text-[12px] text-ink-3 max-md:hidden">
+            · {target ? dropLine : TIMEFRAME_BLURB[frame]}
+          </span>
+          <span className="flex-1 md:hidden" />
+          <Plus
+            aria-hidden
+            className="size-3.5 shrink-0 text-ink-3 opacity-0 transition-opacity group-hover/col:opacity-100 touch:opacity-100"
           />
-        ))}
+        </button>
+      ) : (
+        <>
+          <div data-tour={tour} className="flex h-10 items-center gap-2 px-5 max-md:px-4">
+            <h2 className="shrink-0 text-[13px] font-medium text-ink-2">{label}</h2>
+            {range && <span className="shrink-0 text-[12px] text-ink-3 tnum">{range}</span>}
+            <span className="shrink-0 text-[12px] text-ink-3 tnum">{goals.length}</span>
+            {target && <span className="min-w-0 truncate text-[12px] text-ink-3 max-md:hidden">· {dropLine}</span>}
+            <div className="flex-1" />
+            <IconButton
+              label={`New goal due ${label.toLowerCase()}`}
+              size="sm"
+              className="-mr-1.5 opacity-0 transition-opacity duration-150 focus-visible:opacity-100 group-hover/col:opacity-100 touch:opacity-100"
+              onClick={() => onCreate(frame)}
+            >
+              <Plus />
+            </IconButton>
+          </div>
 
-        {goals.length === 0 && (
-          <p className="px-1.5 py-2 text-[13px] leading-relaxed text-ink-4">
-            {TIMEFRAME_BLURB[frame]}
-          </p>
-        )}
-      </div>
+          <div className="divide-y divide-line-soft border-t border-line-soft">
+            {goals.map((goal) => (
+              <BoardRow
+                key={goal.id}
+                goal={goal}
+                index={index}
+                onOpen={onOpen}
+                activeId={activeId}
+                tour={goal.id === firstId ? "goals.card" : undefined}
+              />
+            ))}
+          </div>
+        </>
+      )}
     </section>
   );
 }
 
 /**
- * Goals filed by when they are due rather than by a horizon picked from a menu.
- * Dragging a card to another column re-dates it, which is the only thing that
- * actually decides where it belongs.
+ * Goals filed by when they are due rather than by a horizon picked from a menu,
+ * as one ledger: this month at the top, someday at the bottom. Dragging a row
+ * to another timeframe re-dates it, which is the only thing that actually
+ * decides where it belongs.
  */
 export function GoalBoard({
   goals, index, onOpen, onCreate,
@@ -208,11 +249,20 @@ export function GoalBoard({
       onDragEnd={onDragEnd}
       onDragCancel={() => setActiveId(null)}
     >
-      {/* Below md the shelves stack into one list, read top to bottom from
-          this month outwards — seven 250px columns would show one at a time. */}
-      <div data-tour="goals.board" className="flex gap-5 overflow-x-auto overscroll-x-contain pb-4 max-md:flex-col max-md:gap-8 max-md:overflow-visible max-md:pb-2">
+      {/* One card, read top to bottom from this month outwards. It needs no
+          sideways scroll at any width; on a phone the due date folds into
+          each row's second line. */}
+      <div data-tour="goals.board" className="overflow-hidden rounded-lg border border-line bg-raised">
+        <div aria-hidden className="flex h-9 items-center gap-3 border-b border-line px-5 text-[12px] text-ink-3 max-md:hidden">
+          <span className="w-4 shrink-0" />
+          <span className="flex-1">Goal</span>
+          <span className={BOARD_COLS.due}>Due</span>
+          <span className={BOARD_COLS.progress}>Progress</span>
+          <span className={cn(BOARD_COLS.menu, "w-6 shrink-0")} />
+        </div>
+
         {TIMEFRAMES.map((frame) => (
-          <BoardColumn
+          <BoardGroup
             key={frame}
             frame={frame}
             goals={columns.get(frame) ?? []}
@@ -227,14 +277,15 @@ export function GoalBoard({
 
       <DragOverlay dropAnimation={null}>
         {dragged && (
-          <div className="w-[250px] rounded-lg border border-line bg-raised px-2.5 py-2 shadow-pop">
-            <p className="truncate text-[14px] font-medium text-ink">
+          <div className="flex w-[300px] cursor-grabbing items-center gap-3 rounded-lg border border-line bg-raised px-4 py-2.5 shadow-pop">
+            <GoalDot goal={dragged} />
+            <p className="min-w-0 flex-1 truncate text-[14px] font-medium text-ink">
               {dragged.title || "Untitled goal"}
             </p>
-            <p className="mt-0.5 flex items-center gap-1 text-[12.5px] text-ink-4">
+            <p className="flex shrink-0 items-center gap-1 text-[13px] text-ink-3 tnum">
               {dragged.end_date
                 ? formatDate(dragged.end_date, { weekday: false, year: true })
-                : <><CalendarOff className="size-3" /> no date</>}
+                : <><CalendarOff className="size-3" /> No date</>}
             </p>
           </div>
         )}

@@ -32,11 +32,12 @@ import {
 import { PROGRESS_MODE_LABEL, readWhy } from "./goal-meta";
 import { useGoalActions, useGoalMeta } from "./use-goal-actions";
 
+// Status is words; done is ink like everything else that is finished (B).
 const STATUS_TONE: Record<Goal["status"], string> = {
   active: "text-ink-2",
-  done: "text-success",
+  done: "text-ink",
   paused: "text-ink-2",
-  dropped: "text-ink-4",
+  dropped: "text-ink-3",
 };
 
 const HORIZON_OPTIONS = HORIZONS.map((h) => ({ value: h, label: HORIZON_LABEL[h] }));
@@ -189,7 +190,7 @@ function GoalSheetBody({
           className="w-auto"
           trigger={
             <IconButton label="Goal colour" className={`tint-${goal.color}`}>
-              <span className="size-[15px] rounded-full" style={{ background: "var(--tint)" }} />
+              <span className="size-2.5 rounded-full" style={{ background: "var(--tint)" }} />
             </IconButton>
           }
         >
@@ -238,10 +239,10 @@ function GoalSheetBody({
         {/* ================= About ================= */}
         <div className="space-y-5">
           {/* On touch globals.css sizes text fields max(16px, 1em) of their
-              parent, so the 19px has to be here too or the goal's name shrinks
+              parent, so the 18px has to be here too or the goal's name shrinks
               to 16px on a phone. Touch only: on the desktop a bigger parent
-              font would grow the line box round the inline textarea by 3px. */}
-          <div className="touch:text-[20px]">
+              font would grow the line box round the inline textarea. */}
+          <div className="touch:text-[18px]">
             <AutoTextarea
               value={title}
               onChange={setTitle}
@@ -254,7 +255,7 @@ function GoalSheetBody({
               placeholder="Name this goal"
               // Padding cancelled by an equal negative margin: on touch the
               // field answers to ~40px of finger without the text moving.
-              className="text-[20px] font-semibold leading-[1.28] tracking-[-0.01em] text-ink placeholder:text-ink-4 touch:-my-2 touch:py-2"
+              className="text-[18px] font-semibold leading-[1.3] tracking-[-0.01em] text-ink placeholder:text-ink-4 touch:-my-2 touch:py-2"
             />
 
             <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -301,7 +302,7 @@ function GoalSheetBody({
               className="mt-1 text-[14px] text-ink-2 placeholder:text-ink-4 touch:-mb-2 touch:-mt-1 touch:pb-2 touch:pt-2"
             />
             {!stats.defined && (
-              <p className="mt-2 text-[13px] leading-relaxed text-ink-4">
+              <p className="mt-2 text-[13px] leading-relaxed text-ink-3">
                 Both blank, and this reads as a wish. One line each is enough — the why keeps you
                 going, the picture of done tells you when to stop.
               </p>
@@ -386,7 +387,7 @@ function GoalSheetBody({
               <IconButton label="Increase progress" size="sm" onClick={() => step(1)}>
                 <Plus />
               </IconButton>
-              <span className="px-0.5 text-[13.5px] text-ink-4">of</span>
+              <span className="px-0.5 text-[13px] text-ink-3">of</span>
               <Input
                 value={target}
                 inputMode="decimal"
@@ -409,7 +410,7 @@ function GoalSheetBody({
                 className="min-w-0 flex-1"
               />
             </div>
-            <p className="mt-1.5 text-[12.5px] leading-snug text-ink-4">
+            <p className="mt-1.5 text-[12px] leading-snug text-ink-3">
               Nudging the number here is fine. Logging a check-in below moves it too, and keeps a
               dated record of how it got there.
             </p>
@@ -439,7 +440,7 @@ function GoalSheetBody({
                       <>
                         <GoalDot goal={parent} />
                         <span className="min-w-0 flex-1 truncate text-left">{parent.title || "Untitled goal"}</span>
-                        <span className="shrink-0 text-[12px] text-ink-4">{HORIZON_LABEL[parent.horizon]}</span>
+                        <span className="shrink-0 text-[12px] text-ink-3">{HORIZON_LABEL[parent.horizon]}</span>
                       </>
                     ) : (
                       <span className="text-ink-3">Nothing — this is a top-level goal</span>
@@ -501,7 +502,7 @@ function GoalSheetBody({
             <section>
               <div className="flex items-center gap-2">
                 <SubLabel>{HORIZON_LABEL[nextHorizon]} goals</SubLabel>
-                <span className="text-[12px] text-ink-4 tnum">{children.length}</span>
+                <span className="text-[12px] text-ink-3 tnum">{children.length}</span>
                 <div className="flex-1" />
                 {plan && (
                   <Popover
@@ -527,11 +528,11 @@ function GoalSheetBody({
                               key={period.start}
                               className={cn(
                                 "flex items-center justify-between gap-2 rounded-md px-2 py-[5px] text-[13.5px]",
-                                period.exists ? "text-ink-4" : "text-ink",
+                                period.exists ? "text-ink-3" : "text-ink",
                               )}
                             >
                               <span className="truncate">{period.label}</span>
-                              <span className="shrink-0 text-[12px] text-ink-4 tnum">
+                              <span className="shrink-0 text-[12px] text-ink-3 tnum">
                                 {period.exists ? "exists" : formatDate(period.start, { weekday: false })}
                               </span>
                             </div>
@@ -554,36 +555,38 @@ function GoalSheetBody({
                 )}
               </div>
 
-              <div className="mt-1.5">
+              {/* A small ledger of the goals under this one, the composer as
+                  its last row — the same shape as the milestones below. */}
+              <div className="mt-1.5 divide-y divide-line-soft overflow-hidden rounded-lg border border-line">
                 {children.map((child) => {
                   const childStats = index.stats(child.id);
                   const childProgress = child.status === "done" ? 1 : childStats.overall;
                   return (
                     <div
                       key={child.id}
-                      className="group/child relative flex items-center gap-2 rounded-md px-1.5 py-[7px] transition-colors duration-150 hover:bg-hover touch:py-[11px]"
+                      className="group/child relative flex min-h-11 items-center gap-3 px-3 transition-colors duration-150 hover:bg-hover"
                     >
                       <GoalDot goal={child} />
                       <button
                         onClick={() => onOpen(child.id)}
                         className={cn(
                           "min-w-0 flex-1 cursor-pointer truncate text-left text-[14px]",
-                          "after:absolute after:inset-0 after:rounded-md after:content-['']",
-                          child.status === "done" ? "text-ink-3 line-through decoration-ink-4/60" : "text-ink",
+                          "after:absolute after:inset-0 after:content-['']",
+                          child.status === "done" ? "text-ink-3" : "text-ink",
                         )}
                       >
                         {child.title || "Untitled goal"}
                       </button>
                       {childStats.needsCheckIn && (
-                        <span className="shrink-0 text-[12px] text-ink-3">check in</span>
+                        <span className="shrink-0 text-[13px] text-ink-3">Check in</span>
                       )}
                       {/* The percentage beside it says the same; a phone
                           spends the width on the name instead. */}
                       <div className="w-14 shrink-0 max-md:hidden">
-                        <Progress value={childProgress * 100} tint={child.color} height={3} />
+                        <Progress value={childProgress * 100} height={3} />
                       </div>
-                      <span className="w-8 shrink-0 text-right text-[12px] text-ink-4 tnum">{pct(childProgress)}</span>
-                      <ChevronRight className="size-3.5 shrink-0 text-ink-4" aria-hidden />
+                      <span className="w-9 shrink-0 text-right text-[13px] text-ink-2 tnum">{pct(childProgress)}</span>
+                      <ChevronRight className="-mr-1 size-3.5 shrink-0 text-ink-3" aria-hidden />
                     </div>
                   );
                 })}
@@ -592,20 +595,20 @@ function GoalSheetBody({
                   horizon={nextHorizon}
                   onCreate={(value) => createGoal({ horizon: nextHorizon, parent: goal, title: value })}
                 />
-
-                {children.length === 0 && (
-                  <p className="mt-1.5 px-1.5 text-[13.5px] leading-relaxed text-ink-4">
-                    Nothing under this yet. Add one, or break the range into {HORIZON_PLURAL[nextHorizon]} in a single click.
-                  </p>
-                )}
               </div>
+
+              {children.length === 0 && (
+                <p className="mt-1.5 text-[13px] leading-relaxed text-ink-3">
+                  Nothing under this yet. Add one, or break the range into {HORIZON_PLURAL[nextHorizon]} in a single click.
+                </p>
+              )}
             </section>
           )}
 
           <section>
             <div className="flex items-center gap-2">
               <SubLabel>Linked tasks</SubLabel>
-              <span className="text-[12px] text-ink-4 tnum">
+              <span className="text-[12px] text-ink-3 tnum">
                 {stats.directDone}/{stats.directTotal}
               </span>
             </div>
@@ -623,7 +626,7 @@ function GoalSheetBody({
             </div>
 
             {stats.subtreeTotal > stats.directTotal && (
-              <p className="mt-1.5 flex items-center gap-1.5 px-1.5 text-[12.5px] text-ink-4 tnum">
+              <p className="mt-1.5 flex items-center gap-1.5 px-1.5 text-[13px] text-ink-3 tnum">
                 <Layers className="size-3" />
                 {stats.subtreeDone}/{stats.subtreeTotal} across the whole branch
               </p>
@@ -704,7 +707,7 @@ function ChildComposer({ horizon, onCreate }: { horizon: Horizon; onCreate: (tit
     return (
       <button
         onClick={() => setActive(true)}
-        className="flex w-full cursor-pointer items-center gap-2 rounded-md px-1.5 py-[7px] text-left text-[14px] text-ink-4 transition-colors duration-150 hover:bg-hover hover:text-ink-3 touch:py-[11px]"
+        className="flex min-h-11 w-full cursor-pointer items-center gap-3 px-3 text-left text-[14px] text-ink-3 transition-colors duration-150 hover:bg-hover hover:text-ink"
       >
         <Plus className="size-4" />
         Add {HORIZON_LABEL[horizon].toLowerCase()} goal
@@ -713,8 +716,8 @@ function ChildComposer({ horizon, onCreate }: { horizon: Horizon; onCreate: (tit
   }
 
   return (
-    <div className="flex items-center gap-2 rounded-md bg-hover px-1.5 py-[6px] touch:py-[10px]">
-      <Plus className="size-4 shrink-0 text-ink-4" />
+    <div className="flex min-h-11 items-center gap-3 bg-hover px-3">
+      <Plus className="size-4 shrink-0 text-ink-3" />
       <input
         ref={ref}
         value={value}

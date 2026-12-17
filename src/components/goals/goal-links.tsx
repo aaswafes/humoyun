@@ -45,7 +45,7 @@ export function GoalLinks({ goal, stats }: { goal: Goal; stats: GoalStats }) {
     <section>
       <div className="flex items-center gap-2">
         <SubLabel>Also connected</SubLabel>
-        <span className="text-[12px] text-ink-4 tnum">
+        <span className="text-[12px] text-ink-3 tnum">
           {linkedBooks.length + linkedHabits.length}
         </span>
         <div className="flex-1" />
@@ -64,7 +64,7 @@ export function GoalLinks({ goal, stats }: { goal: Goal; stats: GoalStats }) {
             <>
               <MenuLabel>Books</MenuLabel>
               {books.length === 0 && (
-                <p className="px-2 pb-1.5 text-[13px] text-ink-4">No books on the shelf yet.</p>
+                <p className="px-2 pb-1.5 text-[13px] text-ink-3">No books on the shelf yet.</p>
               )}
               {books.map((book) => (
                 <MenuItem
@@ -79,7 +79,7 @@ export function GoalLinks({ goal, stats }: { goal: Goal; stats: GoalStats }) {
 
               <MenuLabel>Habits</MenuLabel>
               {habits.filter((h) => !h.archived).length === 0 && (
-                <p className="px-2 pb-1.5 text-[13px] text-ink-4">No habits running yet.</p>
+                <p className="px-2 pb-1.5 text-[13px] text-ink-3">No habits running yet.</p>
               )}
               {habits.filter((h) => !h.archived).map((habit) => (
                 <MenuItem
@@ -103,7 +103,7 @@ export function GoalLinks({ goal, stats }: { goal: Goal; stats: GoalStats }) {
           between tasks.
         </MiniEmpty>
       ) : (
-        <div className="mt-1.5 space-y-0.5">
+        <div className="mt-1.5 divide-y divide-line-soft overflow-hidden rounded-lg border border-line">
           {linkedBooks.map((book) => {
             const done = book.total_pages > 0 ? book.current_page / book.total_pages : 0;
             return (
@@ -153,25 +153,26 @@ function LinkRow({
   unlinkLabel: string;
 }) {
   return (
-    <div className="group/link flex items-center gap-2 rounded-md px-1.5 py-[6px] transition-colors duration-150 hover:bg-hover">
-      <span className={cn(`tint-${tint}`, "grid size-5 shrink-0 place-items-center rounded-[5px]")}
-        style={{ background: "var(--tint-soft)" }}
-      >
-        <Icon className="size-3 text-[var(--tint-ink)]" />
-      </span>
+    // B: no tinted square behind an icon. The kind is a grey glyph, the
+    // thing's own colour an 8px dot after its name.
+    <div className="group/link flex min-h-14 items-center gap-3 px-3 py-2 transition-colors duration-150 hover:bg-hover">
+      <Icon className="size-4 shrink-0 text-ink-3" />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[14px] text-ink">{title}</span>
-        <span className="block truncate text-[12px] text-ink-3 tnum">{detail}</span>
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="truncate text-[14px] text-ink">{title}</span>
+          <span className={cn(`tint-${tint}`, "size-2 shrink-0 rounded-full")} style={{ background: "var(--tint)" }} />
+        </span>
+        <span className="block truncate text-[13px] text-ink-3 tnum">{detail}</span>
       </span>
       {value != null && (
         <span className="w-12 shrink-0">
-          <Progress value={value * 100} tint={tint} height={3} />
+          <Progress value={value * 100} height={3} />
         </span>
       )}
       <IconButton
         label={unlinkLabel}
         size="sm"
-        className="shrink-0 opacity-0 transition-opacity focus-visible:opacity-100 group-hover/link:opacity-100 touch:opacity-100"
+        className="-mr-1 shrink-0 opacity-0 transition-opacity focus-visible:opacity-100 group-hover/link:opacity-100 touch:opacity-100"
         onClick={onUnlink}
       >
         <X />

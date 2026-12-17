@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import { endOfWeek, formatDate, startOfWeek, todayISO } from "@/lib/date";
 import type { Goal } from "@/lib/types";
-import { Badge, Button, EmptyState, Input } from "@/components/ui/primitives";
+import { Button, EmptyState, Input } from "@/components/ui/primitives";
 import { Popover } from "@/components/ui/overlays";
 import {
   ATTENTION_BLURB, ATTENTION_ORDER, ATTENTION_TITLE, attentionScore, fmtNum,
@@ -137,7 +137,7 @@ export function GoalReview({
             of {activeCount} active {activeCount === 1 ? "goal wants" : "goals want"} something from you
           </span>
         </div>
-        <p className="mt-1.5 text-[13px] text-ink-4 tnum">
+        <p className="mt-1.5 text-[13px] text-ink-3 tnum">
           Week of {formatDate(startOfWeek(today, weekStart), { weekday: false })} –{" "}
           {formatDate(endOfWeek(today, weekStart), { weekday: false })} · worst first
         </p>
@@ -169,36 +169,38 @@ export function GoalReview({
           ))}
         </div>
         {filter !== "all" && (
-          <p className="mt-2 text-[13.5px] leading-relaxed text-ink-3">{ATTENTION_BLURB[filter]}</p>
+          <p className="mt-2 text-[13px] leading-relaxed text-ink-3">{ATTENTION_BLURB[filter]}</p>
         )}
       </Fold>
 
-      <div className="-mx-2">
+      {/* One card, one rule-separated row per goal, worst first. */}
+      <div className="divide-y divide-line-soft overflow-hidden rounded-lg border border-line bg-raised">
         {shown.map((entry) => {
           const stats = index.stats(entry.goal.id);
           return (
             <div
               key={entry.goal.id}
-              className="group/row relative flex items-start gap-2.5 rounded-lg px-2 py-2.5 transition-colors duration-150 hover:bg-hover max-md:flex-wrap max-md:gap-y-2"
+              className="group/row relative flex items-start gap-3 px-5 py-3 transition-colors duration-150 hover:bg-hover max-md:flex-wrap max-md:gap-y-2 max-md:px-4"
             >
-              <span className="mt-[3px]"><GoalDot goal={entry.goal} /></span>
+              {/* A fixed 14px slot, so an icon goal's title lines up with a dot goal's. */}
+              <span className="flex h-5 w-3.5 shrink-0 items-center justify-center"><GoalDot goal={entry.goal} /></span>
 
               <div className="min-w-0 flex-1">
                 <button
                   onClick={() => onOpen(entry.goal.id)}
                   className={cn(
-                    "block max-w-full cursor-pointer truncate text-left text-[14px] font-medium text-ink",
-                    "after:absolute after:inset-0 after:rounded-lg after:content-['']",
+                    "block max-w-full cursor-pointer truncate text-left text-[14px] font-medium leading-5 text-ink",
+                    "after:absolute after:inset-0 after:content-['']",
                   )}
                 >
                   {entry.goal.title || "Untitled goal"}
                 </button>
 
-                <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                  <Badge tint={entry.goal.color}>{HORIZON_LABEL[entry.goal.horizon]}</Badge>
-                  <span className="text-[12.5px] text-ink-3 tnum">{formatGoalRange(entry.goal)}</span>
-                  <span className="text-[12.5px] text-ink-3 tnum">{pct(stats.overall)}</span>
-                </div>
+                {/* The horizon is words, not a tinted chip: the dot already
+                    carries the goal's colour. */}
+                <p className="mt-0.5 text-[13px] text-ink-3 tnum">
+                  {HORIZON_LABEL[entry.goal.horizon]} · {formatGoalRange(entry.goal)} · {pct(stats.overall)}
+                </p>
 
                 {/* Outlined pills for every flag turned a list of goals into a
                     warning panel. The words carry the state; the ink is grey
@@ -208,7 +210,7 @@ export function GoalReview({
 
               {/* On a phone the fix drops under the text, aligned with it, so
                   the name and its flags keep the row's whole width. */}
-              <div className="relative z-[1] flex shrink-0 items-center gap-1 pt-0.5 max-md:basis-full max-md:gap-2 max-md:pl-6 max-md:pt-0">
+              <div className="relative z-[1] flex shrink-0 items-center gap-1 max-md:basis-full max-md:gap-2 max-md:pl-5">
                 {entry.kinds.has("overdue") && (
                   <>
                     <Button size="xs" onClick={() => rollForward(entry.goal)}>
@@ -338,17 +340,18 @@ function FilterChip({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-[13px]",
-        "touch:min-h-10 touch:px-3",
+        // A filter is a selection, and B draws selection grey, not blue.
+        "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 text-[13px]",
+        "touch:h-10 touch:px-3",
         "transition-[background-color,border-color,color] duration-150",
         active
-          ? "border-accent bg-accent-soft text-accent"
+          ? "border-line-strong bg-active font-medium text-ink"
           : "border-line bg-raised text-ink-2 hover:border-line-strong hover:bg-hover",
       )}
     >
       {Icon && <Icon className="size-3.5" />}
       {label}
-      <span className={cn("tnum", active ? "text-accent" : "text-ink-4")}>{count}</span>
+      <span className="text-ink-3 tnum">{count}</span>
     </button>
   );
 }

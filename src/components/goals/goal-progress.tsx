@@ -38,22 +38,22 @@ export function GoalProgressReadout({
         {running && stats.pace && (
           <span
             className={cn(
-              // Behind pace is a fact to read, not an alarm to sound — only the
-              // good news is worth a colour here.
+              // Pace is a fact to read, ahead or behind: neither earns a
+              // colour (B keeps semantic colour for states that need action).
               "text-[13.5px]",
-              stats.pace === "ahead" ? "text-success" : "text-ink-2",
+              stats.pace === "ahead" ? "font-medium text-ink" : "text-ink-2",
             )}
           >
             {stats.pace}
           </span>
         )}
         {running && stats.daysLeft != null && (
-          <span className="text-[13px] text-ink-4 tnum">
+          <span className="text-[13px] text-ink-3 tnum">
             {stats.daysLeft >= 0 ? `${stats.daysLeft} days left` : `${-stats.daysLeft} days over`}
           </span>
         )}
       </div>
-      <Progress value={progress * 100} tint={goal.color} height={4} className="mt-2" />
+      <Progress value={progress * 100} height={4} className="mt-2" />
     </div>
   );
 }
@@ -128,10 +128,11 @@ function DriverRow({
       className={cn(
         "flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-[7px] text-left",
         "transition-colors duration-150",
-        active ? "bg-selected" : "hover:bg-hover",
+        // The chosen driver is a selection, drawn grey like every other (B).
+        active ? "bg-active" : "hover:bg-hover",
       )}
     >
-      <Icon className={cn("size-3.5 shrink-0", active ? "text-accent" : "text-ink-4")} />
+      <Icon className={cn("size-3.5 shrink-0", active ? "text-ink" : "text-ink-3")} />
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline gap-1.5">
           <span className={cn("truncate text-[13.5px]", active ? "font-medium text-ink" : "text-ink-2")}>
@@ -140,9 +141,9 @@ function DriverRow({
           {/* The chosen driver says so in words — never in colour alone. */}
           {active && <span className="shrink-0 text-[12px] text-ink-3">driving</span>}
         </span>
-        <span className="block truncate text-[12px] text-ink-4 tnum">{detail}</span>
+        <span className="block truncate text-[12px] text-ink-3 tnum">{detail}</span>
       </span>
-      <span className={cn("w-9 shrink-0 text-right text-[12.5px] tnum", value == null ? "text-ink-4" : "text-ink-2")}>
+      <span className={cn("w-9 shrink-0 text-right text-[13px] tnum", value == null ? "text-ink-3" : "text-ink-2")}>
         {value == null ? "—" : pct(value)}
       </span>
     </button>

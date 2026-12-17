@@ -171,9 +171,9 @@ export function NewGoalDialog({
             <span className="shrink-0 text-[13px] font-medium text-ink-2">By when?</span>
             {/* The one thing the old form asked you to choose is now the one
                 thing it tells you. */}
-            <span className="text-[12.5px] text-ink-4">
+            <span className="text-[13px] text-ink-3">
               {date
-                ? <>Files under <span className="font-medium text-ink-3">{TIMEFRAME_LABELS[frame]}</span></>
+                ? <>Files under <span className="font-medium text-ink-2">{TIMEFRAME_LABELS[frame]}</span></>
                 : "Optional — without a date it waits in Someday"}
             </span>
           </div>
@@ -186,11 +186,12 @@ export function NewGoalDialog({
                 aria-pressed={date === p.date}
                 onClick={() => setDate(p.date)}
                 className={cn(
-                  "h-7 rounded-full border px-2.5 text-[13px] cursor-pointer transition-colors",
+                  "h-7 rounded-md border px-2.5 text-[13px] cursor-pointer transition-colors",
                   // 36px chips, plus 4px of press area into the 8px gaps.
                   "relative touch:h-9 touch:px-3 touch-hit [--touch-hit:-4px_0px]",
+                  // The chosen date is a selection: grey, not blue (B).
                   date === p.date
-                    ? "border-accent bg-accent-soft text-accent"
+                    ? "border-line-strong bg-active font-medium text-ink"
                     : "border-line text-ink-2 hover:bg-hover",
                 )}
               >
@@ -215,7 +216,7 @@ export function NewGoalDialog({
           </div>
 
           {date && (
-            <p className="mt-1.5 text-[12.5px] text-ink-4 tnum">
+            <p className="mt-1.5 text-[13px] text-ink-3 tnum">
               Due {formatDate(date, { year: true })} · {friendlyDate(date)}
             </p>
           )}
@@ -225,7 +226,7 @@ export function NewGoalDialog({
         <div className="mt-5">
           <div className="flex items-baseline gap-2">
             <span className="shrink-0 text-[13px] font-medium text-ink-2">First tasks</span>
-            <span className="text-[12.5px] text-ink-4">
+            <span className="text-[13px] text-ink-3">
               Optional — “read 30 pages friday 7am” keeps its Friday
             </span>
           </div>
@@ -240,7 +241,7 @@ export function NewGoalDialog({
                   <span className="size-1.5 shrink-0 rounded-full bg-ink-4" aria-hidden />
                   <span className="min-w-0 flex-1 truncate text-[14px] text-ink">{t.title}</span>
                   {t.date && (
-                    <span className="shrink-0 text-[12.5px] text-ink-4 tnum">{friendlyDate(t.date)}</span>
+                    <span className="shrink-0 text-[13px] text-ink-3 tnum">{friendlyDate(t.date)}</span>
                   )}
                   <IconButton
                     size="sm"

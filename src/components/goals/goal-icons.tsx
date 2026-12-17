@@ -40,11 +40,12 @@ export function GoalIconPicker({
       <button
         type="button"
         onClick={() => onChange(null)}
+        aria-pressed={value == null}
         aria-label="No icon"
         title="No icon"
         className={cn(
           "grid size-7 place-items-center rounded-md cursor-pointer transition-colors touch:size-10",
-          value == null ? "bg-accent-soft text-accent" : "text-ink-4 hover:bg-hover hover:text-ink-2",
+          value == null ? "bg-active text-ink" : "text-ink-3 hover:bg-hover hover:text-ink",
         )}
       >
         <X className="size-3.5" />
@@ -54,11 +55,12 @@ export function GoalIconPicker({
           key={name}
           type="button"
           onClick={() => onChange(name)}
+          aria-pressed={value === name}
           aria-label={name}
           title={name}
           className={cn(
             "grid size-7 place-items-center rounded-md cursor-pointer transition-colors touch:size-10",
-            value === name ? "bg-accent-soft text-accent" : "text-ink-3 hover:bg-hover hover:text-ink",
+            value === name ? "bg-active text-ink" : "text-ink-3 hover:bg-hover hover:text-ink",
           )}
         >
           <Icon className="size-4" />

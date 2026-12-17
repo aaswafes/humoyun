@@ -1,9 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  CalendarRange, ChartNoAxesGantt, Check, Plus, Radar, Rows3, Target, Trophy,
-} from "lucide-react";
+import { Check, Plus, Target } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import type { Goal, Horizon } from "@/lib/types";
@@ -23,13 +21,13 @@ import { NewGoalDialog } from "@/components/goals/new-goal-dialog";
 import { PageTour } from "@/components/tour/tour";
 import { GOALS_TOUR } from "@/components/tour/tours/goals";
 import {
-  buildGoalIndex, goalAttention, HORIZONS, pct, periodRange,
+  buildGoalIndex, goalAttention, pct, periodRange,
 } from "@/components/goals/goal-model";
 
 type View = "board" | "ladder" | "timeline" | "review" | "finished";
 
 const HINT: Record<View, string> = {
-  board: "Give a goal a date and it files itself — this month, this quarter, this year, next year, or further out. Drag a card to another column to re-date it.",
+  board: "Give a goal a date and it files itself — this month, this quarter, this year, next year, or further out. Drag a goal to another timeframe to re-date it.",
   ladder: "Life sets the direction, week does the work. Drag a card onto another to nest it, or between two to reorder — the ⋯ menu does the same from the keyboard.",
   timeline: "Every dated goal as a bar, with its milestones. Where the bars stack up, you are overcommitted.",
   review: "",
@@ -83,35 +81,21 @@ export default function GoalsPage() {
     [active, index],
   );
 
-  // Below lg the tabs keep the words and drop the icons, not the other way
-  // round: five bare glyphs explained only by a tooltip are five guesses on a
-  // phone, where a tooltip never appears. lg, not md, because beside an iPad's
-  // sidebar the icons were what pushed the title and New goal out of the bar.
+  // Words only: five bare glyphs explained by a tooltip were five guesses on a
+  // phone, and beside the words they were decoration (B keeps the switcher
+  // plain). The title says what each view is for.
   const viewOptions = React.useMemo(() => [
-    {
-      value: "board" as const,
-      label: <><CalendarRange className="size-3.5 max-lg:hidden" /><span className="lg:ml-1.5">By date</span></>,
-      title: "Goals filed by when they are due",
-    },
-    {
-      value: "ladder" as const,
-      label: <><Rows3 className="size-3.5 max-lg:hidden" /><span className="lg:ml-1.5">Ladder</span></>,
-      title: "Goals by horizon",
-    },
-    {
-      value: "timeline" as const,
-      label: <><ChartNoAxesGantt className="size-3.5 max-lg:hidden" /><span className="lg:ml-1.5">Timeline</span></>,
-      title: "Goals across the year",
-    },
+    { value: "board" as const, label: "By date", title: "Goals filed by when they are due" },
+    { value: "ladder" as const, label: "Ladder", title: "Goals by horizon" },
+    { value: "timeline" as const, label: "Timeline", title: "Goals across the year" },
     {
       value: "review" as const,
       label: (
         <>
-          <Radar className="size-3.5 max-lg:hidden" />
-          <span className="lg:ml-1.5">Review</span>
+          Review
           {/* How many goals want something is a fact, not an alarm. */}
           {needing > 0 && (
-            <span className="ml-1.5 rounded-full bg-hover px-1 text-[11px] font-medium text-ink-3 tnum">
+            <span className="ml-1.5 rounded-full bg-hover px-1.5 text-[11px] font-medium text-ink-3 tnum">
               {needing}
             </span>
           )}
@@ -119,11 +103,7 @@ export default function GoalsPage() {
       ),
       title: `Goals that need attention${needing > 0 ? ` — ${needing} right now` : ""}`,
     },
-    {
-      value: "finished" as const,
-      label: <><Trophy className="size-3.5 max-lg:hidden" /><span className="lg:ml-1.5">Finished</span></>,
-      title: "What you actually finished",
-    },
+    { value: "finished" as const, label: "Finished", title: "What you actually finished" },
   ], [needing]);
 
   /**
@@ -161,11 +141,9 @@ export default function GoalsPage() {
       <PageTour id="goals" steps={GOALS_TOUR} />
       <PageHeader
         title="Goals"
-        // Between md and lg — an iPad beside its sidebar — the five tabs and
-        // New goal leave the title ~50px, and the header shrinks title and
-        // subtitle together until it reads "G". The summary steps aside there;
-        // a phone (second row for the tabs) and lg+ still show it.
-        subtitle={ready ? <span className="md:max-lg:hidden">{subtitle}</span> : undefined}
+        // The view tabs have their own row under the title now, so the
+        // summary never has to share the title line with them.
+        subtitle={ready ? subtitle : undefined}
         actions={
           <Button data-tour="goals.new" variant="primary" size="sm" onClick={() => setCreating({ date: null })}>
             <Plus className="size-3.5" />
@@ -180,7 +158,7 @@ export default function GoalsPage() {
 
       <PageBody wide>
         {!ready ? (
-          <LadderSkeleton />
+          <BoardSkeleton />
         ) : goals.length === 0 && view !== "board" ? (
           <EmptyState
             icon={Target}
@@ -218,7 +196,7 @@ export default function GoalsPage() {
                   </div>
                 }
               >
-                <p className="max-w-[640px] pb-1 text-[13.5px] leading-relaxed text-ink-3">
+                <p className="max-w-[640px] pb-1 text-[13px] leading-relaxed text-ink-3">
                   {HINT[view]}
                 </p>
               </Fold>
@@ -284,14 +262,23 @@ export default function GoalsPage() {
   );
 }
 
-function LadderSkeleton() {
+/** The By date ledger's shape, since that is the view the page opens on. */
+function BoardSkeleton() {
   return (
-    <div className="flex gap-10 overflow-hidden max-md:flex-col max-md:gap-8">
-      {HORIZONS.map((horizon, column) => (
-        <div key={horizon} className="w-[240px] shrink-0 space-y-2 max-md:w-full">
-          <Skeleton className="h-3 w-16" />
-          {Array.from({ length: 3 - (column % 2) }, (_, i) => (
-            <Skeleton key={i} className="h-[92px] w-full rounded-lg" />
+    <div className="overflow-hidden rounded-lg border border-line bg-raised">
+      <div className="h-9 border-b border-line" />
+      {[4, 0, 3].map((rows, group) => (
+        <div key={group} className="border-line [&:not(:first-child)]:border-t">
+          <div className="flex h-10 items-center px-5 max-md:px-4">
+            <Skeleton className="h-3 w-24" />
+          </div>
+          {Array.from({ length: rows }, (_, i) => (
+            <div key={i} className="flex h-11 items-center gap-3 border-t border-line-soft px-5 max-md:px-4">
+              <Skeleton className="size-2 rounded-full" />
+              <Skeleton className="h-3 w-48 max-md:w-32" />
+              <div className="flex-1" />
+              <Skeleton className="h-1 w-32 max-md:w-16" />
+            </div>
           ))}
         </div>
       ))}

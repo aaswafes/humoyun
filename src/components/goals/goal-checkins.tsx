@@ -69,7 +69,7 @@ export function GoalCheckIns({ goal, stats }: { goal: Goal; stats: GoalStats }) 
     <section>
       <div className="flex items-center gap-2">
         <SubLabel>Check-ins</SubLabel>
-        <span className="text-[12px] text-ink-4 tnum">{meta.checkins.length}</span>
+        <span className="text-[12px] text-ink-3 tnum">{meta.checkins.length}</span>
         <div className="flex-1" />
         <Select
           label="Check-in rhythm"
@@ -132,42 +132,41 @@ export function GoalCheckIns({ goal, stats }: { goal: Goal; stats: GoalStats }) 
           No check-ins yet. The first one sets the baseline everything else is measured from.
         </MiniEmpty>
       ) : (
-        <div className="mt-2">
-          {shown.map((entry, i) => {
-            const previous = history[i + 1];
-            const delta = previous ? entry.value - previous.value : null;
-            return (
-              <div
-                key={entry.id}
-                className="group/ci flex items-baseline gap-2 rounded-md px-1.5 py-[6px] transition-colors duration-150 hover:bg-hover"
-              >
-                <span className="w-[62px] shrink-0 text-[12.5px] text-ink-3 tnum">
-                  {entry.date === today ? "Today" : formatDate(entry.date, { weekday: false })}
-                </span>
-                <span className="shrink-0 text-[14px] font-medium text-ink tnum">{fmtNum(entry.value)}</span>
-                {delta != null && delta !== 0 && (
-                  <span
-                    className={cn(
-                      "shrink-0 text-[12.5px] font-medium tnum",
-                      delta > 0 ? "text-success" : "text-ink-3",
-                    )}
-                  >
-                    {delta > 0 ? "+" : ""}{fmtNum(delta)}
-                  </span>
-                )}
-                <span className="min-w-0 flex-1 truncate text-[13px] text-ink-3">{entry.note}</span>
-                <IconButton
-                  label={`Delete the check-in from ${formatDate(entry.date, { weekday: false })}`}
-                  size="sm"
-                  tone="danger"
-                  className="shrink-0 opacity-0 transition-opacity focus-visible:opacity-100 group-hover/ci:opacity-100 touch:opacity-100"
-                  onClick={() => removeCheckIn(goal, entry.id)}
+        <div className="mt-3">
+          {/* The history as a ledger: date, the value, the change, the note. */}
+          <div className="divide-y divide-line-soft overflow-hidden rounded-lg border border-line">
+            {shown.map((entry, i) => {
+              const previous = history[i + 1];
+              const delta = previous ? entry.value - previous.value : null;
+              return (
+                <div
+                  key={entry.id}
+                  className="group/ci flex min-h-11 items-center gap-3 px-3 transition-colors duration-150 hover:bg-hover"
                 >
-                  <Trash2 />
-                </IconButton>
-              </div>
-            );
-          })}
+                  <span className="w-[52px] shrink-0 text-[13px] text-ink-3 tnum">
+                    {entry.date === today ? "Today" : formatDate(entry.date, { weekday: false })}
+                  </span>
+                  <span className="shrink-0 text-[14px] font-medium text-ink tnum">{fmtNum(entry.value)}</span>
+                  {/* The sign says which way it moved; no colour needed. */}
+                  {delta != null && delta !== 0 && (
+                    <span className="shrink-0 text-[13px] text-ink-3 tnum">
+                      {delta > 0 ? "+" : ""}{fmtNum(delta)}
+                    </span>
+                  )}
+                  <span className="min-w-0 flex-1 truncate text-[13px] text-ink-3">{entry.note}</span>
+                  <IconButton
+                    label={`Delete the check-in from ${formatDate(entry.date, { weekday: false })}`}
+                    size="sm"
+                    tone="danger"
+                    className="-mr-1 shrink-0 opacity-0 transition-opacity focus-visible:opacity-100 group-hover/ci:opacity-100 touch:opacity-100"
+                    onClick={() => removeCheckIn(goal, entry.id)}
+                  >
+                    <Trash2 />
+                  </IconButton>
+                </div>
+              );
+            })}
+          </div>
 
           {history.length > VISIBLE && (
             <Button size="xs" variant="ghost" className="mt-1" onClick={() => setShowAll((v) => !v)}>
@@ -178,7 +177,7 @@ export function GoalCheckIns({ goal, stats }: { goal: Goal; stats: GoalStats }) 
       )}
 
       {last && stats.needsCheckIn && (
-        <p className="mt-1.5 px-1.5 text-[12.5px] text-ink-4 tnum">
+        <p className="mt-1.5 text-[13px] text-ink-3 tnum">
           Last logged {formatDate(last.date, { weekday: false })} · {diffDays(today, last.date)} days ago
         </p>
       )}
@@ -188,7 +187,8 @@ export function GoalCheckIns({ goal, stats }: { goal: Goal; stats: GoalStats }) 
 
 /**
  * The number over time. Drawn in a unit box and stretched, with a
- * non-scaling stroke so the line keeps its weight at any width.
+ * non-scaling stroke so the line keeps its weight at any width. Ink and grey:
+ * the goal's colour is not the data here, the number is.
  */
 function Sparkline({
   goal, points, className,
@@ -216,7 +216,7 @@ function Sparkline({
   const tip = xy[xy.length - 1];
 
   return (
-    <div className={cn(`tint-${goal.color}`, "relative", className)}>
+    <div className={cn("relative", className)}>
       <svg
         viewBox="0 0 100 32"
         preserveAspectRatio="none"
@@ -227,7 +227,7 @@ function Sparkline({
         <title id={titleId}>
           {`${points.length} check-ins between ${formatDate(first.date, { weekday: false })} and ${formatDate(last.date, { weekday: false })}: ${fmtNum(first.value)} to ${fmtNum(last.value)}${goal.unit ? ` ${goal.unit}` : ""}.`}
         </title>
-        <path d={area} fill="var(--tint-soft)" opacity={0.7} />
+        <path d={area} fill="var(--active)" />
         {targetY != null && (
           <path
             d={`M 0 ${targetY.toFixed(2)} L 100 ${targetY.toFixed(2)}`}
@@ -241,7 +241,7 @@ function Sparkline({
         <path
           d={line}
           fill="none"
-          stroke="var(--tint)"
+          stroke="var(--ink)"
           strokeWidth={1.5}
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -254,10 +254,10 @@ function Sparkline({
         style={{
           left: `${tip.x}%`,
           top: `${(tip.y / 32) * 100}%`,
-          background: "var(--tint)",
+          background: "var(--ink)",
         }}
       />
-      <div className="mt-1 flex justify-between text-[11px] text-ink-4 tnum">
+      <div className="mt-1 flex justify-between text-[12px] text-ink-3 tnum">
         <span>{formatDate(first.date, { weekday: false })}</span>
         {goal.target != null && <span>target {fmtNum(goal.target)}</span>}
         <span>{formatDate(last.date, { weekday: false })}</span>
