@@ -12,7 +12,7 @@ import {
 import { MiniCalendar } from "@/components/ui/mini-calendar";
 import { Popover } from "@/components/ui/overlays";
 import { MiniEmpty } from "@/components/ui/form";
-import { SubLabel } from "./goal-fold";
+import { SubLabel } from "./sub-label";
 import { sortMilestones, type Milestone } from "./goal-meta";
 import type { GoalStats } from "./goal-model";
 import { useGoalMeta } from "./use-goal-actions";

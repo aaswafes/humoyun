@@ -7,7 +7,8 @@ import { supabase } from "@/lib/supabase/client";
 import { SOLO } from "@/lib/local-db";
 import { Button, Spinner } from "@/components/ui/primitives";
 import { ConfirmDialog } from "@/components/ui/overlays";
-import { Block, Callout, Card, Pane, Row, ToggleRow } from "./ui";
+import { Card, CARD_PX } from "@/components/ui/card";
+import { Block, Callout, Pane, Row, ToggleRow } from "./ui";
 
 // =========================================================
 // Telegram capture.
@@ -133,7 +134,7 @@ export function TelegramSection() {
         </Callout>
       )}
 
-      <Card>
+      <Card className={CARD_PX}>
         {row === undefined ? (
           <div className="flex items-center gap-2 py-4 text-[14px] text-ink-3"><Spinner /> Loading…</div>
         ) : row?.linked_at ? (

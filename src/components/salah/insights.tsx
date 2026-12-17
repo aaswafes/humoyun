@@ -169,10 +169,10 @@ function InsightRow({
 
   return (
     <li className={cn(INSIGHT_COLS, "min-h-14 items-center py-2.5")}>
-      <span className="font-mono tnum text-[14px] text-ink max-md:hidden">{formatRange(start, end, hour12)}</span>
+      <span className="font-mono tnum text-[14px] text-ink max-md:hidden">{formatRange(start, end, hour12, { pad: true })}</span>
       <span className="min-w-0">
         <span className="block text-[14px] font-medium text-ink">{PRAYER_LABELS[name]}</span>
-        <span className="block font-mono tnum text-[13px] text-ink-3 md:hidden">{formatRange(start, end, hour12)}</span>
+        <span className="block font-mono tnum text-[13px] text-ink-3 md:hidden">{formatRange(start, end, hour12, { pad: true })}</span>
       </span>
       <span className="min-w-0 max-md:mt-2">
         <CompositionBar counts={counts} order={COMPOSITION} height={6} />

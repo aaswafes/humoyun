@@ -319,7 +319,7 @@ export default function StatsPage() {
         columns: ["Night into", "Rakat", "Time"],
         rows: days.filter((d) => nightIndex.has(d)).map((d) => {
           const night = nightIndex.get(d);
-          return [d, night?.rakat ?? "", night?.at != null ? formatTime(night.at, hour12) : ""];
+          return [d, night?.rakat ?? "", night?.at != null ? formatTime(night.at, hour12, { pad: true }) : ""];
         }),
       },
       {

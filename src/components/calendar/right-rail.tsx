@@ -19,7 +19,7 @@ import { DRAG_BODY_CLASS, useDragBody } from "@/components/ui/drag";
 import { MiniEmpty } from "@/components/ui/form";
 import { openQuickAdd } from "@/components/shell/quick-add";
 import { MediaCover } from "@/components/watch/media-cover";
-import { Fold, useStickyFlag } from "./view-prefs";
+import { Fold, ON_OFF, useFold } from "@/components/ui/fold";
 import {
   mediaPreview, moveTaskToDay, scheduleBookOnDay, scheduleMediaOnDay,
 } from "./calendar-utils";
@@ -444,9 +444,9 @@ export function useShelfCounts() {
 
 /** Which shelf is open, remembered — the rail and the phone sheet share it. */
 function useShelfFolds() {
-  const [booksOpen, setBooksOpen] = useStickyFlag(OPEN_KEY.books, true);
-  const [watchOpen, setWatchOpen] = useStickyFlag(OPEN_KEY.watch, false);
-  const [inboxOpen, setInboxOpen] = useStickyFlag(OPEN_KEY.unscheduled, false);
+  const { open: booksOpen, setOpen: setBooksOpen } = useFold(OPEN_KEY.books, true, ON_OFF);
+  const { open: watchOpen, setOpen: setWatchOpen } = useFold(OPEN_KEY.watch, false, ON_OFF);
+  const { open: inboxOpen, setOpen: setInboxOpen } = useFold(OPEN_KEY.unscheduled, false, ON_OFF);
   return {
     open: { books: booksOpen, watch: watchOpen, unscheduled: inboxOpen } as Record<Section, boolean>,
     set: { books: setBooksOpen, watch: setWatchOpen, unscheduled: setInboxOpen } as Record<Section, (next: boolean) => void>,
@@ -467,6 +467,7 @@ function ShelfFolds({
         summary={`${counts.books} on the shelf`}
         open={folds.open.books}
         onOpenChange={folds.set.books}
+        keepMounted
       >
         <BooksPane date={date} />
       </Fold>
@@ -476,6 +477,7 @@ function ShelfFolds({
         summary={`${counts.watch} on the watchlist`}
         open={folds.open.watch}
         onOpenChange={folds.set.watch}
+        keepMounted
       >
         <WatchPane date={date} />
       </Fold>
@@ -485,6 +487,7 @@ function ShelfFolds({
         summary={`${counts.unscheduled} without a date`}
         open={folds.open.unscheduled}
         onOpenChange={folds.set.unscheduled}
+        keepMounted
       >
         <UnscheduledPane date={date} />
       </Fold>

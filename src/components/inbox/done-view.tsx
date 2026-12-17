@@ -15,7 +15,7 @@ import {
 import { useTriageActions } from "./actions";
 import { TriageRow } from "./triage-dnd";
 import { CollapsibleHeader } from "./group-header";
-import { Fold } from "./fold";
+import { Fold } from "@/components/ui/fold";
 import { completedOn, doneTasks, matchesQuery } from "./archive";
 
 const PAGE = 120;
@@ -178,8 +178,10 @@ export function DoneView({ onSeeUpcoming }: { onSeeUpcoming: () => void }) {
   return (
     <div>
       <Fold
-        storageKey="doneStatsOpen"
+        storageKey="humoyun.inbox.doneStatsOpen"
+        inset
         className="border-t border-line-soft"
+        bodyClassName="pb-4 pt-1"
         label="Progress"
         summary={`${stats.current} this week · ${stats.streak}-day streak · ${all.length} all time`}
       >

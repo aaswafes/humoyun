@@ -105,7 +105,7 @@ export function StatTiles({ tiles, tour }: { tiles: Tile[]; /** `data-tour` anch
       const panel = document.getElementById(id);
       if (!panel) return;
       panel.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
-      panel.querySelector<HTMLButtonElement>("[data-panel-toggle]")?.focus({ preventScroll: true });
+      panel.querySelector<HTMLButtonElement>("[data-fold-toggle]")?.focus({ preventScroll: true });
     });
   }
 

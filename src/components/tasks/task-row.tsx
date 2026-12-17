@@ -184,24 +184,6 @@ export function ledgerTimeCol(hour12: boolean) {
   return hour12 ? "w-[156px]" : "w-[112px]";
 }
 
-/**
- * A clock time for a timetable column: on the 12-hour clock "8 AM" becomes
- * "8:00 AM", so it reads as the same kind of value as "10:15 AM" above it.
- * Running prose keeps formatTime's short form.
- */
-export function columnTime(min: number, hour12: boolean): string {
-  const t = formatTime(min, hour12);
-  return hour12 ? t.replace(/^(\d{1,2}) (AM|PM)$/, "$1:00 $2") : t;
-}
-
-/** A range for a timetable column, each end in columnTime's fixed form. */
-export function columnRange(start: number, end: number | null, hour12: boolean): string {
-  if (end == null) return columnTime(start, hour12);
-  return hour12
-    ? `${columnTime(start, hour12)} – ${columnTime(end, hour12)}`
-    : `${columnTime(start, hour12)}–${columnTime(end, hour12)}`;
-}
-
 // Narrow rows: below 420px of row width (the `@max-[420px]/row` classes) the
 // right-hand column (length, estimate, date) moves onto the secondary line:
 // a phone, the calendar's 300px side card, the 344px day peek. The title gets
@@ -936,7 +918,9 @@ function TaskRowBase({
               className={cn(CHIP, "font-mono tnum", now && "text-accent")}
               aria-label={`Edit time — currently ${formatRange(task.start_min, task.end_min, hour12)}`}
             >
-              {formatRange(task.start_min, task.end_min, hour12)}
+              {/* It leads the line, row under row, so it is written the
+                  way a column of times is: "8:00 AM" under "10:15 AM". */}
+              {formatRange(task.start_min, task.end_min, hour12, { pad: true })}
             </button>
           }
         >
@@ -1216,8 +1200,8 @@ function TaskRowBase({
   const narrowTwoLine = !twoLine && narrowMetas.length > 0;
   const span0 =
     task.start_min != null && task.end_min != null && task.end_min > task.start_min
-      ? columnRange(task.start_min, task.end_min, hour12)
-      : task.start_min != null ? columnTime(task.start_min, hour12) : null;
+      ? formatRange(task.start_min, task.end_min, hour12, { pad: true })
+      : task.start_min != null ? formatTime(task.start_min, hour12, { pad: true }) : null;
 
   return (
     <div

@@ -11,7 +11,7 @@ import {
 import type { Goal } from "@/lib/types";
 import { Button, EmptyState, IconButton, Segmented } from "@/components/ui/primitives";
 import { ATTENTION_ICON, GoalDot } from "./goal-card";
-import { Fold, useFold } from "./goal-fold";
+import { Fold, useFold } from "@/components/ui/fold";
 import { MilestoneMark } from "./goal-milestones";
 import { sortMilestones, type Milestone } from "./goal-meta";
 import { TodayMarker } from "@/components/projects/today-marker";
@@ -54,7 +54,7 @@ export function GoalTimeline({
   const [zoom, setZoom] = React.useState<Zoom>("year");
   const [anchor, setAnchor] = React.useState(today);
   const [showAll, setShowAll] = React.useState(false);
-  const loose = useFold("timeline.undated", false);
+  const loose = useFold("humoyun.goals.timeline.undated", false);
 
   const range = React.useMemo(() => {
     if (zoom === "quarter") return { start: quarterStart(anchor), end: quarterEnd(anchor) };
@@ -386,7 +386,8 @@ export function GoalTimeline({
           label="Not on the calendar"
           summary={`${undated.length} ${undated.length === 1 ? "goal has" : "goals have"} no dates`}
           open={loose.open}
-          onToggle={loose.toggle}
+          onOpenChange={loose.setOpen}
+          bodyClassName="pt-1"
         >
           <p className="mb-2 text-[13px] leading-relaxed text-ink-3">
             These have no start or end date, so they cannot overlap with anything. Open one to give it a range.

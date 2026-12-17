@@ -5,7 +5,7 @@ import {
   X, Calendar, Clock, Flag, Hash, Palette, Trash2, Plus, Repeat,
   Target, Timer as TimerIcon, CheckSquare, Inbox, Shapes,
   Copy, MoreHorizontal, Ban, ChevronUp,
-  ChevronDown, ChevronRight, CornerDownRight, Sparkles, Milestone, CalendarClock,
+  ChevronDown, CornerDownRight, Sparkles, Milestone, CalendarClock,
   Check, CircleDot, Search, Boxes, ArrowRight,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -22,7 +22,8 @@ import {
 } from "@/components/ui/primitives";
 import { Toggle } from "@/components/ui/form";
 import { MiniCalendar } from "@/components/ui/mini-calendar";
-import { InlineComposer, useDisclosure, FOLD_ANIM } from "./task-list";
+import { InlineComposer } from "./task-list";
+import { Fold } from "@/components/ui/fold";
 import {
   blockedByThis, blockersOf, useDayLoad, useTaskLinks, useUpdateTaskLinks,
 } from "./task-row";
@@ -113,9 +114,10 @@ function InspectorRow({
 /**
  * A section of the inspector, folded behind a summary line that says what is
  * inside it. Nothing here is hidden from the user — it is one click away, and
- * the panel remembers which sections they like open.
+ * the panel remembers which sections they like open, each under
+ * `humoyun.task.inspector.<id>`.
  */
-function Fold({
+function InspectorFold({
   id, title, summary, defaultOpen, children,
 }: {
   id: string;
@@ -124,31 +126,17 @@ function Fold({
   defaultOpen: boolean;
   children: React.ReactNode;
 }) {
-  const { open, toggle } = useDisclosure(`humoyun.task.inspector.${id}`, defaultOpen);
-
   return (
-    <div className="border-t border-line-soft">
-      <button
-        onClick={toggle}
-        aria-expanded={open}
-        className="group flex min-h-11 w-full items-center gap-2.5 text-left cursor-pointer"
-      >
-        {/* B's fold row, as on Today and in the sheets: the chevron leads and
-            turns when open, then the title and its summary on one baseline. */}
-        <ChevronRight
-          aria-hidden
-          className={cn(
-            "size-3.5 shrink-0 text-ink-3 transition-transform duration-200 ease-[var(--ease-out-apple)] group-hover:text-ink",
-            open && "rotate-90",
-          )}
-        />
-        <span className="flex min-w-0 flex-1 items-baseline gap-2">
-          <span className="shrink-0 text-[14px] font-medium text-ink">{title}</span>
-          <span className="min-w-0 truncate text-[13px] text-ink-3">{summary}</span>
-        </span>
-      </button>
-      {open && <div style={FOLD_ANIM} className="pb-4">{children}</div>}
-    </div>
+    <Fold
+      storageKey={`humoyun.task.inspector.${id}`}
+      defaultOpen={defaultOpen}
+      label={title}
+      summary={summary}
+      className="border-t border-line-soft"
+      bodyClassName="pb-4"
+    >
+      {children}
+    </Fold>
   );
 }
 
@@ -715,7 +703,7 @@ export function TaskInspector() {
 
           {/* Everything that is not date, time or priority is one click away. */}
           <div className="mt-5">
-            <Fold
+            <InspectorFold
               id="details"
               title="Details"
               summary={detailBits.length ? detailBits.join(" · ") : "Estimate, type, colour, tags, repeat, project, goal"}
@@ -997,9 +985,9 @@ export function TaskInspector() {
               </Popover>
                 </InspectorRow>
               </div>
-            </Fold>
+            </InspectorFold>
 
-            <Fold
+            <InspectorFold
               id="notes"
               title="Notes"
               summary={notesSummary || "Empty"}
@@ -1013,9 +1001,9 @@ export function TaskInspector() {
                 minRows={2}
                 className="px-1 text-[14px] text-ink-2"
               />
-            </Fold>
+            </InspectorFold>
 
-            <Fold
+            <InspectorFold
               id="checklist"
               title="Checklist"
               summary={current.checklist.length > 0 ? `${checklistDone}/${current.checklist.length} done` : "None yet"}
@@ -1139,9 +1127,9 @@ export function TaskInspector() {
             >
               <Plus className="size-3.5" /> Add item
             </button>
-            </Fold>
+            </InspectorFold>
 
-            <Fold
+            <InspectorFold
               id="subtasks"
               title="Subtasks"
               summary={subtasks.length > 0 ? `${subDone}/${subtasks.length} done` : "None yet"}
@@ -1256,9 +1244,9 @@ export function TaskInspector() {
               placeholder="Add subtask"
               className="mt-0.5"
             />
-            </Fold>
+            </InspectorFold>
 
-            <Fold
+            <InspectorFold
               id="dependencies"
               title="Dependencies"
               summary={
@@ -1340,9 +1328,9 @@ export function TaskInspector() {
                 </div>
               </div>
             </div>
-            </Fold>
+            </InspectorFold>
 
-            <Fold
+            <InspectorFold
               id="activity"
               title="Activity"
               summary={`Last edited ${stamp(current.updated_at, hour12) || "—"}`}
@@ -1365,10 +1353,10 @@ export function TaskInspector() {
             <p className="mt-2 px-0.5 text-[12px] text-ink-3">
               Last edited {stamp(current.updated_at, hour12) || "—"}
             </p>
-            </Fold>
+            </InspectorFold>
 
             {book && (
-              <Fold
+              <InspectorFold
                 id="reading"
                 title="Reading"
                 summary={`${book.title} · pages ${current.page_from}–${current.page_to}`}
@@ -1379,7 +1367,7 @@ export function TaskInspector() {
                   Pages {current.page_from}–{current.page_to} · {book.current_page}/{book.total_pages} read
                 </p>
                 <Progress value={book.current_page} max={book.total_pages} className="mt-2" tint={book.color} />
-              </Fold>
+              </InspectorFold>
             )}
           </div>
 

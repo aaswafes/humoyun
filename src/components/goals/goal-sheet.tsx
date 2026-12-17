@@ -20,7 +20,8 @@ import { MiniCalendar } from "@/components/ui/mini-calendar";
 import { TaskList } from "@/components/tasks/task-list";
 import { AttentionLine, GoalDot } from "./goal-card";
 import { GoalCheckIns } from "./goal-checkins";
-import { Fold, SubLabel, useFold } from "./goal-fold";
+import { Fold, useFold } from "@/components/ui/fold";
+import { SubLabel } from "./sub-label";
 import { GoalLinks } from "./goal-links";
 import { GoalMilestones } from "./goal-milestones";
 import { GoalProgress, GoalProgressReadout } from "./goal-progress";
@@ -99,9 +100,9 @@ function GoalSheetBody({
   );
   const flags = goalAttention(goal, stats);
 
-  const dates = useFold("sheet.dates", false);
-  const progress = useFold("sheet.progress", false);
-  const structure = useFold("sheet.structure", false);
+  const dates = useFold("humoyun.goals.sheet.dates", false);
+  const progress = useFold("humoyun.goals.sheet.progress", false);
+  const structure = useFold("humoyun.goals.sheet.structure", false);
 
   const storedWhy = readWhy(goal);
   const [title, setTitle] = React.useState(goal.title);
@@ -314,12 +315,13 @@ function GoalSheetBody({
             label="Dates"
             summary={formatGoalRange(goal)}
             open={dates.open}
-            onToggle={dates.toggle}
-            actions={
+            onOpenChange={dates.setOpen}
+            end={
               <Button size="xs" variant="ghost" onClick={fitToPeriod}>
                 Fit to {HORIZON_LABEL[goal.horizon].toLowerCase()}
               </Button>
             }
+            bodyClassName="pt-1"
           >
             <div className="flex items-center gap-2">
               <Segmented
@@ -360,7 +362,7 @@ function GoalSheetBody({
           label="Progress"
           summary={progressSummary}
           open={progress.open}
-          onToggle={progress.toggle}
+          onOpenChange={progress.setOpen}
           bodyClassName="space-y-6 pt-2"
         >
           <GoalProgress
@@ -426,7 +428,7 @@ function GoalSheetBody({
           label="Structure"
           summary={structureSummary}
           open={structure.open}
-          onToggle={structure.toggle}
+          onOpenChange={structure.setOpen}
           bodyClassName="space-y-6 pt-2"
         >
           <section>

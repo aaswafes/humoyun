@@ -8,7 +8,7 @@ import { addDays, formatDate, friendlyDate } from "@/lib/date";
 import { Button, IconButton } from "@/components/ui/primitives";
 import { PageTour } from "@/components/tour/tour";
 import { SALAH_ZIKR_TOUR } from "@/components/tour/tours/salah";
-import { Fold, useFold } from "./fold";
+import { FoldCard, useFold } from "@/components/ui/fold";
 import { ZikrBoard, ZikrToday } from "./zikr-board";
 import { groupNumber, setDeltas, setTotal, type ZikrItem, type ZikrSet } from "./zikr-data";
 import { ZikrManage, type Editing } from "./zikr-manage";
@@ -41,8 +41,8 @@ export function ZikrView({ today }: { today: string }) {
   const isToday = date === today;
   const [editing, setEditing] = React.useState<Editing>({ kind: null });
 
-  const [recordOpen, setRecordOpen] = useFold("zikr.record", true);
-  const [manageOpen, setManageOpen] = useFold("zikr.manage", false);
+  const { open: recordOpen, setOpen: setRecordOpen } = useFold("humoyun.salah.zikr.record", true);
+  const { open: manageOpen, setOpen: setManageOpen } = useFold("humoyun.salah.zikr.manage", false);
 
   const stats = React.useMemo(() => buildZikrStats(dayLogs, today), [dayLogs, today]);
   const dayTotal = React.useMemo(
@@ -148,34 +148,34 @@ export function ZikrView({ today }: { today: string }) {
           )}
         </Card>
 
-        <Fold
-          card
-          id="zikr-record"
+        <FoldCard
+          className="overflow-hidden"
           tour="salah.zikr.stats"
           title="Statistics and history"
-          summary={
+          meta={
             stats.total > 0
               ? `${groupNumber(stats.total)} in all · ${stats.streak} day${stats.streak === 1 ? "" : "s"} running`
               : "Nothing recorded yet"
           }
           open={recordOpen}
           onOpenChange={setRecordOpen}
+          bodyClassName="border-t border-line-soft"
         >
           <ZikrReport stats={stats} today={today} items={prefs.items} weekStart={weekStart} />
-        </Fold>
+        </FoldCard>
 
-        <Fold
-          card
-          id="zikr-manage"
+        <FoldCard
+          className="overflow-hidden"
           tour="salah.zikr.manage"
           title="Manage"
-          summary={
+          meta={
             prefs.items.length === 0
               ? "Nothing yet — make your first button"
               : `${prefs.items.length} zikr · ${prefs.sets.length} ${prefs.sets.length === 1 ? "set" : "sets"}`
           }
           open={manageOpen}
           onOpenChange={setManageOpen}
+          bodyClassName="border-t border-line-soft"
         >
           <ZikrManage
             items={prefs.items}
@@ -201,7 +201,7 @@ export function ZikrView({ today }: { today: string }) {
             })}
             onDeleteSet={(id) => setPrefs({ sets: prefs.sets.filter((s) => s.id !== id) })}
           />
-        </Fold>
+        </FoldCard>
       </div>
 
       <div data-tour="salah.zikr.lifetime" className={SIDE}>

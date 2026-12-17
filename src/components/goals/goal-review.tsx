@@ -14,7 +14,7 @@ import {
   type AttentionFlag, type AttentionKind, type GoalIndex,
 } from "./goal-model";
 import { ATTENTION_ICON, AttentionLine, GoalDot } from "./goal-card";
-import { Fold, useFold } from "./goal-fold";
+import { Fold, useFold } from "@/components/ui/fold";
 import { useGoalMeta } from "./use-goal-actions";
 
 /** Long lists get a lid — the point of this view is the top of it. */
@@ -46,7 +46,7 @@ export function GoalReview({
   const today = todayISO();
   const [filter, setFilter] = React.useState<AttentionKind | "all">("all");
   const [expanded, setExpanded] = React.useState(false);
-  const filters = useFold("review.filters", false);
+  const filters = useFold("humoyun.goals.review.filters", false);
 
   const entries = React.useMemo<Entry[]>(() => {
     return goals
@@ -148,7 +148,8 @@ export function GoalReview({
         label="Filter"
         summary={filterSummary}
         open={filters.open}
-        onToggle={filters.toggle}
+        onOpenChange={filters.setOpen}
+        bodyClassName="pt-1"
       >
         <div className="flex flex-wrap gap-1.5 pt-1 touch:gap-2">
           <FilterChip

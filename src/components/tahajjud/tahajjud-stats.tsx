@@ -8,7 +8,7 @@ import {
 } from "@/lib/date";
 import { Button } from "@/components/ui/primitives";
 import { MiniEmpty, VisuallyHidden } from "@/components/ui/form";
-import { Fold, useFold } from "@/components/salah/fold";
+import { Fold, useFold } from "@/components/ui/fold";
 import { currentStreak, summarize, type TahajjudNight } from "./night-data";
 import { Card, CardHeader } from "@/components/ui/card";
 
@@ -28,7 +28,7 @@ export function TahajjudStats({
   weekStart: number;
 }) {
   const hour12 = useStore((s) => s.hour12);
-  const [historyOpen, setHistoryOpen] = useFold("tahajjud.history", false);
+  const { open: historyOpen, setOpen: setHistoryOpen } = useFold("humoyun.salah.tahajjud.history", false);
   const [shown, setShown] = React.useState(HISTORY_PAGE);
   const summaryId = React.useId();
   const yearRef = React.useRef<HTMLDivElement>(null);
@@ -216,8 +216,8 @@ export function TahajjudStats({
 
       <div className="mt-5 px-4 pb-2 md:px-5">
         <Fold
-          id="tahajjud-history"
-          title="Every night recorded"
+          heading="h2"
+          label="Every night recorded"
           summary={
             <>
               <span className="tnum">{lifetime.nights}</span> since {formatDate(first as string, { year: true })}
@@ -225,6 +225,8 @@ export function TahajjudStats({
           }
           open={historyOpen}
           onOpenChange={setHistoryOpen}
+          className="border-t border-line-soft"
+          bodyClassName="pb-5 pt-1"
         >
           <ul className="max-w-[560px] divide-y divide-line-soft">
             {history.slice(0, shown).map((date) => {

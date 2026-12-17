@@ -15,7 +15,8 @@ import {
 } from "@/lib/types";
 import { Badge, Button, Checkbox, Input, Segmented } from "@/components/ui/primitives";
 import { ConfirmDialog, Modal } from "@/components/ui/overlays";
-import { Callout, Card, FoldGroup, Pane, Row } from "./ui";
+import { Card, CARD_PX } from "@/components/ui/card";
+import { Callout, FoldGroup, Pane, Row } from "./ui";
 import { loadSampleData, resetSampleData, sampleDataPresent } from "./sample-data";
 
 const KEYS = Object.keys(TABLE_OF) as CollectionKey[];
@@ -481,7 +482,7 @@ export function DataSection() {
       description="Everything you put into Qalamchi stays yours. Take it out one collection at a time, put it back, or start over."
     >
       {total === 0 && (
-        <Card>
+        <Card className={CARD_PX}>
           <Callout
             tone="info"
             title="This workspace is empty"

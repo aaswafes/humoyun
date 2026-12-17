@@ -11,7 +11,8 @@ import { useNow } from "@/hooks/use-hotkeys";
 import { Button, Input, Segmented } from "@/components/ui/primitives";
 import { Field } from "@/components/ui/form";
 import { MenuItem, Popover } from "@/components/ui/overlays";
-import { CARD, CardHeader, Callout, FoldGroup, Group, Pane, Row, SelectField, StaticField } from "./ui";
+import { Card, CardHeader } from "@/components/ui/card";
+import { Callout, FoldGroup, Group, Pane, Row, SelectField, StaticField } from "./ui";
 
 const COORD = /^-?\d{1,3}(\.\d+)?$/;
 const COMPARE_METHODS = ["MuslimWorldLeague", "Egyptian", "Karachi", "UmmAlQura", "NorthAmerica", "Turkey"];
@@ -150,8 +151,10 @@ export function SalahSection() {
       {/* Today's times, set like the timetable on Today: names, display
           numerals, and the next prayer carrying the screen's two accents —
           a 2px rule on top and how long until it. */}
-      <section className={CARD}>
+      <Card>
         <CardHeader
+          as="h3"
+          className="pb-1"
           title={`Today in ${city.trim() || "your location"}`}
           description={
             <>
@@ -191,7 +194,7 @@ export function SalahSection() {
             );
           })}
         </div>
-      </section>
+      </Card>
 
       {/* A caution about the times themselves stays with the times, not inside a fold. */}
       {Math.abs(latitude) > 55 && (
@@ -380,10 +383,10 @@ export function SalahSection() {
                         {active && <span className="ml-2 text-[12px] font-normal text-ink-3">in use</span>}
                       </th>
                       <td className="text-right font-mono text-ink tnum">
-                        {formatTime(m.times.fajr, hour12)}
+                        {formatTime(m.times.fajr, hour12, { pad: true })}
                       </td>
                       <td className="text-right font-mono text-ink tnum">
-                        {formatTime(m.times.isha, hour12)}
+                        {formatTime(m.times.isha, hour12, { pad: true })}
                       </td>
                     </tr>
                   );
@@ -419,7 +422,7 @@ export function SalahSection() {
                     {dayName(date, "short")} {date.slice(8)}
                   </th>
                   {PRAYER_NAMES.map((n) => (
-                    <td key={n} className="text-right font-mono text-ink tnum">{formatTime(t[n], hour12)}</td>
+                    <td key={n} className="text-right font-mono text-ink tnum">{formatTime(t[n], hour12, { pad: true })}</td>
                   ))}
                 </tr>
               ))}

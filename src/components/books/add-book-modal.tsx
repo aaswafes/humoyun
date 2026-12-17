@@ -6,7 +6,7 @@ import { addDays, todayISO } from "@/lib/date";
 import type { Book, Tint } from "@/lib/types";
 import { Button, Input } from "@/components/ui/primitives";
 import { Modal, TintPicker } from "@/components/ui/overlays";
-import { Field, NumberField, SuggestInput, Toggle } from "./fields";
+import { Field, NumberField, SuggestInput } from "./fields";
 import { PlanEditor } from "./plan-editor";
 import { BookCover } from "./book-cover";
 import { computePlan, skipWeekdaysOf, type PlanDraft } from "./plan";

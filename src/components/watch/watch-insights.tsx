@@ -1,20 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { useStoredBool } from "@/lib/use-stored";
 import { addMonths, monthName, todayISO, yearOf } from "@/lib/date";
+import { Card } from "@/components/ui/card";
+import { Fold } from "@/components/ui/fold";
 import { VisuallyHidden } from "@/components/ui/form";
 import { monthWatched, watchStreak, type WatchDay } from "./media-table";
-
-/**
- * One remembered open/closed answer, keyed per surface.
- * Stored as "1"/"0" and read hydration-safely through useStoredBool.
- */
-function useSticky(key: string, fallback: boolean): [boolean, (next: boolean) => void] {
-  return useStoredBool(key, fallback);
-}
 
 export function Stat({
   label, display, positive, unit, footnote,
@@ -55,42 +47,12 @@ export function InsightsCard({
   children: React.ReactNode;
   className?: string;
 }) {
-  const [open, setOpen] = useSticky(storageKey, false);
-  const bodyId = React.useId();
-
   return (
-    <section className={cn("overflow-hidden rounded-lg border border-line bg-raised", className)}>
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={bodyId}
-        onClick={() => setOpen(!open)}
-        className={cn(
-          "flex min-h-11 w-full min-w-0 cursor-pointer items-center gap-2.5 px-5 text-left max-md:px-4",
-          "transition-colors duration-150 hover:bg-hover",
-        )}
-      >
-        <ChevronRight
-          aria-hidden
-          className={cn(
-            "size-3.5 shrink-0 text-ink-3 transition-transform duration-200 ease-[var(--ease-out-apple)]",
-            open && "rotate-90",
-          )}
-        />
-        <span className="shrink-0 text-[14px] font-medium text-ink">Insights</span>
-        <span className="min-w-0 flex-1 truncate text-[13px] text-ink-3 tnum">{summary}</span>
-      </button>
-
-      {open && (
-        <div
-          id={bodyId}
-          className="px-5 pb-6 pt-2 max-md:px-4"
-          style={{ animation: "hm-slide-up 200ms var(--ease-out-apple) both" }}
-        >
-          {children}
-        </div>
-      )}
-    </section>
+    <Card className={cn("overflow-hidden", className)}>
+      <Fold storageKey={storageKey} label="Insights" summary={summary} inset bodyClassName="pb-6 pt-2">
+        {children}
+      </Fold>
+    </Card>
   );
 }
 

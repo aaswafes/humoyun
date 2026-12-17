@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/primitives";
 import { MenuItem, MenuLabel, MenuSeparator, Popover } from "@/components/ui/overlays";
 import { VisuallyHidden } from "@/components/ui/form";
 import { DRAG_BODY_CLASS, useAppSensors } from "@/components/ui/drag";
-import { Fold, useFold } from "./fold";
+import { Fold, useFold } from "@/components/ui/fold";
 import { RibbonBlock } from "./ribbon-block";
 import { TimeBudget } from "./time-budget";
 import {
@@ -162,7 +162,7 @@ function Chip({
                 const busy = blocked.some((b) => overlaps({ start: m, end: m + length }, b));
                 return (
                   <MenuItem key={m} onClick={() => { onSchedule(task, m); close(); }}>
-                    <span className="tnum">{formatTime(m, hour12)}</span>
+                    <span className="tnum">{formatTime(m, hour12, { pad: true })}</span>
                     {busy && <span className="ml-1.5 text-[13px] text-ink-3">busy</span>}
                   </MenuItem>
                 );
@@ -224,7 +224,7 @@ export function PlanStrip({ date, minutesNow }: { date: string; minutesNow: numb
   // A resize turns pixels into minutes, so it needs the ribbon's own width.
   const trackRef = React.useRef<HTMLDivElement>(null);
   // The planner is a tool you reach for, not a thing you read. It rests folded.
-  const { open, toggle } = useFold("planOpen", false);
+  const { open, setOpen } = useFold("humoyun.today.planOpen", false);
 
   // The app's mouse and touch sensors (a finger lifts a chip by holding it, so
   // a swipe stays a scroll), with this strip's own keyboard sensor in place of
@@ -445,11 +445,14 @@ export function PlanStrip({ date, minutesNow }: { date: string; minutesNow: numb
   return (
     <Fold
       tour="today.plan"
-      title="Plan the day"
-      summary={summary}
+      label="Plan the day"
+      // Once open the budget says it in full, so the line drops its summary.
+      summary={open ? undefined : summary}
       open={open}
-      onToggle={toggle}
-      accessory={
+      onOpenChange={setOpen}
+      inset
+      keepMounted
+      end={
         open ? (
           <Button
             size="sm"

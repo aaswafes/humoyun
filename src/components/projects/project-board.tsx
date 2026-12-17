@@ -73,6 +73,7 @@ function BoardColumn({
           tnum), so the cards under it stay the loudest thing in the column;
           the quiet + starts a project already filed there. */}
       <GroupLabel
+        as="h2"
         className="mb-2 h-7 px-1"
         count={projects.length}
         end={

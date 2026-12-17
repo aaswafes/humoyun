@@ -42,7 +42,7 @@ export function TahajjudPanel({
       .filter((d) => index.has(d))
       .map((d) => {
         const night = index.get(d) as TahajjudNight;
-        return [d, night.rakat ?? "", night.at != null ? formatTime(night.at, hour12) : ""];
+        return [d, night.rakat ?? "", night.at != null ? formatTime(night.at, hour12, { pad: true }) : ""];
       }),
   };
 

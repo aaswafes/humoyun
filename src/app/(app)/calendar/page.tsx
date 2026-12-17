@@ -34,7 +34,8 @@ import { RailSheet, RightRail } from "@/components/calendar/right-rail";
 import { PageTour } from "@/components/tour/tour";
 import { CALENDAR_TOUR } from "@/components/tour/tours/calendar";
 import { ChipBody, DENSITIES, type ChipDensity } from "@/components/calendar/task-chip";
-import { useStickyChoice, useStickyFlag } from "@/components/calendar/view-prefs";
+import { useStoredChoice } from "@/lib/use-stored";
+import { ON_OFF, useFold } from "@/components/ui/fold";
 import {
   bookPreview, mediaPreview, readDropDate, readPayload,
   scheduleBookOnDay, scheduleMediaOnDay,
@@ -98,9 +99,13 @@ export default function CalendarPage() {
 
   // Display options live on the page, not inside a view, so one popover can
   // hold all of them and the grid below can start unobstructed.
-  const [density, setDensity] = useStickyChoice<ChipDensity>(DENSITY_KEY, "comfortable", DENSITIES);
-  const [weekNums, setWeekNums] = useStickyFlag(WEEKNUM_KEY, false);
-  const [railOpen, setRailOpen] = useStickyFlag(RAIL_KEY, false);
+  // Every preference here is remembered, so the calendar opens the way it was
+  // left. The two switches have always been stored as "on"/"off".
+  const [density, setDensity] = useStoredChoice<ChipDensity>(DENSITY_KEY, "comfortable", DENSITIES);
+  const [weekNumbers, setWeekNumbers] = useStoredChoice(WEEKNUM_KEY, "off", ON_OFF);
+  const weekNums = weekNumbers === "on";
+  const setWeekNums = (next: boolean) => setWeekNumbers(next ? "on" : "off");
+  const { open: railOpen, setOpen: setRailOpen } = useFold(RAIL_KEY, false, ON_OFF);
   const [optionsOpen, setOptionsOpen] = React.useState(false);
   // The phone's rail is a sheet over the calendar, so it is never remembered
   // open: a sheet that reappeared on every visit would hide the calendar.

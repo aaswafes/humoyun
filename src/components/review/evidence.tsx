@@ -8,7 +8,8 @@ import { cadenceLabel } from "@/lib/habits";
 import { PRAYER_LABELS, PRAYER_NAMES, type PrayerStatus } from "@/lib/types";
 import { Badge, Button, Progress } from "@/components/ui/primitives";
 import { MiniEmpty, VisuallyHidden } from "@/components/ui/form";
-import { Card, CardFooter, EndLink, PAD_X, ROWS, Section, TintDot } from "./section";
+import { CardFooter, CARD_PX, CARD_ROWS, EndLink } from "@/components/ui/card";
+import { Card, Section, TintDot } from "./section";
 import { ShareBar } from "./sparkline";
 import { formatHours, pct, plural, type MetricSource } from "./metrics";
 import {
@@ -152,7 +153,7 @@ function HabitMatrix({ rows, columns }: { rows: HabitRow[]; columns: Column[] })
 
   return (
     // A month is wider than a phone: the grid scrolls in its own box, the page never does.
-    <div className={cn("overflow-x-auto overscroll-x-contain pb-3", PAD_X)}>
+    <div className={cn("overflow-x-auto overscroll-x-contain pb-3", CARD_PX)}>
       <div className="w-full min-w-max" aria-describedby={summaryId}>
         <ColumnHeader columns={columns} />
         <VisuallyHidden id={summaryId}>{summary || "No habits were due."}</VisuallyHidden>
@@ -225,7 +226,7 @@ function SalahGrid({ rows, columns }: { rows: SalahDay[]; columns: Column[] }) {
   const byDate = new Map(rows.map((r) => [r.date, r]));
 
   return (
-    <div className={cn("overflow-x-auto overscroll-x-contain pb-3", PAD_X)}>
+    <div className={cn("overflow-x-auto overscroll-x-contain pb-3", CARD_PX)}>
       <div className="w-full min-w-max" aria-describedby={summaryId}>
         <ColumnHeader columns={columns} />
         <VisuallyHidden id={summaryId}>{summary}</VisuallyHidden>
@@ -301,7 +302,7 @@ function ProgressRow({
   progress: number | null;
 }) {
   return (
-    <div className={cn(`tint-${tint}`, "flex min-h-14 items-center gap-3 py-2", PAD_X)}>
+    <div className={cn(`tint-${tint}`, "flex min-h-14 items-center gap-3 py-2", CARD_PX)}>
       <TintDot />
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-2">
@@ -344,7 +345,7 @@ function GoalsCard({ advanced, untouched, className }: { advanced: GoalEvidence[
           No completed task pointed at a goal. Link a task to a goal and it shows up here.
         </MiniEmpty>
       ) : (
-        <div className={cn(ROWS, "border-t border-line-soft")}>
+        <div className={cn(CARD_ROWS, "border-t border-line-soft")}>
           {advanced.slice(0, 5).map(({ goal, closed, titles, progress }) => (
             <ProgressRow
               key={goal.id}
@@ -377,7 +378,7 @@ function BooksCard({ books, className }: { books: BookEvidence[]; className?: st
           Nothing was read, logged or finished. Move a bookmark or log a sitting and it lands here.
         </MiniEmpty>
       ) : (
-        <div className={cn(ROWS, "border-t border-line-soft")}>
+        <div className={cn(CARD_ROWS, "border-t border-line-soft")}>
           {books.slice(0, 5).map(({ book, pages, minutes, progress, finishedOn, settled }) => (
             <ProgressRow
               key={book.id}
@@ -428,9 +429,9 @@ function SinksCard({ sinks, className }: { sinks: ReturnType<typeof timeSinks>; 
       {!sinks.slices.length ? (
         <MiniEmpty className="pb-5">Nothing had a duration or a time slot, so there is no time to account for.</MiniEmpty>
       ) : (
-        <div className={cn(ROWS, "border-t border-line-soft")}>
+        <div className={cn(CARD_ROWS, "border-t border-line-soft")}>
           {top.map((s, i) => (
-            <div key={s.key} className={cn(s.tint ? `tint-${s.tint}` : "", "flex min-h-11 items-center gap-3 py-2", PAD_X)}>
+            <div key={s.key} className={cn(s.tint ? `tint-${s.tint}` : "", "flex min-h-11 items-center gap-3 py-2", CARD_PX)}>
               <span className="w-4 shrink-0 text-[13px] text-ink-3 tnum">{i + 1}</span>
               {s.tint && <TintDot />}
               <span className="min-w-0 flex-1 truncate text-[14px] text-ink" title={s.label}>{s.label}</span>

@@ -22,7 +22,7 @@ import { TaskList } from "@/components/tasks/task-list";
 import { PRAYER_STATE, StateMark } from "@/components/salah/prayer-state";
 import { beforeItsTime } from "@/components/salah/before-its-time";
 import { anchorIsha } from "@/components/salah/windows";
-import { Fold, useStickyFlag } from "./view-prefs";
+import { Fold, ON_OFF, useFold } from "@/components/ui/fold";
 import { isTimed, spanOf } from "./calendar-utils";
 
 const WIDTH = 344;
@@ -393,7 +393,7 @@ export function DayDetail({ date }: { date: string }) {
 
   // The peek used to repeat most of the Day view. What is left open is the
   // day's list; the timeline, salah, habits and reading sit one line below it.
-  const [moreOpen, setMoreOpen] = useStickyFlag("humoyun.calendar.peekMoreOpen", false);
+  const { open: moreOpen, setOpen: setMoreOpen } = useFold("humoyun.calendar.peekMoreOpen", false, ON_OFF);
   const { due: habitsDue, index: habitIndex, weekStart } = useHabitsDue(date);
   const prayers = useStore((s) => s.prayers);
   const prayedCount = React.useMemo(
@@ -451,7 +451,7 @@ export function DayDetail({ date }: { date: string }) {
 
       <Fold
         className={cn("mt-2 border-t border-line-soft pt-1", inset)}
-        dense
+        keepMounted
         label="More"
         summary={moreSummary}
         open={moreOpen}

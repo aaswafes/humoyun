@@ -13,7 +13,7 @@ import { Select } from "@/components/ui/form";
 import { MenuItem, Popover, Sheet, SheetMaximize } from "@/components/ui/overlays";
 import { MiniCalendar } from "@/components/ui/mini-calendar";
 import { TaskList } from "@/components/tasks/task-list";
-import { Fold, useFold } from "./fold";
+import { Fold, useFold } from "@/components/ui/fold";
 import { FlagLine, IdentityPicker, ProjectMenu } from "./project-card";
 import { ProjectMilestones } from "./project-milestones";
 import {
@@ -87,8 +87,8 @@ function ProjectSheetBody({
   const [brief, setBrief] = React.useState(project.description ?? "");
   const [dateMode, setDateMode] = React.useState<"start" | "due">("start");
 
-  const plan = useFold("sheet.plan", false);
-  const milestones = useFold("sheet.milestones", false);
+  const plan = useFold("humoyun.projects.sheet.plan", false);
+  const milestones = useFold("humoyun.projects.sheet.milestones", false);
 
   // The list is the work; milestones are the checkpoints and have their own
   // panel, so showing them in both places would say the same thing twice.
@@ -237,7 +237,8 @@ function ProjectSheetBody({
               ].filter(Boolean).join(" · ")
             }
             open={plan.open}
-            onToggle={plan.toggle}
+            onOpenChange={plan.setOpen}
+            bodyClassName="pt-1"
           >
             <div className="space-y-3 pb-1">
               <div className="flex items-center gap-2">
@@ -321,7 +322,8 @@ function ProjectSheetBody({
               : "none yet"
           }
           open={milestones.open}
-          onToggle={milestones.toggle}
+          onOpenChange={milestones.setOpen}
+          bodyClassName="pt-1"
         >
           <ProjectMilestones project={project} milestones={milestoneTasks} />
         </Fold>

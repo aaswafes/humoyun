@@ -11,7 +11,7 @@ import { DateDropZone } from "./triage-dnd";
 import { RailCalendar } from "./rail-calendar";
 import { schedulePresets } from "./quick-schedule";
 import { targetLabel } from "./triage-keys";
-import { Fold } from "./fold";
+import { Fold, useFold } from "@/components/ui/fold";
 
 /**
  * The date rail. Drop a row on a door and it goes through it; click the same
@@ -49,6 +49,7 @@ export function DateRail() {
   );
 
   const dragging = dragIds.length > 0;
+  const calendar = useFold("humoyun.inbox.railCalendarOpen");
   const armed = targetIds.length > 0;
   const label = targetLabel(tasks, targetIds, count);
 
@@ -137,11 +138,14 @@ export function DateRail() {
 
       {/* A drag needs every drop target on screen, so it opens the month itself. */}
       <Fold
-        storageKey="railCalendarOpen"
-        forceOpen={dragging}
+        // Held open while dragging; what the reader chose is still what is remembered.
+        open={calendar.open || dragging}
+        onOpenChange={calendar.setOpen}
         label="Any day"
         summary="pick from the month"
+        inset
         className="border-t border-line-soft"
+        bodyClassName="pb-4 pt-1"
       >
         <RailCalendar
           value={today}

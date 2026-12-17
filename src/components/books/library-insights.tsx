@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { todayISO } from "@/lib/date";
-import { Disclosure } from "./disclosure";
+import { Fold } from "@/components/ui/fold";
 import { paceStats, streaks, type ReadDay } from "./pace";
 import { ReadingGoal } from "./reading-goal";
 import { ReadingPaceChart } from "./reading-pace-chart";
@@ -42,7 +42,7 @@ export function LibraryInsights({
     : "Goal, pace and streak — nothing read yet";
 
   return (
-    <Disclosure
+    <Fold
       storageKey="humoyun.books.insightsOpen"
       inset
       label="Insights"
@@ -57,6 +57,6 @@ export function LibraryInsights({
         </div>
         <ReadingPaceChart days={days} weekStart={weekStart} />
       </div>
-    </Disclosure>
+    </Fold>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { CalendarDays, ChevronRight, Minus, Plus, Star } from "lucide-react";
+import { CalendarDays, Minus, Plus, Star } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/date";
 import { MiniCalendar } from "@/components/ui/mini-calendar";
@@ -13,111 +13,9 @@ import { FIELD_FOCUS } from "@/components/ui/primitives";
 //
 // The books surface has the same set. They are copied rather than shared
 // because the kit is off limits to feature folders, and books/** is another
-// agent's ground — not because two shapes were wanted.
+// agent's ground — not because two shapes were wanted. Folds are the kit's
+// (components/ui/fold).
 // =========================================================
-
-// ---------------------------------------------------------
-// Sticky open/closed memory, one answer per surface
-// ---------------------------------------------------------
-const stickyListeners = new Set<() => void>();
-// Private mode throws on write. The fold still has to open, so this session's
-// answers live here too and are read first.
-const stickyMemory = new Map<string, string>();
-
-function subscribeSticky(notify: () => void) {
-  stickyListeners.add(notify);
-  return () => { stickyListeners.delete(notify); };
-}
-
-function readSticky(key: string): string | null {
-  const cached = stickyMemory.get(key);
-  if (cached !== undefined) return cached;
-  try { return window.localStorage.getItem(key); } catch { return null; }
-}
-
-/**
- * localStorage is the external store here, so it is read through
- * useSyncExternalStore rather than copied into state by an effect: the server
- * render answers with the default, React swaps in the remembered answer as it
- * hydrates, and two folds sharing a key never drift apart.
- */
-export function useSticky(key: string, fallback: boolean): [boolean, (next: boolean) => void] {
-  const stored = React.useSyncExternalStore(
-    subscribeSticky,
-    () => readSticky(key),
-    () => null,
-  );
-
-  const set = React.useCallback((next: boolean) => {
-    const value = next ? "1" : "0";
-    stickyMemory.set(key, value);
-    try { window.localStorage.setItem(key, value); } catch { /* the fold still opens, it just forgets next visit */ }
-    stickyListeners.forEach((notify) => notify());
-  }, [key]);
-
-  return [stored === "1" ? true : stored === "0" ? false : fallback, set];
-}
-
-/**
- * A folded section: quiet label, a summary that says what is inside, a chevron.
- * Never a dead end — the summary carries the value of the panel, so the user
- * knows whether opening it is worth it.
- */
-export function Disclosure({
-  storageKey, label, summary, defaultOpen = false, action, children, className, bodyClassName,
-}: {
-  /** localStorage key, namespaced to this surface */
-  storageKey: string;
-  label: string;
-  /** one line stating what the panel holds — shown open or closed */
-  summary?: React.ReactNode;
-  defaultOpen?: boolean;
-  /** sits outside the toggle, so a control here never nests in a button */
-  action?: React.ReactNode;
-  children: React.ReactNode;
-  className?: string;
-  bodyClassName?: string;
-}) {
-  const [open, setOpen] = useSticky(storageKey, defaultOpen);
-
-  return (
-    <section className={className}>
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-          className={cn(
-            "-mx-1.5 flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md px-1.5 text-left",
-            "transition-colors duration-150 hover:bg-hover",
-          )}
-        >
-          <ChevronRight
-            aria-hidden
-            className={cn(
-              "size-3.5 shrink-0 text-ink-3 transition-transform duration-200 ease-[var(--ease-out-apple)]",
-              open && "rotate-90",
-            )}
-          />
-          <span className="shrink-0 text-[14px] font-medium text-ink">{label}</span>
-          {summary != null && (
-            <span className="min-w-0 flex-1 truncate text-[13px] text-ink-3 tnum">{summary}</span>
-          )}
-        </button>
-        {action}
-      </div>
-
-      {open && (
-        <div
-          className={cn("pb-1", bodyClassName)}
-          style={{ animation: "hm-slide-up 200ms var(--ease-out-apple) both" }}
-        >
-          {children}
-        </div>
-      )}
-    </section>
-  );
-}
 
 // ---------------------------------------------------------
 // Field — caption above control, the shape every form row uses here

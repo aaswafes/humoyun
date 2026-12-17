@@ -8,7 +8,7 @@ import { todayISO, addDays } from "@/lib/date";
 import { MiniEmpty } from "@/components/ui/form";
 import { useT, type MsgKey } from "@/lib/i18n";
 import { TriageRow } from "./triage-dnd";
-import { useDisclosure } from "./use-disclosure";
+import { useFold } from "@/components/ui/fold";
 
 // =========================================================
 // The Eisenhower matrix.
@@ -113,7 +113,7 @@ function QuadrantCard({
   items: Task[];
   order: string[];
 }) {
-  const [open, setOpen] = useDisclosure(`matrix.${spec.key}`, spec.key === "do");
+  const { open, setOpen } = useFold(`humoyun.inbox.matrix.${spec.key}`, spec.key === "do");
 
   return (
     <section

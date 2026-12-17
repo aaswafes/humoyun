@@ -8,7 +8,7 @@ import { diffDays, formatDate, monthName, yearOf } from "@/lib/date";
 import type { Goal } from "@/lib/types";
 import { Button, EmptyState, IconButton } from "@/components/ui/primitives";
 import { GroupLabel } from "@/components/ui/card";
-import { Fold, useFold } from "./goal-fold";
+import { Fold, useFold } from "@/components/ui/fold";
 import {
   finishedOn, formatTarget, HORIZON_LABEL, STATUS_LABEL, type GoalIndex,
 } from "./goal-model";
@@ -26,7 +26,7 @@ export function GoalFinished({
 }) {
   const patch = useStore((s) => s.patch);
   const toast = useStore((s) => s.toast);
-  const archive = useFold("finished.archive", false);
+  const archive = useFold("humoyun.goals.finished.archive", false);
 
   const done = React.useMemo(
     () => goals.filter((g) => g.status === "done").sort((a, b) => finishedOn(b).localeCompare(finishedOn(a))),
@@ -110,7 +110,7 @@ export function GoalFinished({
             {groups.map((group) => (
               <section key={group.key} className="border-line [&:not(:first-of-type)]:border-t">
                 <div className="flex h-10 items-center gap-2 border-b border-line-soft px-5 max-md:px-4">
-                  <GroupLabel count={group.goals.length}>{group.label}</GroupLabel>
+                  <GroupLabel as="h2" count={group.goals.length}>{group.label}</GroupLabel>
                 </div>
                 <div className="divide-y divide-line-soft">
                   {group.goals.map((goal) => (
@@ -135,7 +135,8 @@ export function GoalFinished({
           label="Paused and dropped"
           summary={`${archived.length} set aside`}
           open={archive.open}
-          onToggle={archive.toggle}
+          onOpenChange={archive.setOpen}
+          bodyClassName="pt-1"
         >
           <div className="mt-1 divide-y divide-line-soft overflow-hidden rounded-lg border border-line bg-raised">
             {archived.map((goal) => (

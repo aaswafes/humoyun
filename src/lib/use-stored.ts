@@ -62,18 +62,6 @@ export function useStoredString(key: string | null): string | null {
   );
 }
 
-/** Open/closed, remembered under `key`. A null key is not remembered. */
-export function useStoredBool(key: string | null, fallback: boolean): [boolean, (next: boolean) => void] {
-  const raw = useStoredString(key);
-  const [local, setLocal] = React.useState(fallback);
-  const value = key ? (raw === "1" ? true : raw === "0" ? false : fallback) : local;
-  const set = React.useCallback((next: boolean) => {
-    if (key) writeStored(key, next ? "1" : "0");
-    else setLocal(next);
-  }, [key]);
-  return [value, set];
-}
-
 /** One of `allowed`, remembered under `key`. Pass a stable `allowed`. */
 export function useStoredChoice<T extends string>(
   key: string,

@@ -12,7 +12,7 @@ import { completionOn, useStore } from "@/lib/store";
 import type { Task } from "@/lib/types";
 import { Button, Progress, SectionLabel } from "@/components/ui/primitives";
 import { TaskList } from "@/components/tasks/task-list";
-import { Fold, useStickyFlag } from "./view-prefs";
+import { Fold, ON_OFF, useFold } from "@/components/ui/fold";
 import { TimeGrid } from "./time-grid";
 import { DAY_MIN, isTimed, spanOf, workHoursOf, type DropPreview } from "./calendar-utils";
 
@@ -69,10 +69,10 @@ export function DayView({
 
   // The four load figures are what you check while planning, not what you came
   // to the day for — so they rest folded behind the two that matter.
-  const [loadOpen, setLoadOpen] = useStickyFlag("humoyun.calendar.dayLoadOpen", false);
+  const { open: loadOpen, setOpen: setLoadOpen } = useFold("humoyun.calendar.dayLoadOpen", false, ON_OFF);
   // A phone has the timeline to show first. The untimed list waits behind a
   // line that counts it; a laptop's column has the room and never folds it.
-  const [listOpen, setListOpen] = useStickyFlag("humoyun.calendar.dayUnscheduledOpen", false);
+  const { open: listOpen, setOpen: setListOpen } = useFold("humoyun.calendar.dayUnscheduledOpen", false, ON_OFF);
 
   const { setNodeRef, isOver } = useDroppable({
     id: `dayside:${date}`,
@@ -185,7 +185,8 @@ export function DayView({
           summary={`${formatDuration(load.scheduled)} · ${formatDuration(load.free)} free`}
           open={loadOpen}
           onOpenChange={setLoadOpen}
-          panelClassName="pt-0.5"
+          keepMounted
+          bodyClassName="pt-0.5"
         >
           <Stat
             icon={Clock}

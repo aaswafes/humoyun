@@ -413,7 +413,7 @@ function DayTip({ day, anchor, hour12 }: { day: YearDay; anchor: TipAnchor; hour
               />
               {t.startMin != null && (
                 <span className="shrink-0 font-mono text-[12px] text-ink-3 tnum">
-                  {formatTime(t.startMin, hour12)}
+                  {formatTime(t.startMin, hour12, { pad: true })}
                 </span>
               )}
               <span

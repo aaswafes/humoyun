@@ -10,7 +10,7 @@ import {
 } from "@/lib/date";
 import type { Project, Task } from "@/lib/types";
 import { Button, EmptyState, IconButton, Segmented } from "@/components/ui/primitives";
-import { Fold, useFold } from "./fold";
+import { Fold, useFold } from "@/components/ui/fold";
 import { ProjectDot } from "./project-card";
 import { TodayMarker } from "./today-marker";
 import {
@@ -65,7 +65,7 @@ export function ProjectTimeline({
   const [zoom, setZoom] = React.useState<Zoom>("year");
   const [anchor, setAnchor] = React.useState(today);
   const [showAll, setShowAll] = React.useState(false);
-  const loose = useFold("timeline.undated", false);
+  const loose = useFold("humoyun.projects.timeline.undated", false);
 
   const range = React.useMemo(() => {
     if (zoom === "quarter") return { start: quarterStart(anchor), end: quarterEnd(anchor) };
@@ -366,7 +366,8 @@ export function ProjectTimeline({
           label="Not on the calendar"
           summary={`${undated.length} ${undated.length === 1 ? "project has" : "projects have"} no dates`}
           open={loose.open}
-          onToggle={loose.toggle}
+          onOpenChange={loose.setOpen}
+          bodyClassName="pt-1"
         >
           <p className="mb-3 max-w-[640px] text-[14px] leading-relaxed text-ink-3">
             These have neither their own dates nor a dated task inside them, so they cannot

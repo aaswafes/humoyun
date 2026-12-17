@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useStoredString, writeStored } from "@/lib/use-stored";
+import { useFold } from "@/components/ui/fold";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -70,10 +71,9 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const navRef = React.useRef<HTMLElement>(null);
   useScrollEdges(columnRef, "y");
   useScrollEdges(navRef, "y");
-  // Read through useSyncExternalStore (lib/use-stored): the server and the
-  // first client render see nothing stored, so hydration always matches.
-  const calendarOpen = useStoredString(CAL_KEY) === "1";
-  const setCalendarOpen = React.useCallback((next: boolean) => writeStored(CAL_KEY, next ? "1" : "0"), []);
+  // Both read through useSyncExternalStore (lib/use-stored): the server and
+  // the first client render see nothing stored, so hydration always matches.
+  const { open: calendarOpen, setOpen: setCalendarOpen } = useFold(CAL_KEY);
   const groupsRaw = useStoredString(GROUPS_KEY);
   const collapsed = React.useMemo<Set<string>>(() => {
     if (!groupsRaw) return new Set();

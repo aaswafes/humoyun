@@ -81,7 +81,7 @@ export function TimesCalendar({ today, hijriOffset }: { today: string; hijriOffs
     const body = rows.map((row) => [
       `${dayNameOf(weekday(row.date), "short")} ${String(dayNumber(row.date)).padStart(2, " ")}`,
       row.hijri,
-      ...row.values.map((v) => formatTime(v, hour12)),
+      ...row.values.map((v) => formatTime(v, hour12, { pad: true })),
     ]);
     return `${head}${toTable(header, body)}\n`;
   }, [rows, month, profile?.city, methodLabel, config, hour12]);
@@ -204,7 +204,7 @@ export function TimesCalendar({ today, hijriOffset }: { today: string; hijriOffs
                         i === row.values.length - 1 ? "pr-4 md:pr-5" : "pr-3",
                       )}
                     >
-                      {formatTime(value, hour12)}
+                      {formatTime(value, hour12, { pad: true })}
                     </td>
                   ))}
                 </tr>

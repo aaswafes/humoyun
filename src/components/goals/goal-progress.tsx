@@ -5,7 +5,7 @@ import { Flag, Layers, ListChecks, Scale, Target } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { Goal } from "@/lib/types";
 import { Progress } from "@/components/ui/primitives";
-import { SubLabel } from "./goal-fold";
+import { SubLabel } from "./sub-label";
 import { explainProgress, pct, type GoalStats, type SignalKey } from "./goal-model";
 import type { ProgressMode } from "./goal-meta";
 

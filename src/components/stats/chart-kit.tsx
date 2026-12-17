@@ -3,7 +3,7 @@
 import * as React from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { Card } from "@/components/ui/card";
+import { FoldCard } from "@/components/ui/fold";
 import { VisuallyHidden } from "@/components/ui/form";
 import { isSectionOpen, toggleSection, useSectionState } from "./sections";
 
@@ -439,89 +439,57 @@ export function Panel({
   const sections = useSectionState();
   const open = isSectionOpen(sections, id);
   const [showTable, setShowTable] = React.useState(false);
-  const reduced = useReducedMotion();
   const hasTable = !!table && table.rows.length > 0;
 
   return (
-    // The kit's card; the header stays a fold toggle of its own, which
-    // CardHeader is not.
-    <Card id={id} aria-label={title} className={cn("scroll-mt-3", className)}>
-      <h2 data-tour={tour}>
-        <button
-          type="button"
-          data-panel-toggle
-          aria-expanded={open}
-          onClick={() => toggleSection(id)}
-          className={cn(
-            // The card's own corner, less its 1px border.
-            "group flex w-full cursor-pointer items-start gap-3 px-4 py-4 text-left md:px-5",
-            "transition-colors duration-150 hover:bg-hover",
-            open ? "rounded-t-[7px]" : "rounded-[7px]",
-          )}
-        >
-          <span className="min-w-0 flex-1">
-            <span className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-              <span className="text-[16px] font-medium leading-6 tracking-[-0.01em] text-ink">{title}</span>
-              {meta != null && meta !== "" && (
-                <span className="text-[14px] text-ink-3 tnum">{meta}</span>
+    // The kit's folding card. Which panels are open lives in the Stats page's
+    // own store (one JSON map), since a headline tile jumping to a folded
+    // panel has to open it on the way.
+    <FoldCard
+      id={id}
+      aria-label={title}
+      tour={tour}
+      title={title}
+      meta={meta}
+      // Open, the chart says it instead, so the sentence steps back to screen readers.
+      description={open ? undefined : subtitle}
+      open={open}
+      onOpenChange={() => toggleSection(id)}
+      className={cn("scroll-mt-3", className)}
+      // A container, so what sits inside lays itself out by the card's width,
+      // not the window's: the same panel is 740px in the main column and 300px
+      // in the side one.
+      bodyClassName="@container px-4 pb-5 md:px-5"
+    >
+      {subtitle && <VisuallyHidden>{subtitle}</VisuallyHidden>}
+
+      {(actions || hasTable) && (
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          {actions}
+          {hasTable && (
+            <button
+              type="button"
+              onClick={() => setShowTable((v) => !v)}
+              aria-expanded={showTable}
+              className={cn(
+                "relative ml-auto inline-flex h-7 items-center gap-1 rounded-md px-2 text-[13px]",
+                "touch-hit [--touch-hit:-8px_-4px] cursor-pointer transition-colors duration-150",
+                showTable ? "bg-active text-ink" : "text-ink-3 hover:bg-hover hover:text-ink",
               )}
-            </span>
-            {subtitle && !open && (
-              <span className="mt-1 block max-w-[76ch] text-[14px] leading-5 text-ink-3">
-                {subtitle}
-              </span>
-            )}
-          </span>
-          <ChevronDown
-            className={cn(
-              "mt-1 size-4 shrink-0 text-ink-3 transition-transform duration-200",
-              "ease-[var(--ease-out-apple)] group-hover:text-ink",
-              open && "rotate-180",
-            )}
-            aria-hidden
-          />
-        </button>
-      </h2>
-
-      {open && (
-        <div
-          // A container, so what sits inside lays itself out by the card's
-          // width, not the window's: the same panel is 740px in the main
-          // column and 300px in the side one.
-          className="@container px-4 pb-5 md:px-5"
-          style={reduced ? undefined : { animation: "hm-pop-in 200ms var(--ease-out-apple) both" }}
-        >
-          {subtitle && <VisuallyHidden>{subtitle}</VisuallyHidden>}
-
-          {(actions || hasTable) && (
-            <div className="mb-4 flex flex-wrap items-center gap-2">
-              {actions}
-              {hasTable && (
-                <button
-                  type="button"
-                  onClick={() => setShowTable((v) => !v)}
-                  aria-expanded={showTable}
-                  className={cn(
-                    "relative ml-auto inline-flex h-7 items-center gap-1 rounded-md px-2 text-[13px]",
-                    "touch-hit [--touch-hit:-8px_-4px] cursor-pointer transition-colors duration-150",
-                    showTable ? "bg-active text-ink" : "text-ink-3 hover:bg-hover hover:text-ink",
-                  )}
-                >
-                  <ChevronDown
-                    className={cn("size-3.5 transition-transform duration-200", showTable && "rotate-180")}
-                    aria-hidden
-                  />
-                  Data table
-                </button>
-              )}
-            </div>
+            >
+              <ChevronDown
+                className={cn("size-3.5 transition-transform duration-200", showTable && "rotate-180")}
+                aria-hidden
+              />
+              Data table
+            </button>
           )}
-
-          {children}
-          {table && hasTable && showTable && <DataTable spec={table} />}
         </div>
       )}
-    </Card>
+
+      {children}
+      {table && hasTable && showTable && <DataTable spec={table} />}
+    </FoldCard>
   );
 }
 

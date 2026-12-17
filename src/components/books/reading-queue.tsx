@@ -13,7 +13,7 @@ import { cn } from "@/lib/cn";
 import type { Book } from "@/lib/types";
 import { Badge, Button, IconButton } from "@/components/ui/primitives";
 import { DRAG_OK, DRAG_BODY_CLASS, useAppSensors, useDragBody } from "@/components/ui/drag";
-import { Disclosure } from "./disclosure";
+import { Fold } from "@/components/ui/fold";
 import { setQueue } from "./library-prefs";
 
 /** Enough to decide what is next without turning into a second shelf. */
@@ -159,14 +159,14 @@ export function ReadingQueue({
   const pages = books.reduce((s, b) => s + Math.max(0, b.total_pages - b.current_page), 0);
 
   return (
-    <Disclosure
+    <Fold
       storageKey="humoyun.books.queueOpen"
       inset
       label="Up next"
       summary={`${books.length} ${books.length === 1 ? "book" : "books"} waiting · ${pages.toLocaleString()} pages`}
       className={className}
       // The rows draw their own edge-to-edge padding and rules.
-      bodyClassName="px-0 max-md:px-0 pb-0"
+      bodyClassName="px-0 md:px-0"
     >
       <DndContext
         sensors={sensors}
@@ -197,6 +197,6 @@ export function ReadingQueue({
           </Button>
         </div>
       )}
-    </Disclosure>
+    </Fold>
   );
 }

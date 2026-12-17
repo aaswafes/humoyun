@@ -12,7 +12,7 @@ import { PRAYER_LABELS, PRAYER_NAMES, type PrayerStatus } from "@/lib/types";
 import { Button, IconButton } from "@/components/ui/primitives";
 import { ALL_STATUSES, HANDLED_STATUSES, PRAYER_STATE, StateDot, StateLegend } from "./prayer-state";
 import { Card, CardFooter, CardHeader } from "@/components/ui/card";
-import { useFold } from "./fold";
+import { useFold } from "@/components/ui/fold";
 import { beforeItsTime } from "./before-its-time";
 import type { TimesTriple } from "./windows";
 
@@ -65,7 +65,7 @@ export function MonthGrid({
   // The days still to come are only faint dots: they cannot be marked yet.
   // In the current month they fold under one row, so the grid ends near the
   // day beside it instead of running 31 rows down the page. Remembered.
-  const [showRest, setShowRest] = useFold("salah.month.rest");
+  const { open: showRest, setOpen: setShowRest } = useFold("humoyun.salah.salah.month.rest");
   const rest = isCurrentMonth ? days.filter((d) => d > today).length : 0;
   const shown = rest && !showRest ? days.filter((d) => d <= today) : days;
   const restId = React.useId();

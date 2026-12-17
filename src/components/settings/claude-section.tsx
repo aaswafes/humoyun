@@ -6,7 +6,8 @@ import { useStore } from "@/lib/store";
 import { SOLO } from "@/lib/local-db";
 import { Button } from "@/components/ui/primitives";
 import { ConfirmDialog } from "@/components/ui/overlays";
-import { Block, Callout, Card, Pane, Row } from "./ui";
+import { Card, CARD_PX } from "@/components/ui/card";
+import { Block, Callout, Pane, Row } from "./ui";
 
 // =========================================================
 // Claude connector.
@@ -70,7 +71,7 @@ export function ClaudeSection() {
       title="Claude"
       description="Talk to Qalamchi from the Claude app — by voice, in any language. Claude can add events and tasks, tick things off, and log Quran pages, salah, habits and books for you."
     >
-      <Card>
+      <Card className={CARD_PX}>
         {url ? (
           <Block className="flex flex-col gap-3">
             <Callout tone="warn" title="Copy it now — it's shown only once">

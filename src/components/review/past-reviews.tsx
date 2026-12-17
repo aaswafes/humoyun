@@ -8,7 +8,8 @@ import { todayISO } from "@/lib/date";
 import type { Review } from "@/lib/types";
 import { Badge, Button, EmptyState, IconButton, Input, Segmented } from "@/components/ui/primitives";
 import { Field, MiniEmpty } from "@/components/ui/form";
-import { Card, FoldCard, MoreRow, PAD_X, ROWS, Section, useHeadless } from "./section";
+import { CARD_PX, CARD_ROWS } from "@/components/ui/card";
+import { Card, MoreRow, Section, SectionFoldCard, useHeadless } from "./section";
 import { Delta } from "./sparkline";
 import { metricsFor, plural, type Metrics } from "./metrics";
 import { useMetricSource } from "./recap";
@@ -87,7 +88,7 @@ export function PastReviews({
 
   const latest = rows[0];
   const toolbar = (
-    <div className={cn("flex flex-wrap items-end gap-3 pb-4", PAD_X)}>
+    <div className={cn("flex flex-wrap items-end gap-3 pb-4", CARD_PX)}>
       <Field label="Find a review" className="min-w-[200px] flex-1" hint={query ? `${matches.length} found` : undefined}>
         {(wiring) => (
           <div className="relative">
@@ -138,7 +139,7 @@ export function PastReviews({
         </MiniEmpty>
       ) : (
         <>
-          <div className={cn(ROWS, "border-t border-line-soft")}>
+          <div className={cn(CARD_ROWS, "border-t border-line-soft")}>
             {visible.map((row) => (
               <PastReviewRow
                 key={row.review.id}
@@ -183,13 +184,13 @@ export function PastReviews({
           {body}
         </Card>
       ) : (
-        <FoldCard
-          storageKey="past"
+        <SectionFoldCard
+          storageKey="humoyun.review.past"
           title="Past reviews"
-          summary={rows.length ? `${rows.length} written · latest ${latest.period.title}` : "none written yet"}
+          meta={rows.length ? `${rows.length} written · latest ${latest.period.title}` : "none written yet"}
         >
           {body}
-        </FoldCard>
+        </SectionFoldCard>
       )}
     </Section>
   );
@@ -260,7 +261,7 @@ function PastReviewRow({
       </div>
 
       {open && (
-        <div id={panelId} className={cn("anim-fade space-y-3.5 pb-4 pt-1", PAD_X)}>
+        <div id={panelId} className={cn("anim-fade space-y-3.5 pb-4 pt-1", CARD_PX)}>
           {ENTRIES.map((entry) =>
             draft[entry.key] ? (
               <div key={entry.key}>

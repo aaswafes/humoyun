@@ -10,7 +10,7 @@ import type { Goal } from "@/lib/types";
 import { Button, IconButton, Progress } from "@/components/ui/primitives";
 import { MenuItem, MenuLabel, Popover } from "@/components/ui/overlays";
 import { MiniEmpty } from "@/components/ui/form";
-import { SubLabel } from "./goal-fold";
+import { SubLabel } from "./sub-label";
 import type { GoalStats } from "./goal-model";
 import { useGoalMeta } from "./use-goal-actions";
 

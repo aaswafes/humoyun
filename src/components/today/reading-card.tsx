@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { BookOpen } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import { recordReading } from "@/components/books/reading-actions";
@@ -105,7 +104,6 @@ export function ReadingCard({ date }: { date: string }) {
 
   return (
     <RailCard
-      icon={BookOpen}
       title="Reading"
       foldKey="rail.reading"
       summary={summary}

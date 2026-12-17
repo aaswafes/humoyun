@@ -22,7 +22,7 @@ import {
   normaliseOrder, slotOf, SLOT_HINT, SLOT_LABEL, stackOrder,
   useHabitMeta, type HabitMeta, type Slot,
 } from "@/components/habits/habit-meta";
-import { Fold, useFold } from "@/components/habits/fold";
+import { FoldCard, useFold } from "@/components/ui/fold";
 import { HabitsSummary } from "@/components/habits/habits-summary";
 import { TodayStrip } from "@/components/habits/today-strip";
 import { HabitCard, LedgerHeader } from "@/components/habits/habit-card";
@@ -188,13 +188,13 @@ export default function HabitsPage() {
   // The archive used to be a second tab in the header; it is a fold now, so it
   // sits at the foot of whichever state the page is in.
   const archivedFold = archived.length > 0 && (
-    <Fold
-      label="Archived"
-      summary={`${archived.length} kept, with every log`}
+    <FoldCard
+      title="Archived"
+      meta={`${archived.length} kept, with every log`}
       open={archive.open}
-      onToggle={archive.toggle}
-      tour="habits.archived"
-      variant="card"
+      onOpenChange={archive.setOpen}
+      data-tour="habits.archived"
+      bodyClassName="px-4 pb-4 md:px-5 md:pb-5"
     >
       <p className="mb-1 max-w-[64ch] text-[14px] leading-relaxed text-ink-3">
         Archived habits stop appearing on your day but keep every log, every note and the reason you
@@ -208,7 +208,7 @@ export default function HabitsPage() {
         onOpenDetail={setDetailId}
         onDelete={setPendingDelete}
       />
-    </Fold>
+    </FoldCard>
   );
 
   return (

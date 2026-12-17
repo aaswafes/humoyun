@@ -8,9 +8,8 @@ import { useStore, tasksOn } from "@/lib/store";
 import { addDays, dayName, dayNumber, formatDuration, formatTime, weekday } from "@/lib/date";
 import { isJumuah } from "@/lib/prayer";
 import { Card, CardFooter, CardHeader, CARD_ROW_PX, EndLink } from "@/components/ui/card";
-import { columnTime } from "@/components/tasks/task-row";
 import type { TimesTriple } from "@/components/salah/windows";
-import { useFold } from "./fold";
+import { useFold } from "@/components/ui/fold";
 
 const DAYS_AHEAD = 3;
 const LINES = 3;
@@ -35,7 +34,7 @@ export function TomorrowCard({
   const hour12 = useStore((s) => s.hour12);
   const setSelectedDate = useStore((s) => s.setSelectedDate);
   const setCalendarView = useStore((s) => s.setCalendarView);
-  const comingUp = useFold("rail.comingUp", false);
+  const comingUp = useFold("humoyun.today.rail.comingUp", false);
 
   const tomorrow = addDays(date, 1);
   const list = tasksOn(tasks, tomorrow).filter((t) => t.status !== "dropped");
@@ -120,7 +119,7 @@ export function TomorrowCard({
                     line.at != null ? "font-mono tracking-[-0.01em] text-ink" : "text-ink-3",
                   )}
                 >
-                  {line.at != null ? columnTime(line.at, hour12) : "Anytime"}
+                  {line.at != null ? formatTime(line.at, hour12, { pad: true }) : "Anytime"}
                 </span>
                 <span className="min-w-0 flex-1 truncate text-[14px] text-ink">{line.what}</span>
                 {line.value && <span className="shrink-0 text-[13px] text-ink-3 tnum">{line.value}</span>}

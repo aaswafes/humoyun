@@ -20,7 +20,7 @@ import { HabitIcon } from "./habit-icons";
 import { Heatmap, HeatmapLegend } from "./heatmap";
 import { DayControl, WeekSquares } from "./day-control";
 import { SlotPicker } from "./slot-picker";
-import { Fold, useFold } from "./fold";
+import { Fold, useFold } from "@/components/ui/fold";
 import { useHabitLogging } from "./habit-logging";
 import {
   metaFor, normaliseOrder, SLOT_LABEL, stackedOnto,
@@ -309,7 +309,8 @@ function SheetBody({
               : "No run has started yet"
           }
           open={runsFold.open}
-          onToggle={runsFold.toggle}
+          onOpenChange={runsFold.setOpen}
+          bodyClassName="pt-2"
         >
           {runs.length === 0 ? (
             <MiniEmpty>One logged day begins the first.</MiniEmpty>
@@ -353,7 +354,8 @@ function SheetBody({
               : "Seven days compared"
           }
           open={weekdayFold.open}
-          onToggle={weekdayFold.toggle}
+          onOpenChange={weekdayFold.setOpen}
+          bodyClassName="pt-2"
         >
           <ul className="space-y-1.5">
             {weekdays.map((stat) => {
@@ -391,8 +393,8 @@ function SheetBody({
           label="Where it sits in the day"
           summary={placement}
           open={placeFold.open}
-          onToggle={placeFold.toggle}
-          panelClassName="space-y-3"
+          onOpenChange={placeFold.setOpen}
+          bodyClassName="pt-2 space-y-3"
         >
           <div>
             <SlotPicker
@@ -515,7 +517,7 @@ function YearSection({
   today: string;
 }) {
   const toggleHabit = useStore((s) => s.toggleHabit);
-  const { open, toggle } = useFold("humoyun.habits.sheet.yearOpen");
+  const { open, setOpen } = useFold("humoyun.habits.sheet.yearOpen");
   const thisYear = yearOf(today);
   const firstYear = yearOf(earliestDay(habit, counts));
   const [year, setYear] = React.useState(thisYear);
@@ -547,7 +549,8 @@ function YearSection({
       label="Year"
       summary={`${year} · ${logged} logged · ${rate.pct}% of target`}
       open={open}
-      onToggle={toggle}
+      onOpenChange={setOpen}
+      bodyClassName="pt-2"
     >
       <div className="mb-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
         <div className="flex items-center gap-0.5">
@@ -606,7 +609,7 @@ function Timeline({
   const { setNote } = useHabitLogging();
   // Open by default: "All notes and history" on the list page leads here, and
   // it would be a dead end if it landed on a closed section.
-  const { open, toggle } = useFold("humoyun.habits.sheet.historyOpen", true);
+  const { open, setOpen } = useFold("humoyun.habits.sheet.historyOpen", true);
   const [shown, setShown] = React.useState(PAGE);
   const [editing, setEditing] = React.useState<string | null>(null);
   const [draft, setDraft] = React.useState("");
@@ -641,7 +644,8 @@ function Timeline({
           : "Nothing recorded yet"
       }
       open={open}
-      onToggle={toggle}
+      onOpenChange={setOpen}
+      bodyClassName="pt-2"
     >
       {entries.length === 0 ? (
         <MiniEmpty>Log today above and it lands here with room for a note.</MiniEmpty>

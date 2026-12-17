@@ -159,7 +159,7 @@ function BoardGroup({
       ) : (
         <>
           <div data-tour={tour} className="flex h-10 items-center gap-2 px-5 max-md:px-4">
-            <GroupLabel className="shrink-0" count={goals.length}>
+            <GroupLabel as="h2" className="shrink-0" count={goals.length}>
               {label}
               {range && <span className="ml-1.5 tnum">{range}</span>}
             </GroupLabel>

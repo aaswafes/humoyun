@@ -1,25 +1,21 @@
 "use client";
 
 import * as React from "react";
-import { ChevronDown, Info, TriangleAlert } from "lucide-react";
+import { Info, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { formatTime, parseTime } from "@/lib/date";
 import { Input } from "@/components/ui/primitives";
 import { Select, Toggle } from "@/components/ui/form";
-import { Card as KitCard, CARD_PX } from "@/components/ui/card";
+import { Card, CardHeader, CARD_PX } from "@/components/ui/card";
+import { FoldCard } from "@/components/ui/fold";
 
 // =========================================================
 // The settings surface, in design B: each pane is a column of white cards on
 // the grey ground, and each setting is a row inside a card, split from the
 // next by a soft rule. A card is never put inside a card; inside one, it is
-// rows and rules all the way down.
+// rows and rules all the way down. The cards, their headers and the folding
+// card are the kit's (components/ui); what is here is only what Settings has.
 // =========================================================
-
-/**
- * B's card as a class string, for the few sections that need a bare <section>
- * with their own aria wiring. Everything else here is built on the kit's Card.
- */
-export const CARD = "min-w-0 rounded-lg border border-line bg-raised";
 
 const DANGER = "border-danger/30";
 
@@ -40,49 +36,7 @@ export function Pane({
   );
 }
 
-/** The header every card shares: a 16px title, its meta, and an action pushed right. */
-export function CardHeader({
-  title, meta, description, action, tone,
-}: {
-  title: React.ReactNode;
-  meta?: React.ReactNode;
-  description?: React.ReactNode;
-  action?: React.ReactNode;
-  tone?: "danger";
-}) {
-  return (
-    <div className={cn(CARD_PX, "pb-1 pt-4")}>
-      <div className="flex items-baseline gap-2.5">
-        <h3
-          className={cn(
-            "min-w-0 text-[16px] font-medium tracking-[-0.01em]",
-            tone === "danger" ? "text-danger" : "text-ink",
-          )}
-        >
-          {title}
-        </h3>
-        {meta != null && <span className="min-w-0 truncate text-[14px] text-ink-3 tnum">{meta}</span>}
-        {action && <div className="ml-auto shrink-0 self-center">{action}</div>}
-      </div>
-      {description && (
-        <p className="mt-1 max-w-[62ch] text-[14px] leading-relaxed text-ink-3">{description}</p>
-      )}
-    </div>
-  );
-}
-
-/** A card of free content, for the few things that are not a list of settings. */
-export function Card({
-  children, className, tone, ...rest
-}: React.HTMLAttributes<HTMLElement> & { tone?: "danger" }) {
-  return (
-    <KitCard {...rest} className={cn(CARD_PX, tone === "danger" && DANGER, className)}>
-      {children}
-    </KitCard>
-  );
-}
-
-/** A titled card of setting rows. Most of a pane is these. */
+/** A titled card of setting rows. Most of a pane is these. Its title is an h3, under the pane's h2. */
 export function Group({
   title, description, meta, action, children, className, tone,
 }: {
@@ -97,134 +51,18 @@ export function Group({
   tone?: "danger";
 }) {
   return (
-    <KitCard className={cn(tone === "danger" && DANGER, className)}>
-      <CardHeader title={title} meta={meta} description={description} action={action} tone={tone} />
+    <Card className={cn(tone === "danger" && DANGER, className)}>
+      <CardHeader as="h3" title={title} meta={meta} description={description} end={action} tone={tone} className="pb-1" />
       <div className={cn(CARD_PX, "pb-1")}>{children}</div>
-    </KitCard>
-  );
-}
-
-// =========================================================
-// Folded cards.
-//
-// Which ones you left open lives in localStorage, which is an external store:
-// reading it during render would not survive hydration, and copying it into
-// state from an effect costs a second render for every card on the page.
-// =========================================================
-const foldListeners = new Set<() => void>();
-const foldCache = new Map<string, boolean>();
-
-function subscribeFold(fn: () => void) {
-  foldListeners.add(fn);
-  return () => { foldListeners.delete(fn); };
-}
-
-function readFold(key: string, fallback: boolean): boolean {
-  const hit = foldCache.get(key);
-  if (hit !== undefined) return hit;
-  let value = fallback;
-  try {
-    const saved = localStorage.getItem(key);
-    if (saved === "1") value = true;
-    else if (saved === "0") value = false;
-  } catch { /* private mode */ }
-  foldCache.set(key, value);
-  return value;
-}
-
-function writeFold(key: string, next: boolean) {
-  foldCache.set(key, next);
-  try { localStorage.setItem(key, next ? "1" : "0"); } catch { /* private mode */ }
-  foldListeners.forEach((fn) => fn());
-}
-
-/** Remembered open state for one folded card on this surface. */
-export function useFold(key: string, fallback = false) {
-  const open = React.useSyncExternalStore(
-    subscribeFold,
-    () => readFold(key, fallback),
-    () => fallback,
-  );
-  const setOpen = React.useCallback((next: boolean) => writeFold(key, next), [key]);
-  return [open, setOpen] as const;
-}
-
-/** The animated half on its own. `-m-1 p-1` keeps focus rings out of the clip. */
-export function FoldRegion({
-  open, children,
-}: {
-  open: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <div
-      className="grid transition-[grid-template-rows] duration-200 ease-[var(--ease-out-apple)]"
-      style={{ gridTemplateRows: open ? "1fr" : "0fr" }}
-    >
-      <div className="overflow-hidden" inert={open ? undefined : true}>
-        <div className="-m-1 p-1">{children}</div>
-      </div>
-    </div>
+    </Card>
   );
 }
 
 /**
- * The header of a folded card: the title, a line that says what is inside,
- * and a chevron. The whole header is the button, so it is never a dead end.
- */
-export function FoldHeader({
-  title, summary, open, onToggle, icon: Icon, tone, id,
-}: {
-  title: string;
-  summary?: React.ReactNode;
-  open: boolean;
-  onToggle: () => void;
-  icon?: React.ComponentType<{ className?: string }>;
-  tone?: "danger";
-  id?: string;
-}) {
-  return (
-    <button
-      type="button"
-      aria-expanded={open}
-      onClick={onToggle}
-      className={cn(
-        "flex min-h-14 w-full cursor-pointer items-center gap-3 py-3 text-left", CARD_PX,
-        "rounded-lg transition-colors duration-150 hover:bg-hover",
-        open && "rounded-b-none",
-      )}
-    >
-      {Icon && <Icon className="size-4 shrink-0 text-ink-3" />}
-      <span className="min-w-0 flex-1">
-        <span
-          id={id}
-          className={cn(
-            "block text-[16px] font-medium tracking-[-0.01em]",
-            tone === "danger" ? "text-danger" : "text-ink",
-          )}
-        >
-          {title}
-        </span>
-        {summary && (
-          <span className="mt-0.5 block truncate text-[13px] text-ink-3 tnum max-md:whitespace-normal">
-            {summary}
-          </span>
-        )}
-      </span>
-      <ChevronDown
-        className={cn(
-          "size-4 shrink-0 text-ink-3 transition-transform duration-200 ease-[var(--ease-out-apple)]",
-          open && "rotate-180",
-        )}
-        aria-hidden
-      />
-    </button>
-  );
-}
-
-/**
- * A `Group` that rests as its header alone — title, what is inside, chevron —
- * and remembers whether you opened it. Nothing in it is removed by folding.
+ * A `Group` that rests as its header alone (the title, and a line that says
+ * what opening it gets you) and remembers whether you opened it. Nothing in
+ * it is removed by folding. It stays mounted while folded, so a half-typed
+ * field inside survives a fold.
  */
 export function FoldGroup({
   title, summary, storageKey, description, defaultOpen = false, children, className, tone,
@@ -232,30 +70,34 @@ export function FoldGroup({
   title: string;
   /** Says what opening it gets you, so the header is never a dead end. */
   summary?: React.ReactNode;
-  /** localStorage key, namespaced to this surface. */
+  /** The whole localStorage key, "humoyun.settings.exportOpen". */
   storageKey: string;
+  /** A sentence at the top of the open card. */
   description?: string;
   defaultOpen?: boolean;
   children: React.ReactNode;
   className?: string;
   tone?: "danger";
 }) {
-  const [open, setOpen] = useFold(storageKey, defaultOpen);
-
   return (
-    <KitCard className={cn(tone === "danger" && DANGER, className)}>
-      <FoldHeader title={title} summary={summary} open={open} onToggle={() => setOpen(!open)} tone={tone} />
-      <FoldRegion open={open}>
-        <div className={cn(CARD_PX, "pb-1")}>
-          {description && (
-            <p className="max-w-[62ch] pb-1 text-[14px] leading-relaxed text-ink-3">
-              {description}
-            </p>
-          )}
-          {children}
-        </div>
-      </FoldRegion>
-    </KitCard>
+    <FoldCard
+      as="h3"
+      title={title}
+      description={summary}
+      tone={tone}
+      storageKey={storageKey}
+      defaultOpen={defaultOpen}
+      keepMounted
+      className={className}
+      bodyClassName={cn(CARD_PX, "pb-1")}
+    >
+      {description && (
+        <p className="max-w-[62ch] pb-1 text-[14px] leading-relaxed text-ink-3">
+          {description}
+        </p>
+      )}
+      {children}
+    </FoldCard>
   );
 }
 

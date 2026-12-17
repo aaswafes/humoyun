@@ -7,7 +7,7 @@ import { useStore } from "@/lib/store";
 import { formatDate, formatDuration, friendlyDate } from "@/lib/date";
 import type { Media } from "@/lib/types";
 import { Button } from "@/components/ui/primitives";
-import { Disclosure } from "./watch-fields";
+import { Fold } from "@/components/ui/fold";
 import { episodeRangeLabel } from "./watch-plan";
 
 const PREVIEW = 6;
@@ -47,7 +47,7 @@ export function EpisodeLog({ item, className }: { item: Media; className?: strin
   const visible = expanded ? watched : watched.slice(0, PREVIEW);
 
   return (
-    <Disclosure
+    <Fold
       storageKey="humoyun.watch.sheet.log"
       label="Log"
       summary={summary}
@@ -94,6 +94,6 @@ export function EpisodeLog({ item, className }: { item: Media; className?: strin
           )}
         </div>
       )}
-    </Disclosure>
+    </Fold>
   );
 }

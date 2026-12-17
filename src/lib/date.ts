@@ -163,8 +163,20 @@ export function friendlyDate(iso: string): string {
   return formatDate(iso);
 }
 
+/**
+ * How a clock time is written. `pad` is for times that stand in a column: on
+ * the 12-hour clock "8 AM" becomes "8:00 AM", so it reads as the same kind of
+ * value as the "10:15 AM" above it. Running prose keeps the short form. The
+ * 24-hour clock always prints both digits, so it ignores the option.
+ */
+export type TimeFormat = { pad?: boolean };
+
 /** Minutes from midnight -> "9:30 AM" or "09:30". */
-export function formatTime(min: number | null | undefined, hour12 = true): string {
+export function formatTime(
+  min: number | null | undefined,
+  hour12 = true,
+  { pad: padded = false }: TimeFormat = {},
+): string {
   if (min == null) return "";
   const m = ((Math.round(min) % 1440) + 1440) % 1440;
   const h = Math.floor(m / 60);
@@ -172,17 +184,22 @@ export function formatTime(min: number | null | undefined, hour12 = true): strin
   if (!hour12) return `${pad(h)}:${pad(mm)}`;
   const suffix = h < 12 ? "AM" : "PM";
   const h12 = h % 12 === 0 ? 12 : h % 12;
-  return mm === 0 ? `${h12} ${suffix}` : `${h12}:${pad(mm)} ${suffix}`;
+  return mm === 0 && !padded ? `${h12} ${suffix}` : `${h12}:${pad(mm)} ${suffix}`;
 }
 
-export function formatRange(start: number | null, end: number | null, hour12 = true) {
+export function formatRange(
+  start: number | null,
+  end: number | null,
+  hour12 = true,
+  format: TimeFormat = {},
+) {
   if (start == null) return "";
-  if (end == null) return formatTime(start, hour12);
+  if (end == null) return formatTime(start, hour12, format);
   // Two bare clock times close up around the dash, as a timetable prints them
   // ("17:05–18:20"); set in mono, the spaced form reads as two separate
   // numbers. Times with AM/PM are words, and words need the spaces.
   return hour12
-    ? `${formatTime(start, hour12)} – ${formatTime(end, hour12)}`
+    ? `${formatTime(start, hour12, format)} – ${formatTime(end, hour12, format)}`
     : `${formatTime(start, hour12)}–${formatTime(end, hour12)}`;
 }
 

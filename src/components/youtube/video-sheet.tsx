@@ -14,12 +14,13 @@ import {
   Segmented,
 } from "@/components/ui/primitives";
 import { Toggle, VisuallyHidden } from "@/components/ui/form";
+import { Fold } from "@/components/ui/fold";
 import {
   ConfirmDialog, MenuItem, MenuSeparator, Popover, Sheet, TintPicker, SheetMaximize,
 } from "@/components/ui/overlays";
 import { MediaCover } from "@/components/watch/media-cover";
 import {
-  DateField, Disclosure, Field, InlineFacet, NumberField, RatingStars,
+  DateField, Field, InlineFacet, NumberField, RatingStars,
 } from "@/components/watch/watch-fields";
 import {
   computeWatchPlan, diffWatchPlan, projectWatchBlocks, shortDate, skipWeekdaysOf,
@@ -67,16 +68,17 @@ function Group({
   children: React.ReactNode;
 }) {
   return (
-    <Disclosure
+    <Fold
       storageKey={storageKey}
       label={label}
       summary={summary}
       defaultOpen={defaultOpen}
-      className="border-t border-line-soft px-5 max-md:px-4"
+      inset
+      className="border-t border-line-soft"
       bodyClassName="pb-5 pt-1"
     >
       {children}
-    </Disclosure>
+    </Fold>
   );
 }
 
@@ -90,7 +92,7 @@ function SubGroup({
   children: React.ReactNode;
 }) {
   return (
-    <Disclosure
+    <Fold
       storageKey={storageKey}
       label={label}
       summary={summary}
@@ -98,7 +100,7 @@ function SubGroup({
       bodyClassName="pb-1 pt-1"
     >
       {children}
-    </Disclosure>
+    </Fold>
   );
 }
 

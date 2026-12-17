@@ -11,7 +11,7 @@ import { HiddenColumns } from "@/components/goals/column-header";
 import { useColumnPrefs } from "@/components/goals/column-prefs";
 import { Button, EmptyState, Segmented, Skeleton } from "@/components/ui/primitives";
 import { GoalFinished } from "@/components/goals/goal-finished";
-import { Fold, useFold } from "@/components/goals/goal-fold";
+import { Fold, useFold } from "@/components/ui/fold";
 import { GoalBoard } from "@/components/goals/goal-board";
 import { GoalLadder } from "@/components/goals/goal-ladder";
 import { GoalReview } from "@/components/goals/goal-review";
@@ -57,7 +57,7 @@ export default function GoalsPage() {
   const [openId, setOpenId] = React.useState<string | null>(null);
 
   // How the surface works is worth reading once, not on every visit.
-  const hint = useFold(`hint.${view}`, false);
+  const hint = useFold(`humoyun.goals.hint.${view}`, false);
 
   // Habit logs and books feed the "has anything actually moved" signal, so a
   // goal held up by a reading plan does not read as stalled.
@@ -189,8 +189,9 @@ export default function GoalsPage() {
                 className="mb-5"
                 label={HINT_LABEL[view]}
                 open={hint.open}
-                onToggle={hint.toggle}
-                actions={
+                onOpenChange={hint.setOpen}
+                bodyClassName="pt-1"
+                end={
                   <div className="flex items-center gap-1">
                     {view === "ladder" && <HiddenColumns prefs={columnPrefs} />}
                     <Button

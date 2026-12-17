@@ -11,7 +11,8 @@ import { buildLogIndex, habitScheduledOn, isHabitComplete } from "@/lib/habits";
 import { useNow } from "@/hooks/use-hotkeys";
 import { Button } from "@/components/ui/primitives";
 import { Select } from "@/components/ui/form";
-import { Callout, Card, FoldGroup, Group, Pane, Row, TimeField, ToggleRow } from "./ui";
+import { Card, CARD_PX } from "@/components/ui/card";
+import { Callout, FoldGroup, Group, Pane, Row, TimeField, ToggleRow } from "./ui";
 import {
   DEFAULT_NOTIFICATION_PREFS,
   inQuietHours,
@@ -174,7 +175,7 @@ export function NotificationsSection() {
       {/* ---- permission ----
           Its state is told by the words and the bell's shape. It stays grey:
           blue is kept for now and next, and "on" is not news. */}
-      <Card>
+      <Card className={CARD_PX}>
         <div className={cn("flex items-start gap-3.5 py-4", granted && "border-b border-line-soft")}>
           {live
             ? <BellRing className="mt-0.5 size-4 shrink-0 text-ink" aria-hidden />
@@ -394,7 +395,7 @@ export function NotificationsSection() {
                         className="flex min-h-11 items-center gap-3 border-b border-line-soft py-2 last:border-b-0 max-md:flex-wrap max-md:gap-y-0.5"
                       >
                         <span className="w-[72px] shrink-0 font-mono text-[14px] text-ink tnum">
-                          {formatTime(u.at, hour12)}
+                          {formatTime(u.at, hour12, { pad: true })}
                         </span>
                         <span className="flex min-w-0 flex-1 items-center gap-2">
                           <span className={`tint-${u.tint} size-2 shrink-0 rounded-full bg-[var(--tint)]`} aria-hidden />
@@ -419,7 +420,7 @@ export function NotificationsSection() {
       )}
 
       {!granted && permission !== "unsupported" && (
-        <Card>
+        <Card className={CARD_PX}>
           <Callout tone="info" title="Why the browser has to ask">
             A page cannot show a notification until you say yes once. Nothing is configured, stored or sent
             before that — the settings below appear as soon as permission is granted.

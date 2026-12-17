@@ -52,12 +52,6 @@ export function Field({
   );
 }
 
-// The kit gained a Toggle after this file was written; keeping a second one
-// meant two switch sizes in the same product. Re-exported so callers here and
-// the import path both stay valid.
-export { Toggle } from "@/components/ui/form";
-
-
 // =========================================================
 // NumberField — steppers either side, tabular figures in the middle
 // =========================================================

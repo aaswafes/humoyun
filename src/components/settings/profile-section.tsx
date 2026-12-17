@@ -11,7 +11,8 @@ import { Button, Input, Progress } from "@/components/ui/primitives";
 import { Field } from "@/components/ui/form";
 import { accountLabel, isUsernameAccount } from "@/lib/username";
 import { resetTours } from "@/components/tour/tour";
-import { Callout, Card, FoldGroup, Group, Pane, Row, StaticField } from "./ui";
+import { Card, CARD_PX } from "@/components/ui/card";
+import { Callout, FoldGroup, Group, Pane, Row, StaticField } from "./ui";
 
 /**
  * Letter choices drawn from the name: its first letter, its initials, its
@@ -217,7 +218,7 @@ export function ProfileSection() {
       title="Account"
       description="Who this workspace belongs to, and the key that opens it. Your name heads the account menu that opens from the top of the sidebar."
     >
-      <Card className="flex items-center gap-3.5 py-4">
+      <Card className={cn(CARD_PX, "flex items-center gap-3.5 py-4")}>
         {/* An avatar is a word, not a figure, so it is set in the interface
             face rather than the display numerals. */}
         <div className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-canvas">

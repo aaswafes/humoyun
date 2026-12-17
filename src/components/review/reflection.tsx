@@ -6,7 +6,8 @@ import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import { Button, Textarea } from "@/components/ui/primitives";
 import { Field } from "@/components/ui/form";
-import { Card, PAD_X, Section } from "./section";
+import { CARD_PX } from "@/components/ui/card";
+import { Card, Section } from "./section";
 import { SCOPE_NOUN, shiftPeriod, type Period, type ReviewScope } from "./period";
 import {
   answeredCount, draftOf, findReview, hasContent, useSaveReview,
@@ -142,7 +143,7 @@ export function Reflection({ period }: { period: Period }) {
           </span>
         }
       >
-        <div className={cn("border-t border-line-soft py-3", PAD_X)}>
+        <div className={cn("border-t border-line-soft py-3", CARD_PX)}>
           <RatingRow
             value={draft.rating}
             scope={period.scope}
@@ -151,7 +152,7 @@ export function Reflection({ period }: { period: Period }) {
         </div>
 
         {carried && (
-          <div className={cn("flex flex-wrap items-start gap-x-3 gap-y-2 border-t border-line-soft py-3.5", PAD_X)}>
+          <div className={cn("flex flex-wrap items-start gap-x-3 gap-y-2 border-t border-line-soft py-3.5", CARD_PX)}>
             <Quote className="mt-0.5 size-4 shrink-0 text-ink-3" aria-hidden />
             <div className="min-w-0 flex-1 basis-[200px]">
               <p className="text-[13px] text-ink-3">Last {SCOPE_NOUN[period.scope]} you promised</p>
@@ -185,7 +186,7 @@ export function Reflection({ period }: { period: Period }) {
                 key={field.key}
                 label={field.label}
                 hint={words > 0 ? `${words} ${words === 1 ? "word" : "words"}` : undefined}
-                className={cn("bg-raised py-4", PAD_X)}
+                className={cn("bg-raised py-4", CARD_PX)}
               >
                 {(wiring) => (
                   <PromptBox

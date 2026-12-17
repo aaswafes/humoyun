@@ -7,7 +7,7 @@ import { useStore } from "@/lib/store";
 import { addDays } from "@/lib/date";
 import { AutoTextarea } from "@/components/ui/primitives";
 import { Field } from "@/components/ui/form";
-import { Fold, useFold } from "./fold";
+import { Fold, useFold } from "@/components/ui/fold";
 import { useAutosave } from "./use-autosave";
 
 export const MOOD_LABELS = ["Rough", "Low", "OK", "Good", "Great"];
@@ -68,7 +68,7 @@ export function DayLogPanel({ date, className }: { date: string; className?: str
   const log = useStore((s) => s.dayLogs.find((d) => d.date === date));
   const yesterday = useStore((s) => s.dayLogs.find((d) => d.date === addDays(date, -1)));
   const setDayLog = useStore((s) => s.setDayLog);
-  const { open, toggle } = useFold("logOpen", false);
+  const { open, setOpen } = useFold("humoyun.today.logOpen", false);
 
   const [note, setNote] = React.useState(log?.note ?? "");
   const { status, flush } = useAutosave(
@@ -90,10 +90,13 @@ export function DayLogPanel({ date, className }: { date: string; className?: str
 
   return (
     <Fold
-      title="How today felt"
-      summary={summary}
+      label="How today felt"
+      // Open, the scales and the note say it themselves.
+      summary={open ? undefined : summary}
       open={open}
-      onToggle={toggle}
+      onOpenChange={setOpen}
+      inset
+      keepMounted
       className={className}
     >
       <div className="pb-4 pt-1">

@@ -90,7 +90,12 @@ export function CardHeader({
       </div>
       {end && <div className="-my-1 flex shrink-0 items-center gap-1">{end}</div>}
       {description && (
-        <p className="-mt-1 basis-full max-w-[62ch] text-[14px] leading-relaxed text-ink-3">{description}</p>
+        // Always its own line under the title row. The full basis sits on a
+        // wrapper because a basis is clamped by max-width: on the <p> itself,
+        // the 62ch measure let a sentence slip up beside a short title.
+        <div className="-mt-1 basis-full">
+          <p className="max-w-[62ch] text-[14px] leading-relaxed text-ink-3">{description}</p>
+        </div>
       )}
     </header>
   );
@@ -99,7 +104,8 @@ export function CardHeader({
 /**
  * The label over a group of rows or a board column: "Overdue", "This
  * month 3". B gives every group label one style: 12px regular ink-3, sentence
- * case, with its count in tnum.
+ * case, with its count in tnum. The style is fixed and the level is not: a
+ * board's columns are the page's sections, so they are h2s under its h1.
  */
 export function GroupLabel({
   children, count, end, className, as: Tag = "h3", id,
@@ -109,7 +115,7 @@ export function GroupLabel({
   /** Something small pushed right: a "Reschedule all", a fold chevron. */
   end?: React.ReactNode;
   className?: string;
-  as?: "h3" | "h4" | "div";
+  as?: "h2" | "h3" | "h4" | "div";
   id?: string;
 }) {
   return (

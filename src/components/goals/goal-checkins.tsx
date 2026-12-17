@@ -7,7 +7,7 @@ import { diffDays, formatDate, todayISO } from "@/lib/date";
 import type { Goal } from "@/lib/types";
 import { Button, IconButton, Input } from "@/components/ui/primitives";
 import { MiniEmpty, Select } from "@/components/ui/form";
-import { SubLabel } from "./goal-fold";
+import { SubLabel } from "./sub-label";
 import { fmtNum, type GoalStats } from "./goal-model";
 import {
   CADENCE_LABEL, effectiveCadence, lastCheckIn, type CheckIn, type CheckInCadence,

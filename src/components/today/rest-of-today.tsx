@@ -10,14 +10,14 @@ import type { Task } from "@/lib/types";
 import { Button, EmptyState } from "@/components/ui/primitives";
 import { Card, CardFooter, CardHeader, CARD_ROW_PX, EndLink } from "@/components/ui/card";
 import { InlineComposer, TaskList, type ListRowProps } from "@/components/tasks/task-list";
-import { columnTime, ledgerTimeCol } from "@/components/tasks/task-row";
+import { ledgerTimeCol } from "@/components/tasks/task-row";
 import { openQuickAdd } from "@/components/shell/quick-add";
 import { nextPrayer, openWindow, type TimesTriple } from "@/components/salah/windows";
 import { HANDLED_STATUSES, SLOT_WORD } from "@/components/salah/prayer-state";
 import { PlanStrip } from "./plan-strip";
 import { DayLogPanel } from "./day-log-panel";
 import { Leftovers } from "./leftovers";
-import { useFold } from "./fold";
+import { useFold } from "@/components/ui/fold";
 import { spanWords } from "./prayer-times";
 
 const isClosed = (t: Task) => t.status === "done" || t.status === "dropped";
@@ -59,7 +59,7 @@ export function RestOfToday({
   const toast = useStore((s) => s.toast);
   const setSelectedDate = useStore((s) => s.setSelectedDate);
   const setCalendarView = useStore((s) => s.setCalendarView);
-  const doneFold = useFold("doneOpen", false);
+  const doneFold = useFold("humoyun.today.doneOpen", false);
 
   const list = tasksOn(tasks, date);
   const overdue = overdueTasks(tasks, date);
@@ -211,13 +211,13 @@ export function RestOfToday({
           {prayerRow && (
             <div className="flex min-h-14 items-center gap-3 px-[var(--row-px)] py-2">
               <span className={cn(ledgerTimeCol(hour12), "shrink-0 font-mono text-[14px] tracking-[-0.01em] text-ink-3 tnum max-md:hidden")}>
-                {columnTime(prayerRow.at, hour12)}
+                {formatTime(prayerRow.at, hour12, { pad: true })}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[14px] font-medium text-ink">{prayerRow.name}</span>
                 <span className="block text-[13px] text-ink-3">
                   <span className="md:hidden">
-                    <span className="font-mono tnum">{formatTime(prayerRow.at, hour12)}</span> ·{" "}
+                    <span className="font-mono tnum">{formatTime(prayerRow.at, hour12, { pad: true })}</span> ·{" "}
                   </span>
                   {prayerRow.sub}
                 </span>

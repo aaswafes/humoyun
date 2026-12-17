@@ -3,11 +3,8 @@
 import * as React from "react";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
-import {
-  Card as KitCard, CARD_PX, CARD_ROW_PX, CARD_ROWS,
-  CardFooter as KitCardFooter, EndLink as KitEndLink,
-} from "@/components/ui/card";
-import { useStoredString, writeStored } from "@/lib/use-stored";
+import { Card as KitCard, CARD_PX } from "@/components/ui/card";
+import { FoldCard } from "@/components/ui/fold";
 
 // =========================================================
 // The review page's chrome, in design B: white cards on the grey ground,
@@ -42,17 +39,6 @@ export function useHeadless() {
   return React.useContext(HeadlessContext);
 }
 
-// The kit's card parts under the names this page already uses.
-
-/** Card padding: 16px on the phone, 20px from md up — B's card rhythm. */
-export const PAD_X = CARD_PX;
-
-/** For TaskRow: its hover and rules run edge to edge, its text lines up with the card title. */
-export const ROW_PX = CARD_ROW_PX;
-
-/** Rows inside a card: soft rules between them, none after the last. */
-export const ROWS = CARD_ROWS;
-
 /**
  * One part of the review. The cards inside carry their own titles, so the
  * group label only appears where a part holds more than one card, and never
@@ -85,11 +71,25 @@ export function Section({
   );
 }
 
-/** A card title: h3 under a group heading, h2 where the card stands alone. */
+/** A card title's level: h3 under a group heading, h2 where the card stands alone. */
+export function useCardHeading(): "h2" | "h3" {
+  return React.useContext(GroupedContext) ? "h3" : "h2";
+}
+
 function Heading({ className, children }: { className?: string; children: React.ReactNode }) {
-  return React.useContext(GroupedContext)
+  return useCardHeading() === "h3"
     ? <h3 className={className}>{children}</h3>
     : <h2 className={className}>{children}</h2>;
+}
+
+/**
+ * The kit's folding card at its place in the review: its title steps down to
+ * h3 under a group heading, as every card's here does. Folds are remembered
+ * under `humoyun.review.`, so pass the whole key.
+ */
+export function SectionFoldCard(props: Omit<React.ComponentProps<typeof FoldCard>, "as">) {
+  const as = useCardHeading();
+  return <FoldCard as={as} {...props} className={cn("scroll-mt-20", props.className)} />;
 }
 
 const TITLE = "shrink-0 text-[16px] font-medium tracking-[-0.01em] text-ink";
@@ -115,7 +115,7 @@ export function Card({
   // against…") are facts that must wrap whole on a phone.
   return (
     <KitCard id={id} className={cn("scroll-mt-20", className)}>
-      <div className={cn("flex items-start gap-3 pb-3 pt-4", PAD_X)}>
+      <div className={cn("flex items-start gap-3 pb-3 pt-4", CARD_PX)}>
         <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
           <Heading className={TITLE}>{title}</Heading>
           {meta && <span className={META}>{meta}</span>}
@@ -124,96 +124,6 @@ export function Card({
       </div>
       {children}
       {footer}
-    </KitCard>
-  );
-}
-
-/** B's card footer: quiet words, with its counts in ink. */
-export const CardFooter = KitCardFooter;
-
-/** The card header's end link: "Habits ›". */
-export function EndLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return <KitEndLink href={href}>{children}</KitEndLink>;
-}
-
-// =========================================================
-// Folding
-// =========================================================
-
-const FOLD_PREFIX = "humoyun.review.";
-
-/**
- * Fold state, remembered per surface as "1"/"0" (any other stored value reads
- * as closed, a missing one as the default). Read through useStoredString, so
- * the first paint always matches what the server sent.
- */
-export function useFold(key: string, defaultOpen = false): [boolean, (next: boolean) => void] {
-  const stored = useStoredString(FOLD_PREFIX + key);
-  const open = stored != null ? stored === "1" : defaultOpen;
-
-  const set = React.useCallback((next: boolean) => {
-    writeStored(FOLD_PREFIX + key, next ? "1" : "0");
-  }, [key]);
-
-  return [open, set];
-}
-
-/**
- * A card that rests folded to its header: the title, a summary that says
- * what is inside, and a chevron. The whole header is the button, and the card
- * remembers whether it was left open. Never a dead end — the summary always
- * carries the count or the value the card would have shown.
- */
-export function FoldCard({
-  id, storageKey, title, summary, defaultOpen = false, children, className,
-}: {
-  id?: string;
-  /** Namespaced under `humoyun.review.` in localStorage. */
-  storageKey: string;
-  title: React.ReactNode;
-  summary?: React.ReactNode;
-  defaultOpen?: boolean;
-  children: React.ReactNode;
-  className?: string;
-}) {
-  const [open, setOpen] = useFold(storageKey, defaultOpen);
-  const panelId = React.useId();
-
-  return (
-    <KitCard id={id} className={cn("scroll-mt-20", className)}>
-      <Heading>
-        <button
-          type="button"
-          onClick={() => setOpen(!open)}
-          aria-expanded={open}
-          aria-controls={panelId}
-          className={cn(
-            "flex w-full items-center gap-3 py-4 text-left cursor-pointer",
-            "transition-colors duration-150 ease-[var(--ease-out-apple)] hover:bg-hover",
-            open ? "rounded-t-[7px] pb-3" : "rounded-[7px]",
-            PAD_X,
-          )}
-        >
-          <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-            <span className={TITLE}>{title}</span>
-            {summary && <span className={META}>{summary}</span>}
-          </span>
-          <ChevronRight
-            aria-hidden
-            className={cn(
-              "size-4 shrink-0 text-ink-3 transition-transform duration-200 ease-[var(--ease-out-apple)]",
-              open && "rotate-90",
-            )}
-          />
-        </button>
-      </Heading>
-
-      <div id={panelId} hidden={!open}>
-        {open && (
-          // 200ms, and the global reduced-motion rule still wins with !important.
-          <div style={{ animation: "hm-fade-in 200ms var(--ease-out-apple) both" }}>{children}</div>
-        )}
-      </div>
     </KitCard>
   );
 }
@@ -236,7 +146,7 @@ export function FooterToggle({
       className={cn(
         "flex min-h-11 w-full items-center gap-2 border-t border-line-soft py-3 text-left text-[13px] text-ink-3 tnum",
         "rounded-b-[7px] cursor-pointer transition-colors duration-150 hover:bg-hover",
-        PAD_X,
+        CARD_PX,
       )}
     >
       <span className="min-w-0 flex-1">{children}</span>
@@ -260,7 +170,7 @@ export function MoreRow({ onClick, children }: { onClick: () => void; children: 
       className={cn(
         "flex min-h-11 w-full items-center border-t border-line-soft py-3 text-left text-[13px] font-medium text-ink tnum",
         "cursor-pointer transition-colors duration-150 hover:bg-hover last:rounded-b-[7px]",
-        PAD_X,
+        CARD_PX,
       )}
     >
       {children}

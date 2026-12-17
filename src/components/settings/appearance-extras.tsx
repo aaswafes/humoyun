@@ -16,7 +16,8 @@ import { TINTS, type Tint } from "@/lib/types";
 import { Badge, Button, Segmented } from "@/components/ui/primitives";
 import { ConfirmDialog } from "@/components/ui/overlays";
 import { Select, type SelectOption } from "@/components/ui/form";
-import { Block, Card, FoldGroup, Group, Row, ToggleRow } from "./ui";
+import { Card, CARD_PX } from "@/components/ui/card";
+import { Block, FoldGroup, Group, Row, ToggleRow } from "./ui";
 import { Slider } from "./slider";
 
 // =========================================================
@@ -400,7 +401,7 @@ export function ResetCard() {
   const [open, setOpen] = React.useState(false);
 
   return (
-    <Card>
+    <Card className={CARD_PX}>
       <Row
         label={t("appearance.resetAll")}
         hint="Back to Geist, Geist Mono numerals, Samarkand blue and the standard sizes."

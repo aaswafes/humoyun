@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/overlays";
 import { facetValues } from "./facets";
 import { BookCover } from "./book-cover";
-import { Disclosure } from "./disclosure";
+import { Fold } from "@/components/ui/fold";
 import { Field, NumberField, RatingStars, SuggestInput } from "./fields";
 import { PlanEditor } from "./plan-editor";
 import { PlanDiffView } from "./plan-diff-view";
@@ -61,18 +61,18 @@ function Group({
   children: React.ReactNode;
 }) {
   return (
-    <Disclosure
+    <Fold
       storageKey={storageKey}
       label={label}
       summary={summary}
       defaultOpen={defaultOpen}
-      action={action}
+      end={action}
       inset
       className="border-t border-line-soft"
       bodyClassName="pb-5 pt-1"
     >
       {children}
-    </Disclosure>
+    </Fold>
   );
 }
 
@@ -86,7 +86,7 @@ function SubGroup({
   children: React.ReactNode;
 }) {
   return (
-    <Disclosure
+    <Fold
       storageKey={storageKey}
       label={label}
       summary={summary}
@@ -94,7 +94,7 @@ function SubGroup({
       bodyClassName="pb-1 pt-2"
     >
       {children}
-    </Disclosure>
+    </Fold>
   );
 }
 

@@ -6,7 +6,9 @@ import { useStore } from "@/lib/store";
 import { formatDate } from "@/lib/date";
 import { Button } from "@/components/ui/primitives";
 import { useLibraryPrefs } from "@/components/books/library-prefs";
-import { Card, CardFooter, FooterToggle, PAD_X, ROWS, Section, useFold } from "./section";
+import { CardFooter, CARD_PX, CARD_ROWS } from "@/components/ui/card";
+import { useFold } from "@/components/ui/fold";
+import { Card, FooterToggle, Section } from "./section";
 import { Delta, Sparkline } from "./sparkline";
 import { habitTally, formatHours, metricsFor, pct, plural, type MetricSource, type Metrics } from "./metrics";
 import { plannedMinutes } from "./derive";
@@ -215,7 +217,7 @@ export function Recap({
 }) {
   const src = useMetricSource();
   const { current, previous, history, labels } = useRecap(period, weekStartDay);
-  const [more, setMore] = useFold("recapMore");
+  const { open: more, setOpen: setMore } = useFold("humoyun.review.recapMore");
   const moreId = React.useId();
 
   if (period.phase === "future") {
@@ -329,7 +331,7 @@ function BookedPreview({
           ) : undefined
         }
       >
-        <p className={cn("max-w-[62ch] pb-3 text-[14px] leading-relaxed text-ink-2", PAD_X)}>
+        <p className={cn("max-w-[62ch] pb-3 text-[14px] leading-relaxed text-ink-2", CARD_PX)}>
           {period.title} {period.relative.toLowerCase().startsWith("starts") ? period.relative.toLowerCase() : "has not started"}.
           {" "}
           {booked.tasks
@@ -339,14 +341,14 @@ function BookedPreview({
           A review measures what happened — until then this is a plan, not a record.
         </p>
 
-        <dl className={cn(ROWS, "border-t border-line-soft")}>
+        <dl className={cn(CARD_ROWS, "border-t border-line-soft")}>
           {[
             { label: "Booked", value: String(booked.tasks), sub: `${booked.timed} timed` },
             { label: "Planned time", value: formatHours(booked.minutes), sub: "from durations" },
             { label: "Habits due", value: String(booked.habitsDue), sub: `across ${period.days.length} days` },
             { label: "Reading blocks", value: String(booked.reading), sub: booked.reading ? "scheduled" : "none yet" },
           ].map((cell) => (
-            <div key={cell.label} className={cn("flex min-h-14 items-center gap-3 py-2", PAD_X)}>
+            <div key={cell.label} className={cn("flex min-h-14 items-center gap-3 py-2", CARD_PX)}>
               <dt className="min-w-0 flex-1">
                 <div className="text-[14px] font-medium leading-5 text-ink">{cell.label}</div>
                 <div className="text-[13px] leading-[18px] text-ink-3 tnum">{cell.sub}</div>

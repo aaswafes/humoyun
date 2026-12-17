@@ -233,7 +233,7 @@ export function TodayCard({
           {open ? (
             <div className="relative mt-3 flex items-center gap-x-3 border-t border-line px-4 py-3 md:px-5">
               <span className={cn(TIME_COL, "font-mono tnum text-[14px] text-ink")}>
-                {formatRange(open.window.start, open.window.end, hour12)}
+                {formatRange(open.window.start, open.window.end, hour12, { pad: true })}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[14px] font-medium text-ink">
@@ -278,7 +278,7 @@ export function TodayCard({
               return (
                 <li key={row.key} className="flex min-h-11 items-center gap-x-3 px-4 py-2 md:px-5">
                   <span className={cn(TIME_COL, "font-mono tnum text-[14px] text-ink-3")}>
-                    {formatTime(row.min, hour12)}
+                    {formatTime(row.min, hour12, { pad: true })}
                   </span>
                   <span className="min-w-0 flex-1 text-[14px] text-ink-3">
                     {row.label} · {row.note}
@@ -304,7 +304,7 @@ export function TodayCard({
                     )}
                   >
                     <span className={cn(TIME_COL, "font-mono tnum text-[14px] text-ink-3")}>
-                      {formatTime(row.min, hour12)}
+                      {formatTime(row.min, hour12, { pad: true })}
                     </span>
                     <TickBox checked={ticked} />
                     <span className="min-w-0 flex-1">
@@ -312,7 +312,7 @@ export function TodayCard({
                         {row.def.label} <span className="font-normal text-ink-3">· {row.def.rakat}</span>
                       </span>
                       <span className="block text-[13px] text-ink-3">
-                        <span className="md:hidden"><span className="font-mono tnum">{formatTime(row.min, hour12)}</span> · </span>
+                        <span className="md:hidden"><span className="font-mono tnum">{formatTime(row.min, hour12, { pad: true })}</span> · </span>
                         {row.def.detail}
                       </span>
                     </span>
@@ -330,6 +330,8 @@ export function TodayCard({
             const slotsDone = slots.filter((s) => data.sunnah.includes(s.id)).length;
             const label = prayerLabel(row.name, date);
             const time = formatTime(row.min, hour12);
+            // The same time as it stands in the ledger's column.
+            const columnTime = formatTime(row.min, hour12, { pad: true });
 
             // The board's rule, row by row, so the slot and its row never
             // disagree: before its time a prayer cannot be logged, so the row
@@ -344,7 +346,7 @@ export function TodayCard({
 
             const face = (
               <>
-                <span className={cn(TIME_COL, "font-mono tnum text-[14px] text-ink")}>{time}</span>
+                <span className={cn(TIME_COL, "font-mono tnum text-[14px] text-ink")}>{columnTime}</span>
                 {/* The board's mark, bare: a 14px icon beside the word, the
                     same pair the slot above shows. A fixed box, so a row
                     with no mark yet still lines its name up. */}
@@ -358,7 +360,7 @@ export function TodayCard({
                 <span className="min-w-0 flex-1">
                   <span className="block text-[14px] font-medium text-ink">{label}</span>
                   <span className="block truncate text-[13px] text-ink-3 max-md:whitespace-normal">
-                    <span className="md:hidden"><span className="font-mono tnum">{time}</span> · </span>
+                    <span className="md:hidden"><span className="font-mono tnum">{columnTime}</span> · </span>
                     {/* Before its time the row counts down in the slot's own
                         words; a mark made early follows, as it does there. */}
                     {early && (

@@ -4,7 +4,8 @@ import * as React from "react";
 import { CalendarRange, Gauge } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Segmented } from "@/components/ui/primitives";
-import { DateField, Field, NumberField, Toggle } from "./fields";
+import { Toggle } from "@/components/ui/form";
+import { DateField, Field, NumberField } from "./fields";
 import { computePlan, planSentence, type PlanDraft, type PlanMode } from "./plan";
 
 export function PlanEditor({

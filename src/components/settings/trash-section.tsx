@@ -1,13 +1,15 @@
 "use client";
 
 import * as React from "react";
+import { cn } from "@/lib/cn";
 import { RotateCcw, Trash2 } from "lucide-react";
 import { useStore, type TrashEntry } from "@/lib/store";
 import { SOLO } from "@/lib/local-db";
 import type { CollectionKey } from "@/lib/types";
 import { Button, IconButton, Spinner } from "@/components/ui/primitives";
 import { ConfirmDialog } from "@/components/ui/overlays";
-import { Callout, Card, Group, Pane } from "./ui";
+import { Card, CARD_PX } from "@/components/ui/card";
+import { Callout, Group, Pane } from "./ui";
 
 // =========================================================
 // Trash.
@@ -84,7 +86,7 @@ export function TrashSection() {
   if (SOLO) {
     return (
       <Pane title="Trash" description="Deleted things wait here before they go for good.">
-        <Card>
+        <Card className={CARD_PX}>
           <Callout
             tone="info"
             title="Not available in local preview"
@@ -104,11 +106,11 @@ export function TrashSection() {
       description="Deleted tasks, books, goals and projects wait here instead of going straight out. Nothing leaves on its own — empty the trash yourself when you are sure."
     >
       {rows === null ? (
-        <Card className="flex items-center gap-2 py-5 text-[14px] text-ink-3">
+        <Card className={cn(CARD_PX, "flex items-center gap-2 py-5 text-[14px] text-ink-3")}>
           <Spinner /> Loading…
         </Card>
       ) : rows.length === 0 ? (
-        <Card className="py-5 text-[14px] text-ink-3">
+        <Card className={cn(CARD_PX, "py-5 text-[14px] text-ink-3")}>
           Nothing in the trash. Anything you delete from now on lands here first.
         </Card>
       ) : (

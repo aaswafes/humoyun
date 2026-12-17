@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 import { addDays, monthName, todayISO } from "@/lib/date";
 import type { Habit, Tint } from "@/lib/types";
 import { VisuallyHidden } from "@/components/ui/form";
-import { Fold, useFold } from "./fold";
+import { FoldCard, useFold } from "@/components/ui/fold";
 import {
   currentStreak, isComplete, perfectDaysThisMonth, scheduledOn, weekHabitDays,
   type Counts, type Skips, NO_COUNTS,
@@ -27,7 +27,7 @@ export function HabitsSummary({
   className?: string;
 }) {
   const today = todayISO();
-  const { open, toggle } = useFold("humoyun.habits.summaryOpen");
+  const { open, setOpen } = useFold("humoyun.habits.summaryOpen");
 
   const month = React.useMemo(
     () => perfectDaysThisMonth(habits, index, weekStart, today, skipsOf),
@@ -57,19 +57,19 @@ export function HabitsSummary({
   );
 
   return (
-    <Fold
-      label="Progress"
-      summary={
+    <FoldCard
+      title="Progress"
+      meta={
         // The same figure and words as Today's Habits card footer, and short
         // enough to sit on one line beside the label.
         `${week.hit}/${week.target} this week · ` +
         `${month.perfect} perfect ${month.perfect === 1 ? "day" : "days"}`
       }
       open={open}
-      onToggle={toggle}
+      onOpenChange={setOpen}
       className={className}
-      tour="habits.progress"
-      variant="card"
+      data-tour="habits.progress"
+      bodyClassName="px-4 pb-4 md:px-5 md:pb-5"
     >
       {/* Four across while the card spans a tablet-wide page; two by two on a
           phone and once it sits in the side column from 1180px. */}
@@ -132,7 +132,7 @@ export function HabitsSummary({
           {trail.map((d) => `${d.date}: ${d.done} of ${d.scheduled} done`).join(". ")}
         </VisuallyHidden>
       </div>
-    </Fold>
+    </FoldCard>
   );
 }
 

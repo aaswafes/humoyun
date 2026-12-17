@@ -1,8 +1,9 @@
 "use client";
 
+import { cn } from "@/lib/cn";
 import { formatTime } from "@/lib/date";
 import { useStore } from "@/lib/store";
-import { Fold, useFold } from "./fold";
+import { FoldCard, useFold } from "@/components/ui/fold";
 import { HijriCard } from "./hijri-card";
 import { LocationLine } from "./location-line";
 import { PatternView } from "./pattern-view";
@@ -37,7 +38,7 @@ export function RhythmView({
 }) {
   const hour12 = useStore((s) => s.hour12);
   const profile = useStore((s) => s.profile);
-  const [timesOpen, setTimesOpen] = useFold("rhythm.times", false);
+  const { open: timesOpen, setOpen: setTimesOpen } = useFold("humoyun.salah.rhythm.times", false);
 
   const bearing = profile ? Math.round(qiblaBearing(profile.latitude, profile.longitude)) : null;
 
@@ -46,12 +47,10 @@ export function RhythmView({
       <PatternView className={FULL} today={today} t={t} nowMin={nowMin} />
       <PrayerInsights className={FULL} today={today} t={t} />
 
-      <Fold
-        card
-        id="times"
-        className={FULL}
+      <FoldCard
+        className={cn(FULL, "overflow-hidden")}
         title="Times, Hijri date and qibla"
-        summary={
+        meta={
           <>
             Fajr <span className="font-mono tnum">{formatTime(t.today.fajr, hour12)}</span> · Maghrib{" "}
             <span className="font-mono tnum">{formatTime(t.today.maghrib, hour12)}</span>
@@ -64,6 +63,7 @@ export function RhythmView({
         }
         open={timesOpen}
         onOpenChange={setTimesOpen}
+        bodyClassName="border-t border-line-soft"
       >
         <div className={SPLIT}>
           <TimesCalendar today={today} hijriOffset={hijriOffset} />
@@ -81,7 +81,7 @@ export function RhythmView({
             </div>
           </div>
         </div>
-      </Fold>
+      </FoldCard>
     </div>
   );
 }

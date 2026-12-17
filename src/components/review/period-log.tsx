@@ -14,7 +14,8 @@ import { Button, EmptyState, IconButton, Segmented } from "@/components/ui/primi
 import { ConfirmDialog, MenuItem, MenuLabel, MenuSeparator, Popover } from "@/components/ui/overlays";
 import { MiniCalendar } from "@/components/ui/mini-calendar";
 import { TaskRow } from "@/components/tasks/task-row";
-import { CardFooter, FoldCard, MoreRow, PAD_X, ROW_PX, ROWS, Section } from "./section";
+import { CardFooter, CARD_PX, CARD_ROW_PX, CARD_ROWS } from "@/components/ui/card";
+import { MoreRow, Section, SectionFoldCard } from "./section";
 import { plural } from "./metrics";
 import { dayEntries, type DayEntry } from "./derive";
 import { SCOPE_NOUN, shiftDateByScope, shiftPeriod, type Period } from "./period";
@@ -119,11 +120,11 @@ export function PeriodLog({ period, weekStartDay }: { period: Period; weekStartD
 
   return (
     <Section id="review-log" label="The log" note="What closed, and what did not" className="space-y-3">
-      <FoldCard
+      <SectionFoldCard
         id="review-happened"
-        storageKey="log"
+        storageKey="humoyun.review.log"
         title="What happened"
-        summary={
+        meta={
           done
             ? `${done} ${plural(done, "task")} closed across ${entries.length} ${plural(entries.length, "day")}`
             : `nothing closed this ${noun} yet`
@@ -142,7 +143,7 @@ export function PeriodLog({ period, weekStartDay }: { period: Period; weekStartD
           />
         ) : (
           <>
-            <div className={cn(ROWS, "border-t border-line-soft")}>
+            <div className={cn(CARD_ROWS, "border-t border-line-soft")}>
               {visibleDays.map((entry) => (
                 <DayGroup key={entry.date} entry={entry} defaultOpen={entries.length <= 3} />
               ))}
@@ -167,14 +168,14 @@ export function PeriodLog({ period, weekStartDay }: { period: Period; weekStartD
             )}
           </>
         )}
-      </FoldCard>
+      </SectionFoldCard>
 
       {/* Planning the next stretch starts here: every row can be carried, moved or dropped. */}
-      <FoldCard
+      <SectionFoldCard
         id="review-slipped"
-        storageKey="slipped"
+        storageKey="humoyun.review.slipped"
         title={over ? "What slipped" : period.phase === "future" ? "Booked ahead" : "Still open"}
-        summary={
+        meta={
           slipped.length
             ? `${slipped.length} ${plural(slipped.length, "task")} dated this ${noun}, ${period.phase === "future" ? "not started" : "unfinished"}`
             : over
@@ -183,7 +184,7 @@ export function PeriodLog({ period, weekStartDay }: { period: Period; weekStartD
         }
       >
         {slipped.length === 0 ? (
-          <div className={cn("flex min-h-11 items-center gap-2 border-t border-line-soft py-3 text-[14px] text-ink-2", PAD_X)}>
+          <div className={cn("flex min-h-11 items-center gap-2 border-t border-line-soft py-3 text-[14px] text-ink-2", CARD_PX)}>
             <Check className="size-4 shrink-0 text-ink-3" strokeWidth={2.5} />
             {over
               ? `Nothing slipped. Every task dated this ${noun} was closed.`
@@ -194,7 +195,7 @@ export function PeriodLog({ period, weekStartDay }: { period: Period; weekStartD
         ) : (
           <>
             {/* The bulk tools live with the list they act on, not in the page chrome. */}
-            <div className={cn("flex flex-wrap items-center gap-2 pb-3", PAD_X)}>
+            <div className={cn("flex flex-wrap items-center gap-2 pb-3", CARD_PX)}>
               <Segmented
                 size="sm"
                 value={sort}
@@ -250,7 +251,7 @@ export function PeriodLog({ period, weekStartDay }: { period: Period; weekStartD
               </div>
             </div>
 
-            <div className={cn(ROWS, ROW_PX, "border-t border-line-soft")}>
+            <div className={cn(CARD_ROWS, CARD_ROW_PX, "border-t border-line-soft")}>
               {visibleSlipped.map((task) => (
                 <SlippedRow
                   key={task.id}
@@ -272,7 +273,7 @@ export function PeriodLog({ period, weekStartDay }: { period: Period; weekStartD
             )}
           </>
         )}
-      </FoldCard>
+      </SectionFoldCard>
 
       <ConfirmDialog
         open={confirmDrop}
@@ -302,7 +303,7 @@ function DayGroup({ entry, defaultOpen }: { entry: DayEntry; defaultOpen: boolea
         className={cn(
           "flex min-h-11 w-full items-center gap-3 py-2.5 text-left cursor-pointer",
           "transition-colors duration-150 hover:bg-hover",
-          PAD_X,
+          CARD_PX,
         )}
       >
         <span className="w-6 shrink-0 text-[14px] text-ink-3 tnum">{dayNumber(entry.date)}</span>
