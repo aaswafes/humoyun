@@ -87,20 +87,22 @@ export function Fold({
           "-mx-1 flex w-full cursor-pointer items-center gap-1.5 rounded-md px-1 text-left",
           "transition-colors duration-150 hover:bg-hover",
           // The whole row is the target, so on a touch screen the row grows.
-          dense ? "h-7" : "h-8",
+          dense ? "h-8" : "h-9",
           "touch:h-11",
         )}
       >
         <ChevronRight
           aria-hidden
           className={cn(
-            "size-3 shrink-0 text-ink-4 transition-transform duration-200 ease-[var(--ease-out-apple)]",
+            "size-3.5 shrink-0 text-ink-3 transition-transform duration-200 ease-[var(--ease-out-apple)]",
             open && "rotate-90",
           )}
         />
-        <span className="shrink-0 text-[13px] font-medium text-ink-2">{label}</span>
+        {/* The calm pass's folded row: a 14px label, and the summary that
+            says what is inside in ink-3 — readable, because it is the value. */}
+        <span className="shrink-0 text-[14px] font-medium text-ink">{label}</span>
         {summary != null && (
-          <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink-4 tnum">{summary}</span>
+          <span className="min-w-0 flex-1 truncate text-[13px] text-ink-3 tnum">{summary}</span>
         )}
       </button>
 

@@ -24,7 +24,10 @@ const OVERDUE_PAGE = 12;
 // The two sticky levels have to agree on a height or the day header slides
 // under the week header instead of stacking beneath it. A phone's week header
 // is two lines — its day bars get a row of their own to be real targets — so
-// the height is a variable the agenda sets per width.
+// the height is a variable the agenda sets per width. Both stick against the
+// agenda's scroller, not the week's card: the card clips with overflow-clip,
+// which, unlike overflow-hidden, is not a scroll container and so leaves
+// sticky alone.
 const WEEK_H = "var(--agenda-week-h)";
 
 function DraggableRow({ task }: { task: Task }) {
@@ -48,8 +51,8 @@ function DraggableRow({ task }: { task: Task }) {
             aria-label={`Drag ${task.title || "task"} to another day`}
             title="Drag to another day — or use the row menu to pick a date"
             className={cn(
-              "grid size-7 cursor-grab place-items-center rounded text-ink-4",
-              "transition-colors hover:text-ink-2 active:cursor-grabbing [&_svg]:size-3.5",
+              "grid size-7 cursor-grab place-items-center rounded-md text-ink-3",
+              "transition-colors hover:text-ink active:cursor-grabbing [&_svg]:size-3.5",
               // It only appears on hover, which a touch screen never has; there
               // the row itself lifts on a hold, and the row menu picks a date.
               "touch:hidden",
@@ -93,17 +96,18 @@ function WeekHeader({ weekStartDate, byDate }: { weekStartDate: string; byDate: 
     `${formatDuration(summary.minutes)} booked.`;
 
   return (
+    // The week card's header: title, meta, and the week's shape on the right.
     <div
       className={cn(
-        "sticky top-0 z-20 flex items-center gap-2.5 px-1 py-1 bg-canvas hairline-b",
-        "max-md:flex-wrap max-md:content-center max-md:gap-y-1",
+        "sticky top-0 z-20 flex items-center gap-2.5 rounded-t-lg border-b border-line bg-raised px-5",
+        "max-md:flex-wrap max-md:content-center max-md:gap-y-1 max-md:px-4",
       )}
       style={{ height: WEEK_H }}
     >
-      <span className="whitespace-nowrap text-[12.5px] font-medium text-ink-3 tnum">
+      <span className="whitespace-nowrap text-[16px] font-medium tracking-[-0.01em] text-ink tnum">
         Week {summary.week}
       </span>
-      <span className="whitespace-nowrap text-[12.5px] text-ink-4 tnum">
+      <span className="whitespace-nowrap text-[14px] text-ink-3 tnum">
         {formatDate(summary.start, { weekday: false })} – {formatDate(summary.end, { weekday: false })}
       </span>
 
@@ -127,7 +131,9 @@ function WeekHeader({ weekStartDate, byDate }: { weekStartDate: string; byDate: 
             <span
               className={cn(
                 "w-full rounded-[2px]",
-                d.total === 0 ? "bg-line" : d.date === today ? "bg-accent" : "bg-ink-4",
+                // Ink and greys: today is the darker bar; the accent is kept
+                // for today's day header below.
+                d.total === 0 ? "bg-line" : d.date === today ? "bg-ink-2" : "bg-ink-4",
               )}
               style={{ height: 3 + Math.round((d.total / peak) * 13) }}
             />
@@ -137,7 +143,7 @@ function WeekHeader({ weekStartDate, byDate }: { weekStartDate: string; byDate: 
 
       {/* The days below each carry their own count; the week only adds up the
           hours. The full roll-up is in the description. */}
-      <span className="whitespace-nowrap text-[12.5px] text-ink-4 tnum max-md:ml-auto" aria-hidden>
+      <span className="whitespace-nowrap text-[14px] text-ink-3 tnum max-md:ml-auto" aria-hidden>
         {formatDuration(summary.minutes)}
       </span>
       <VisuallyHidden>{description}</VisuallyHidden>
@@ -171,24 +177,26 @@ function DayGroup({
       ref={setNodeRef}
       data-day-cell={date}
       className={cn(
-        "rounded-lg transition-colors duration-150",
-        previewed && !isOver && "bg-accent-soft",
-        isOver && "bg-accent-soft ring-1 ring-accent-line",
+        "border-t border-line-soft transition-colors duration-150 first-of-type:border-t-0",
+        (previewed || isOver) && "bg-selected",
+        isOver && "ring-1 ring-inset ring-line-strong",
       )}
     >
+      {/* A ledger header row: the day number in mono (accent when it is
+          today), its name, and the counts right-aligned. */}
       <header
-        className="sticky z-10 flex items-baseline gap-2.5 px-1 py-2 bg-canvas hairline-b"
+        className="sticky z-10 flex h-11 items-center gap-2.5 border-b border-line-soft bg-raised px-5 max-md:px-4"
         style={{ top: WEEK_H }}
       >
         <span
           className={cn(
-            "grid h-[26px] min-w-[26px] place-items-center rounded-full px-1 text-[18px] leading-none display-serif tnum",
-            isToday ? "bg-accent text-accent-ink" : "text-ink",
+            "min-w-[22px] font-mono text-[14px] tnum",
+            isToday ? "font-semibold text-accent" : "text-ink",
           )}
         >
           {dayNumber(date)}
         </span>
-        <span className="text-[14px] font-semibold tracking-[-0.01em] text-ink">
+        <span className="text-[14px] font-medium text-ink">
           {friendly}
         </span>
         {showDate && (
@@ -197,10 +205,10 @@ function DayGroup({
           </span>
         )}
         {minutes > 0 && (
-          <span className="text-[12.5px] text-ink-4 tnum">{formatDuration(minutes)}</span>
+          <span className="text-[13px] text-ink-3 tnum max-md:hidden">{formatDuration(minutes)}</span>
         )}
-        <span className="ml-auto text-[12.5px] text-ink-3 tnum">
-          {done}<span className="text-ink-4">/{tasks.length}</span>
+        <span className="ml-auto text-[13px] text-ink-3 tnum">
+          {done}/{tasks.length}
         </span>
         <IconButton
           label={`Add a task on ${formatDate(date)}`}
@@ -211,15 +219,15 @@ function DayGroup({
         </IconButton>
       </header>
 
-      {/* The left inset is the hover grip's gutter; a touch screen has no grip. */}
-      <div className="py-1 pl-5 pr-1 touch:pl-1">
+      {/* Rows run edge to edge with B's ledger rules between them; the grip
+          lives in the 20px row inset, so no gutter is needed for it. */}
+      <div className="divide-y divide-line-soft [--row-px:20px] max-md:[--row-px:16px]">
         {tasks.map((task) => <DraggableRow key={task.id} task={task} />)}
         {adding && (
           <InlineComposer
             date={date}
             autoFocus
             placeholder={`Add to ${friendlyDate(date).toLowerCase()}`}
-            className="mt-0.5"
           />
         )}
       </div>
@@ -292,18 +300,21 @@ export function AgendaView({ anchor, preview }: { anchor: string; preview: DropP
   return (
     <div
       className={cn(
-        "min-h-0 flex-1 overflow-y-auto border-t border-line touch:overscroll-contain",
+        "min-h-0 flex-1 overflow-y-auto touch:overscroll-contain",
         // A touch-sized hit area reaches past the edge buttons and would
         // otherwise let the list drift sideways under a finger.
         "touch:overflow-x-hidden",
-        "[--agenda-week-h:30px] max-md:[--agenda-week-h:60px]",
+        "[--agenda-week-h:52px] max-md:[--agenda-week-h:76px]",
       )}
     >
-      <div className="mx-auto max-w-[720px] pb-10">
+      {/* One card per week, and one for what is overdue, 12px apart. */}
+      <div className="mx-auto flex max-w-[760px] flex-col gap-3 pb-10">
         {overdue.length > 0 && (
-          <section>
-            <header className="sticky top-0 z-20 flex items-baseline gap-2.5 px-1 py-2 bg-canvas hairline-b">
-              <span className="text-[14px] font-semibold tracking-[-0.01em] text-danger">Overdue</span>
+          <section className="overflow-clip rounded-lg border border-line bg-raised">
+            <header className="sticky top-0 z-20 flex h-[52px] items-center gap-2.5 rounded-t-lg border-b border-line bg-raised px-5 max-md:px-4">
+              {/* Danger on the count only: it is the part that asks for action. */}
+              <span className="text-[16px] font-medium tracking-[-0.01em] text-ink">Overdue</span>
+              <span className="text-[14px] font-medium text-danger tnum">{overdue.length}</span>
               <div className="ml-auto">
                 <Button size="sm" onClick={pullOverdue}>
                   Move {overdue.length === 1 ? "it" : `all ${overdue.length}`} to today
@@ -311,7 +322,7 @@ export function AgendaView({ anchor, preview }: { anchor: string; preview: DropP
                 </Button>
               </div>
             </header>
-            <div className="py-1 pl-5 pr-1 touch:pl-1">
+            <div className="divide-y divide-line-soft [--row-px:20px] max-md:[--row-px:16px]">
               {/* A long tail of overdue rows must not push the agenda itself
                   off the screen — the rest is one button away. */}
               {overdue.slice(0, overdueLimit).map((task) => <DraggableRow key={task.id} task={task} />)}
@@ -319,7 +330,7 @@ export function AgendaView({ anchor, preview }: { anchor: string; preview: DropP
                 <button
                   type="button"
                   onClick={() => setOverdueLimit(overdue.length)}
-                  className="mt-1 h-7 cursor-pointer rounded-md px-1.5 text-[13.5px] text-ink-3 transition-colors hover:bg-hover hover:text-ink touch:h-11"
+                  className="flex h-11 w-full cursor-pointer items-center px-5 text-[14px] text-ink-3 transition-colors hover:bg-hover hover:text-ink max-md:px-4"
                 >
                   Show {overdue.length - overdueLimit} more overdue
                 </button>
@@ -329,7 +340,7 @@ export function AgendaView({ anchor, preview }: { anchor: string; preview: DropP
         )}
 
         {weeks.map((week) => (
-          <section key={week.start}>
+          <section key={week.start} className="overflow-clip rounded-lg border border-line bg-raised">
             <WeekHeader weekStartDate={week.start} byDate={byDate} />
             {week.days.map((group) => (
               <DayGroup
@@ -343,7 +354,7 @@ export function AgendaView({ anchor, preview }: { anchor: string; preview: DropP
         ))}
 
         {groups.length > shown.length && (
-          <div className="flex justify-center pt-4">
+          <div className="flex justify-center pt-1">
             <Button size="sm" onClick={() => setPaging({ anchor, limit: limit + PAGE })}>
               Show {Math.min(PAGE, groups.length - shown.length)} more days
             </Button>

@@ -3,7 +3,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import {
-  ArrowUpRight, BookOpen, Check, ChevronsRight, Clock, X,
+  BookOpen, Check, ChevronRight, ChevronsRight, Clock, X,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import {
@@ -84,13 +84,13 @@ function MiniTimeline({
       <div
         role="img"
         aria-label={summary}
-        className="relative h-8 overflow-hidden rounded-md border border-line bg-sunken"
+        className="relative h-8 overflow-hidden rounded-md border border-line-soft bg-canvas"
       >
         {ticks.map((m) => (
           <span
             key={m}
             aria-hidden
-            className="absolute inset-y-0 w-px bg-line"
+            className="absolute inset-y-0 w-px bg-line-soft"
             style={{ left: `${pct(m)}%` }}
           />
         ))}
@@ -100,8 +100,10 @@ function MiniTimeline({
             key={name}
             aria-hidden
             title={`${PRAYER_LABELS[name]} ${formatTime(prayerTimes[name], hour12)}`}
-            className="tint-emerald absolute bottom-0 h-1.5 w-px"
-            style={{ left: `${pct(prayerTimes[name])}%`, background: "var(--tint)" }}
+            // Grey ticks: a prayer time is a time, not a category, and the
+            // colours on this strip belong to the tasks.
+            className="absolute bottom-0 h-1.5 w-px bg-ink-3"
+            style={{ left: `${pct(prayerTimes[name])}%` }}
           />
         ))}
 
@@ -132,7 +134,7 @@ function MiniTimeline({
         )}
       </div>
 
-      <div className="mt-1 flex items-baseline justify-between text-[11px] text-ink-4 tnum">
+      <div className="mt-1 flex items-baseline justify-between font-mono text-[11px] text-ink-3 tnum">
         <span>{formatTime(from, hour12)}</span>
         <span>{formatTime(Math.round((from + to) / 2), hour12)}</span>
         <span>{formatTime(to === 1440 ? 1439 : to, hour12)}</span>
@@ -175,12 +177,12 @@ function SalahRow({ date, hour12 }: { date: string; hour12: boolean }) {
             title={`${PRAYER_LABELS[name]} — ${state.meaning}`}
             className={cn(
               "flex cursor-pointer flex-col items-center gap-1 rounded-md py-1.5",
-              "transition-colors duration-150 hover:bg-hover active:scale-[0.97]",
+              "transition-[background-color,transform] duration-150 hover:bg-hover active:translate-y-px",
             )}
           >
             <StateMark status={status} />
             <span className="text-[11px] font-medium text-ink-2">{PRAYER_LABELS[name]}</span>
-            <span className={cn("text-[11px] tnum", state.text)}>
+            <span className={cn("font-mono text-[11px] tnum", state.text)}>
               {formatTime(times[name], hour12)}
             </span>
           </button>
@@ -226,7 +228,7 @@ function HabitsDue({
     <section className="mt-4">
       <div className="mb-1 flex items-baseline justify-between">
         <SectionLabel>Habits due</SectionLabel>
-        <span className="text-[12px] text-ink-4 tnum">
+        <span className="text-[12px] text-ink-3 tnum">
           {due.filter((h) => isHabitComplete(h, index.get(h.id)?.get(date))).length}/{due.length}
         </span>
       </div>
@@ -246,38 +248,43 @@ function HabitsDue({
               `${streak ? `, ${streak} day streak` : ""}. Activate to log.`
             }
             className={cn(
-              `tint-${habit.color}`,
-              "flex h-7 w-full cursor-pointer items-center gap-2 rounded-md px-1 text-left touch:h-11",
+              "flex h-8 w-full cursor-pointer items-center gap-2 rounded-md px-1 text-left touch:h-11",
               "transition-colors duration-150 hover:bg-hover",
             )}
           >
+            {/* The kit's checkbox, drawn: done is an ink square in B, never the
+                habit's colour. The habit keeps its colour as a dot. */}
             <span
               aria-hidden
               className={cn(
-                "grid size-[17px] shrink-0 place-items-center rounded-[5px] border",
-                complete ? "border-transparent text-white" : "border-line-strong",
+                "grid size-4 shrink-0 place-items-center rounded-sm",
+                complete ? "bg-ink text-canvas" : "border-[1.5px] border-ink-3",
               )}
-              style={complete ? { background: "var(--tint)" } : undefined}
             >
-              {complete && <Check className="size-3 stroke-[3.5]" />}
+              {complete && <Check className="size-3 stroke-[3]" />}
             </span>
 
             <span
               className={cn(
                 "min-w-0 flex-1 truncate text-[14px]",
-                complete ? "text-ink-3 line-through decoration-ink-4/60" : "text-ink",
+                complete ? "text-ink-3" : "text-ink",
               )}
             >
               {habit.name}
             </span>
+            <span
+              aria-hidden
+              className={cn(`tint-${habit.color}`, "size-2 shrink-0 rounded-full")}
+              style={{ background: "var(--tint)" }}
+            />
 
             {habit.target_count > 1 && (
-              <span className="shrink-0 text-[12px] text-ink-3 tnum">
+              <span className="shrink-0 text-[13px] text-ink-3 tnum">
                 {count}/{habit.target_count}
               </span>
             )}
             {streak > 0 && (
-              <span className="shrink-0 text-[12px] text-[var(--tint-ink)] tnum">{streak}d</span>
+              <span className="shrink-0 text-[13px] text-ink-3 tnum">{streak}d</span>
             )}
           </button>
         );
@@ -320,14 +327,16 @@ function ReadingBlocks({ tasks }: { tasks: Task[] }) {
         <div key={book.id} className={`tint-${book.color} px-1 py-1`}>
           <div className="flex items-baseline gap-2">
             <BookOpen className="size-3 shrink-0 translate-y-[1px] text-[var(--tint-ink)]" aria-hidden />
-            <span className="min-w-0 flex-1 truncate text-[13.5px] text-ink">{book.title}</span>
-            <span className={cn("shrink-0 text-[12px] tnum", span.done ? "text-success" : "text-ink-3")}>
+            <span className="min-w-0 flex-1 truncate text-[14px] text-ink">{book.title}</span>
+            {/* Read is a tick, not a green: done is ink in B. */}
+            {span.done && <Check className="size-3 shrink-0 translate-y-[1px] text-ink-3" aria-label="Read" />}
+            <span className="shrink-0 text-[13px] text-ink-3 tnum">
               p.{span.from}–{span.to}
             </span>
           </div>
           <div className="mt-1 flex items-center gap-2">
             <Progress value={book.current_page} max={Math.max(1, book.total_pages)} tint={book.color} height={3} />
-            <span className="shrink-0 text-[11px] text-ink-4 tnum">
+            <span className="shrink-0 text-[12px] text-ink-3 tnum">
               {Math.round((book.current_page / Math.max(1, book.total_pages)) * 100)}%
             </span>
           </div>
@@ -376,15 +385,20 @@ export function DayDetail({ date }: { date: string }) {
     readingCount ? `${readingCount} reading` : null,
   ].filter(Boolean).join(" · ");
 
+  // Whatever holds this sets `--row-px` (the task rows' inset), and the parts
+  // that are not rows line up on the same edge, so the list can run edge to
+  // edge inside a card while its text sits on the card's title.
+  const inset = "px-[var(--row-px,6px)]";
+
   return (
     <>
-      <div className="flex items-center gap-2">
+      <div className={cn("flex items-center gap-2", inset)}>
         <Progress value={done} max={Math.max(1, total)} height={3} className="flex-1" />
-        <span className="shrink-0 text-[12.5px] text-ink-3 tnum">
-          {done}<span className="text-ink-4">/{total}</span>
+        <span className="shrink-0 text-[13px] text-ink-3 tnum">
+          {done}/{total}
         </span>
         {planned > 0 && (
-          <span className="inline-flex shrink-0 items-center gap-1 text-[12.5px] text-ink-3 tnum">
+          <span className="inline-flex shrink-0 items-center gap-1 text-[13px] text-ink-3 tnum">
             <Clock className="size-3" aria-hidden />
             {formatDuration(planned)}
           </span>
@@ -404,13 +418,13 @@ export function DayDetail({ date }: { date: string }) {
       </div>
 
       {!dayTasks.length && (
-        <MiniEmpty className="mt-1">
+        <MiniEmpty className={cn("mt-1", inset)}>
           Type above to add the first thing.
         </MiniEmpty>
       )}
 
       <Fold
-        className="mt-3 border-t border-line pt-1"
+        className={cn("mt-2 border-t border-line-soft pt-1", inset)}
         dense
         label="More"
         summary={moreSummary}
@@ -610,11 +624,11 @@ export function DayPeek({ date, onClose }: { date: string; onClose: () => void }
         )}
       >
         {/* ---- header ---- */}
-        <header className="flex items-start gap-2 border-b border-line px-3 py-2.5">
+        <header className="flex items-start gap-2 border-b border-line-soft px-4 py-3">
           <div className="min-w-0 flex-1">
             <p
               className={cn(
-                "text-[12.5px] font-medium",
+                "text-[13px] font-medium",
                 isToday ? "text-accent" : "text-ink-3",
               )}
             >
@@ -624,7 +638,7 @@ export function DayPeek({ date, onClose }: { date: string; onClose: () => void }
               <span className="display-serif text-[22px] leading-none text-ink tnum">
                 {dayNumber(date)}
               </span>
-              <span className="truncate text-[13.5px] text-ink-2">
+              <span className="truncate text-[14px] text-ink-2">
                 {monthName(date)} <span className="text-ink-3 tnum">{yearOf(date)}</span>
               </span>
             </div>
@@ -636,20 +650,22 @@ export function DayPeek({ date, onClose }: { date: string; onClose: () => void }
         </header>
 
         {/* ---- body ---- */}
-        <div className="min-h-0 flex-1 overflow-y-auto px-3 py-2.5 touch:overscroll-contain">
+        {/* No side padding: the rows run edge to edge and every other part of
+            the detail insets itself by --row-px to line up with them. */}
+        <div className="min-h-0 flex-1 overflow-y-auto py-3 [--row-px:16px] touch:overscroll-contain">
           <DayDetail date={date} />
         </div>
 
         {/* ---- quick actions ---- */}
-        <footer className="flex items-center gap-1 border-t border-line px-2 py-1.5">
+        <footer className="flex items-center gap-1 border-t border-line-soft px-2.5 py-2">
           {unfinished.length > 0 && (
             <button
               type="button"
               onClick={pushUnfinished}
               title={`Move every unfinished task to ${dayName(addDays(date, 1))}`}
               className={cn(
-                "relative flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2 text-[13.5px] font-medium text-ink-2",
-                "transition-colors duration-150 hover:bg-hover hover:text-ink active:scale-[0.975]",
+                "relative flex h-8 cursor-pointer items-center gap-1.5 rounded-md px-2 text-[14px] font-medium text-ink-2",
+                "transition-[background-color,color,transform] duration-150 hover:bg-hover hover:text-ink active:translate-y-px",
                 "touch-hit [--touch-hit:-8px_-2px]",
               )}
             >
@@ -661,14 +677,16 @@ export function DayPeek({ date, onClose }: { date: string; onClose: () => void }
           <button
             type="button"
             onClick={openDayView}
+            // B's end link: ink words and a chevron. The accent is spent on
+            // today's name above, not on a way out of the panel.
             className={cn(
-              "relative ml-auto flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2 text-[13.5px] font-medium",
-              "text-accent transition-colors duration-150 hover:bg-accent-soft active:scale-[0.975]",
+              "relative ml-auto flex h-8 cursor-pointer items-center gap-0.5 rounded-md px-2 text-[14px] font-medium",
+              "text-ink transition-[background-color,transform] duration-150 hover:bg-hover active:translate-y-px",
               "touch-hit [--touch-hit:-8px_-2px]",
             )}
           >
             Open full day
-            <ArrowUpRight className="size-3.5" aria-hidden />
+            <ChevronRight className="size-3.5" aria-hidden />
           </button>
         </footer>
       </div>

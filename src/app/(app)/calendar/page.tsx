@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import {
-  addDays, addMonths, endOfMonth, endOfWeek, formatDate, friendlyDate,
+  addDays, addMonths, dayName, dayNumber, endOfMonth, endOfWeek, formatDate, friendlyDate,
   monthName, startOfMonth, startOfWeek, todayISO, yearOf,
 } from "@/lib/date";
 import { useStore } from "@/lib/store";
@@ -201,26 +201,36 @@ export default function CalendarPage() {
     return { total, done };
   }, [tasks, range]);
 
-  const title = React.useMemo(() => {
+  // The range is the toolbar's title, beside the arrows that move it; the
+  // page title says where you are. A phone has no room for a second title, so
+  // there the range takes the page title's place (see the header below).
+  const rangeTitle = React.useMemo(() => {
     if (view === "year") return String(yearOf(anchor));
     if (view === "month") return `${monthName(anchor)} ${yearOf(anchor)}`;
-    if (view === "day") return friendlyDate(anchor);
-    if (view === "agenda") return "Agenda";
+    if (view === "day") return `${dayName(anchor)} ${dayNumber(anchor)} ${monthName(anchor)} ${yearOf(anchor)}`;
+    if (view === "agenda") return `From ${formatDate(anchor, { weekday: false })}`;
     const from = startOfWeek(anchor, weekStart);
     const to = endOfWeek(anchor, weekStart);
     return `${formatDate(from, { weekday: false })} – ${formatDate(to, { weekday: false })}`;
   }, [view, anchor, weekStart]);
 
+  /** The same range, short enough to sit beside the phone's actions. */
+  const phoneTitle = view === "day" ? formatDate(anchor, { year: true }) : rangeTitle;
+
   const subtitle = React.useMemo(() => {
     const scope = view === "agenda" ? "in the next 30 days" : view === "year" ? "this year" : "scheduled";
+    // "Today" or "Tomorrow" is the one thing the day's full date does not say.
+    const relative = view === "day" && friendlyDate(anchor) !== formatDate(anchor) ? friendlyDate(anchor) : null;
     if (!stats.total) {
-      if (view === "day") return formatDate(anchor, { year: true });
-      return view === "year" ? "Nothing scheduled this year" : `Nothing ${scope}`;
+      const empty = view === "year" ? "Nothing scheduled this year" : `Nothing ${scope}`;
+      return relative ? `${relative} · ${empty.toLowerCase()}` : empty;
     }
+    // B's subtitle: the key number in ink, its context in ink-3.
     return (
       <span className="tnum">
-        {view === "day" && `${formatDate(anchor, { year: true })} · `}
-        {stats.done}/{stats.total} done
+        {relative && `${relative} · `}
+        <span className="font-medium text-ink">{stats.done}</span> of {stats.total} done
+        {view === "agenda" && " · next 30 days"}
       </span>
     );
   }, [stats, view, anchor]);
@@ -278,7 +288,12 @@ export default function CalendarPage() {
   return (
     <>
       <PageHeader
-        title={title}
+        title={
+          <>
+            <span className="max-md:hidden">Calendar</span>
+            <span className="tnum md:hidden">{phoneTitle}</span>
+          </>
+        }
         subtitle={subtitle}
         actions={
           <div className="flex items-center gap-1 pl-2">
@@ -362,25 +377,27 @@ export default function CalendarPage() {
               )}
 
               {view === "month" && (
-                <p className="border-t border-line px-2 pb-1 pt-1.5 text-[12.5px] leading-snug text-ink-4 touch:hidden">
+                <p className="mt-1 border-t border-line-soft px-2 pb-1 pt-2 text-[12px] leading-snug text-ink-3 touch:hidden">
                   Click a day to peek, double-click to open it, drag across days
                   to select a span.
                 </p>
               )}
             </Popover>
 
-            {/* The tab bar's + is the phone's New. */}
-            <Button variant="primary" size="sm" onClick={openQuickAdd} className="max-md:hidden" data-tour="calendar.new">
+            {/* The tab bar's + is the phone's New. Secondary, as on every
+                other page header: the ink fill is kept for a screen's one
+                committing action, and a calendar's is not "new". */}
+            <Button size="sm" onClick={openQuickAdd} className="max-md:hidden" data-tour="calendar.new">
               <Plus className="size-3.5" />
               New
             </Button>
           </div>
         }
       >
-        {/* Three clusters, not one long row: where you are, what you are looking
-            at, and what you can do about it. */}
-        <div className="flex items-center gap-4 max-md:gap-2" data-tour="calendar.nav">
-          <div className="flex items-center gap-0.5">
+        {/* Where you are on the left — Today, the arrows and the range they
+            move — and what you are looking at on the right. */}
+        <div className="flex min-w-0 flex-1 items-center gap-3 max-md:gap-2" data-tour="calendar.nav">
+          <div className="flex min-w-0 items-center gap-1">
             <Button
               size="sm"
               onClick={goToday}
@@ -394,6 +411,14 @@ export default function CalendarPage() {
             <IconButton label={`Next ${STEP_UNIT[view]}`} onClick={() => step(1)}>
               <ChevronRight />
             </IconButton>
+            {/* Live, so stepping with the arrows (or the keyboard) says where
+                it landed; the phone's page title already shows the range. */}
+            <h2
+              aria-live="polite"
+              className="ml-2 min-w-0 truncate text-[18px] font-medium leading-6 tracking-[-0.01em] text-ink tnum max-md:hidden"
+            >
+              {rangeTitle}
+            </h2>
           </div>
 
           {/* A little narrower on a phone, so all five views fit an SE. */}
@@ -401,7 +426,7 @@ export default function CalendarPage() {
             value={view}
             options={VIEW_OPTIONS}
             onChange={changeView}
-            className="max-md:[&>button]:px-2"
+            className="ml-auto shrink-0 max-md:ml-0 max-md:[&>button]:px-2"
           />
         </div>
       </PageHeader>
@@ -412,7 +437,8 @@ export default function CalendarPage() {
           view === "year"
             ? undefined
             : cn(
-              "flex h-full min-h-[540px] gap-5",
+              // gap-3: B's 12px between cards — the grid card and the rail.
+              "flex h-full min-h-[540px] gap-3",
               // A phone has no 540px to promise; a grid that fills the screen
               // fills what there is. The month instead becomes one page — a
               // short grid with the chosen day's list under it.
@@ -478,16 +504,16 @@ export default function CalendarPage() {
             )}
             {(activeBook || activeMedia) && (
               <div className="w-[248px] cursor-grabbing rounded-lg border border-line bg-raised p-2.5 shadow-lg">
-                <p className="truncate text-[13.5px] font-medium text-ink">
+                <p className="truncate text-[14px] font-medium text-ink">
                   {activeBook?.title ?? activeMedia?.title}
                 </p>
                 {preview ? (
                   <>
-                    <p className="mt-1 text-[12.5px] font-medium text-accent tnum">{preview.headline}</p>
+                    <p className="mt-1 text-[13px] font-medium text-ink tnum">{preview.headline}</p>
                     <p className="text-[12px] text-ink-3 tnum">{preview.detail}</p>
                   </>
                 ) : (
-                  <p className="mt-1 text-[12.5px] text-ink-3">Drop on a day to schedule it</p>
+                  <p className="mt-1 text-[13px] text-ink-3">Drop on a day to schedule it</p>
                 )}
               </div>
             )}

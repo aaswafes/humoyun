@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useDroppable } from "@dnd-kit/core";
 import {
-  ArrowUpRight, BookOpen, Check, ChevronsLeft, ChevronsRight, Plus, X,
+  ArrowUpRight, BookOpen, Check, ChevronRight, ChevronsLeft, ChevronsRight, Plus, X,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import {
@@ -132,7 +132,7 @@ function ChipComposer({
       placeholder="Task — try “9am #deep”"
       style={{ height: slotHeight(density) }}
       className={cn(
-        "pointer-events-auto w-full rounded-[6px] bg-hover px-1.5 text-ink outline-none placeholder:text-ink-4",
+        "pointer-events-auto w-full rounded-md bg-hover px-1.5 text-ink outline-none placeholder:text-ink-4",
         CHIP_METRICS[density].text,
       )}
     />
@@ -165,7 +165,7 @@ function MoreButton({
           aria-label={`Show ${tasks.length} more on ${formatDate(date, { year: true })}`}
           style={{ height: slotHeight(density) }}
           className={cn(
-            "pointer-events-auto flex w-full cursor-pointer items-center gap-1 rounded-[6px] px-1.5",
+            "pointer-events-auto flex w-full cursor-pointer items-center gap-1 rounded-md px-1.5",
             "font-medium text-ink-3 transition-colors duration-150 hover:bg-hover hover:text-ink",
             CHIP_METRICS[density].text,
           )}
@@ -178,10 +178,10 @@ function MoreButton({
       {(close) => (
         <>
           <div className="flex items-baseline gap-2 px-1.5 pb-1.5 pt-1">
-            <p className="text-[13px] font-medium text-ink-2">
+            <p className="text-[14px] font-medium text-ink">
               {formatDate(date)}
             </p>
-            <p className="ml-auto text-[12px] text-ink-4 tnum">
+            <p className="ml-auto text-[13px] text-ink-3 tnum">
               {done}/{tasks.length} done
             </p>
           </div>
@@ -190,16 +190,16 @@ function MoreButton({
               <TaskChip key={task.id} task={task} hour12={hour12} density="spacious" />
             ))}
           </div>
-          <div className="mt-1 border-t border-line pt-1">
+          <div className="mt-1 border-t border-line-soft pt-1">
             <button
               type="button"
               onClick={() => { onOpenDay(date); close(); }}
               className={cn(
-                "flex h-7 w-full cursor-pointer items-center gap-2 rounded-md px-2 text-[14px] text-ink",
+                "flex h-8 w-full cursor-pointer items-center gap-2 rounded-md px-2 text-[14px] text-ink",
                 "transition-colors duration-150 hover:bg-hover",
               )}
             >
-              <Plus className="size-3.5 text-ink-3" aria-hidden />
+              <ArrowUpRight className="size-3.5 text-ink-3" aria-hidden />
               Open this day
             </button>
           </div>
@@ -219,7 +219,7 @@ function MoreButton({
 // ---------------------------------------------------------
 function DayCell({
   date, inMonth, tasks, selected, inRange, rangeEdge, isToday, hour12, density,
-  maxChips, previewed, composing, tabIndex, onCompose, onCloseCompose, onSelect,
+  maxChips, previewed, composing, tabIndex, ruleLeft, ruleBottom, onCompose, onCloseCompose, onSelect,
   onOpenDay, onPointerDownCell, onPointerEnterCell,
 }: {
   date: string;
@@ -237,6 +237,10 @@ function DayCell({
   previewed: boolean;
   composing: boolean;
   tabIndex: number;
+  /** The card's own border is the grid's outer edge, so the first column and
+      the last row draw no rule of their own — a doubled edge reads as a gap. */
+  ruleLeft: boolean;
+  ruleBottom: boolean;
   onCompose: (date: string) => void;
   onCloseCompose: () => void;
   onSelect: (date: string, shiftKey: boolean, detail: number) => void;
@@ -289,22 +293,38 @@ function DayCell({
       data-day-cell={date}
       onPointerEnter={() => onPointerEnterCell(date)}
       className={cn(
-        "group/cell relative flex min-h-0 min-w-0 flex-col border-b border-l border-line",
-        // A phone's row is a day number and a line of dots; the hairline
-        // between rows is all the grid it needs.
-        "max-md:min-h-[52px] max-md:border-l-0",
+        "group/cell relative flex min-h-0 min-w-0 flex-col border-line-soft",
+        ruleLeft && "border-l",
+        ruleBottom && "border-b",
+        // A phone's row is a day number and a line of dots; the rule between
+        // rows is all the grid it needs.
+        "max-md:min-h-[56px] max-md:border-l-0",
         "transition-colors duration-150",
         // Weekends used to carry their own wash too, which made the month read
         // as a checkerboard before it read as a calendar. The day number and
-        // the column header still mark them.
-        !inMonth && "bg-sunken/60",
-        selected && "bg-selected",
-        inRange && "bg-accent-soft",
-        previewed && !isOver && "bg-accent-soft",
-        isOver && "bg-accent-soft ring-1 ring-inset ring-accent-line",
-        rangeEdge && "ring-1 ring-inset ring-accent-line",
+        // the column header still mark them. Days from the months either side
+        // sit back on the page's grey.
+        !inMonth && "bg-canvas",
+        // The chosen day is its number's ink fill, not a wash. A span of days,
+        // a drop preview and a drop target are selections, so they take B's
+        // one selection wash; the span's ends add a grey edge, not a blue one.
+        inRange && "bg-selected",
+        previewed && !isOver && "bg-selected",
+        isOver && "bg-selected ring-1 ring-inset ring-line-strong",
+        rangeEdge && "ring-1 ring-inset ring-line-strong",
       )}
     >
+      {/* Today's mark: a 2px accent rule along the top of its cell, the same
+          rule the timetable puts over the next prayer. A phone's cells have no
+          side rules and a big number at the top, so there it is a short
+          rounded bar under the dots instead, clear of the day above and of
+          the chosen day's ink fill. */}
+      {isToday && (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-0.5 bg-accent max-md:inset-x-5 max-md:bottom-1 max-md:top-auto max-md:rounded-full"
+        />
+      )}
       {/* The cell target. Everything else paints on top of it. */}
       <button
         ref={cellButtonRef}
@@ -327,15 +347,20 @@ function DayCell({
       {/* Content column — transparent to the pointer except its own controls. */}
       <div className="pointer-events-none relative flex min-h-0 flex-1 flex-col p-1 max-md:overflow-hidden max-md:px-0">
         <div className="flex items-center gap-1 max-md:justify-center" style={{ height: HEADER_H }}>
+          {/* Mono like every number on the timetable. The chosen day is an
+              ink fill; today is accent ink on top of its rule — on the chosen
+              day the fill wins, and the rule above still marks it. */}
           <span
             className={cn(
-              "grid h-6 min-w-6 place-items-center rounded-full px-1 leading-none display-serif tnum",
-              "text-[22px] transition-colors duration-150 max-md:h-[30px] max-md:min-w-[30px]",
-              isToday
-                ? "bg-accent text-accent-ink"
-                : inMonth
-                  ? weekend ? "text-ink-2" : "text-ink"
-                  : "text-ink-3",
+              "grid h-6 min-w-6 place-items-center rounded-md px-1 font-mono text-[13px] leading-none tnum",
+              "transition-colors duration-150 max-md:h-8 max-md:min-w-8 max-md:text-[16px]",
+              selected
+                ? "bg-ink font-medium text-canvas"
+                : isToday
+                  ? "font-semibold text-accent"
+                  : inMonth
+                    ? weekend ? "text-ink-2" : "text-ink"
+                    : "text-ink-3",
             )}
           >
             {dayNumber(date)}
@@ -389,8 +414,9 @@ function DayCell({
               style={{ background: "var(--tint)" }}
             />
           ))}
+          {/* Done is ink in B, never green. */}
           {total > 0 && unfinished === 0 && (
-            <Check className="size-3 shrink-0 text-success stroke-[3]" />
+            <Check className="size-3 shrink-0 text-ink-3 stroke-[3]" />
           )}
         </div>
 
@@ -460,17 +486,19 @@ function DayCell({
             )}
             style={{ height: FOOTER_H }}
           >
-            <div className="h-[2px] min-w-0 flex-1 overflow-hidden rounded-full bg-line">
+            {/* Grey, like every progress line that is not "now": forty-two
+                accent bars would spend the accent on the past. */}
+            <div className="h-[2px] min-w-0 flex-1 overflow-hidden rounded-full bg-active">
               <div
                 className="h-full rounded-full transition-[width] duration-500 ease-[var(--ease-out-apple)]"
                 style={{
                   width: `${(done / total) * 100}%`,
-                  background: done === total ? "var(--success)" : "var(--accent)",
+                  background: done === total ? "var(--ink-3)" : "var(--ink-4)",
                 }}
               />
             </div>
-            <span className="shrink-0 text-[11px] text-ink-3 tnum">
-              {done}<span className="text-ink-4">/{total}</span>
+            <span className="shrink-0 font-mono text-[11px] text-ink-3 tnum">
+              {done}/{total}
             </span>
           </div>
         )}
@@ -483,15 +511,16 @@ function DayCell({
 // Week number gutter — also the fastest way to select a whole week
 // ---------------------------------------------------------
 function WeekCell({
-  week, selected, onSelectWeek,
+  week, selected, ruleBottom, onSelectWeek,
 }: {
   week: string[];
   selected: boolean;
+  ruleBottom: boolean;
   onSelectWeek: (week: string[]) => void;
 }) {
   const n = weekNumber(week[0]);
   return (
-    <div className="relative border-b border-l border-line bg-sunken/60">
+    <div className={cn("relative border-line-soft bg-canvas", ruleBottom && "border-b")}>
       <button
         type="button"
         onClick={() => onSelectWeek(week)}
@@ -499,9 +528,9 @@ function WeekCell({
         title={`Week ${n} — select all seven days`}
         className={cn(
           "absolute inset-0 grid cursor-pointer place-items-start justify-center pt-1.5",
-          "text-[12px] transition-colors duration-150 hover:bg-hover",
+          "font-mono text-[12px] transition-colors duration-150 hover:bg-hover",
           "touch-hit [--touch-hit:0px_-3px] max-md:place-items-center max-md:pt-0",
-          selected ? "font-semibold text-accent" : "text-ink-4 hover:text-ink-3",
+          selected ? "font-semibold text-ink" : "text-ink-3 hover:text-ink",
         )}
       >
         <span className="tnum">{n}</span>
@@ -526,12 +555,13 @@ function SelectionBar({
   const open = tasks.filter((t) => t.status !== "done").length;
 
   return (
-    <div className="mt-2 flex shrink-0 flex-wrap items-center gap-2 rounded-lg border border-line bg-raised p-1.5 shadow-md anim-slide">
-      <div className="flex items-baseline gap-2 pl-1">
-        <span className="text-[13.5px] font-medium text-ink tnum">
+    // In the flow under the grid, so it rests like a card: a border, no shadow.
+    <div className="mt-3 flex shrink-0 flex-wrap items-center gap-2 rounded-lg border border-line bg-raised p-2 anim-slide">
+      <div className="flex items-baseline gap-2 pl-1.5">
+        <span className="text-[14px] font-medium text-ink tnum">
           {dates.length} days
         </span>
-        <span className="text-[12.5px] text-ink-4 tnum">
+        <span className="text-[13px] text-ink-3 tnum">
           {formatDate(dates[0], { weekday: false })} – {formatDate(dates[dates.length - 1], { weekday: false })}
         </span>
       </div>
@@ -553,7 +583,7 @@ function SelectionBar({
           onKeyDown={(e) => e.stopPropagation()}
           aria-label={`Add one task to each of the ${dates.length} selected days`}
           placeholder={`Add to all ${dates.length} days — try “7am #gym”`}
-          className="h-7 min-w-0 flex-1 text-[13.5px]"
+          className="h-8 min-w-0 flex-1"
         />
         <Button type="submit" variant="primary" size="sm" disabled={!value.trim()}>
           Add
@@ -568,7 +598,7 @@ function SelectionBar({
         >
           <ChevronsLeft />
         </IconButton>
-        <span className="px-0.5 text-[12px] text-ink-3 tnum">{open} open</span>
+        <span className="px-0.5 text-[13px] text-ink-3 tnum">{open} open</span>
         <IconButton
           label={`Push ${open} unfinished tasks forward one day`}
           disabled={!open}
@@ -812,29 +842,33 @@ export function MonthView({
         onKeyDown={onGridKeyDown}
         role="group"
         aria-label={`${monthName(anchor)} calendar grid`}
+        // The month is one white card. overflow-clip on a phone rounds its
+        // corners without making it a scroller, so the page still scrolls it.
         className={cn(
-          "min-h-0 flex-1 select-none overflow-y-auto border-r border-t border-line",
-          "max-md:flex-none max-md:overflow-visible max-md:border-r-0",
+          "min-h-0 flex-1 select-none overflow-y-auto rounded-lg border border-line bg-raised",
+          "max-md:flex-none max-md:overflow-clip",
         )}
       >
         <div className="flex min-h-full flex-col">
           <div
             ref={headerRowRef}
-            className="sticky top-0 z-20 grid shrink-0 material max-md:static"
+            className="sticky top-0 z-20 grid shrink-0 bg-raised max-md:static"
             style={{ gridTemplateColumns: cols }}
           >
             {weekNums && (
-              <div className="border-b border-l border-line px-1 py-1.5 text-center text-[11px] font-medium text-ink-4 max-md:border-l-0">
+              <div className="border-b border-line px-1 py-2 text-center text-[12px] text-ink-3">
                 Wk
               </div>
             )}
             {headers.map((label, i) => (
               <div
                 key={label + i}
+                // A ledger header: 12px ink-3 on a full rule. The column rules
+                // below are soft, so the header's own dividers stay soft too.
                 className={cn(
-                  "border-b border-l border-line px-2 py-1.5 text-[12px] font-medium",
+                  "border-b border-line px-2 py-2 text-[12px] text-ink-3",
+                  (i > 0 || weekNums) && "border-l border-l-line-soft",
                   "max-md:border-l-0 max-md:px-0 max-md:text-center",
-                  (i + weekStart) % 7 === 0 || (i + weekStart) % 7 === 6 ? "text-ink-4" : "text-ink-3",
                 )}
               >
                 {label}
@@ -842,7 +876,7 @@ export function MonthView({
             ))}
           </div>
 
-          {weeks.map((week) => (
+          {weeks.map((week, row) => (
             <div
               key={week[0]}
               // The inline minimum is the laptop's chip budget; a phone row is
@@ -853,11 +887,12 @@ export function MonthView({
               {weekNums && (
                 <WeekCell
                   week={week}
+                  ruleBottom={row < weeks.length - 1}
                   selected={week.every((d) => rangeSet.has(d)) && rangeActive}
                   onSelectWeek={selectWeek}
                 />
               )}
-              {week.map((date) => {
+              {week.map((date, col) => {
                 const inRange = rangeActive && rangeSet.has(date);
                 const edge = inRange &&
                   (date === rangeDates[0] || date === rangeDates[rangeDates.length - 1]);
@@ -877,6 +912,8 @@ export function MonthView({
                     previewed={previewSet.has(date)}
                     composing={composing === date}
                     tabIndex={date === selectedDate ? 0 : -1}
+                    ruleLeft={col > 0 || weekNums}
+                    ruleBottom={row < weeks.length - 1}
                     onCompose={setComposing}
                     onCloseCompose={() => setComposing(null)}
                     onSelect={onSelect}
@@ -923,35 +960,47 @@ function InlineDayDetail({
   const isToday = date === todayISO();
 
   return (
-    <section aria-label={`${formatDate(date, { year: true })}, day detail`} className="mt-5 md:hidden">
-      <div className="flex items-center gap-2">
-        <h2 className="min-w-0 flex-1 truncate text-[16px] font-semibold tracking-[-0.01em] text-ink">
+    // A card, like everything else on the page: B's header (title, meta, an
+    // end link), the list edge to edge, and a footer for the day's two verbs.
+    <section
+      aria-label={`${formatDate(date, { year: true })}, day detail`}
+      className="mt-3 rounded-lg border border-line bg-raised [--row-px:16px] md:hidden"
+    >
+      <div className="flex items-baseline gap-2 px-4 pt-4">
+        <h2 className="min-w-0 flex-1 truncate text-[16px] font-medium tracking-[-0.01em] text-ink">
           {isToday ? "Today" : dayName(date)}
-          <span className="ml-1.5 font-normal text-ink-3 tnum">
+          <span className="ml-2 text-[14px] font-normal tracking-normal text-ink-3 tnum">
             {dayNumber(date)} {monthName(date)}
           </span>
         </h2>
-        <Button size="sm" variant="ghost" onClick={() => onOpenDay(date)} className="-mr-2 text-accent">
+        <button
+          type="button"
+          onClick={() => onOpenDay(date)}
+          className={cn(
+            "relative -mr-1 flex shrink-0 cursor-pointer items-center gap-0.5 rounded-md px-1 text-[14px] font-medium text-ink",
+            "transition-colors duration-150 hover:bg-hover touch-hit",
+          )}
+        >
           Open day
-          <ArrowUpRight className="size-3.5" aria-hidden />
-        </Button>
+          <ChevronRight className="size-3.5" aria-hidden />
+        </button>
       </div>
 
-      <div className="mt-2.5">
+      <div className="mt-3">
         <DayDetail date={date} />
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3">
+      <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-line-soft px-4 py-3">
         {unfinished.length > 0 && (
           <Button size="sm" onClick={push}>
             <ChevronsRight className="size-3.5" aria-hidden />
             Move <span className="tnum">{unfinished.length}</span> to tomorrow
           </Button>
         )}
-        <Button size="sm" variant="ghost" onClick={onOpenShelves} className="ml-auto -mr-2">
+        <Button size="sm" variant="ghost" onClick={onOpenShelves} className="-mr-2 ml-auto">
           <BookOpen className="size-3.5" aria-hidden />
           Books &amp; shelves
-          <span className="text-ink-4 tnum">{onShelves}</span>
+          <span className="text-ink-3 tnum">{onShelves}</span>
         </Button>
       </div>
     </section>

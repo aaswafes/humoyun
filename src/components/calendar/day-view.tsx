@@ -43,11 +43,13 @@ function Stat({
   hint?: string;
 }) {
   return (
-    <div className="flex items-baseline gap-2 py-[3px]">
-      <Icon className="size-3 shrink-0 translate-y-[2px] text-ink-4" aria-hidden />
+    // A key–value row, as in B's habits card: the label in ink-3, the value
+    // right-aligned in ink.
+    <div className="flex h-8 items-center gap-2 border-b border-line-soft last:border-b-0">
+      <Icon className="size-3.5 shrink-0 text-ink-3" aria-hidden />
       <span className="text-[13px] text-ink-3">{label}</span>
       <span className="ml-auto text-[13px] font-medium text-ink tnum">{value}</span>
-      {hint && <span className="text-[12px] text-ink-4 tnum">{hint}</span>}
+      {hint && <span className="text-[12px] text-ink-3 tnum">{hint}</span>}
     </div>
   );
 }
@@ -131,21 +133,24 @@ export function DayView({
   const isToday = date === todayISO();
 
   return (
-    <div className="flex min-h-0 flex-1 gap-5 max-md:flex-col max-md:gap-2">
+    <div className="flex min-h-0 flex-1 gap-3 max-md:flex-col">
+      {/* The day's side card. Its sections inset by --row-px, the same inset
+          the task rows use, so the list runs edge to edge under them. */}
       <aside
         ref={setNodeRef}
         className={cn(
-          "flex w-[236px] shrink-0 flex-col overflow-y-auto rounded-lg pr-1 transition-colors duration-150",
+          "flex w-[300px] shrink-0 flex-col overflow-y-auto rounded-lg border border-line bg-raised py-4",
+          "transition-colors duration-150 [--row-px:16px]",
           // Above the grid on a phone, and never more than part of the screen:
           // an open list scrolls inside it rather than squeezing the timeline.
-          "max-md:max-h-[calc(42dvh/var(--ui-scale,1))] max-md:w-full max-md:px-1 max-md:overscroll-contain",
-          previewed && !isOver && "bg-accent-soft",
-          isOver && "bg-accent-soft ring-1 ring-accent-line",
+          "max-md:max-h-[calc(42dvh/var(--ui-scale,1))] max-md:w-full max-md:py-1 max-md:overscroll-contain",
+          (previewed || isOver) && "bg-selected",
+          isOver && "ring-1 ring-inset ring-line-strong",
         )}
       >
         {/* The page header already says which day and how much of it is
             done; on a phone the hero and the bar would say it twice. */}
-        <div className="pt-1 max-md:hidden">
+        <div className="px-4 max-md:hidden">
           <p
             className={cn(
               "text-[13px] font-medium",
@@ -154,27 +159,28 @@ export function DayView({
           >
             {dayName(date)}
           </p>
+          {/* The screen's one hero: the day number at 44px. */}
           <div className="flex items-baseline gap-2">
             <span className="display-serif text-[44px] leading-[1.05] text-ink tnum">
               {dayNumber(date)}
             </span>
-            <span className="text-[14px] text-ink-2">
-              {monthName(date)} <span className="text-ink-3 tnum">{yearOf(date)}</span>
+            <span className="text-[14px] text-ink-3">
+              {monthName(date)} <span className="tnum">{yearOf(date)}</span>
             </span>
           </div>
         </div>
 
         {/* The bar and the count say it once between them — the label above
             them said nothing the numbers did not. */}
-        <div className="mt-5 flex items-center gap-2 max-md:hidden">
+        <div className="mt-4 flex items-center gap-2 px-4 max-md:hidden">
           <Progress value={done} max={Math.max(1, total)} height={4} className="flex-1" />
           <span className="shrink-0 text-[13px] text-ink-3 tnum">
-            {done}<span className="text-ink-4">/{total}</span>
+            {done}/{total}
           </span>
         </div>
 
         <Fold
-          className="mt-5 max-md:mt-0"
+          className="mt-4 px-4 max-md:mt-0"
           label="Load"
           summary={`${formatDuration(load.scheduled)} · ${formatDuration(load.free)} free`}
           open={loadOpen}
@@ -205,7 +211,7 @@ export function DayView({
         {carryOver.length > 0 && (
           // Loose ends are information, not an alert: a line of quiet text and
           // the one button that clears them, on spacing rather than a card.
-          <div className="mt-5 max-md:mt-1 max-md:flex max-md:items-center max-md:gap-3">
+          <div className="mt-4 px-4 max-md:mt-1 max-md:flex max-md:items-center max-md:gap-3">
             <p className="text-[13px] leading-snug text-ink-3 max-md:min-w-0 max-md:flex-1">
               {carryOver.length} unfinished {carryOver.length === 1 ? "task" : "tasks"} on{" "}
               {friendlyDate(addDays(date, -1)).toLowerCase()}.
@@ -217,11 +223,11 @@ export function DayView({
           </div>
         )}
 
-        <div className="mt-7 min-h-0 flex-1 max-md:mt-1">
-          <div className="mb-1.5 flex items-baseline justify-between max-md:hidden">
+        <div className="mt-6 min-h-0 flex-1 border-t border-line-soft pt-3 max-md:mt-1 max-md:border-t-0 max-md:pt-0">
+          <div className="mb-1 flex items-baseline justify-between px-4 max-md:hidden">
             <SectionLabel>Unscheduled</SectionLabel>
             {untimed.length > 0 && (
-              <span className="text-[12px] text-ink-4 tnum">{untimed.length}</span>
+              <span className="text-[12px] text-ink-3 tnum">{untimed.length}</span>
             )}
           </div>
 
@@ -230,19 +236,19 @@ export function DayView({
             aria-expanded={listOpen}
             onClick={() => setListOpen(!listOpen)}
             className={cn(
-              "-mx-1 flex h-8 w-full cursor-pointer items-center gap-1.5 rounded-md px-1 text-left md:hidden",
+              "flex h-9 w-full cursor-pointer items-center gap-1.5 px-4 text-left md:hidden",
               "transition-colors duration-150 hover:bg-hover touch:h-11",
             )}
           >
             <ChevronRight
               aria-hidden
               className={cn(
-                "size-3 shrink-0 text-ink-4 transition-transform duration-200 ease-[var(--ease-out-apple)]",
+                "size-3.5 shrink-0 text-ink-3 transition-transform duration-200 ease-[var(--ease-out-apple)]",
                 listOpen && "rotate-90",
               )}
             />
-            <span className="shrink-0 text-[13px] font-medium text-ink-2">Unscheduled</span>
-            <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink-4 tnum">
+            <span className="shrink-0 text-[14px] font-medium text-ink">Unscheduled</span>
+            <span className="min-w-0 flex-1 truncate text-[13px] text-ink-3 tnum">
               {untimed.length ? `${untimed.length} without a time` : "nothing yet"}
             </span>
           </button>

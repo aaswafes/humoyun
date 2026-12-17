@@ -4,7 +4,7 @@ import * as React from "react";
 import { flushSync } from "react-dom";
 import { useDroppable } from "@dnd-kit/core";
 import {
-  ArrowDown, ArrowUp, BookOpen, ChevronRight, ChevronsDownUp, ChevronsUpDown,
+  ArrowDown, ArrowUp, BookOpen, Check, ChevronRight, ChevronsDownUp, ChevronsUpDown,
   Copy, Flag, Repeat, Trash2, X,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -120,19 +120,16 @@ function SalahBands({
 
   return (
     <>
-      {/* The bands sit under the columns so events always read on top. */}
+      {/* Each window opens on a rule across the day. The windows used to be
+          green washes, but together they cover most of the waking day, and B
+          allows no large tinted fill: the rule and its marker say "Asr starts
+          here" without colouring the hours under it. */}
       <div className="pointer-events-none absolute inset-0">
         {windows.map((w) => (
           <div
             key={w.name}
-            className="tint-emerald absolute inset-x-0"
-            style={{
-              top: scale.yFor(w.start),
-              height: Math.max(2, scale.yFor(Math.min(DAY_MIN, w.end)) - scale.yFor(w.start)),
-              background: "var(--tint-soft)",
-              opacity: 0.55,
-              boxShadow: "inset 0 1px 0 0 var(--tint)",
-            }}
+            className="absolute inset-x-0 h-px bg-line-strong"
+            style={{ top: scale.yFor(w.start) }}
           />
         ))}
       </div>
@@ -155,9 +152,9 @@ function SalahBands({
               }
               style={{ top: scale.yFor(w.start) + 2 }}
               className={cn(
-                "pointer-events-auto absolute right-1.5 flex h-7 cursor-pointer items-center gap-1 rounded-full",
-                "border border-line px-2 material text-[12px] font-semibold",
-                "transition-[color,background-color,transform] duration-150 active:scale-[0.96]",
+                "pointer-events-auto absolute right-1.5 flex h-7 cursor-pointer items-center gap-1.5 rounded-md",
+                "border border-line bg-raised px-2 text-[12px] font-medium hover:bg-hover",
+                "transition-[color,background-color,transform] duration-150 active:translate-y-px",
                 "touch-hit [--touch-hit:-8px_0px]",
                 state.text,
               )}
@@ -166,8 +163,8 @@ function SalahBands({
               {Icon
                 ? <Icon className="size-3" />
                 : <span className="size-1.5 rounded-full border border-current" />}
-              <span className="uppercase tracking-[0.06em]">{PRAYER_LABELS[w.name]}</span>
-              <span className="font-normal normal-case tracking-normal text-ink-4 tnum">
+              <span>{PRAYER_LABELS[w.name]}</span>
+              <span className="font-mono font-normal text-ink-3 tnum">
                 {formatTime(w.start, hour12)}
               </span>
             </button>
@@ -226,50 +223,49 @@ function EventBlock({
         height,
         left: `calc(${(col / cols) * 100}% + 2px)`,
         width: `calc(${(Math.min(span, cols - col) / cols) * 100}% - 4px)`,
+        // The user's colour is the data here, so the block keeps it — as B's
+        // soft fill with tint-ink text, no bar and no shadow at rest. A
+        // selected block is ringed in ink: selection is grey in B.
         background: "var(--tint-soft)",
-        boxShadow: selected
-          ? "inset 2.5px 0 0 0 var(--tint), 0 0 0 2px var(--accent)"
-          : "inset 2.5px 0 0 0 var(--tint)",
+        boxShadow: selected ? "0 0 0 2px var(--ink)" : undefined,
       }}
       className={cn(
         `tint-${task.color ?? "slate"}`,
-        "absolute select-none overflow-hidden rounded-md py-[2px] pl-2 pr-1 touch-none",
+        "absolute select-none overflow-hidden rounded-md px-1.5 py-[3px] touch-none",
         // On a touch screen a finger on a block still scrolls the grid; the
         // block only moves after a hold, which the grid's pointer code runs.
         "touch:touch-auto touch:[-webkit-touch-callout:none]",
         "cursor-grab transition-shadow duration-150 active:cursor-grabbing",
-        lifted ? "z-30 shadow-md" : "z-10",
-        done && "opacity-65",
+        // Only a block in the air casts a shadow.
+        lifted ? "z-30 shadow-lg" : "z-10",
+        done && "opacity-60",
       )}
     >
       <div className="flex items-start gap-1">
-        <p
-          className={cn(
-            "min-w-0 flex-1 truncate text-[12.5px] font-medium leading-[1.25]",
-            done ? "text-ink-4 line-through decoration-ink-4/60" : "text-[var(--tint-ink)]",
-          )}
-        >
+        {/* Done is a tick, so it does not rest on the fade alone. */}
+        {done && <Check className="mt-[2px] size-3 shrink-0 text-[var(--tint-ink)]" aria-hidden />}
+        <p className="min-w-0 flex-1 truncate text-[12.5px] font-medium leading-[1.25] text-[var(--tint-ink)]">
           {task.title || "Untitled"}
         </p>
         {height >= 30 && flagged && (
           <Flag
-            className="mt-[2px] size-2.5 shrink-0 text-ink-3"
+            className="mt-[2px] size-2.5 shrink-0 text-[var(--tint-ink)]"
             fill={task.priority === 3 ? "currentColor" : "none"}
             aria-hidden
           />
         )}
         {height >= 30 && task.recurrence && (
-          <Repeat className="mt-[2px] size-2.5 shrink-0 text-ink-4" aria-hidden />
+          <Repeat className="mt-[2px] size-2.5 shrink-0 text-[var(--tint-ink)] opacity-70" aria-hidden />
         )}
         {height >= 30 && task.book_id && (
-          <BookOpen className="mt-[2px] size-2.5 shrink-0 text-ink-4" aria-hidden />
+          <BookOpen className="mt-[2px] size-2.5 shrink-0 text-[var(--tint-ink)] opacity-70" aria-hidden />
         )}
       </div>
 
       {height >= 30 && (
-        <p className="truncate text-[11px] leading-[1.3] text-ink-3 tnum">
-          {range}
-          <span className="mx-1 text-ink-4">·</span>
+        <p className="truncate text-[11px] leading-[1.35] text-[var(--tint-ink)] tnum">
+          <span className="font-mono">{range}</span>
+          <span className="mx-1">·</span>
           {formatDuration(duration)}
         </p>
       )}
@@ -279,13 +275,13 @@ function EventBlock({
           {task.tags.slice(0, 3).map((tag) => (
             <span
               key={tag}
-              className="rounded-[4px] bg-hover px-1 text-[11px] leading-[15px] text-ink-3"
+              className="rounded-sm bg-raised/60 px-1 text-[11px] leading-[15px] text-[var(--tint-ink)]"
             >
               {tag}
             </span>
           ))}
           {task.tags.length > 3 && (
-            <span className="text-[11px] leading-[15px] text-ink-4 tnum">+{task.tags.length - 3}</span>
+            <span className="text-[11px] leading-[15px] text-[var(--tint-ink)] tnum">+{task.tags.length - 3}</span>
           )}
         </div>
       )}
@@ -1226,15 +1222,23 @@ export function TimeGrid({
     </IconButton>
   );
 
-  // The gutter cells stay put while a phone's week slides under them.
-  const pinGutter = multi && "max-md:sticky max-md:left-0 max-md:z-10 max-md:bg-canvas";
+  // The gutter cells stay put while a phone's week slides under them, on the
+  // card's own white so the days pass behind them cleanly.
+  const pinGutter = multi && "max-md:sticky max-md:left-0 max-md:z-10 max-md:bg-raised";
 
   return (
-    <div className={cn("relative flex min-h-0 flex-1 flex-col", multi && "max-md:@container")}>
+    // The grid is one white card. It clips its corners, and every row inside
+    // draws only the rules between rows: the card's border is the outer edge.
+    <div
+      className={cn(
+        "relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-line bg-raised",
+        multi && "max-md:@container",
+      )}
+    >
       {header && (
         <div
           ref={headRef}
-          className={cn("flex shrink-0 border-t border-line", multi && "max-md:overflow-x-hidden")}
+          className={cn("flex shrink-0", multi && "max-md:overflow-x-hidden")}
         >
           <div style={{ width: GUTTER }} className={cn("flex shrink-0 items-center justify-center", pinGutter)}>
             {scaleToggle}
@@ -1252,30 +1256,33 @@ export function TimeGrid({
                 className={cn(
                   // min-w-0: a narrow window (an iPad beside the sidebar) clips a
                   // day's label rather than pushing the row out over the rail.
-                  "flex min-w-0 flex-1 cursor-pointer items-baseline justify-center gap-1.5 overflow-hidden border-l border-line py-2",
-                  "transition-colors duration-150 hover:bg-hover touch:py-[11px]",
+                  "flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 overflow-hidden border-l border-line-soft py-2",
+                  "transition-colors duration-150 hover:bg-hover touch:py-[9px]",
                   multi && THIRD,
-                  date === selectedDate && "bg-selected",
                 )}
               >
+                {/* Today is the accent; the chosen day is an ink fill. Both at
+                    once: the fill wins on the number, the name stays accent. */}
                 <span
                   className={cn(
-                    "text-[12px] font-medium",
-                    isToday ? "text-accent" : "text-ink-3",
+                    "text-[12px]",
+                    isToday ? "font-medium text-accent" : "text-ink-3",
                   )}
                 >
                   {dayName(date, "short")}
                 </span>
                 <span
                   className={cn(
-                    "grid h-[22px] min-w-[22px] place-items-center rounded-full px-1 text-[14px] leading-none display-serif tnum",
-                    isToday ? "bg-accent text-accent-ink" : "text-ink",
+                    "grid h-6 min-w-6 place-items-center rounded-md px-1 font-mono text-[14px] leading-none tnum",
+                    date === selectedDate
+                      ? "bg-ink font-medium text-canvas"
+                      : isToday ? "font-semibold text-accent" : "text-ink",
                   )}
                 >
                   {dayNumber(date)}
                 </span>
                 {load > 0 && (
-                  <span className="text-[11px] text-ink-4 tnum">{load}</span>
+                  <span className="text-[12px] text-ink-3 tnum">{load}</span>
                 )}
               </button>
             );
@@ -1287,14 +1294,14 @@ export function TimeGrid({
         <div
           ref={allDayRef}
           className={cn(
-            "flex shrink-0 border-t border-line",
+            "flex shrink-0 border-t border-line-soft",
             !hasAllDay && "h-[30px]",
             multi && "max-md:overflow-x-hidden",
           )}
         >
           <div
             style={{ width: GUTTER }}
-            className={cn("shrink-0 pr-2 pt-1.5 text-right text-[11px] font-medium text-ink-4", pinGutter)}
+            className={cn("shrink-0 pr-2 pt-1.5 text-right text-[12px] text-ink-3", pinGutter)}
           >
             All-day
           </div>
@@ -1312,13 +1319,13 @@ export function TimeGrid({
 
       {/* Day view has neither of the rows above, so the control gets its own. */}
       {!header && (
-        <div className="flex shrink-0 items-center border-t border-line">
-          <div style={{ width: GUTTER }} className="flex shrink-0 items-center justify-center py-0.5">
+        <div className="flex shrink-0 items-center">
+          <div style={{ width: GUTTER }} className="flex shrink-0 items-center justify-center py-1">
             {scaleToggle}
           </div>
           {/* The open window is the working day unless something pushed it
               wider, so printing both was the same sentence twice. */}
-          <p className="pl-2 text-[12px] text-ink-4 tnum">
+          <p className="pl-2 font-mono text-[12px] text-ink-3 tnum">
             {expanded
               ? "Whole day"
               : `${formatTime(scale.from, hour12)} – ${formatTime(scale.to === DAY_MIN ? 0 : scale.to, hour12)}`}
@@ -1330,6 +1337,7 @@ export function TimeGrid({
         ref={scrollRef}
         onScroll={onGridScroll}
         className={cn(
+          // The one full rule in the card: under the headers, like a ledger's.
           "relative min-h-0 flex-1 overflow-y-auto border-t border-line",
           // A hold must not end in the iOS loupe or a text selection, and a
           // fling must not drag the page along behind the grid.
@@ -1345,16 +1353,17 @@ export function TimeGrid({
             className={cn(
               "relative shrink-0",
               // Above every block, label and composer that slides beneath it.
-              multi && "max-md:sticky max-md:left-0 max-md:z-[45] max-md:bg-canvas",
+              multi && "max-md:sticky max-md:left-0 max-md:z-[45] max-md:bg-raised",
             )}
           >
             {scale.hours.map((h) => {
               const y = scale.yFor(h * 60);
               if (y <= 0) return null;
               return (
+                // The timetable's face: hour labels are clock times, in mono.
                 <span
                   key={h}
-                  className="absolute right-2 -translate-y-1/2 text-[11px] text-ink-4 tnum"
+                  className="absolute right-2 -translate-y-1/2 font-mono text-[12px] text-ink-3 tnum"
                   style={{ top: y }}
                 >
                   {formatTime((h % 24) * 60, hour12)}
@@ -1382,7 +1391,7 @@ export function TimeGrid({
             {scale.hours.map((h) => (
               <div
                 key={h}
-                className="pointer-events-none absolute inset-x-0 h-px bg-line"
+                className="pointer-events-none absolute inset-x-0 h-px bg-line-soft"
                 style={{ top: scale.yFor(h * 60) }}
               />
             ))}
@@ -1424,9 +1433,10 @@ export function TimeGrid({
                   width: `${(1 / dates.length) * 100}%`,
                 }}
               >
-                <div className="h-px w-full bg-accent" />
-                <div className="absolute -left-[3px] -top-[3px] size-[7px] rounded-full bg-accent" />
-                <span className="absolute right-1 -top-[8px] rounded-full material px-1 text-[11px] font-medium text-accent tnum">
+                {/* Now: the grid's one accent, with today's header above it. */}
+                <div className="h-0.5 w-full -translate-y-1/2 bg-accent" />
+                <div className="absolute -left-[4px] -top-[4px] size-2 rounded-full bg-accent" />
+                <span className="absolute right-1 -top-[9px] rounded-sm bg-raised px-1 font-mono text-[11px] font-medium text-accent tnum">
                   {formatTime(nowMin, hour12)}
                 </span>
               </div>
@@ -1450,8 +1460,8 @@ export function TimeGrid({
                   style={{ top: band.top, height: band.height }}
                   className={cn(
                     "absolute inset-x-0 z-30 flex cursor-pointer items-center justify-center gap-1.5",
-                    "bg-sunken text-[12px] text-ink-4 transition-colors duration-150",
-                    "hover:text-accent [&:hover_svg]:text-accent touch-hit [--touch-hit:-7px_0px]",
+                    "bg-canvas text-[12px] text-ink-3 transition-colors duration-150",
+                    "hover:text-ink touch-hit [--touch-hit:-7px_0px]",
                     band.from === 0 ? "hairline-b" : "hairline-t",
                     // A phone's strip is a week wide but a screen is three days:
                     // its words start at the left and ride along with the scroll.
@@ -1460,9 +1470,9 @@ export function TimeGrid({
                 >
                   <span className={cn("flex items-center gap-1.5", multi && "max-md:sticky max-md:left-[68px]")}>
                     <ChevronsUpDown className="size-3" aria-hidden />
-                    <span className="tnum">{range}</span>
+                    <span className="font-mono tnum">{range}</span>
                     {hidden > 0 && (
-                      <span className="text-ink-3 tnum">· {hidden} hidden</span>
+                      <span className="tnum">· {hidden} hidden</span>
                     )}
                   </span>
                 </button>
@@ -1536,7 +1546,7 @@ function WorkShading({ scale, work }: { scale: GridScale; work: { start: number;
         m > scale.from && m < scale.to ? (
           <div
             key={m}
-            className="absolute inset-x-0 h-px bg-line-strong opacity-60"
+            className="absolute inset-x-0 h-px bg-line"
             style={{ top: scale.yFor(m) }}
           />
         ) : null,
@@ -1600,11 +1610,12 @@ function SelectionBar({
         role="group"
         aria-label={`${count} blocks selected`}
         className={cn(
-          "pointer-events-auto flex items-center gap-1 rounded-full border border-line px-1.5 py-1",
-          "material shadow-lg anim-slide",
+          // It floats over the grid, so it keeps B's one floating shadow.
+          "pointer-events-auto flex items-center gap-1 rounded-lg bg-raised px-1.5 py-1",
+          "shadow-lg anim-slide",
         )}
       >
-        <span className="px-1.5 text-[13.5px] font-medium text-ink tnum">
+        <span className="px-1.5 text-[14px] font-medium text-ink tnum">
           {count} selected
         </span>
         <span className="mx-0.5 h-4 w-px bg-line" />
@@ -1684,12 +1695,14 @@ function DayColumn({
       aria-keyshortcuts="Enter"
       onKeyDown={(e) => onKeyDown(e, date)}
       className={cn(
-        "relative min-w-0 flex-1 border-l border-line transition-colors duration-150",
+        "relative min-w-0 flex-1 border-l border-line-soft transition-colors duration-150",
         "focus-visible:z-30",
         third && `${THIRD} max-md:snap-start`,
-        selected && "bg-selected/50",
-        previewed && !isOver && "bg-accent-soft",
-        isOver && "bg-accent-soft ring-1 ring-inset ring-accent-line",
+        // The chosen day is marked by its header's ink fill; the column under
+        // it only takes the faint selection wash.
+        selected && "bg-selected/40",
+        previewed && !isOver && "bg-selected",
+        isOver && "bg-selected ring-1 ring-inset ring-line-strong",
       )}
     >
       {placed.map((p) => (
@@ -1719,14 +1732,15 @@ function DayColumn({
       {ghosts.map((g) => (
         <div
           key={g.key}
-          className="pointer-events-none absolute inset-x-1 z-30 rounded-md border border-dashed border-accent-line bg-accent-soft"
+          className="pointer-events-none absolute inset-x-1 z-30 rounded-md border border-dashed border-ink-3 bg-active"
           style={{ top: scale.yFor(g.start), height: Math.max(15, scale.yFor(g.end) - scale.yFor(g.start)) }}
         />
       ))}
 
       {creating && (
         <div
-          className="pointer-events-none absolute inset-x-1 z-20 rounded-md border border-accent-line bg-accent-soft px-2 py-[2px]"
+          // A block being drawn is grey until it has a name and a colour.
+          className="pointer-events-none absolute inset-x-1 z-20 rounded-md border border-line-strong bg-active px-2 py-[2px]"
           style={{
             top: scale.yFor(creating.start),
             height: Math.max(15, scale.yFor(creating.end) - scale.yFor(creating.start)),
@@ -1742,12 +1756,12 @@ function DayColumn({
         >
           <span
             className={cn(
-              "inline-flex items-center gap-1 rounded-full border border-line px-2 py-[3px]",
-              "material text-[12px] font-medium text-ink shadow-sm tnum",
+              "inline-flex items-center gap-1 rounded-md bg-raised px-2 py-[3px]",
+              "text-[12px] font-medium text-ink shadow-lg tnum",
             )}
           >
-            {label.copy && <Copy className="size-3 text-accent" aria-hidden />}
-            {formatRange(label.start, label.end, hour12)}
+            {label.copy && <Copy className="size-3 text-ink-3" aria-hidden />}
+            <span className="font-mono">{formatRange(label.start, label.end, hour12)}</span>
             <span className="text-ink-3">· {formatDuration(label.end - label.start)}</span>
           </span>
         </div>
@@ -1826,7 +1840,12 @@ function PendingComposer({
   return (
     <div
       data-no-create
-      className="absolute inset-x-1 z-40 overflow-hidden rounded-md border border-accent-line bg-raised shadow-md anim-pop"
+      // A field: its border turns accent while it has focus, as every input's
+      // does in B, and it floats over the grid, so it has the one shadow.
+      className={cn(
+        "absolute inset-x-1 z-40 overflow-hidden rounded-md border border-line-strong bg-raised shadow-lg anim-pop",
+        "focus-within:border-accent",
+      )}
       style={{
         top: scale.yFor(start),
         minHeight: Math.max(30, scale.yFor(end) - scale.yFor(start)),
@@ -1852,8 +1871,8 @@ function PendingComposer({
       />
       <div className="touch:flex touch:items-start">
         <p className="px-1.5 pb-1 text-[11px] text-ink-3 tnum touch:min-w-0 touch:flex-1 touch:truncate">
-          {range}
-          <span className="mx-1 text-ink-4">·</span>
+          <span className="font-mono">{range}</span>
+          <span className="mx-1">·</span>
           {formatDuration(end - start)}
         </p>
         {/* There is no Escape on a phone. Return on its keyboard saves. */}
@@ -1898,12 +1917,12 @@ function AllDayCell({
       role="group"
       aria-label={`All-day on ${formatDate(date)} — ${tasks.length} ${tasks.length === 1 ? "item" : "items"}`}
       className={cn(
-        "flex max-h-[84px] min-w-0 flex-1 flex-col gap-[2px] overflow-y-auto border-l border-line p-1",
+        "flex max-h-[84px] min-w-0 flex-1 flex-col gap-[2px] overflow-y-auto border-l border-line-soft p-1",
         "transition-colors duration-150 touch:overscroll-contain",
         // Two fingertip-tall chips to a phone's strip; the rest scroll inside it.
         "max-md:max-h-[92px]",
         third && THIRD,
-        isOver && "bg-accent-soft ring-1 ring-inset ring-accent-line",
+        isOver && "bg-selected ring-1 ring-inset ring-line-strong",
       )}
     >
       {tasks.map((task) => (

@@ -45,7 +45,7 @@ function WeekBar({ dates }: { dates: string[] }) {
     // other four are reached: a full-width row of real targets, with the two
     // facts on a line of their own under it.
     <div
-      className="flex items-center gap-3 px-1 pb-2 max-md:flex-col max-md:items-stretch max-md:gap-1 max-md:px-0"
+      className="flex items-center gap-3 px-1 pb-3 max-md:flex-col max-md:items-stretch max-md:gap-1 max-md:px-0 max-md:pb-2"
       aria-describedby="week-bar-summary"
     >
       <VisuallyHidden id="week-bar-summary">{description}</VisuallyHidden>
@@ -68,13 +68,15 @@ function WeekBar({ dates }: { dates: string[] }) {
                 "group/bar relative flex h-7 w-5 cursor-pointer flex-col justify-end rounded-[4px] p-[2px]",
                 "transition-colors duration-150 hover:bg-hover",
                 "max-md:h-8 max-md:flex-1 max-md:px-2 touch-hit [--touch-hit:-6px_0px]",
-                d.date === selectedDate && "bg-selected",
+                d.date === selectedDate && "bg-active",
               )}
             >
+              {/* A chart in ink and greys: today is the darker bar. The accent
+                  already marks today in the grid's header and its now-line. */}
               <span
                 className={cn(
                   "w-full rounded-[2px] transition-[height] duration-200 ease-[var(--ease-out-apple)]",
-                  d.total === 0 ? "bg-line" : isToday ? "bg-accent" : "bg-ink-4",
+                  d.total === 0 ? "bg-line" : isToday ? "bg-ink-2" : "bg-ink-4",
                 )}
                 style={{ height }}
               />
@@ -86,10 +88,10 @@ function WeekBar({ dates }: { dates: string[] }) {
       {/* Two facts the bars cannot show. The done count is already in the page
           header and the busiest day is the tallest bar, so both left the line
           and stayed in the spoken description. */}
-      <p className="text-[13px] text-ink-3 tnum max-md:px-1">
-        <span className="text-ink-2">{formatDuration(summary.minutes)}</span> scheduled
-        <span className="mx-1.5 text-ink-4">·</span>
-        <span className="text-ink-2">{formatDuration(free * 60)}</span> free
+      <p className="text-[14px] text-ink-3 tnum max-md:px-1">
+        <span className="font-medium text-ink">{formatDuration(summary.minutes)}</span> scheduled
+        <span className="mx-1.5">·</span>
+        <span className="font-medium text-ink">{formatDuration(free * 60)}</span> free
       </p>
     </div>
   );

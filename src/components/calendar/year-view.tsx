@@ -2,16 +2,16 @@
 
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { CalendarOff, ChevronLeft, ChevronRight } from "lucide-react";
+import { CalendarOff } from "lucide-react";
 import { cn } from "@/lib/cn";
 import {
   addDays, addMonths, dayName, dayNumber, formatTime, isSameMonth,
-  monthGrid, monthName, monthNameOf, todayISO, toISO, weekday, weekdayHeaders, yearOf,
+  monthGrid, monthName, monthNameOf, todayISO, toISO, weekdayHeaders, yearOf,
 } from "@/lib/date";
 import { buildLogIndex, habitScheduledOn, isHabitComplete, NO_COUNTS } from "@/lib/habits";
 import { useStore } from "@/lib/store";
 import type { Task, Tint } from "@/lib/types";
-import { Button, EmptyState, IconButton, Kbd, SectionLabel } from "@/components/ui/primitives";
+import { Button, EmptyState, Kbd } from "@/components/ui/primitives";
 import { VisuallyHidden } from "@/components/ui/form";
 import { useMounted } from "@/components/ui/overlays";
 import { openQuickAdd } from "@/components/shell/quick-add";
@@ -21,7 +21,8 @@ import { openQuickAdd } from "@/components/shell/quick-add";
 //
 // Every square blends the three things this app tracks day by day: tasks
 // closed, habits hit and salah logged. One number per day, five steps of
-// accent, so a year reads as a texture before it reads as data.
+// ink, so a year reads as a texture before it reads as data. The accent is
+// kept for today's square alone: in B it means now, not "a good day".
 // =========================================================
 
 /** Same ramp the stats heatmap uses, so the two surfaces agree on "a good day". */
@@ -361,16 +362,16 @@ function DayTip({ day, anchor, hour12 }: { day: YearDay; anchor: TipAnchor; hour
         left: pos?.left ?? -9999,
         visibility: pos ? "visible" : "hidden",
       }}
-      className="pointer-events-none fixed z-[75] rounded-xl border border-line bg-raised p-2.5 shadow-lg anim-fade"
+      className="pointer-events-none fixed z-[75] rounded-lg bg-raised p-3 shadow-lg anim-fade"
     >
       <div className="flex items-baseline gap-1.5">
         <span className="display-serif text-[22px] leading-none text-ink tnum">
           {dayNumber(day.date)}
         </span>
-        <span className="truncate text-[13.5px] text-ink-2">
+        <span className="truncate text-[14px] text-ink-2">
           {monthName(day.date)} <span className="text-ink-3 tnum">{yearOf(day.date)}</span>
         </span>
-        <span className="ml-auto text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">
+        <span className="ml-auto text-[12px] text-ink-3">
           {dayName(day.date, "short")}
         </span>
       </div>
@@ -379,23 +380,23 @@ function DayTip({ day, anchor, hour12 }: { day: YearDay; anchor: TipAnchor; hour
         <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1">
           {rows.map((r) => (
             <div key={r.label} className="flex items-baseline justify-between gap-2">
-              <span className="text-[12.5px] text-ink-3">{r.label}</span>
+              <span className="text-[13px] text-ink-3">{r.label}</span>
               <span className="text-[13px] font-medium text-ink tnum">{r.value}</span>
             </div>
           ))}
         </div>
       ) : (
-        <p className="mt-2 text-[13px] leading-snug text-ink-4">
+        <p className="mt-2 text-[13px] leading-snug text-ink-3">
           Nothing tracked on this day yet.
         </p>
       )}
 
       {day.score !== null && (
         <div className="mt-2 flex items-center gap-2">
-          <span className="h-[3px] flex-1 overflow-hidden rounded-full bg-hover">
+          <span className="h-[3px] flex-1 overflow-hidden rounded-full bg-active">
             <span
-              className="block h-full rounded-full"
-              style={{ width: `${Math.round(day.score * 100)}%`, background: "var(--accent)" }}
+              className="block h-full rounded-full bg-ink"
+              style={{ width: `${Math.round(day.score * 100)}%` }}
             />
           </span>
           <span className="text-[12px] text-ink-3 tnum">{Math.round(day.score * 100)}%</span>
@@ -403,22 +404,22 @@ function DayTip({ day, anchor, hour12 }: { day: YearDay; anchor: TipAnchor; hour
       )}
 
       {day.titles.length > 0 && (
-        <ul className="mt-2 flex flex-col gap-1 border-t border-line pt-2">
+        <ul className="mt-2 flex flex-col gap-1 border-t border-line-soft pt-2">
           {day.titles.map((t) => (
             <li key={t.id} className={cn(`tint-${t.color ?? "slate"}`, "flex items-center gap-1.5")}>
               <span
-                className="size-[5px] shrink-0 rounded-full"
-                style={{ background: t.done ? "var(--ink-4)" : "var(--tint)" }}
+                className="size-1.5 shrink-0 rounded-full"
+                style={t.done ? { boxShadow: "inset 0 0 0 1.5px var(--tint)" } : { background: "var(--tint)" }}
               />
               {t.startMin != null && (
-                <span className="shrink-0 text-[12px] text-ink-4 tnum">
+                <span className="shrink-0 font-mono text-[12px] text-ink-3 tnum">
                   {formatTime(t.startMin, hour12)}
                 </span>
               )}
               <span
                 className={cn(
                   "truncate text-[13px]",
-                  t.done ? "text-ink-4 line-through" : "text-ink-2",
+                  t.done ? "text-ink-3" : "text-ink-2",
                 )}
               >
                 {t.title}
@@ -426,14 +427,14 @@ function DayTip({ day, anchor, hour12 }: { day: YearDay; anchor: TipAnchor; hour
             </li>
           ))}
           {day.extraTitles > 0 && (
-            <li className="text-[12.5px] text-ink-4 tnum">+{day.extraTitles} more</li>
+            <li className="text-[12px] text-ink-3 tnum">+{day.extraTitles} more</li>
           )}
         </ul>
       )}
 
-      <p className="mt-2 flex items-center gap-1 border-t border-line pt-2 text-[12px] text-ink-4 touch:hidden">
+      <p className="mt-2 flex items-center gap-1 border-t border-line-soft pt-2 text-[12px] text-ink-3 touch:hidden">
         <Kbd>↵</Kbd> open day
-        <span className="mx-0.5 text-ink-4">·</span>
+        <span className="mx-0.5">·</span>
         <Kbd>Space</Kbd> select
       </p>
     </div>,
@@ -481,14 +482,15 @@ const MiniMonth = React.memo(function MiniMonth({
           onClick={() => onOpenMonth(first)}
           aria-label={`Open ${label} in month view`}
           className={cn(
-            "relative -mx-1 flex h-7 cursor-pointer items-center rounded-md px-1 text-[14px] font-semibold tracking-[-0.01em]",
-            "transition-colors duration-150 hover:bg-hover active:scale-[0.975] touch-hit",
-            isCurrentMonth ? "text-accent" : "text-ink",
+            "relative -mx-1 flex h-7 cursor-pointer items-center rounded-md px-1 text-[14px] font-medium",
+            "transition-[background-color,transform] duration-150 hover:bg-hover active:translate-y-px touch-hit",
+            // Today's square is this month's accent; the name stays ink.
+            "text-ink",
           )}
         >
           {monthNameOf(monthIndex)}
         </button>
-        <span className="ml-auto text-[12px] text-ink-4 tnum">
+        <span className="ml-auto text-[12px] text-ink-3 tnum">
           {stat.rate == null ? "—" : `${Math.round(stat.rate * 100)}%`}
         </span>
       </div>
@@ -498,7 +500,7 @@ const MiniMonth = React.memo(function MiniMonth({
           <span
             key={`${h}-${i}`}
             aria-hidden
-            className="pb-1 text-center text-[11px] font-medium text-ink-4"
+            className="pb-1 text-center text-[11px] text-ink-3"
           >
             {h}
           </span>
@@ -515,12 +517,11 @@ const MiniMonth = React.memo(function MiniMonth({
           const planned = day?.planned ?? false;
           const isToday = date === today;
           const isSelected = date === selected;
-          const wd = weekday(date);
-          const isWeekend = wd === 0 || wd === 6;
 
+          // Planned-and-untouched is a grey ring; today is the accent ring.
           const shadows: string[] = [];
-          if (planned) shadows.push("inset 0 0 0 1.5px var(--accent-line)");
-          if (isToday) shadows.push("0 0 0 1.5px var(--ink-2)");
+          if (planned) shadows.push("inset 0 0 0 1.5px var(--ink-4)");
+          if (isToday) shadows.push("0 0 0 1.5px var(--accent)");
 
           const detail = day ? describeDay(day) : "nothing tracked";
           const aria =
@@ -551,22 +552,24 @@ const MiniMonth = React.memo(function MiniMonth({
               className={cn(
                 // The square stretches to fill the padded box, so the whole
                 // grid pitch — not just the paint — is the hit target.
-                "relative grid aspect-square cursor-pointer rounded-[7px] p-[3px]",
+                "relative grid aspect-square cursor-pointer rounded-md p-[3px]",
                 "transition-colors duration-150 focus-visible:z-10",
-                isSelected ? "bg-selected" : isWeekend ? "bg-sunken hover:bg-hover" : "hover:bg-hover",
+                // The square's fill is its data, so the chosen day is marked
+                // around it, on the padding, in the grey of a selection.
+                isSelected ? "bg-active" : "hover:bg-hover",
               )}
             >
               <span
-                className="relative block size-full overflow-hidden rounded-[5px]"
+                className="relative block size-full overflow-hidden rounded-xs"
                 style={{
-                  background: "var(--hover)",
+                  background: "var(--active)",
                   boxShadow: shadows.length ? shadows.join(", ") : undefined,
                 }}
               >
                 {level > 0 && (
                   <span
                     className="absolute inset-0"
-                    style={{ background: "var(--accent)", opacity: LEVEL_OPACITY[level - 1] }}
+                    style={{ background: "var(--ink)", opacity: LEVEL_OPACITY[level - 1] }}
                   />
                 )}
               </span>
@@ -581,12 +584,14 @@ const MiniMonth = React.memo(function MiniMonth({
 // ---------------------------------------------------------
 // Stat tile
 // ---------------------------------------------------------
+// One slot of the stats card, laid out like a timetable slot: the label on
+// top, the number as a display numeral, and what it is out of underneath.
 function Stat({ value, label, detail }: { value: string; label: string; detail?: string }) {
   return (
-    <div className="min-w-0">
-      <p className="display-serif text-[32px] leading-none text-ink tnum">{value}</p>
-      <SectionLabel className="mt-1.5">{label}</SectionLabel>
-      {detail && <p className="mt-0.5 truncate text-[12.5px] text-ink-4 tnum">{detail}</p>}
+    <div className="min-w-0 px-5 py-4 max-md:px-4">
+      <p className="truncate text-[14px] text-ink-3">{label}</p>
+      <p className="mt-1.5 display-serif text-[32px] leading-9 text-ink tnum max-md:text-[22px] max-md:leading-7">{value}</p>
+      {detail && <p className="mt-1 truncate text-[13px] text-ink-3 tnum">{detail}</p>}
     </div>
   );
 }
@@ -612,7 +617,6 @@ export function YearView({
 }: YearViewProps) {
   const year = yearOf(anchor);
   const today = todayISO();
-  const thisYear = yearOf(today);
   const model = useYearModel(year, weekStart);
 
   const gridId = React.useId();
@@ -719,164 +723,158 @@ export function YearView({
     .join(". ");
 
   return (
-    <div className="pb-2">
-      {/* ---- year bar ---- */}
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-1">
-          <IconButton label={`Go to ${year - 1}`} onClick={() => onStepYear(-1)}>
-            <ChevronLeft />
-          </IconButton>
-          <span className="display-serif px-1 text-[44px] leading-none text-ink tnum">
-            {year}
-          </span>
-          <IconButton label={`Go to ${year + 1}`} onClick={() => onStepYear(1)}>
-            <ChevronRight />
-          </IconButton>
-          <Button
-            size="sm"
-            onClick={onToday}
-            className={cn("ml-2", year === thisYear && "text-ink-3")}
-            title={`Jump to ${thisYear} and select today`}
+    // Three cards: the year in numbers, the twelve months, the year by month.
+    // The page toolbar's arrows, Today and range title step and name the year,
+    // so the view no longer repeats them in a bar of its own.
+    <div className="flex flex-col gap-3 pb-2">
+      {model.hasData ? (
+        <section aria-label={`${year} in numbers`} className="overflow-hidden rounded-lg border border-line bg-raised">
+          {/* One line on what the squares below add up to. */}
+          <p className="border-b border-line-soft px-5 py-3.5 text-[14px] text-ink-3 tnum max-md:px-4">{summary}</p>
+          {/* The slots share rules rather than gaps, like the prayer timetable:
+              a 1px gap over a line-soft ground draws every rule at every
+              column count. The last slot spans what its row has left, so no
+              empty cell shows the ground through. */}
+          <div
+            className={cn(
+              "grid grid-cols-2 gap-px bg-line-soft min-[720px]:grid-cols-3 min-[1120px]:grid-cols-5",
+              "[&>*]:bg-raised max-[719px]:[&>*:last-child]:col-span-2",
+              "min-[720px]:max-[1119px]:[&>*:last-child]:col-span-2",
+            )}
           >
-            This year
-          </Button>
-        </div>
-        <p className="mt-2 text-[13.5px] text-ink-3 tnum">{summary}</p>
-      </div>
-
-      {/* ---- headline stats ---- */}
-      {model.hasData && (
-        <div className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 min-[720px]:grid-cols-3 min-[1120px]:grid-cols-5">
-          <Stat
-            value={grouped(model.taskDone)}
-            label="Tasks done"
-            detail={model.taskTotal ? `of ${grouped(model.taskTotal)} planned` : "nothing planned"}
-          />
-          <Stat
-            value={String(model.perfectDays)}
-            label="Perfect days"
-            detail={`of ${model.trackedDays} tracked`}
-          />
-          <Stat
-            value={String(model.longestStreak)}
-            label="Longest streak"
-            detail={
-              model.streakEnd
-                ? `days, ending ${dayNumber(model.streakEnd)} ${monthName(model.streakEnd, true)}`
-                : "days in a row"
+            <Stat
+              value={grouped(model.taskDone)}
+              label="Tasks done"
+              detail={model.taskTotal ? `of ${grouped(model.taskTotal)} planned` : "nothing planned"}
+            />
+            <Stat
+              value={String(model.perfectDays)}
+              label="Perfect days"
+              detail={`of ${model.trackedDays} tracked`}
+            />
+            <Stat
+              value={String(model.longestStreak)}
+              label="Longest streak"
+              detail={
+                model.streakEnd
+                  ? `days, ending ${dayNumber(model.streakEnd)} ${monthName(model.streakEnd, true)}`
+                  : "days in a row"
+              }
+            />
+            <Stat
+              value={String(model.booksFinished)}
+              label="Books finished"
+              detail={`${model.booksReading} still reading`}
+            />
+            <Stat
+              value={grouped(model.pagesRead)}
+              label="Pages read"
+              detail={`across ${model.readingBlocks} ${model.readingBlocks === 1 ? "block" : "blocks"}`}
+            />
+          </div>
+        </section>
+      ) : (
+        <section className="rounded-lg border border-line bg-raised">
+          <EmptyState
+            className="py-10"
+            icon={CalendarOff}
+            title={`Nothing recorded in ${year}`}
+            description="No tasks, habits or salah landed anywhere in this year. Jump back to today, or start planning a day right here — every square below is still a live calendar."
+            action={
+              <div className="flex items-center gap-2">
+                <Button variant="primary" size="sm" onClick={onToday}>
+                  Jump to today
+                </Button>
+                <Button size="sm" onClick={openQuickAdd}>
+                  Plan something
+                </Button>
+              </div>
             }
           />
-          <Stat
-            value={String(model.booksFinished)}
-            label="Books finished"
-            detail={`${model.booksReading} still reading`}
-          />
-          <Stat
-            value={grouped(model.pagesRead)}
-            label="Pages read"
-            detail={`across ${model.readingBlocks} ${model.readingBlocks === 1 ? "block" : "blocks"}`}
-          />
-        </div>
-      )}
-
-      {!model.hasData && (
-        <EmptyState
-          className="py-10"
-          icon={CalendarOff}
-          title={`Nothing recorded in ${year}`}
-          description="No tasks, habits or salah landed anywhere in this year. Jump back to today, or start planning a day right here — every square below is still a live calendar."
-          action={
-            <div className="flex items-center gap-2">
-              <Button variant="primary" size="sm" onClick={onToday}>
-                Jump to today
-              </Button>
-              <Button size="sm" onClick={openQuickAdd}>
-                Plan something
-              </Button>
-            </div>
-          }
-        />
+        </section>
       )}
 
       {/* ---- twelve months ---- */}
-      <div className="mt-7 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-        <SectionLabel>Twelve months</SectionLabel>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] text-ink-4">
-          <span className="flex items-center gap-1.5">
-            Less
-            <span className="size-2.5 rounded-[3px]" style={{ background: "var(--hover)" }} />
-            {LEVEL_OPACITY.map((o) => (
+      <section aria-label="Twelve months" className="rounded-lg border border-line bg-raised">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 px-5 pt-4 max-md:px-4">
+          <h2 className="text-[16px] font-medium tracking-[-0.01em] text-ink">Twelve months</h2>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] text-ink-3">
+            <span className="flex items-center gap-1.5">
+              Less
+              <span className="size-2.5 rounded-xs" style={{ background: "var(--active)" }} />
+              {LEVEL_OPACITY.map((o) => (
+                <span
+                  key={o}
+                  className="size-2.5 rounded-xs"
+                  style={{ background: "var(--ink)", opacity: o }}
+                />
+              ))}
+              More
+            </span>
+            <span className="flex items-center gap-1.5">
               <span
-                key={o}
-                className="size-2.5 rounded-[3px]"
-                style={{ background: "var(--accent)", opacity: o }}
+                className="size-2.5 rounded-xs"
+                style={{ background: "var(--active)", boxShadow: "inset 0 0 0 1.5px var(--ink-4)" }}
               />
-            ))}
-            More
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span
-              className="size-2.5 rounded-[3px]"
-              style={{ background: "var(--hover)", boxShadow: "inset 0 0 0 1.5px var(--accent-line)" }}
-            />
-            Planned, nothing done
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span
-              className="size-2.5 rounded-[3px]"
-              style={{ background: "var(--hover)", boxShadow: "0 0 0 1.5px var(--ink-2)" }}
-            />
-            Today
-          </span>
+              Planned, nothing done
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span
+                className="size-2.5 rounded-xs"
+                style={{ background: "var(--active)", boxShadow: "0 0 0 1.5px var(--accent)" }}
+              />
+              Today
+            </span>
+          </div>
         </div>
-      </div>
 
-      <VisuallyHidden id={gridId}>{gridSummary}</VisuallyHidden>
-      <div
-        ref={gridRef}
-        onKeyDown={moveCursor}
-        role="group"
-        aria-label={`${year} day activity`}
-        aria-describedby={gridId}
-        className={cn(
-          "mt-3 grid grid-cols-1 gap-x-5 gap-y-6",
-          "min-[600px]:grid-cols-2 min-[980px]:grid-cols-3 min-[1320px]:grid-cols-4",
-        )}
-      >
-        {model.months.map((m) => (
-          <MiniMonth
-            key={m.index}
-            year={year}
-            monthIndex={m.index}
-            weekStart={weekStart}
-            byDate={model.byDate}
-            stat={m}
-            cursor={cursor}
-            selected={anchor}
-            today={today}
-            onOpenMonth={onOpenMonth}
-            onOpenDay={onOpenDay}
-            onSelectDay={onSelectDay}
-            onFocusDay={focusDay}
-            onShowTip={showTip}
-            onHideTip={hideTip}
-          />
-        ))}
-      </div>
+        <VisuallyHidden id={gridId}>{gridSummary}</VisuallyHidden>
+        <div
+          ref={gridRef}
+          onKeyDown={moveCursor}
+          role="group"
+          aria-label={`${year} day activity`}
+          aria-describedby={gridId}
+          className={cn(
+            "mt-4 grid grid-cols-1 gap-x-5 gap-y-6 px-5 pb-5 max-md:px-4",
+            "min-[600px]:grid-cols-2 min-[980px]:grid-cols-3 min-[1320px]:grid-cols-4",
+          )}
+        >
+          {model.months.map((m) => (
+            <MiniMonth
+              key={m.index}
+              year={year}
+              monthIndex={m.index}
+              weekStart={weekStart}
+              byDate={model.byDate}
+              stat={m}
+              cursor={cursor}
+              selected={anchor}
+              today={today}
+              onOpenMonth={onOpenMonth}
+              onOpenDay={onOpenDay}
+              onSelectDay={onSelectDay}
+              onFocusDay={focusDay}
+              onShowTip={showTip}
+              onHideTip={hideTip}
+            />
+          ))}
+        </div>
 
-      {/* Keys only; a touch screen has none, and tapping a square opens its day. */}
-      <p className="mt-3 text-[12.5px] leading-relaxed text-ink-4 touch:hidden">
-        Arrows move a day · <Kbd>PgUp</Kbd>/<Kbd>PgDn</Kbd> a month ·{" "}
-        <Kbd>Home</Kbd>/<Kbd>End</Kbd> jump to 1 Jan / 31 Dec · <Kbd>↵</Kbd> opens the day ·{" "}
-        <Kbd>Space</Kbd> selects it
-      </p>
+        {/* Keys only; a touch screen has none, and tapping a square opens its day. */}
+        <p className="border-t border-line-soft px-5 py-3.5 text-[13px] leading-relaxed text-ink-3 touch:hidden">
+          Arrows move a day · <Kbd>PgUp</Kbd>/<Kbd>PgDn</Kbd> a month ·{" "}
+          <Kbd>Home</Kbd>/<Kbd>End</Kbd> jump to 1 Jan / 31 Dec · <Kbd>↵</Kbd> opens the day ·{" "}
+          <Kbd>Space</Kbd> selects it
+        </p>
+      </section>
 
       {/* ---- month strip ---- */}
       {model.hasData && (
-      <section className="mt-8">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <SectionLabel>Completion by month</SectionLabel>
-          <p className="text-[12.5px] text-ink-4">
+      <section aria-label="Completion by month" className="rounded-lg border border-line bg-raised px-5 py-4 max-md:px-4">
+        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+          <h2 className="text-[16px] font-medium tracking-[-0.01em] text-ink">Completion by month</h2>
+          <p className="text-[14px] text-ink-3">
             Average day score — tasks, habits and salah combined
           </p>
         </div>
@@ -905,33 +903,35 @@ export function YearView({
                     `${m.taskTotal ? `, ${m.taskDone} of ${m.taskTotal} tasks done` : ""}. ` +
                     "Open in month view."
                   }
+                  aria-current={isCurrent ? "date" : undefined}
                   className={cn(
                     "group/bar flex cursor-pointer flex-col items-center gap-1.5 rounded-md px-0.5 py-1.5",
-                    "transition-colors duration-150 hover:bg-hover active:scale-[0.975]",
+                    "transition-[background-color,transform] duration-150 hover:bg-hover active:translate-y-px",
                   )}
                 >
                   <span
                     className={cn(
                       "text-[12px] tnum transition-colors duration-150",
-                      pct == null ? "text-ink-4" : "text-ink-3 group-hover/bar:text-ink",
+                      pct == null ? "text-ink-3" : "text-ink-2 group-hover/bar:text-ink",
                     )}
                   >
                     {pct == null ? "—" : `${pct}%`}
                   </span>
+                  {/* Ink bars, as a B chart is: the height is the number. */}
                   <span className="flex h-[72px] w-full items-end">
                     <span
-                      className="w-full rounded-[4px] transition-[height] duration-500 ease-[var(--ease-out-apple)]"
+                      className="w-full rounded-xs transition-[height] duration-500 ease-[var(--ease-out-apple)]"
                       style={{
                         height: pct == null ? 2 : Math.max(3, (pct / 100) * 72),
-                        background: pct == null ? "var(--line-strong)" : "var(--accent)",
-                        opacity: pct == null ? 1 : 0.3 + 0.7 * (pct / 100),
+                        background: pct == null ? "var(--line-strong)" : "var(--ink)",
+                        opacity: pct == null ? 1 : 0.25 + 0.6 * (pct / 100),
                       }}
                     />
                   </span>
                   <span
                     className={cn(
-                      "text-[11px]",
-                      isCurrent ? "font-semibold text-accent" : "text-ink-3",
+                      "text-[12px]",
+                      isCurrent ? "font-semibold text-ink" : "text-ink-3",
                     )}
                   >
                     {monthNameOf(m.index, true)}

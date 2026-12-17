@@ -29,14 +29,12 @@ export interface ChipMetrics {
   hit: number;
   /** type-scale class for the chip label */
   text: string;
-  /** height of the tint bar down the left edge */
-  bar: number;
 }
 
 export const CHIP_METRICS: Record<ChipDensity, ChipMetrics> = {
-  compact: { body: 18, hit: 22, text: "text-[12px]", bar: 10 },
-  comfortable: { body: 20, hit: 26, text: "text-[12.5px]", bar: 12 },
-  spacious: { body: 24, hit: 30, text: "text-[13.5px]", bar: 14 },
+  compact: { body: 18, hit: 22, text: "text-[12px]" },
+  comfortable: { body: 20, hit: 26, text: "text-[12.5px]" },
+  spacious: { body: 24, hit: 30, text: "text-[13.5px]" },
 };
 
 export const DENSITIES: readonly ChipDensity[] = ["compact", "comfortable", "spacious"];
@@ -88,16 +86,17 @@ export function ChipBody({
   density?: ChipDensity;
 }) {
   const done = task.status === "done";
+  const dropped = task.status === "dropped";
   const timed = isTimed(task);
   const metrics = CHIP_METRICS[density];
   const KindIcon = KIND_ICON[task.kind];
   // Low priority is noise at this size; medium and high earn the glyph.
   const flagged = task.priority >= 2 && !done;
   /**
-   * Four marks — bar, kind, time, flag — cannot all be loud in an 18px chip.
-   * At Compact the tint bar and the title carry it alone; the rest come back
-   * at Comfortable and Spacious. Every one of them is in the aria-label at
-   * every density, so nothing is hidden from a reader who cannot see the bar.
+   * Four marks — dot, kind, time, flag — cannot all be loud in an 18px chip.
+   * At Compact the dot and the title carry it alone; the rest come back at
+   * Comfortable and Spacious. Every one of them is in the aria-label at every
+   * density, so nothing is hidden from a reader who cannot see the dot.
    */
   const detailed = density !== "compact";
 
@@ -105,27 +104,34 @@ export function ChipBody({
     <span
       className={cn(
         `tint-${task.color ?? "slate"}`,
-        "flex w-full items-center gap-1 rounded-[5px] pl-1 pr-1.5 leading-none",
+        "flex w-full items-center gap-1.5 rounded-sm pl-1 pr-1.5 leading-none",
         metrics.text,
+        // The interface stays grey; the task's colour is the dot, not the hover.
         floating
-          ? "bg-raised shadow-md ring-1 ring-line"
-          : "transition-colors duration-150 hover:bg-[var(--tint-soft)]",
+          ? "bg-raised shadow-lg"
+          : "transition-colors duration-150 hover:bg-hover",
         className,
       )}
       style={{ height: metrics.body }}
     >
+      {/* The task's colour, kept small as B asks. Done hollows it out, so the
+          state is a change of shape and not of colour alone. */}
       <span
         aria-hidden
-        className="shrink-0 rounded-full"
-        style={{ width: 2.5, height: metrics.bar, background: "var(--tint)", opacity: done ? 0.4 : 1 }}
+        className="size-[7px] shrink-0 rounded-full"
+        style={
+          done
+            ? { boxShadow: "inset 0 0 0 1.5px var(--tint)" }
+            : { background: "var(--tint)" }
+        }
       />
 
       {detailed && KindIcon && (
-        <KindIcon aria-hidden className="size-3 shrink-0 text-ink-4" />
+        <KindIcon aria-hidden className="size-3 shrink-0 text-ink-3" />
       )}
 
       {detailed && timed && (
-        <span className={cn("shrink-0 tnum", done ? "text-ink-4" : "text-ink-3")}>
+        <span className="shrink-0 font-mono text-ink-3 tnum">
           {formatTime(task.start_min, hour12)}
         </span>
       )}
@@ -133,7 +139,9 @@ export function ChipBody({
       <span
         className={cn(
           "min-w-0 flex-1 truncate",
-          done ? "text-ink-4 line-through decoration-ink-4/60" : "text-ink",
+          // Done goes quiet; only dropped is struck through, so the two read apart.
+          done || dropped ? "text-ink-3" : "text-ink",
+          dropped && "line-through decoration-ink-4",
         )}
       >
         {task.title || "Untitled"}
@@ -199,7 +207,7 @@ export function TaskChip({
       }}
       style={{ paddingTop: pad, paddingBottom: pad }}
       className={cn(
-        "block w-full cursor-pointer rounded-[7px] text-left transition-opacity duration-150",
+        "block w-full cursor-pointer rounded-md text-left transition-opacity duration-150",
         isDragging && "opacity-30",
         className,
       )}

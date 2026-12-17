@@ -116,7 +116,7 @@ function RailCardBody({
       ref={nodeRef}
       {...dragBody}
       className={cn(
-        "group/card relative flex items-start gap-2.5 rounded-lg p-1.5",
+        "group/card relative flex items-start gap-2.5 rounded-md p-1.5",
         "transition-[background-color,opacity] duration-150 hover:bg-hover",
         dragBody && DRAG_BODY_CLASS,
         dragging && "opacity-30",
@@ -128,12 +128,13 @@ function RailCardBody({
         <p className={cn("truncate text-[14px] font-medium leading-snug text-ink", onOpen ? "pr-14" : "pr-7")}>
           {title}
         </p>
-        {subtitle && <p className="truncate text-[12.5px] leading-snug text-ink-3">{subtitle}</p>}
+        {subtitle && <p className="truncate text-[13px] leading-snug text-ink-3">{subtitle}</p>}
         {meta}
         {footer}
         {/* What the drop will do, before anything is dropped. It is a hint,
-            not the headline, so it sits in the quietest ink on the card. */}
-        <p className="mt-1 truncate text-[12px] leading-snug text-ink-4 tnum">{preview}</p>
+            not the headline, so it sits in ink-3 — quiet, but still readable,
+            since it is the one line that says what a drop will do. */}
+        <p className="mt-1 truncate text-[12px] leading-snug text-ink-3 tnum">{preview}</p>
       </div>
 
       <div className="absolute right-0.5 top-0.5 flex items-center gap-0.5">
@@ -162,11 +163,15 @@ function RailCardBody({
   );
 }
 
+/**
+ * A spine, not a tinted tile: B keeps the user's colour small, so the block
+ * is grey and the colour is a 3px edge down its left side.
+ */
 function CoverBlock({ tint, children }: { tint: string; children: React.ReactNode }) {
   return (
     <div
-      className={`tint-${tint} relative grid h-[46px] w-[34px] shrink-0 place-items-center overflow-hidden rounded-[5px]`}
-      style={{ background: "var(--tint-soft)", boxShadow: "inset 3px 0 0 0 var(--tint)" }}
+      className={`tint-${tint} relative grid h-[46px] w-[34px] shrink-0 place-items-center overflow-hidden rounded-sm bg-active text-ink-3`}
+      style={{ boxShadow: "inset 3px 0 0 0 var(--tint)" }}
     >
       {children}
     </div>
@@ -189,7 +194,7 @@ function BookCard({ book, date }: { book: Book; date: string }) {
       onAction={() => scheduleBookOnDay(book.id, date)}
       cover={
         <CoverBlock tint={book.color}>
-          <span className="display-serif text-[16px] leading-none text-[var(--tint-ink)]">
+          <span className="text-[16px] font-medium leading-none">
             {book.title.trim().charAt(0).toUpperCase() || "?"}
           </span>
         </CoverBlock>
@@ -208,7 +213,7 @@ function BookCard({ book, date }: { book: Book; date: string }) {
         />
       }
       footer={
-        <p className="mt-1 text-[12px] leading-snug text-ink-4 tnum">
+        <p className="mt-1 text-[12px] leading-snug text-ink-3 tnum">
           p.{book.current_page}/{book.total_pages}
           <span className="mx-1">·</span>
           {perDay}/day
@@ -280,10 +285,10 @@ function MediaCard({ item, date }: { item: Media; date: string }) {
         // the drawn title can only smudge, so the thumbnail keeps what actually
         // reads at this size — the tint, the spine bar and the kind glyph.
         // Real artwork is untouched: there is no drawn title to hide.
-        <div className="h-[46px] w-[34px] shrink-0 overflow-hidden rounded-[5px]">
+        <div className="h-[46px] w-[34px] shrink-0 overflow-hidden rounded-sm">
           <MediaCover
             item={item}
-            className="size-full rounded-[5px] shadow-none [&_.display-serif]:hidden"
+            className="size-full rounded-sm shadow-none [&_.display-serif]:hidden"
           />
         </div>
       }
@@ -301,7 +306,7 @@ function MediaCard({ item, date }: { item: Media; date: string }) {
         )
       }
       footer={
-        <p className="mt-1 text-[12px] leading-snug text-ink-4 tnum">
+        <p className="mt-1 text-[12px] leading-snug text-ink-3 tnum">
           {single ? (
             <>
               {MEDIA_KIND_LABELS[item.kind]}
@@ -370,14 +375,14 @@ function UnscheduledCard({ task, date }: { task: Task; date: string }) {
       onOpen={() => openInspector(task.id)}
       cover={
         <CoverBlock tint={task.color ?? "slate"}>
-          <Inbox className="size-4 text-[var(--tint-ink)]" />
+          <Inbox className="size-4" />
         </CoverBlock>
       }
       title={task.title || "Untitled"}
       subtitle={task.notes}
       footer={
         (task.priority > 0 || task.duration_min || task.tags.length > 0) ? (
-          <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[12px] leading-snug text-ink-4 tnum">
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[12px] leading-snug text-ink-3 tnum">
             {task.priority > 0 && (
               // A priority is a fact about the task, not an alarm on the shelf.
               <span className="inline-flex items-center gap-1">
@@ -516,7 +521,8 @@ export function RightRail({
       <aside
         aria-label="Books, films and unscheduled"
         data-tour="calendar.rail"
-        className="flex w-11 shrink-0 flex-col items-center gap-1 border-l border-line pl-1 pt-0.5 max-md:hidden"
+        // On the page's grey, beside the grid card: an edge, not a card of its own.
+        className="flex w-11 shrink-0 flex-col items-center gap-1 pt-0.5 max-md:hidden"
       >
         <IconButton label="Show books, films and unscheduled" size="md" onClick={() => onOpenChange(true)}>
           <PanelRightOpen />
@@ -533,7 +539,7 @@ export function RightRail({
             title={noun(counts[key])}
             className={cn(
               "relative flex w-9 cursor-pointer flex-col items-center gap-0.5 rounded-md py-1.5",
-              "text-ink-4 transition-colors duration-150 hover:bg-hover hover:text-ink-2",
+              "text-ink-3 transition-colors duration-150 hover:bg-hover hover:text-ink",
               "touch-hit [--touch-hit:-2px_-4px]",
             )}
           >
@@ -546,17 +552,25 @@ export function RightRail({
   }
 
   return (
-    <aside className="flex w-[292px] shrink-0 flex-col border-l border-line pl-4 max-md:hidden" data-tour="calendar.rail">
-      <div className="flex items-center gap-1 pb-1">
-        <p className="min-w-0 flex-1 truncate text-[12.5px] text-ink-4">
-          Drag onto any day · buttons use {friendlyDate(date).toLowerCase()}
-        </p>
-        <IconButton label="Hide the rail" size="md" onClick={() => onOpenChange(false)}>
+    // B's side card: four columns' worth beside the grid, its header a title
+    // and the one line on how it works.
+    <aside
+      className="flex w-[300px] shrink-0 flex-col rounded-lg border border-line bg-raised max-md:hidden"
+      data-tour="calendar.rail"
+    >
+      <div className="flex items-start gap-1 px-4 pb-2 pt-3.5">
+        <div className="min-w-0 flex-1">
+          <h2 className="text-[16px] font-medium tracking-[-0.01em] text-ink">Shelves</h2>
+          <p className="truncate text-[13px] text-ink-3">
+            Drag onto any day · buttons use {friendlyDate(date).toLowerCase()}
+          </p>
+        </div>
+        <IconButton label="Hide the rail" size="md" onClick={() => onOpenChange(false)} className="-mr-1.5">
           <PanelRightClose />
         </IconButton>
       </div>
 
-      <div className="min-h-0 flex-1 space-y-1 overflow-y-auto pr-1">
+      <div className="min-h-0 flex-1 space-y-1 overflow-y-auto border-t border-line-soft px-3 py-2">
         <ShelfFolds date={date} counts={counts} folds={folds} />
       </div>
     </aside>
@@ -583,7 +597,7 @@ export function RailSheet({
       <div className="flex items-center gap-2 px-4 pb-2 pt-3 hairline-b">
         <div className="min-w-0 flex-1">
           <h2 className="text-[18px] font-semibold tracking-[-0.01em] text-ink">Books &amp; shelves</h2>
-          <p className="truncate text-[13.5px] text-ink-3">
+          <p className="truncate text-[14px] text-ink-3">
             Buttons schedule on {friendlyDate(date).toLowerCase()}
           </p>
         </div>
