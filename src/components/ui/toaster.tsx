@@ -28,31 +28,37 @@ export function Toaster() {
       {toasts.map((t) => {
         const Icon = ICONS[t.tone ?? "default"];
         return (
+          // Inverse: an ink slab on the light page, a pale one on the dark.
+          // The tone is carried by the icon's shape, not its colour: success
+          // green and danger red both fall under 3:1 on the pale dark-theme
+          // slab, and the accent is no better on ink.
           <div
             key={t.id}
             className={cn(
-              "pointer-events-auto flex items-start gap-2.5 rounded-xl border border-line px-3 py-2.5",
-              "material shadow-lg anim-slide",
+              "pointer-events-auto flex items-start gap-2.5 rounded-lg bg-ink px-3.5 py-3 text-canvas",
+              "shadow-lg anim-slide",
             )}
           >
             <Icon
               className={cn(
-                "mt-px size-4 shrink-0",
-                t.tone === "success" && "text-success",
-                t.tone === "danger" && "text-danger",
-                (!t.tone || t.tone === "default") && "text-ink-3",
+                "mt-0.5 size-4 shrink-0",
+                t.tone === "danger" ? "text-canvas" : "text-canvas/70",
               )}
             />
             <div className="min-w-0 flex-1">
-              <p className="text-[14px] font-medium leading-snug text-ink">{t.title}</p>
+              <p className="text-[14px] font-medium leading-snug">{t.title}</p>
               {t.description && (
-                <p className="mt-0.5 text-[13px] leading-snug text-ink-2">{t.description}</p>
+                <p className="mt-0.5 text-[13px] leading-snug text-canvas/70">{t.description}</p>
               )}
             </div>
             {t.action && (
               <button
                 onClick={() => { t.action!.run(); dismiss(t.id); }}
-                className="shrink-0 rounded-md px-1.5 py-0.5 text-[13px] font-semibold text-accent hover:bg-accent-soft cursor-pointer transition-colors"
+                className={cn(
+                  "relative -my-1 shrink-0 rounded-md px-2 py-1 text-[13px] font-semibold text-canvas",
+                  "underline decoration-canvas/40 underline-offset-2 hover:bg-canvas/15 cursor-pointer transition-colors",
+                  "touch-hit",
+                )}
               >
                 {t.action.label}
               </button>

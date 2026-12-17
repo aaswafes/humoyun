@@ -6,7 +6,16 @@ import { Check, Maximize2, Minimize2, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { TINTS, type Tint } from "@/lib/types";
 // primitives imports nothing from here, so this direction cannot cycle.
-import { IconButton } from "./primitives";
+import { Button, IconButton } from "./primitives";
+
+/**
+ * Everything that floats shares one edge and one shadow. The token's 1px ring
+ * *is* the border, so there is no `border` class beside it: both together drew
+ * a 2px edge. Written as var() because the bare `shadow-lg` utility resolves to
+ * Tailwind's stock shadow, not ours, and there is no `shadow-pop` utility.
+ */
+const FLOAT = "shadow-lg";
+const FLOAT_HIGH = "shadow-pop";
 
 // =========================================================
 // useMounted — portals need the client
@@ -134,7 +143,8 @@ export function Popover({
           className={cn(
             // Above Sheet (90) and Modal (100): a popover opened from inside
             // one is always the most recent thing the user asked for.
-            "fixed z-[120] min-w-[180px] rounded-xl border border-line bg-raised p-1 shadow-lg anim-pop",
+            "fixed z-[120] min-w-[180px] rounded-lg bg-raised p-1 anim-pop",
+            FLOAT,
             // Never wider than the screen. A phone also never gets a menu
             // taller than what is visible above the keyboard — it scrolls
             // instead of hanging off the bottom where no finger can reach.
@@ -172,7 +182,8 @@ export function MenuItem({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "flex w-full items-center gap-2 rounded-md px-2 py-[6px] text-[14px] text-left cursor-pointer",
+        // min-h, not h: a Select option can carry a second line.
+        "flex w-full min-h-8 items-center gap-2 rounded-md px-2 py-1.5 text-[14px] text-left cursor-pointer",
         // A menu row is the whole target, so on a touch screen the row itself
         // grows to a fingertip instead of borrowing an invisible margin.
         "touch:py-[11px] touch:text-[16px]",
@@ -183,18 +194,18 @@ export function MenuItem({
     >
       {Icon && <Icon className="size-4 shrink-0 text-ink-3" />}
       <span className="flex-1 truncate">{children}</span>
-      {checked && <Check className="size-3.5 text-accent" />}
-      {shortcut && <span className="text-[12px] text-ink-4 tnum">{shortcut}</span>}
+      {checked && <Check className="size-3.5 text-ink" />}
+      {shortcut && <span className="text-[12px] text-ink-3 tnum touch:hidden">{shortcut}</span>}
     </button>
   );
 }
 
 export function MenuSeparator() {
-  return <div className="my-1 h-px bg-line" />;
+  return <div className="-mx-1 my-1 h-px bg-line-soft" />;
 }
 
 export function MenuLabel({ children }: { children: React.ReactNode }) {
-  return <div className="px-2 pb-1 pt-1.5 text-[12px] font-semibold uppercase tracking-wide text-ink-4">{children}</div>;
+  return <div className="px-2 pb-1 pt-2 text-[12px] text-ink-3">{children}</div>;
 }
 
 // =========================================================
@@ -247,7 +258,8 @@ export function Modal({
         // on a 390px phone pushed every dialog off the right-hand edge.
         style={{ width }}
         className={cn(
-          "relative max-h-[86vh] w-full max-w-full overflow-hidden rounded-2xl border border-line bg-raised shadow-pop anim-pop",
+          "relative max-h-[86vh] w-full max-w-full overflow-hidden rounded-xl bg-raised anim-pop",
+          FLOAT_HIGH,
           // Bounded by what is visible above the keyboard, and scrollable,
           // so the end of a long form can still be reached with it up.
           "max-md:max-h-[calc(var(--vvh-app)-var(--safe-top)-16px)] max-md:overflow-y-auto max-md:overscroll-contain",
@@ -255,15 +267,11 @@ export function Modal({
         )}
       >
         {title && (
-          <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
-            <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
-            <button
-              onClick={onClose}
-              aria-label="Close"
-              className="relative grid size-6 place-items-center rounded-md text-ink-3 hover:bg-hover hover:text-ink cursor-pointer transition-colors touch-hit [--touch-hit:-10px]"
-            >
-              <X className="size-4" />
-            </button>
+          <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
+            <h2 className="text-[16px] font-semibold tracking-[-0.01em] text-ink">{title}</h2>
+            <IconButton label="Close" onClick={onClose}>
+              <X />
+            </IconButton>
           </div>
         )}
         {children}
@@ -279,6 +287,8 @@ export function Modal({
 /** Narrower than this and the forms inside stop fitting; wider and it is a page. */
 const SHEET_MIN = 360;
 const SHEET_MAX = 1200;
+/** The gap between a desktop sheet and the window's edges, in px. */
+const SHEET_INSET = 8;
 
 /**
  * Whether the panel currently covers the page, and how to change that.
@@ -440,14 +450,14 @@ export function Sheet({
     if (e.button !== 0) return;
     e.preventDefault();
     setDragging(true);
-    // The panel is pinned right, so its width is simply the distance from the
-    // pointer to the right edge of the window.
-    const onMove = (ev: PointerEvent) => setSize(limit(window.innerWidth - ev.clientX));
+    // The panel is pinned right, so its width is the distance from the
+    // pointer to its right edge, which sits SHEET_INSET in from the window's.
+    const onMove = (ev: PointerEvent) => setSize(limit(window.innerWidth - SHEET_INSET - ev.clientX));
     const onUp = (ev: PointerEvent) => {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       setDragging(false);
-      commit(limit(window.innerWidth - ev.clientX));
+      commit(limit(window.innerWidth - SHEET_INSET - ev.clientX));
     };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
@@ -466,22 +476,27 @@ export function Sheet({
           // Maximised, the panel is pinned to both sides and the left offset
           // is set by the effect above; otherwise it is a fixed width on the right.
           width: maximized ? "auto" : size,
-          right: 0,
+          right: SHEET_INSET,
           maxWidth: maximized ? "none" : undefined,
           // The entrance slide is skipped mid-drag, or every pointermove
           // restarts it and the panel judders under the cursor.
           animation: dragging ? undefined : "hm-sheet-in 260ms var(--ease-out-apple) both",
         }}
         className={cn(
-          "absolute top-0 flex h-full flex-col border-l border-line bg-canvas shadow-pop",
+          // On a desktop the panel floats 8px in from the window's edges, as a
+          // card with the dialog radius, rather than being bolted to the side.
+          "absolute inset-y-2 flex flex-col overflow-hidden rounded-xl bg-canvas",
+          FLOAT_HIGH,
           !maximized && "max-w-[96vw]",
           // Clear of the status bar and the home indicator in a standalone
           // app; every inset is zero in a desktop window.
           "pt-[var(--safe-top)] pb-[var(--safe-bottom)]",
           // A phone gets the whole screen. A 16px strip of page beside a panel
           // is not a way back, it is a mis-tap waiting to happen; the sheet's
-          // own close button is. `!` because the remembered width is inline.
-          "max-md:w-full! max-md:max-w-none! max-md:border-l-0 max-md:pl-[var(--safe-left)] max-md:pr-[var(--safe-right)]",
+          // own close button is. `!` because the remembered width and the
+          // right offset are inline.
+          "max-md:inset-y-0 max-md:right-0! max-md:w-full! max-md:max-w-none! max-md:rounded-none max-md:shadow-none",
+          "max-md:pl-[var(--safe-left)] max-md:pr-[var(--safe-right)]",
           className,
         )}
       >
@@ -506,9 +521,9 @@ export function Sheet({
               if (e.key === "Home") { e.preventDefault(); commit(width); }
             }}
             className={cn(
-              "absolute inset-y-0 -left-1 z-10 w-2 cursor-col-resize touch-none max-md:hidden",
-              "before:absolute before:inset-y-0 before:left-[3px] before:w-[2px]",
-              "before:bg-accent before:opacity-0 before:transition-opacity before:duration-150",
+              "absolute inset-y-0 left-0 z-10 w-2 cursor-col-resize touch-none max-md:hidden",
+              "before:absolute before:inset-y-3 before:left-[3px] before:w-[2px] before:rounded-full",
+              "before:bg-ink-4 before:opacity-0 before:transition-opacity before:duration-150",
               "hover:before:opacity-60 focus-visible:outline-none focus-visible:before:opacity-100",
               dragging && "before:opacity-100",
             )}
@@ -539,26 +554,19 @@ export function ConfirmDialog({
   return (
     <Modal open={open} onClose={onClose} width={380}>
       <div className="p-5">
-        <h3 className="text-[16px] font-semibold text-ink">{title}</h3>
+        <h3 className="text-[16px] font-semibold tracking-[-0.01em] text-ink">{title}</h3>
         {description && <p className="mt-1.5 text-[14px] leading-relaxed text-ink-2">{description}</p>}
         <div className="mt-5 flex justify-end gap-2">
-          <button
-            onClick={onClose}
-            className="h-8 rounded-md border border-line bg-raised px-3 text-[14px] font-medium text-ink hover:bg-hover cursor-pointer transition-colors touch:h-11 touch:flex-1 touch:text-[16px]"
-          >
+          <Button variant="secondary" onClick={onClose} className="touch:h-11 touch:flex-1 touch:text-[16px]">
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
+            variant={tone === "danger" ? "danger" : "primary"}
             onClick={() => { onConfirm(); onClose(); }}
-            className={cn(
-              "h-8 rounded-md px-3 text-[14px] font-medium cursor-pointer transition-colors touch:h-11 touch:flex-1 touch:text-[16px]",
-              tone === "danger"
-                ? "bg-danger text-white hover:brightness-110"
-                : "bg-accent text-accent-ink hover:bg-accent-hover",
-            )}
+            className="touch:h-11 touch:flex-1 touch:text-[16px]"
           >
             {confirmLabel}
-          </button>
+          </Button>
         </div>
       </div>
     </Modal>
@@ -582,8 +590,9 @@ export function TintPicker({
           onClick={() => onChange(null)}
           aria-label="No colour"
           className={cn(
-            "grid size-6 place-items-center rounded-full border border-line-strong cursor-pointer transition-transform hover:scale-110 touch:size-9",
-            value === null && "ring-2 ring-accent ring-offset-2 ring-offset-[var(--raised)]",
+            "grid size-6 place-items-center rounded-sm border border-line-strong cursor-pointer touch:size-9",
+            "transition-shadow duration-150 hover:ring-2 hover:ring-line-strong hover:ring-offset-2 hover:ring-offset-[var(--raised)]",
+            value === null && "ring-2 ring-ink! ring-offset-2 ring-offset-[var(--raised)]",
           )}
         >
           <X className="size-3 text-ink-3" />
@@ -597,8 +606,11 @@ export function TintPicker({
           title={t}
           className={cn(
             `tint-${t}`,
-            "size-6 rounded-full cursor-pointer transition-transform hover:scale-110 touch:size-9",
-            value === t && "ring-2 ring-accent ring-offset-2 ring-offset-[var(--raised)]",
+            // Squares, like the checkbox: the kit keeps circles for avatars and counts.
+            "size-6 rounded-sm cursor-pointer touch:size-9",
+            "transition-shadow duration-150 hover:ring-2 hover:ring-line-strong hover:ring-offset-2 hover:ring-offset-[var(--raised)]",
+            // The chosen swatch is ringed in ink: a selection is never blue.
+            value === t && "ring-2 ring-ink! ring-offset-2 ring-offset-[var(--raised)]",
           )}
           style={{ background: "var(--tint)" }}
         />

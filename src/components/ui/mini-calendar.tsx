@@ -53,7 +53,7 @@ export function MiniCalendar({
     <div className={cn("select-none", className)}>
       {showHeader && (
         <div className="mb-2 flex items-center justify-between px-0.5">
-          <div className="text-[14px] font-semibold text-ink">
+          <div className="text-[14px] font-medium text-ink">
             {monthName(cursor)} <span className="text-ink-3 tnum">{yearOf(cursor)}</span>
           </div>
           <div className="flex items-center gap-0.5">
@@ -69,7 +69,7 @@ export function MiniCalendar({
 
       <div className="grid grid-cols-7 gap-y-0.5">
         {headers.map((h, i) => (
-          <div key={i} className="grid h-6 place-items-center text-[11px] font-semibold uppercase text-ink-4">
+          <div key={i} className="grid h-6 place-items-center text-[12px] text-ink-3">
             {h}
           </div>
         ))}
@@ -85,13 +85,17 @@ export function MiniCalendar({
               onClick={() => onChange(iso)}
               aria-label={iso}
               aria-current={isToday ? "date" : undefined}
+              // Today carries the accent; the chosen day is an ink fill. When
+              // they are the same day (the usual case) the fill is accent, so
+              // today never loses its mark by being selected.
               className={cn(
                 "relative grid h-7 place-items-center rounded-md text-[13.5px] tnum cursor-pointer",
                 "transition-[background-color,color] duration-120",
-                !inMonth && "text-ink-4",
-                inMonth && !selected && "text-ink-2 hover:bg-hover hover:text-ink",
-                selected && "bg-accent text-accent-ink font-semibold",
-                !selected && isToday && "font-semibold text-accent",
+                !inMonth && !selected && "text-ink-4 hover:bg-hover",
+                inMonth && !selected && !isToday && "text-ink-2 hover:bg-hover hover:text-ink",
+                !selected && isToday && "font-semibold text-accent hover:bg-hover",
+                selected && !isToday && "bg-ink text-canvas font-medium",
+                selected && isToday && "bg-accent text-accent-ink font-semibold",
               )}
             >
               {dayNumber(iso)}

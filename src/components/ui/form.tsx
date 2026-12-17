@@ -4,6 +4,7 @@ import * as React from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Popover, MenuItem } from "./overlays";
+import { FIELD_FOCUS } from "./primitives";
 
 export interface FieldControlProps {
   id: string;
@@ -56,14 +57,14 @@ export function Field({
           {label}
           {required && <span className="ml-0.5 text-danger" aria-hidden>*</span>}
         </label>
-        {hint && <span className="ml-auto text-[12px] text-ink-4">{hint}</span>}
+        {hint && <span className="ml-auto text-[12px] text-ink-3">{hint}</span>}
       </div>
       {control}
       {description && !error && (
-        <p id={descId} className="mt-1 text-[12.5px] leading-snug text-ink-4">{description}</p>
+        <p id={descId} className="mt-1 text-[13px] leading-snug text-ink-3">{description}</p>
       )}
       {error && (
-        <p id={errId} role="alert" className="mt-1 text-[12.5px] leading-snug text-danger">{error}</p>
+        <p id={errId} role="alert" className="mt-1 text-[13px] leading-snug text-danger">{error}</p>
       )}
     </div>
   );
@@ -117,12 +118,14 @@ export function Select<T extends string>({
           aria-label={label}
           aria-describedby={describedBy}
           aria-invalid={invalid}
+          // The trigger is dressed as a field, so a form of Inputs and Selects
+          // reads as one column of the same boxes. Open counts as focused.
           className={cn(
-            "flex w-full items-center gap-1.5 rounded-md border border-line bg-raised px-2 text-left",
-            "transition-[border-color,box-shadow] duration-150 cursor-pointer",
-            "hover:border-line-strong focus-visible:border-accent disabled:pointer-events-none disabled:opacity-40",
+            "flex w-full items-center gap-1.5 rounded-md border border-line-strong bg-raised text-left cursor-pointer",
+            FIELD_FOCUS,
+            "aria-expanded:border-accent",
             invalid && "border-danger",
-            size === "sm" ? "h-7 text-[13.5px]" : "h-8 text-[14px]",
+            size === "sm" ? "h-8 px-2.5 text-[13px]" : "h-9 px-3 text-[14px]",
             // The one dropdown in the app; on touch it is a thumb-sized field.
             "touch:h-10 touch:text-[16px]",
             className,
@@ -131,7 +134,7 @@ export function Select<T extends string>({
           <span className={cn("min-w-0 flex-1 truncate", current ? "text-ink" : "text-ink-4")}>
             {current?.label ?? placeholder}
           </span>
-          <ChevronDown className="size-3.5 shrink-0 text-ink-4" />
+          <ChevronDown className="size-4 shrink-0 text-ink-3" />
         </button>
       }
     >
@@ -146,7 +149,7 @@ export function Select<T extends string>({
             >
               <span className="block truncate">{opt.label}</span>
               {opt.description && (
-                <span className="mt-0.5 block truncate text-[12.5px] text-ink-4">{opt.description}</span>
+                <span className="mt-0.5 block truncate text-[12px] text-ink-3">{opt.description}</span>
               )}
             </MenuItem>
           ))}
@@ -175,7 +178,7 @@ export function Toggle({
         <label htmlFor={inputId} className="block text-[14px] font-medium text-ink cursor-pointer">
           {label}
         </label>
-        {description && <p className="mt-0.5 text-[12.5px] leading-snug text-ink-3">{description}</p>}
+        {description && <p className="mt-0.5 text-[13px] leading-snug text-ink-3">{description}</p>}
       </div>
       <button
         id={inputId}
@@ -189,12 +192,17 @@ export function Toggle({
           // pushed it past the right edge of the track.
           "relative mt-0.5 h-[22px] w-[38px] shrink-0 rounded-full border-0 p-0 cursor-pointer",
           "transition-colors duration-200 ease-[var(--ease-out-apple)]",
-          checked ? "bg-accent" : "bg-line-strong",
+          // A 22px switch answers to a 44px fingertip on touch.
+          "touch-hit [--touch-hit:-11px_-3px]",
+          // On is ink, like a ticked box; blue is kept for now and next.
+          checked ? "bg-ink" : "bg-active hover:bg-control-hover",
         )}
       >
         <span
           className={cn(
-            "absolute left-0 top-[2px] size-[18px] rounded-full bg-canvas shadow-sm",
+            // The knob carries the 1px ring so it still has an edge on the
+            // pale off track.
+            "absolute left-0 top-[2px] size-[18px] rounded-full bg-raised shadow-sm",
             "transition-transform duration-200 ease-[var(--ease-out-apple)]",
             checked ? "translate-x-[18px]" : "translate-x-[2px]",
           )}
@@ -214,7 +222,7 @@ export function MiniEmpty({
 }) {
   return (
     <div className={cn("px-1 py-3 text-center", className)}>
-      <p className="text-[13px] leading-snug text-ink-4">{children}</p>
+      <p className="text-[13px] leading-snug text-ink-3">{children}</p>
       {action && <div className="mt-1.5 flex justify-center">{action}</div>}
     </div>
   );
@@ -236,13 +244,15 @@ export function VisuallyHidden({ id, children }: { id?: string; children: React.
   );
 }
 
-/** Checkmark used by pickers that show a selected swatch. Contrast-safe on any tint. */
+/**
+ * Checkmark used by pickers that show a selected swatch. Contrast-safe on any
+ * tint: the scrim darkens the swatch under it, so the tick is white in both
+ * themes (no theme token stays white in dark). It takes the swatch's own
+ * corner, round or square.
+ */
 export function SwatchCheck({ className }: { className?: string }) {
   return (
-    <span
-      className={cn("grid size-full place-items-center rounded-full", className)}
-      style={{ background: "rgba(0,0,0,0.28)" }}
-    >
+    <span className={cn("grid size-full place-items-center rounded-[inherit] bg-scrim", className)}>
       <Check className="size-2.5 text-white" strokeWidth={4} />
     </span>
   );
