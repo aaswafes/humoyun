@@ -8,6 +8,7 @@ import { endOfWeek, formatDate, startOfWeek, todayISO } from "@/lib/date";
 import type { Goal } from "@/lib/types";
 import { Button, EmptyState, Input } from "@/components/ui/primitives";
 import { Popover } from "@/components/ui/overlays";
+import { Card, CARD_PX } from "@/components/ui/card";
 import {
   ATTENTION_BLURB, ATTENTION_ORDER, ATTENTION_TITLE, attentionScore, fmtNum,
   formatGoalRange, goalAttention, HORIZON_LABEL, pct, periodRange,
@@ -175,13 +176,16 @@ export function GoalReview({
       </Fold>
 
       {/* One card, one rule-separated row per goal, worst first. */}
-      <div className="divide-y divide-line-soft overflow-hidden rounded-lg border border-line bg-raised">
+      <Card as="div" className="divide-y divide-line-soft overflow-hidden">
         {shown.map((entry) => {
           const stats = index.stats(entry.goal.id);
           return (
             <div
               key={entry.goal.id}
-              className="group/row relative flex items-start gap-3 px-5 py-3 transition-colors duration-150 hover:bg-hover max-md:flex-wrap max-md:gap-y-2 max-md:px-4"
+              className={cn(
+                "group/row relative flex items-start gap-3 py-3 transition-colors duration-150 hover:bg-hover max-md:flex-wrap max-md:gap-y-2",
+                CARD_PX,
+              )}
             >
               {/* A fixed 14px slot, so an icon goal's title lines up with a dot goal's. */}
               <span className="flex h-5 w-3.5 shrink-0 items-center justify-center"><GoalDot goal={entry.goal} /></span>
@@ -242,7 +246,7 @@ export function GoalReview({
             </div>
           );
         })}
-      </div>
+      </Card>
 
       {matching.length > ROW_CAP && (
         <div className="flex justify-center">

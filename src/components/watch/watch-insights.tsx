@@ -6,31 +6,8 @@ import { addMonths, monthName, todayISO, yearOf } from "@/lib/date";
 import { Card } from "@/components/ui/card";
 import { Fold } from "@/components/ui/fold";
 import { VisuallyHidden } from "@/components/ui/form";
+import { Stat } from "@/components/books/reading-stats";
 import { monthWatched, watchStreak, type WatchDay } from "./media-table";
-
-export function Stat({
-  label, display, positive, unit, footnote,
-}: {
-  label: string;
-  display: string;
-  /** greys the numeral out when there is nothing to show */
-  positive: boolean;
-  unit: string;
-  footnote: string;
-}) {
-  return (
-    <div className="min-w-0">
-      <p className="text-[13px] text-ink-3">{label}</p>
-      <p className="mt-1.5 flex items-baseline gap-1.5">
-        <span className={cn("display-serif text-[22px] leading-none tnum", positive ? "text-ink" : "text-ink-4")}>
-          {display}
-        </span>
-        <span className="text-[13px] text-ink-3">{unit}</span>
-      </p>
-      <p className="mt-1 truncate text-[12px] text-ink-3 tnum">{footnote}</p>
-    </div>
-  );
-}
 
 /**
  * The folded insights card both watch shelves open with. It is the same card

@@ -4,8 +4,7 @@ import * as React from "react";
 import { Flag, Layers, ListChecks, Scale, Target } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { Goal } from "@/lib/types";
-import { Progress } from "@/components/ui/primitives";
-import { SubLabel } from "./sub-label";
+import { Progress, SectionLabel } from "@/components/ui/primitives";
 import { explainProgress, pct, type GoalStats, type SignalKey } from "./goal-model";
 import type { ProgressMode } from "./goal-meta";
 
@@ -74,7 +73,7 @@ export function GoalProgress({
 
   return (
     <section>
-      <SubLabel>What drives this bar</SubLabel>
+      <SectionLabel>What drives this bar</SectionLabel>
       <p className="mt-1 text-[13px] leading-snug text-ink-3">{explainProgress(stats)}</p>
 
       <div className="mt-2">

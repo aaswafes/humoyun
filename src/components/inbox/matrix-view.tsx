@@ -1,10 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import type { Task } from "@/lib/types";
 import { cn } from "@/lib/cn";
 import { todayISO, addDays } from "@/lib/date";
+import { GroupLabel } from "@/components/ui/card";
 import { MiniEmpty } from "@/components/ui/form";
 import { useT, type MsgKey } from "@/lib/i18n";
 import { TriageRow } from "./triage-dnd";
@@ -97,11 +98,16 @@ export function MatrixView({ tasks, order }: { tasks: Task[]; order: string[] })
 }
 
 /**
- * One quadrant. On a phone the four stack into one column, and the first can
- * hold a hundred rows — the other three were a long scroll away. So below md
- * each folds behind its header (title, hint, count: the summary a fold owes),
- * "Do first" open by default, and remembers. The desktop grid shows all four
- * in full, always: the toggle and the chevron do not exist there.
+ * One quadrant. It is a group of rows in the list card, not a card, so its
+ * header is the Inbox's group header: a 36px ledger header row holding the
+ * kit's GroupLabel, with the count in it and the hint after the count, as a
+ * goal column's blurb follows its own.
+ *
+ * On a phone the four stack into one column, and the first can hold a
+ * hundred rows — the other three were a long scroll away. So below md each
+ * folds behind its header (title, count, hint: the summary a fold owes), "Do
+ * first" open by default, and remembers. The desktop grid shows all four in
+ * full, always: the toggle and the chevron do not exist there.
  */
 function QuadrantCard({
   spec, title, hint, empty, items, order,
@@ -120,16 +126,27 @@ function QuadrantCard({
       aria-label={`${title} — ${hint}, ${items.length}`}
       className="min-w-0 border-line"
     >
-      <header className={cn("relative flex min-h-11 items-center gap-2 border-b border-line-soft px-[var(--row-px,6px)]", !open && "max-md:border-b-0")}>
+      {/* On a phone the whole row is the fold's button, so it is 44px there. */}
+      <header
+        className={cn(
+          "relative flex min-h-9 items-center gap-2 border-b border-line px-[var(--row-px,6px)] max-md:min-h-11",
+          !open && "max-md:border-b-0",
+        )}
+      >
         <span className={cn("size-2 shrink-0 rounded-sm", STRIPE[spec.tone])} aria-hidden />
-        <h3 className="shrink-0 text-[14px] font-medium text-ink">{title}</h3>
-        <span className="min-w-0 truncate text-[13px] text-ink-3">{hint}</span>
-        <span className="ml-auto shrink-0 text-[13px] tnum text-ink-3">{items.length}</span>
-        <ChevronRight
+        {/* No gap between the label and the hint: the hint opens with its own
+            no-break space and dot, so the separator reads " · " as a row's meta does. */}
+        <div className="flex min-w-0 flex-1 items-center">
+          <GroupLabel className="shrink-0" count={items.length}>{title}</GroupLabel>
+          <span className="min-w-0 truncate text-[12px] leading-4 text-ink-3">{"\u00a0· "}{hint}</span>
+        </div>
+        {/* A trailing fold chevron turns over, as a folding card's does; a
+            trailing › belongs to end links. */}
+        <ChevronDown
           aria-hidden
           className={cn(
-            "hidden size-4 shrink-0 text-ink-3 transition-transform duration-200 ease-[var(--ease-out-apple)] max-md:block",
-            open && "rotate-90",
+            "hidden size-3.5 shrink-0 text-ink-3 transition-transform duration-200 ease-[var(--ease-out-apple)] max-md:block",
+            open && "rotate-180",
           )}
         />
         {/* The whole header is the fold's button on a phone; it carries no

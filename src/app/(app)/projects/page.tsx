@@ -9,6 +9,7 @@ import { useStore } from "@/lib/store";
 import type { ProjectStatus } from "@/lib/types";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
 import { Button, EmptyState, Segmented, Skeleton } from "@/components/ui/primitives";
+import { Card } from "@/components/ui/card";
 import { ProjectBoard } from "@/components/projects/project-board";
 import { ProjectList } from "@/components/projects/project-list";
 import { ProjectSheet } from "@/components/projects/project-sheet";
@@ -115,22 +116,24 @@ export default function ProjectsPage() {
         {!ready ? (
           <BoardSkeleton />
         ) : projects.length === 0 ? (
-          <EmptyState
-            icon={Boxes}
-            title="No projects yet"
-            description="A goal says what you are aiming at. A project is the thing you actually build to get there — it holds the tasks and the milestones, and it ends."
-            className="rounded-lg border border-line bg-raised py-20"
-            action={
-              <div className="flex flex-wrap justify-center gap-2">
-                <Button variant="primary" onClick={() => create("active")}>
-                  Start a project
-                </Button>
-                <Button variant="secondary" onClick={() => create("idea")}>
-                  Park an idea
-                </Button>
-              </div>
-            }
-          />
+          <Card as="div">
+            <EmptyState
+              icon={Boxes}
+              title="No projects yet"
+              description="A goal says what you are aiming at. A project is the thing you actually build to get there — it holds the tasks and the milestones, and it ends."
+              className="py-20"
+              action={
+                <div className="flex flex-wrap justify-center gap-2">
+                  <Button variant="primary" onClick={() => create("active")}>
+                    Start a project
+                  </Button>
+                  <Button variant="secondary" onClick={() => create("idea")}>
+                    Park an idea
+                  </Button>
+                </div>
+              }
+            />
+          </Card>
         ) : (
           <>
             {view === "board" && (

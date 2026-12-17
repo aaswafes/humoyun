@@ -8,6 +8,7 @@ import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import type { Project, ProjectStatus } from "@/lib/types";
 import { IconButton, Progress } from "@/components/ui/primitives";
+import { Card } from "@/components/ui/card";
 import { DRAG_OK, DRAG_BODY_CLASS } from "@/components/ui/drag";
 import {
   ConfirmDialog, MenuItem, MenuLabel, MenuSeparator, Popover, TintPicker,
@@ -271,14 +272,15 @@ export function ProjectCard({
   const draggable = !!(dragProps?.onPointerDown || dragProps?.onMouseDown || dragProps?.onTouchStart);
 
   return (
-    <div
+    <Card
+      as="div"
       data-project-card={project.id}
       title={summary}
       {...dragProps}
       className={cn(
-        // A white card on the grey ground, edged and never lifted: B has no
-        // shadow at rest, so hover only firms the border.
-        "group/project relative rounded-lg border border-line bg-raised px-4 pb-3.5 pt-3",
+        // The kit's white card on the grey ground, edged and never lifted: B
+        // has no shadow at rest, so hover only firms the border.
+        "group/project relative px-4 pb-3.5 pt-3",
         "transition-[border-color,opacity] duration-200 ease-[var(--ease-out-apple)]",
         "hover:border-line-strong focus-within:border-line-strong",
         // Touch has no hover, so the press itself is the feedback.
@@ -362,6 +364,6 @@ export function ProjectCard({
 
         <FlagLine flags={rest} className="mt-1" />
       </div>
-    </div>
+    </Card>
   );
 }

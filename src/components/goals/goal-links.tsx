@@ -7,10 +7,9 @@ import { useStore } from "@/lib/store";
 import { dayNameOf, todayISO } from "@/lib/date";
 import { buildLogIndex, cadenceLabel, habitStreakOn, NO_COUNTS } from "@/lib/habits";
 import type { Goal } from "@/lib/types";
-import { Button, IconButton, Progress } from "@/components/ui/primitives";
+import { Button, IconButton, Progress, SectionLabel } from "@/components/ui/primitives";
 import { MenuItem, MenuLabel, Popover } from "@/components/ui/overlays";
 import { MiniEmpty } from "@/components/ui/form";
-import { SubLabel } from "./sub-label";
 import type { GoalStats } from "./goal-model";
 import { useGoalMeta } from "./use-goal-actions";
 
@@ -44,7 +43,7 @@ export function GoalLinks({ goal, stats }: { goal: Goal; stats: GoalStats }) {
   return (
     <section>
       <div className="flex items-center gap-2">
-        <SubLabel>Also connected</SubLabel>
+        <SectionLabel>Also connected</SectionLabel>
         <span className="text-[12px] text-ink-3 tnum">
           {linkedBooks.length + linkedHabits.length}
         </span>
@@ -103,7 +102,8 @@ export function GoalLinks({ goal, stats }: { goal: Goal; stats: GoalStats }) {
           between tasks.
         </MiniEmpty>
       ) : (
-        <div className="mt-1.5 divide-y divide-line-soft overflow-hidden rounded-lg border border-line">
+        // Rows on rules, no box: the sheet is already the surface.
+        <div className="mt-1.5 divide-y divide-line-soft">
           {linkedBooks.map((book) => {
             const done = book.total_pages > 0 ? book.current_page / book.total_pages : 0;
             return (
@@ -155,7 +155,7 @@ function LinkRow({
   return (
     // B: no tinted square behind an icon. The kind is a grey glyph, the
     // thing's own colour an 8px dot after its name.
-    <div className="group/link flex min-h-14 items-center gap-3 px-3 py-2 transition-colors duration-150 hover:bg-hover">
+    <div className="group/link flex min-h-14 items-center gap-3 px-1.5 py-2 transition-colors duration-150 hover:bg-hover">
       <Icon className="size-4 shrink-0 text-ink-3" />
       <span className="min-w-0 flex-1">
         <span className="flex min-w-0 items-center gap-2">

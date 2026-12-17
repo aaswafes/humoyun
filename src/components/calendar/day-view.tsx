@@ -5,16 +5,16 @@ import { useDroppable } from "@dnd-kit/core";
 import { ArrowDownToLine, ChevronRight, Clock, Sun } from "lucide-react";
 import { cn } from "@/lib/cn";
 import {
-  addDays, dayName, dayNumber, formatDuration, formatTime, friendlyDate,
-  monthName, todayISO, yearOf,
+  addDays, dayName, dayNumber, formatDuration, formatTime, monthName, todayISO, yearOf,
 } from "@/lib/date";
 import { completionOn, useStore } from "@/lib/store";
 import type { Task } from "@/lib/types";
-import { Button, Progress, SectionLabel } from "@/components/ui/primitives";
+import { Button, Progress } from "@/components/ui/primitives";
+import { GroupLabel } from "@/components/ui/card";
 import { TaskList } from "@/components/tasks/task-list";
 import { Fold, ON_OFF, useFold } from "@/components/ui/fold";
 import { TimeGrid } from "./time-grid";
-import { DAY_MIN, isTimed, spanOf, workHoursOf, type DropPreview } from "./calendar-utils";
+import { DAY_MIN, dayInSentence, isTimed, spanOf, workHoursOf, type DropPreview } from "./calendar-utils";
 
 /** Minutes of the working window that already have a block on them. */
 function busyInWindow(timed: Task[], from: number, to: number): number {
@@ -120,7 +120,7 @@ export function DayView({
     carryOver.forEach((t) => moveTask(t.id, date, isTimed(t) ? t.start_min : undefined));
     toast({
       title: `${snapshot.length} ${snapshot.length === 1 ? "task" : "tasks"} carried over`,
-      description: `Moved to ${friendlyDate(date).toLowerCase()}.`,
+      description: `Moved to ${dayInSentence(date)}.`,
       tone: "success",
       action: {
         label: "Undo",
@@ -214,8 +214,8 @@ export function DayView({
           // the one button that clears them, on spacing rather than a card.
           <div className="mt-4 px-4 max-md:mt-1 max-md:flex max-md:items-center max-md:gap-3">
             <p className="text-[13px] leading-snug text-ink-3 max-md:min-w-0 max-md:flex-1">
-              {carryOver.length} unfinished {carryOver.length === 1 ? "task" : "tasks"} on{" "}
-              {friendlyDate(addDays(date, -1)).toLowerCase()}.
+              {carryOver.length} unfinished {carryOver.length === 1 ? "task" : "tasks"} from{" "}
+              {dayInSentence(addDays(date, -1))}.
             </p>
             <Button size="sm" className="mt-1.5 w-full max-md:mt-0 max-md:w-auto max-md:shrink-0" onClick={pullCarryOver}>
               <ArrowDownToLine className="size-3.5" />
@@ -225,12 +225,10 @@ export function DayView({
         )}
 
         <div className="mt-6 min-h-0 flex-1 border-t border-line-soft pt-3 max-md:mt-1 max-md:border-t-0 max-md:pt-0">
-          <div className="mb-1 flex items-baseline justify-between px-4 max-md:hidden">
-            <SectionLabel>Unscheduled</SectionLabel>
-            {untimed.length > 0 && (
-              <span className="text-[12px] text-ink-3 tnum">{untimed.length}</span>
-            )}
-          </div>
+          {/* It labels the rows under it, so it is the kit's group label. */}
+          <GroupLabel as="h2" className="mb-1 px-4 max-md:hidden" count={untimed.length || null}>
+            Unscheduled
+          </GroupLabel>
 
           <button
             type="button"

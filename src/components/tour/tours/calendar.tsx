@@ -57,11 +57,13 @@ export const CALENDAR_TOUR: TourStep[] = [
     ),
   },
   {
-    anchor: "calendar.new",
+    // The header's New is hidden below lg, where the tab bar's + is New.
+    anchor: ["calendar.new", "tabbar.new"],
     title: "Add something",
     body: (
       <>
-        <b>New</b> opens quick add for a task or event. Press N anywhere in the app to do the same.
+        This opens quick add for a task or event. On a keyboard, <b>N</b> does the same from
+        anywhere in the app.
       </>
     ),
   },

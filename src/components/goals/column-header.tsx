@@ -44,8 +44,12 @@ export function ColumnHeader({
     if (next && next !== label) setColumnPref(horizon, { label: next });
   }
 
+  // B's group label, as over the Projects board's columns: 12px regular ink-3
+  // with the count in tnum, so the cards under it stay the loudest thing in
+  // the rung. It is not the kit's GroupLabel because that heading truncates,
+  // and its clipping would cut off this button's focus ring and touch target.
   return (
-    <div className={cn("mb-3 flex items-center gap-1.5 px-0.5", tint && `tint-${tint}`)}>
+    <div className={cn("mb-3 flex items-center gap-1.5 px-0.5 text-[12px] leading-4 text-ink-3", tint && `tint-${tint}`)}>
       {/* The column's colour is a dot, never the label's ink (B keeps tints small). */}
       {tint && <span className="size-2 shrink-0 rounded-full" style={{ background: "var(--tint)" }} />}
 
@@ -60,24 +64,27 @@ export function ColumnHeader({
             if (e.key === "Enter") { e.preventDefault(); commit(); }
             if (e.key === "Escape") { setDraft(label); setEditing(false); }
           }}
-          className="min-w-0 flex-1 rounded-sm bg-hover px-1 -mx-1 text-[13px] font-medium text-ink outline-none"
+          className="min-w-0 flex-1 rounded-sm bg-hover px-1 -mx-1 text-[12px] text-ink outline-none"
         />
       ) : (
-        <button
-          type="button"
-          onDoubleClick={startEdit}
-          onClick={startEdit}
-          title="Rename this column"
-          className={cn(
-            "rounded-sm px-1 -mx-1 text-[13px] font-medium text-ink-2 cursor-text transition-colors hover:bg-hover",
-            "relative touch-hit [--touch-hit:-12px_-6px]",
-          )}
-        >
-          {label}
-        </button>
+        // The rungs are the page's sections, so each is an h2 under its h1.
+        <h2 className="min-w-0 font-normal">
+          <button
+            type="button"
+            onDoubleClick={startEdit}
+            onClick={startEdit}
+            title="Rename this column"
+            className={cn(
+              "rounded-sm px-1 -mx-1 cursor-text transition-colors hover:bg-hover hover:text-ink",
+              "relative touch-hit [--touch-hit:-12px_-6px]",
+            )}
+          >
+            {label}
+          </button>
+          <span className="ml-1.5 tnum">{count}</span>
+        </h2>
       )}
 
-      {!editing && <span className="text-[12px] text-ink-3 tnum">{count}</span>}
       <div className="flex-1" />
 
       <IconButton

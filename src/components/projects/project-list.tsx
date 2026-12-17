@@ -7,6 +7,7 @@ import { useStore } from "@/lib/store";
 import { formatDate } from "@/lib/date";
 import type { Project } from "@/lib/types";
 import { Progress } from "@/components/ui/primitives";
+import { Card } from "@/components/ui/card";
 import { ProjectDot, ProjectMenu } from "./project-card";
 import {
   dueLabel, projectAttention, sortProjects, STATUS_LABEL, type ProjectIndex,
@@ -28,6 +29,12 @@ const PAGE = 60;
 //
 // Each cell carries `md:touch:py-2.5` too: on an iPad the table stays, and its
 // rows grow to a fingertip instead.
+//
+// Below xl the card is narrower than the five columns' natural widths (an
+// iPad, or a laptop beside the sidebar), and the table used to make room by
+// wrapping the due date onto two or three lines, which grew those rows past
+// 44px. There the goal column gives way instead: it takes what is left and
+// truncates, the bar narrows, and the short cells never wrap.
 // =========================================================
 
 /** A phone row's second-line cells, after the first: a quiet "·" before each. */
@@ -86,7 +93,7 @@ function Row({
         </span>
       </td>
 
-      <td className={cn(CELL, "text-[13px] text-ink-3 max-md:h-auto max-md:p-0 max-md:pl-[22px]")}>
+      <td className={cn(CELL, "whitespace-nowrap text-[13px] text-ink-3 max-md:h-auto max-md:p-0 max-md:pl-[22px]")}>
         {STATUS_LABEL[project.status]}
       </td>
 
@@ -94,6 +101,9 @@ function Row({
         className={cn(
           CELL,
           "max-w-[200px] truncate text-[13px] text-ink-3",
+          // The cell that gives way below xl: max-width 0 with the rest of
+          // the width is how a table cell is made to truncate.
+          "md:max-xl:w-full md:max-xl:max-w-0",
           "max-md:order-last max-md:h-auto max-md:max-w-none max-md:basis-full max-md:p-0 max-md:pl-[22px]",
           !goal && "max-md:hidden",
         )}
@@ -106,7 +116,7 @@ function Row({
       <td className={cn(CELL, "max-md:h-auto max-md:p-0", PHONE_FOLLOWER, stats.total === 0 && "max-md:hidden")}>
         {stats.total > 0 ? (
           <span className="flex items-center justify-end gap-3 max-md:justify-start max-md:gap-2">
-            <Progress value={stats.done} max={stats.total} className="w-20 max-md:w-12" />
+            <Progress value={stats.done} max={stats.total} className="w-20 max-xl:w-12" />
             <span className="w-10 text-right text-[13px] text-ink-2 tnum max-md:w-auto">
               {stats.done}/{stats.total}
             </span>
@@ -119,7 +129,7 @@ function Row({
       <td
         className={cn(
           CELL,
-          "text-right text-[13px] tnum max-md:h-auto max-md:p-0",
+          "whitespace-nowrap text-right text-[13px] tnum max-md:h-auto max-md:p-0",
           PHONE_FOLLOWER,
           late ? "font-medium text-danger" : "text-ink-3",
           !dueText && "max-md:hidden",
@@ -163,7 +173,7 @@ export function ProjectList({
 
   return (
     <div>
-      <div className="overflow-x-auto overscroll-x-contain rounded-lg border border-line bg-raised">
+      <Card as="div" className="overflow-x-auto overscroll-x-contain">
         <table className="w-full border-collapse max-md:block">
           <thead className="max-md:hidden">
             <tr className="border-b border-line text-left">
@@ -187,7 +197,7 @@ export function ProjectList({
             ))}
           </tbody>
         </table>
-      </div>
+      </Card>
 
       {ordered.length > limit && (
         <button

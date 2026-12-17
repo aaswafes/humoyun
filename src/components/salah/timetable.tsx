@@ -3,6 +3,7 @@
 import * as React from "react";
 import { cn } from "@/lib/cn";
 import { formatTime } from "@/lib/date";
+import { Card } from "@/components/ui/card";
 import { durationWords } from "./countdown";
 
 // =========================================================
@@ -100,77 +101,77 @@ export function Timetable({
   className?: string;
 } & Omit<React.HTMLAttributes<HTMLDivElement>, "className" | "children">) {
   const size = SIZING[slots.length === 6 ? 6 : slots.length === 4 ? 4 : 3];
-  return (
-    // The outer box is the container the slots size themselves by; the grid
-    // inside it is what draws the rules.
-    <div
-      {...rest}
-      className={cn(
-        "@container min-w-0",
-        framed ? "overflow-hidden rounded-lg border border-line" : "border-y border-line",
-        className,
-      )}
-    >
-      {/* The inner rules are the card's own border colour showing through a
-          1px gap, so they stay right whether the board is 6 × 1 or 3 × 2. */}
-      <div className={cn("grid gap-px bg-line", size.grid)}>
-        {slots.map((slot) => {
-          const body = (
-            <>
-              <span className={cn("block truncate text-[14px]", slot.next ? "font-medium text-ink" : "text-ink-2")}>
-                {slot.name}
-              </span>
-              <BoardTime
-                min={slot.min}
-                hour12={hour12}
-                size={size.num}
-                className={cn("block", size.gap, slot.quiet ? "text-ink-3" : "text-ink")}
-              />
-              <span
+  // The inner rules are the card's own border colour showing through a 1px
+  // gap, so they stay right whether the board is 6 × 1 or 3 × 2.
+  const board = (
+    <div className={cn("grid gap-px bg-line", size.grid)}>
+      {slots.map((slot) => {
+        const body = (
+          <>
+            <span className={cn("block truncate text-[14px]", slot.next ? "font-medium text-ink" : "text-ink-2")}>
+              {slot.name}
+            </span>
+            <BoardTime
+              min={slot.min}
+              hour12={hour12}
+              size={size.num}
+              className={cn("block", size.gap, slot.quiet ? "text-ink-3" : "text-ink")}
+            />
+            <span
+              className={cn(
+                "flex min-h-5 items-center gap-1.5",
+                size.gap,
+                size.note,
+                slot.next ? "font-medium text-accent" : "text-ink-3",
+              )}
+            >
+              {slot.note}
+            </span>
+          </>
+        );
+        const pad = cn("relative block w-full text-left", size.pad);
+        return (
+          <div key={slot.key} className="relative min-w-0 bg-raised">
+            {slot.next && (
+              <span aria-hidden className="absolute inset-x-0 top-0 z-[1] h-0.5 bg-accent" />
+            )}
+            {slot.locked ? (
+              <button type="button" aria-label={slot.label} aria-disabled tabIndex={-1} className={pad}>
+                {body}
+              </button>
+            ) : slot.onPress ? (
+              <button
+                type="button"
+                onClick={slot.onPress}
+                aria-label={slot.label}
                 className={cn(
-                  "flex min-h-5 items-center gap-1.5",
-                  size.gap,
-                  size.note,
-                  slot.next ? "font-medium text-accent" : "text-ink-3",
+                  pad,
+                  "cursor-pointer transition-[background-color] duration-150 ease-[var(--ease-out-apple)]",
+                  "hover:bg-hover active:bg-active",
+                  // Pressed over and over by a thumb; a press held a beat too
+                  // long must not raise the iOS callout over the board.
+                  "touch:select-none touch:[-webkit-touch-callout:none]",
                 )}
               >
-                {slot.note}
-              </span>
-            </>
-          );
-          const pad = cn("relative block w-full text-left", size.pad);
-          return (
-            <div key={slot.key} className="relative min-w-0 bg-raised">
-              {slot.next && (
-                <span aria-hidden className="absolute inset-x-0 top-0 z-[1] h-0.5 bg-accent" />
-              )}
-              {slot.locked ? (
-                <button type="button" aria-label={slot.label} aria-disabled tabIndex={-1} className={pad}>
-                  {body}
-                </button>
-              ) : slot.onPress ? (
-                <button
-                  type="button"
-                  onClick={slot.onPress}
-                  aria-label={slot.label}
-                  className={cn(
-                    pad,
-                    "cursor-pointer transition-[background-color] duration-150 ease-[var(--ease-out-apple)]",
-                    "hover:bg-hover active:bg-active",
-                    // Pressed over and over by a thumb; a press held a beat too
-                    // long must not raise the iOS callout over the board.
-                    "touch:select-none touch:[-webkit-touch-callout:none]",
-                  )}
-                >
-                  {body}
-                </button>
-              ) : (
-                <div className={pad}>{body}</div>
-              )}
-            </div>
-          );
-        })}
-      </div>
+                {body}
+              </button>
+            ) : (
+              <div className={pad}>{body}</div>
+            )}
+          </div>
+        );
+      })}
     </div>
+  );
+
+  // The outer box is the container the slots size themselves by; the grid
+  // inside it is what draws the rules. Framed, the box is the kit's card: on
+  // its raised ground the border and rules are the same shade as every other
+  // card's, where over the bare canvas they came out a step darker.
+  const box = cn("@container min-w-0", framed ? "overflow-hidden" : "border-y border-line", className);
+  return framed ? (
+    <Card as="div" {...rest} className={box}>{board}</Card>
+  ) : (
+    <div {...rest} className={box}>{board}</div>
   );
 }

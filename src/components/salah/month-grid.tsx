@@ -202,13 +202,17 @@ export function MonthGrid({
               aria-hidden
               className={cn("size-3.5 transition-transform duration-200", showRest && "rotate-180")}
             />
-            {showRest ? (
-              <>Hide the rest of {monthName(month)}</>
-            ) : (
-              <>
-                Rest of {monthName(month)} · <span className="tnum">{rest}</span> {rest === 1 ? "day" : "days"}
-              </>
-            )}
+            {/* One box for the words: loose in the flex row, the count would
+                be its own item and the gap would replace the spaces round it. */}
+            <span>
+              {showRest ? (
+                <>Hide the rest of {monthName(month)}</>
+              ) : (
+                <>
+                  Rest of {monthName(month)} · <span className="tnum">{rest}</span> {rest === 1 ? "day" : "days"}
+                </>
+              )}
+            </span>
           </button>
         )}
       </div>

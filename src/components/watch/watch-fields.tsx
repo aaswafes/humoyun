@@ -9,12 +9,12 @@ import { Popover } from "@/components/ui/overlays";
 import { FIELD_FOCUS } from "@/components/ui/primitives";
 
 // =========================================================
-// The small controls this surface builds its forms from.
+// The small controls the three shelves (Books, Films & Anime, YouTube) build
+// their forms from; Books reaches them through components/books/fields.
 //
-// The books surface has the same set. They are copied rather than shared
-// because the kit is off limits to feature folders, and books/** is another
-// agent's ground — not because two shapes were wanted. Folds are the kit's
-// (components/ui/fold).
+// Field draws the kit's caption (components/ui/form) with one thing the kit's
+// lacks: `plain`, for a caption over a swatch grid or a segmented switch,
+// which a <label for> cannot name. Folds are the kit's (components/ui/fold).
 // =========================================================
 
 // ---------------------------------------------------------

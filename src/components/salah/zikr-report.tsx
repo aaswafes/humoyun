@@ -4,7 +4,7 @@ import * as React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { addDays, formatDate } from "@/lib/date";
-import { Button, IconButton, Progress, Segmented } from "@/components/ui/primitives";
+import { Button, IconButton, Progress, SectionLabel, Segmented } from "@/components/ui/primitives";
 import { MiniEmpty, VisuallyHidden } from "@/components/ui/form";
 import { groupNumber, shortNumber, type ZikrItem } from "./zikr-data";
 import { Card, CardHeader } from "@/components/ui/card";
@@ -127,7 +127,7 @@ export function ZikrReport({
       {/* Which ones: a ledger, the bar in ink and the zikr's own colour kept
           to the dot by its name — the dot is how the board names it too. */}
       <section className="mt-6 border-t border-line-soft pt-4">
-        <p className="text-[13px] font-medium text-ink-2">Which ones</p>
+        <SectionLabel>Which ones</SectionLabel>
         {ranked.length === 0 ? (
           <MiniEmpty className="py-6">Nothing recorded in this stretch.</MiniEmpty>
         ) : (
@@ -168,7 +168,7 @@ export function ZikrReport({
       <Heatmap perDay={stats.perDay} today={today} weekStart={weekStart} />
 
       <section className="mt-6 border-t border-line-soft pt-4">
-        <p className="text-[13px] font-medium text-ink-2">History</p>
+        <SectionLabel>History</SectionLabel>
         {history.length === 0 ? (
           <MiniEmpty className="py-6">No day in this stretch holds anything.</MiniEmpty>
         ) : (
@@ -309,7 +309,7 @@ function Heatmap({
 
   return (
     <section className="mt-6 border-t border-line-soft pt-4">
-      <p className="text-[13px] font-medium text-ink-2">The last year</p>
+      <SectionLabel>The last year</SectionLabel>
       {/* A year is wider than a phone or an iPad's column, so it scrolls
           inside its own box. RTL on that box makes the scroll start at the
           right-hand end — this week, not last November — with the weeks inside

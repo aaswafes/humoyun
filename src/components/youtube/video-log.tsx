@@ -4,10 +4,11 @@ import * as React from "react";
 import { Clock } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
-import { formatDate, formatDuration, friendlyDate } from "@/lib/date";
+import { formatDate, formatDuration } from "@/lib/date";
 import type { Media } from "@/lib/types";
 import { Button } from "@/components/ui/primitives";
 import { Fold } from "@/components/ui/fold";
+import { watchedOn } from "@/components/watch/episode-log";
 import { videoRangeLabel } from "./youtube-plan";
 
 const PREVIEW = 6;
@@ -40,7 +41,7 @@ export function VideoLog({ item, className }: { item: Media; className?: string 
 
   const summary = watched.length
     ? single
-      ? lastDate ? `Watched ${friendlyDate(lastDate).toLowerCase()}` : "Watched"
+      ? lastDate ? watchedOn(lastDate) : "Watched"
       : `${watched.length} ${watched.length === 1 ? "sitting" : "sittings"} · ${videos} watched`
     : "Nothing ticked off yet";
 
@@ -75,8 +76,9 @@ export function VideoLog({ item, className }: { item: Media; className?: string 
                 <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-ink tnum">
                   {single ? "Watched" : videoRangeLabel(range)}
                 </span>
+                {/* How long it took is a length, not a clock time: sans, tnum. */}
                 {t.duration_min ? (
-                  <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[13px] text-ink-3 tnum">
+                  <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px] text-ink-3 tnum">
                     <Clock className="size-3 text-ink-4" aria-hidden />
                     {formatDuration(t.duration_min)}
                   </span>

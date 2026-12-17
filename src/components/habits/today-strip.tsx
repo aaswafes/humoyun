@@ -3,6 +3,7 @@
 import { CornerDownRight, Minus, Moon, MoreHorizontal, PanelRight, Plus } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { Habit } from "@/lib/types";
+import { Card, CardFooter, CardHeader, CARD_PX, GroupLabel } from "@/components/ui/card";
 import { IconButton } from "@/components/ui/primitives";
 import { MenuItem, Popover } from "@/components/ui/overlays";
 import { DayMark } from "./day-control";
@@ -66,18 +67,14 @@ export function TodayStrip({
   };
 
   return (
-    <section data-tour="habits.today" className={cn("rounded-lg border border-line bg-raised", className)}>
-      <header className="flex items-baseline gap-2 px-4 pt-4 md:px-5">
-        <h2 className="text-[16px] font-medium tracking-[-0.01em] text-ink">Today</h2>
-        {due.length > 0 && (
-          <span className="text-[14px] text-ink-3 tnum">
-            {done === due.length ? "All done" : `${due.length - done} to go`}
-          </span>
-        )}
-      </header>
+    <Card data-tour="habits.today" className={className}>
+      <CardHeader
+        title="Today"
+        meta={due.length > 0 && (done === due.length ? "All done" : `${due.length - done} to go`)}
+      />
 
       {due.length === 0 ? (
-        <div className="px-4 pb-3 pt-2 md:px-5">
+        <div className={cn("pb-3 pt-2", CARD_PX)}>
           <button
             onClick={onCreate}
             className="-mx-2 flex items-center gap-2 rounded-md px-2 py-2 text-left text-[14px] text-ink-3 hover:bg-hover hover:text-ink cursor-pointer transition-colors touch:min-h-11"
@@ -93,9 +90,10 @@ export function TodayStrip({
           {grouped
             ? usedSlots.map((slot) => (
               <div key={slot}>
-                <p title={SLOT_HINT[slot]} className="px-4 pb-1 pt-3 text-[12px] text-ink-3 md:px-5">
-                  {SLOT_LABEL[slot]}
-                </p>
+                {/* The wrapper carries the hint, which the label has no prop for. */}
+                <div title={SLOT_HINT[slot]} className={cn("pb-1 pt-3", CARD_PX)}>
+                  <GroupLabel>{SLOT_LABEL[slot]}</GroupLabel>
+                </div>
                 <div className="divide-y divide-line-soft">{due.filter((h) => slotFor(h) === slot).map(row)}</div>
               </div>
             ))
@@ -104,7 +102,7 @@ export function TodayStrip({
       )}
 
       {rested.length > 0 && (
-        <footer className="flex flex-wrap items-center gap-x-2 gap-y-1.5 border-t border-line-soft px-4 py-3 text-[13px] text-ink-3 md:px-5">
+        <CardFooter className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
           <Moon className="size-3.5" aria-hidden />
           Resting today
           {rested.map((habit) => (
@@ -118,9 +116,9 @@ export function TodayStrip({
               <span className="text-ink-3">· Undo</span>
             </button>
           ))}
-        </footer>
+        </CardFooter>
       )}
-    </section>
+    </Card>
   );
 }
 

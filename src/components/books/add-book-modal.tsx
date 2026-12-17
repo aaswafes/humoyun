@@ -158,7 +158,7 @@ export function AddBookModal({
                   onChange={setTotalPages}
                 />
               </Field>
-              <Field label="Colour">
+              <Field label="Colour" plain>
                 <div className="-ml-1">
                   <TintPicker value={tint} onChange={(t) => t && setTint(t)} />
                 </div>

@@ -6,7 +6,7 @@ import { CalendarDays, ChevronRight, GripVertical, Plus } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useDragBody } from "@/components/ui/drag";
 import {
-  dayNameOf, dayNumber, formatDate, formatDuration, friendlyDate, startOfWeek,
+  dayNameOf, dayNumber, formatDate, formatDuration, monthName, startOfWeek,
   todayISO, weekday, yearOf,
 } from "@/lib/date";
 import { overdueTasks, useStore } from "@/lib/store";
@@ -16,7 +16,9 @@ import { VisuallyHidden } from "@/components/ui/form";
 import { TaskRow } from "@/components/tasks/task-row";
 import { InlineComposer } from "@/components/tasks/task-list";
 import { openQuickAdd } from "@/components/shell/quick-add";
-import { bucketByDate, isTimed, spanOf, weekSummary, type DropPreview } from "./calendar-utils";
+import {
+  bucketByDate, dayInSentence, dayWord, isTimed, spanOf, weekSummary, type DropPreview,
+} from "./calendar-utils";
 
 const PAGE = 25;
 const OVERDUE_PAGE = 12;
@@ -167,10 +169,11 @@ function DayGroup({
   const isToday = date === today;
   const done = tasks.filter((t) => t.status === "done").length;
   const minutes = React.useMemo(() => dayMinutes(tasks), [tasks]);
-  // "Friday" and "5 Sep" are two ways of saying the same day; the second only
-  // earns its place when the first is a relative word, or the year differs.
-  const friendly = friendlyDate(date);
-  const showDate = friendly !== formatDate(date) || yearOf(date) !== yearOf(today);
+  // The number is already there in mono, and the week's sticky header above
+  // names the month, so a word is all the day needs: "Today", "Friday".
+  // friendlyDate's "Thu, 24 Dec" printed the 24 twice. A day in another
+  // year still says which.
+  const otherYear = yearOf(date) !== yearOf(today);
 
   return (
     <section
@@ -196,12 +199,10 @@ function DayGroup({
         >
           {dayNumber(date)}
         </span>
-        <span className="text-[14px] font-medium text-ink">
-          {friendly}
-        </span>
-        {showDate && (
+        <span className="text-[14px] font-medium text-ink">{dayWord(date)}</span>
+        {otherYear && (
           <span className="text-[13px] text-ink-3 tnum">
-            {formatDate(date, { weekday: false, year: yearOf(date) !== yearOf(today) })}
+            {monthName(date, true)} {yearOf(date)}
           </span>
         )}
         {minutes > 0 && (
@@ -227,7 +228,7 @@ function DayGroup({
           <InlineComposer
             date={date}
             autoFocus
-            placeholder={`Add to ${friendlyDate(date).toLowerCase()}`}
+            placeholder={`Add to ${dayInSentence(date)}`}
           />
         )}
       </div>

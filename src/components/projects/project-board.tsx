@@ -10,7 +10,7 @@ import { GripVertical, Plus } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { Project, ProjectStatus } from "@/lib/types";
 import { IconButton } from "@/components/ui/primitives";
-import { GroupLabel } from "@/components/ui/card";
+import { Card, GroupLabel } from "@/components/ui/card";
 import { useAppSensors, useDragBody } from "@/components/ui/drag";
 import { ProjectCard } from "./project-card";
 import { useProjectActions } from "./use-project-actions";
@@ -198,14 +198,14 @@ export function ProjectBoard({
         {dragged && (
           // The overlay's wrapper is sized to the card that was lifted. It is
           // the one thing on the board that floats, so it alone has a shadow.
-          <div className="w-full rounded-lg border border-line bg-raised px-4 py-3 shadow-pop">
+          <Card as="div" className="w-full px-4 py-3 shadow-pop">
             <p className="truncate text-[14px] font-medium text-ink">
               {dragged.name || "Untitled project"}
             </p>
             <p className="mt-0.5 text-[13px] text-ink-3 tnum">
               {index.stats(dragged.id).done} of {index.stats(dragged.id).total} done
             </p>
-          </div>
+          </Card>
         )}
       </DragOverlay>
     </DndContext>

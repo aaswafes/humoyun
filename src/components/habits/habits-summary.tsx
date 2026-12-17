@@ -73,7 +73,7 @@ export function HabitsSummary({
     >
       {/* Four across while the card spans a tablet-wide page; two by two on a
           phone and once it sits in the side column from 1180px. */}
-      <div className="grid grid-cols-2 gap-x-6 gap-y-5 pt-1 md:max-[1179px]:grid-cols-4">
+      <div className="grid grid-cols-2 gap-x-6 gap-y-5 pt-1 md:max-[1180px]:grid-cols-4">
         <Stat
           label="Active habits"
           value={habits.length}

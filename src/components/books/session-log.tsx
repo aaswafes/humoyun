@@ -56,9 +56,13 @@ export function SessionLog({
   }
 
   return (
-    <div className={cn("space-y-3", className)}>
-      <div className="grid grid-cols-[minmax(0,1fr)_84px_84px] items-end gap-2">
-        <Field label="Day">
+    <div className={cn("@container space-y-3", className)}>
+      {/* A stepper spends 64px on its two buttons (80px on touch), so 112px
+          leaves the number 30 to 46px; at 84px even "30" was cut. Under 384px,
+          a phone or a sheet dragged narrow, the day no longer fits beside two
+          of them, so it takes a line of its own. */}
+      <div className="grid grid-cols-2 items-end gap-2 @sm:grid-cols-[minmax(0,1fr)_112px_112px]">
+        <Field label="Day" className="col-span-2 @sm:col-span-1">
           <DateField label="Session date" value={date} weekStart={weekStart} onChange={setDate} />
         </Field>
         <Field label="Pages">
@@ -87,7 +91,7 @@ export function SessionLog({
         <Button size="sm" variant="primary" disabled={!canLog} onClick={log}>
           Log session
         </Button>
-        <p className="text-[12.5px] text-ink-3 tnum">
+        <p className="text-[13px] text-ink-3 tnum">
           {left > 0
             ? `Takes you to p.${endPage}${minutes > 0 && pages > 0 ? ` · ${Math.round(minutes / pages * 10) / 10} min a page` : ""}`
             : "Every page is already read."}
@@ -98,21 +102,23 @@ export function SessionLog({
         // Rows on rules, not a box: this already sits inside the sheet.
         <div className="divide-y divide-line-soft border-y border-line-soft">
           {visible.map((s) => (
+            // The same row as the film and video logs: the day, what was
+            // read, how long it took.
             <div
               key={s.id}
-              className="group/session flex min-h-10 items-center gap-2 px-1"
+              className="group/session flex min-h-10 items-center gap-3"
             >
-              <span className="w-[78px] shrink-0 text-[13px] text-ink-2 tnum">{formatDate(s.date)}</span>
-              <span className="shrink-0 text-[13px] font-medium text-ink tnum">
+              <span className="w-[92px] shrink-0 text-[14px] text-ink-2 tnum">{formatDate(s.date)}</span>
+              <span className="shrink-0 text-[14px] font-medium text-ink tnum">
                 {s.pages} pp
               </span>
               {s.minutes > 0 && (
-                <span className="inline-flex shrink-0 items-center gap-1 text-[12.5px] text-ink-3 tnum">
-                  <Clock className="size-3" aria-hidden />
+                <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px] text-ink-3 tnum">
+                  <Clock className="size-3 text-ink-4" aria-hidden />
                   {formatDuration(s.minutes)}
                 </span>
               )}
-              <span className="min-w-0 flex-1 truncate text-right text-[12.5px] text-ink-3 tnum">
+              <span className="min-w-0 flex-1 truncate text-right text-[13px] text-ink-3 tnum">
                 to p.{s.end_page}
               </span>
               <IconButton
@@ -138,7 +144,7 @@ export function SessionLog({
         </div>
       )}
 
-      <p className="text-[12.5px] leading-relaxed text-ink-3">
+      <p className="text-[13px] leading-relaxed text-ink-3">
         Deleting a sitting removes it from your pace history. It never rewinds the bookmark —
         that number is yours to set.
       </p>

@@ -49,10 +49,13 @@ export function TabBar() {
         <Tab href="/" label={t("nav.today")} icon={Sun} active={isActive(pathname, "/")} />
         <Tab href="/calendar" label={t("nav.calendar")} icon={CalendarDays} active={isActive(pathname, "/calendar")} />
         <li className="grid place-items-center">
+          {/* The tours point here for New below lg, where the page header's
+              New is hidden and this + is New. */}
           <button
             type="button"
             onClick={openQuickAdd}
             aria-label={t("nav.newTask")}
+            data-tour="tabbar.new"
             className={cn(
               // Ink, not accent: accent is kept for now and next, and the
               // most-used button on the phone would otherwise spend it.

@@ -3,24 +3,28 @@
 import * as React from "react";
 import {
   Archive, ArchiveRestore, ChevronDown, ChevronLeft, ChevronRight, Flame,
-  Link2Off, Moon, MoreHorizontal, Pencil, Trash2, X,
+  Link2Off, Moon, Pencil, Trash2,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import {
   dayNameOf, diffDays, formatDate, startOfWeek, todayISO, yearOf,
 } from "@/lib/date";
-import type { Habit, HabitLog, Tint } from "@/lib/types";
+import type { Habit, HabitLog } from "@/lib/types";
 import {
   AutoTextarea, Button, FIELD_FOCUS, IconButton, Input, SectionLabel,
 } from "@/components/ui/primitives";
-import { MenuItem, Popover, Sheet, TintPicker, SheetMaximize } from "@/components/ui/overlays";
+import { MenuItem, MenuSeparator, Sheet } from "@/components/ui/overlays";
 import { Field, MiniEmpty, Select, VisuallyHidden } from "@/components/ui/form";
 import { HabitIcon } from "./habit-icons";
 import { Heatmap, HeatmapLegend } from "./heatmap";
 import { DayControl, WeekSquares } from "./day-control";
 import { SlotPicker } from "./slot-picker";
-import { Fold, useFold } from "@/components/ui/fold";
+import { useFold } from "@/components/ui/fold";
+import {
+  SHEET_WIDTH, SheetBar, SheetColour, SheetIntro, SheetMenu, SheetMeta, SheetName,
+  SheetNotice, SheetScroll, SheetSection, SheetTitle,
+} from "@/components/sheet/sheet-parts";
 import { useHabitLogging } from "./habit-logging";
 import {
   metaFor, normaliseOrder, SLOT_LABEL, stackedOnto,
@@ -48,7 +52,7 @@ export function HabitSheet({
 }) {
   const habit = useStore((s) => (habitId ? s.habits.find((h) => h.id === habitId) ?? null : null));
   return (
-    <Sheet open={!!habit} onClose={onClose} width={520} resizeKey="habit">
+    <Sheet open={!!habit} onClose={onClose} width={SHEET_WIDTH} resizeKey="habit">
       {habit && (
         <SheetBody
           key={habit.id}
@@ -162,146 +166,140 @@ function SheetBody({
 
   return (
     <div className="flex h-full flex-col">
-      <header className="flex h-[var(--topbar-h)] shrink-0 items-center gap-1.5 px-3 hairline-b">
-        <Popover
-          className="w-auto"
-          trigger={
-            <IconButton label="Habit colour" className={`tint-${habit.color}`}>
-              <span className="size-3 rounded-full" style={{ background: "var(--tint)" }} />
-            </IconButton>
-          }
-        >
-          <TintPicker
-            value={habit.color}
-            onChange={(t) => patch("habits", habit.id, { color: (t ?? "emerald") as Tint })}
-          />
-        </Popover>
-
-        <span className="text-[13px] text-ink-3">{cadenceLabel(habit, weekStart)}</span>
-        {habit.archived && (
-          <span className="inline-flex h-5 items-center rounded-sm bg-hover px-1.5 text-[12px] font-medium text-ink-2">Archived</span>
-        )}
-
-        <div className="flex-1" />
-
-        <IconButton label="Edit habit" onClick={() => onEdit(habit)}><Pencil /></IconButton>
-        <Popover
-          align="end"
-          className="w-[190px]"
-          trigger={<IconButton label={`${habit.name} actions`}><MoreHorizontal /></IconButton>}
-        >
-          {(close) => (
-            <>
-              {habit.archived ? (
-                <MenuItem icon={ArchiveRestore} onClick={() => { restore(); close(); }}>Restore habit</MenuItem>
-              ) : (
-                <MenuItem icon={Archive} onClick={() => { onArchive(habit); close(); }}>Archive…</MenuItem>
+      <SheetBar
+        closeLabel="Close habit"
+        onClose={onClose}
+        actions={
+          <>
+            <IconButton label="Edit habit" onClick={() => onEdit(habit)}><Pencil /></IconButton>
+            <SheetMenu label={`Actions for ${habit.name}`} className="w-[190px]">
+              {(close) => (
+                <>
+                  {habit.archived ? (
+                    <MenuItem icon={ArchiveRestore} onClick={() => { restore(); close(); }}>Restore habit</MenuItem>
+                  ) : (
+                    <MenuItem icon={Archive} onClick={() => { onArchive(habit); close(); }}>Archive…</MenuItem>
+                  )}
+                  <MenuSeparator />
+                  <MenuItem icon={Trash2} danger onClick={() => { onDelete(habit); close(); }}>Delete forever</MenuItem>
+                </>
               )}
-              <MenuItem icon={Trash2} danger onClick={() => { onDelete(habit); close(); }}>Delete forever</MenuItem>
-            </>
-          )}
-        </Popover>
-        <SheetMaximize />
-        <IconButton label="Close habit" onClick={onClose}><X /></IconButton>
-      </header>
+            </SheetMenu>
+          </>
+        }
+      >
+        <SheetColour
+          color={habit.color}
+          label="Habit colour"
+          onChange={(color) => patch("habits", habit.id, { color })}
+        />
+        {/* A habit has no status menu: archiving asks why, so it lives in the
+            ⋯ menu, and the bar only says so. */}
+        {habit.archived && (
+          <span className="inline-flex h-5 shrink-0 items-center rounded-sm bg-hover px-1.5 text-[12px] font-medium text-ink-2">Archived</span>
+        )}
+        <SheetMeta>{cadenceLabel(habit, weekStart)}</SheetMeta>
+      </SheetBar>
 
-      <div className="min-h-0 flex-1 space-y-8 overflow-y-auto px-5 py-6">
-        {/* ---- identity ---- */}
-        <div>
+      <SheetScroll>
+        <SheetIntro>
           {/* The icon in ink inside a plain frame, as in the editor: the
               colour is the dot above, never a tinted square. Unframed, the
               default check icon would read as "done". */}
-          <div className="flex items-start gap-3">
-            <span className="-mt-[5px] grid size-8 shrink-0 place-items-center rounded-md border border-line" aria-hidden>
-              <HabitIcon name={habit.icon} className="size-4 text-ink-2" />
-            </span>
-            <AutoTextarea
+          <SheetName
+            lead={
+              <span className="-mt-[5px] grid size-8 place-items-center rounded-md border border-line" aria-hidden>
+                <HabitIcon name={habit.icon} className="size-4 text-ink-2" />
+              </span>
+            }
+          >
+            <SheetTitle
               value={name}
               onChange={setName}
-              onBlur={rename}
-              aria-label="Habit name"
+              onCommit={rename}
+              label="Habit name"
               placeholder="Name this habit"
-              // Fingertip-tall on touch; the negative margin keeps the title where it was.
-              className="text-[18px] font-semibold leading-[1.3] tracking-[-0.01em] text-ink placeholder:text-ink-4 touch:-my-2.5 touch:py-2.5"
             />
-          </div>
-          <p className="mt-1 pl-11 text-[13px] text-ink-3">
-            {targetLabel(habit) ?? "No daily target set"}
-          </p>
-        </div>
-
-        {habit.archived && (
-          <div className="rounded-lg bg-hover px-4 py-3">
-            <p className="text-[14px] leading-relaxed text-ink-2">
-              Archived{row.archivedAt ? ` on ${formatDate(row.archivedAt, { year: true })}` : ""}.
-              {row.archivedReason ? ` “${row.archivedReason}”` : " No reason was written down."}
+            <p className="mt-1 text-[14px] text-ink-3">
+              {targetLabel(habit) ?? "No daily target set"}
             </p>
-            <Button size="sm" variant="secondary" className="mt-2.5" onClick={restore}>
-              <ArchiveRestore className="size-3.5" />
-              Restore
-            </Button>
-          </div>
-        )}
+          </SheetName>
 
-        {/* ---- today ---- */}
-        {!habit.archived && (
-          <section>
-            <div className="mb-2.5 flex items-center gap-2">
-              <SectionLabel>Today</SectionLabel>
-              <span className="text-[13px] text-ink-3">{formatDate(today)}</span>
-              <div className="flex-1" />
-              <Button
-                size="xs"
-                variant={skips.has(today) ? "subtle" : "ghost"}
-                onClick={() => setSkip(habit.id, today, skips.has(today) ? null : "")}
-              >
-                <Moon className="size-3" />
-                {skips.has(today) ? "Rested" : "Rest day"}
-              </Button>
-            </div>
-            <div className="flex flex-wrap items-end gap-x-5 gap-y-3">
-              <DayControl
-                habit={habit}
-                date={today}
-                count={counts.get(today) ?? 0}
-                skipped={skips.has(today)}
-                onCount={(next) => setCount(habit.id, today, next)}
-                onUnskip={() => setSkip(habit.id, today, null)}
-              />
-              <div className="flex items-end gap-3">
-                <WeekSquares
-                  habit={habit}
-                  days={days}
-                  today={today}
-                  weekStart={weekStart}
-                  labels
-                  onToggle={(day) => setCount(habit.id, day.date, day.state === "done" ? 0 : Math.max(1, habit.target_count))}
-                />
-                <span className="pb-1.5 text-[13px] text-ink-3 tnum">
-                  <span className="font-medium text-ink">{quota.done}</span> of {quota.target} this week
-                </span>
+          {habit.archived && (
+            <SheetNotice
+              icon={Archive}
+              title={`Archived${row.archivedAt ? ` on ${formatDate(row.archivedAt, { year: true })}` : ""}`}
+              actions={
+                <Button size="sm" variant="secondary" onClick={restore}>
+                  <ArchiveRestore className="size-3.5" />
+                  Restore
+                </Button>
+              }
+            >
+              {row.archivedReason ? `“${row.archivedReason}”` : "No reason was written down."}
+            </SheetNotice>
+          )}
+
+          {/* ---- today ---- */}
+          {!habit.archived && (
+            <section>
+              <div className="mb-2.5 flex items-center gap-2">
+                <SectionLabel>Today</SectionLabel>
+                <span className="text-[13px] text-ink-3">{formatDate(today)}</span>
+                <div className="flex-1" />
+                <Button
+                  size="xs"
+                  variant={skips.has(today) ? "subtle" : "ghost"}
+                  onClick={() => setSkip(habit.id, today, skips.has(today) ? null : "")}
+                >
+                  <Moon className="size-3" />
+                  {skips.has(today) ? "Rested" : "Rest day"}
+                </Button>
               </div>
-            </div>
-          </section>
-        )}
+              <div className="flex flex-wrap items-end gap-x-5 gap-y-3">
+                <DayControl
+                  habit={habit}
+                  date={today}
+                  count={counts.get(today) ?? 0}
+                  skipped={skips.has(today)}
+                  onCount={(next) => setCount(habit.id, today, next)}
+                  onUnskip={() => setSkip(habit.id, today, null)}
+                />
+                <div className="flex items-end gap-3">
+                  <WeekSquares
+                    habit={habit}
+                    days={days}
+                    today={today}
+                    weekStart={weekStart}
+                    labels
+                    onToggle={(day) => setCount(habit.id, day.date, day.state === "done" ? 0 : Math.max(1, habit.target_count))}
+                  />
+                  <span className="pb-1.5 text-[13px] text-ink-3 tnum">
+                    <span className="font-medium text-ink">{quota.done}</span> of {quota.target} this week
+                  </span>
+                </div>
+              </div>
+            </section>
+          )}
 
-        {/* ---- numbers ---- spacing, not a card: the sheet is the surface.
-            The headline numbers are ink; the habit's colour is only its dot. */}
-        <section className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
-          <Stat label="Streak" value={streak} caption={streak === 1 ? "day" : "days"} />
-          <Stat label="Best" value={best} caption={best === 1 ? "day" : "days"} />
-          <Stat label="30 days" value={rate.pct} suffix="%" caption={`${rate.done} of ${rate.expected}`} />
-          <Stat
-            label="Logged"
-            value={counts.size}
-            caption={`since ${formatDate(earliestDay(habit, counts), { weekday: false, year: true })}`}
-          />
-        </section>
+          {/* ---- numbers ---- spacing, not a card: the sheet is the surface.
+              The headline numbers are ink; the habit's colour is only its dot. */}
+          <section className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
+            <Stat label="Streak" value={streak} caption={streak === 1 ? "day" : "days"} />
+            <Stat label="Best" value={best} caption={best === 1 ? "day" : "days"} />
+            <Stat label="30 days" value={rate.pct} suffix="%" caption={`${rate.done} of ${rate.expected}`} />
+            <Stat
+              label="Logged"
+              value={counts.size}
+              caption={`since ${formatDate(earliestDay(habit, counts), { weekday: false, year: true })}`}
+            />
+          </section>
+        </SheetIntro>
 
         <YearSection habit={habit} counts={counts} skips={skips} weekStart={weekStart} today={today} />
 
         {/* ---- streak history ---- */}
-        <Fold
+        <SheetSection
           label="Streak history"
           summary={
             runs.length
@@ -310,7 +308,6 @@ function SheetBody({
           }
           open={runsFold.open}
           onOpenChange={runsFold.setOpen}
-          bodyClassName="pt-2"
         >
           {runs.length === 0 ? (
             <MiniEmpty>One logged day begins the first.</MiniEmpty>
@@ -343,10 +340,10 @@ function SheetBody({
           {runs.length > 6 && (
             <p className="mt-2 text-[13px] text-ink-3 tnum">and {runs.length - 6} older runs</p>
           )}
-        </Fold>
+        </SheetSection>
 
         {/* ---- weekday breakdown ---- */}
-        <Fold
+        <SheetSection
           label="By weekday"
           summary={
             weakest
@@ -355,7 +352,6 @@ function SheetBody({
           }
           open={weekdayFold.open}
           onOpenChange={weekdayFold.setOpen}
-          bodyClassName="pt-2"
         >
           <ul className="space-y-1.5">
             {weekdays.map((stat) => {
@@ -386,15 +382,15 @@ function SheetBody({
               );
             })}
           </ul>
-        </Fold>
+        </SheetSection>
 
         {/* ---- stacking ---- */}
-        <Fold
+        <SheetSection
           label="Where it sits in the day"
           summary={placement}
           open={placeFold.open}
           onOpenChange={placeFold.setOpen}
-          bodyClassName="pt-2 space-y-3"
+          bodyClassName="space-y-3"
         >
           <div>
             <SlotPicker
@@ -457,7 +453,7 @@ function SheetBody({
               Stacked onto this: {children.map((c) => c.name).join(", ")}.
             </p>
           )}
-        </Fold>
+        </SheetSection>
 
         <Timeline
           habit={habit}
@@ -466,7 +462,7 @@ function SheetBody({
           today={today}
           onSkipReason={(date, reason) => setSkip(habit.id, date, reason)}
         />
-      </div>
+      </SheetScroll>
     </div>
   );
 }
@@ -545,12 +541,11 @@ function YearSection({
   }, [skips, year]);
 
   return (
-    <Fold
+    <SheetSection
       label="Year"
       summary={`${year} · ${logged} logged · ${rate.pct}% of target`}
       open={open}
       onOpenChange={setOpen}
-      bodyClassName="pt-2"
     >
       <div className="mb-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
         <div className="flex items-center gap-0.5">
@@ -585,7 +580,7 @@ function YearSection({
         />
       </div>
       <HeatmapLegend className="mt-2" />
-    </Fold>
+    </SheetSection>
   );
 }
 
@@ -636,7 +631,7 @@ function Timeline({
   }
 
   return (
-    <Fold
+    <SheetSection
       label="History"
       summary={
         entries.length
@@ -645,7 +640,6 @@ function Timeline({
       }
       open={open}
       onOpenChange={setOpen}
-      bodyClassName="pt-2"
     >
       {entries.length === 0 ? (
         <MiniEmpty>Log today above and it lands here with room for a note.</MiniEmpty>
@@ -716,6 +710,6 @@ function Timeline({
           )}
         </>
       )}
-    </Fold>
+    </SheetSection>
   );
 }

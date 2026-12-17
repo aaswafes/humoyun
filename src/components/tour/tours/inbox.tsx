@@ -44,6 +44,7 @@ export const INBOX_TOUR: TourStep[] = [
   {
     anchor: "inbox.keys",
     title: "Triage by keyboard",
+    keyboard: true,
     body: (
       <>
         <b>J</b> and <b>K</b> move through the list, <b>T</b> sends to today, <b>M</b> to tomorrow, <b>D</b>{" "}
@@ -52,11 +53,12 @@ export const INBOX_TOUR: TourStep[] = [
     ),
   },
   {
-    anchor: "inbox.new",
+    // The header's New is hidden below lg, where the tab bar's + is New.
+    anchor: ["inbox.new", "tabbar.new"],
     title: "Add a task",
     body: (
       <>
-        Capture something new. <b>N</b> does the same from any page.
+        Capture something new. On a keyboard, <b>N</b> does the same from any page.
       </>
     ),
   },

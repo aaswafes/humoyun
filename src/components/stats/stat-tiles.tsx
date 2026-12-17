@@ -3,6 +3,7 @@
 import * as React from "react";
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { Card } from "@/components/ui/card";
 import { Sparkline, useReducedMotion } from "./chart-kit";
 import { openSection } from "./sections";
 
@@ -115,9 +116,12 @@ export function StatTiles({ tiles, tour }: { tiles: Tile[]; /** `data-tour` anch
   const slot =
     "flex min-w-0 flex-col px-4 py-4 text-left md:px-5 shadow-[inset_-1px_-1px_0_var(--line)]";
 
+  // The three-across step stops short of 1180px rather than leaving the six
+  // to override it: Tailwind writes min-[1180px] rules before md ones, so a
+  // plain md:grid-cols-3 would win on the desktop too.
   return (
-    <div className="overflow-hidden rounded-lg border border-line bg-raised" data-tour={tour}>
-      <div className="-mb-px -mr-px grid grid-cols-2 md:grid-cols-3 min-[1180px]:grid-cols-6">
+    <Card as="div" className="overflow-hidden" data-tour={tour}>
+      <div className="-mb-px -mr-px grid grid-cols-2 md:max-[1180px]:grid-cols-3 min-[1180px]:grid-cols-6">
         {tiles.map((t) => {
           if (!t.target) {
             return (
@@ -147,6 +151,6 @@ export function StatTiles({ tiles, tour }: { tiles: Tile[]; /** `data-tour` anch
           );
         })}
       </div>
-    </div>
+    </Card>
   );
 }

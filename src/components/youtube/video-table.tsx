@@ -132,15 +132,20 @@ export function VideoTable({
             >
               {/* The title takes what the other columns leave, and truncates
                   inside it (`max-w-0`), so a long title never pushes the
-                  numbers out of the card on a phone. */}
-              <td className={cn(LEDGER_CELL, "w-full max-w-0 py-2.5")}>
+                  numbers out of the card on a phone. A ledger row is 56px or
+                  44px. A 16:9 thumbnail is shorter than two lines, so a row
+                  with a one-line title is 44, until the Genre column (xl)
+                  stacks the topic under the genre and makes every row two
+                  lines: 56. The 20px title line keeps a two-line title from
+                  growing past it. */}
+              <td className={cn(LEDGER_CELL, "h-11 w-full max-w-0 py-2 xl:h-14")}>
                 <div className="flex min-w-0 items-center gap-3">
                   <LedgerThumb item={item} />
                   <div className="min-w-0">
                     <button
                       type="button"
                       onClick={() => onOpen(item)}
-                      className="relative block max-w-full cursor-pointer truncate text-left text-[14px] font-medium text-ink underline-offset-2 hover:underline touch-hit [--touch-hit:-6px_-4px]"
+                      className="relative block max-w-full cursor-pointer truncate text-left text-[14px] leading-5 font-medium text-ink underline-offset-2 hover:underline touch-hit [--touch-hit:-6px_-4px]"
                     >
                       {item.title || "Untitled"}
                     </button>
@@ -153,7 +158,7 @@ export function VideoTable({
                       {single && item.runtime_min ? (
                         <span className="shrink-0">
                           <span aria-hidden className={item.series ? "" : "sm:hidden"}>· </span>
-                          <span className="font-mono tnum">{formatDuration(item.runtime_min)}</span>
+                          <span className="tnum">{formatDuration(item.runtime_min)}</span>
                         </span>
                       ) : null}
                       <span className="shrink-0 md:hidden">

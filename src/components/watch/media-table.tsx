@@ -301,9 +301,10 @@ export function sortMediaRows(rows: MediaRow[], key: MediaSortKey, dir: SortDir)
 // =========================================================
 
 // The ledger. Column headers are 12px sentence case; numbers sit right in
-// tnum; a duration is a clock-like figure, so it is set in mono. Status is a
-// word in ink-3, never a coloured dot: on this shelf nothing but "now" earns
-// a colour.
+// tnum. A runtime is a length, not a time of day, so it is a sans figure in
+// tnum like the other numbers: B keeps mono for clock times. Status is a word
+// in ink-3, never a coloured dot: on this shelf nothing but "now" earns a
+// colour.
 const COLUMNS: {
   key: MediaSortKey | null; label: string; numeric?: boolean; hideBelow?: string;
   /** the breakpoints at which this column is the last one showing */
@@ -442,15 +443,18 @@ export function MediaTable({
             >
               {/* The title takes what the other columns leave, and truncates
                   inside it (`max-w-0`), so a long title never pushes the
-                  numbers out of the card on a phone. */}
-              <td className={cn(LEDGER_CELL, "w-full max-w-0 py-2.5")}>
+                  numbers out of the card on a phone. A ledger row is 56px or
+                  44px; a poster stands as tall as two lines, so every row
+                  here is 56, like the books ledger, and the 20px title line
+                  keeps a row with a second line from growing past it. */}
+              <td className={cn(LEDGER_CELL, "h-14 w-full max-w-0 py-2")}>
                 <div className="flex min-w-0 items-center gap-3">
                   <LedgerThumb item={item} />
                   <div className="min-w-0">
                     <button
                       type="button"
                       onClick={() => onOpen(item)}
-                      className="relative block max-w-full cursor-pointer truncate text-left text-[14px] font-medium text-ink underline-offset-2 hover:underline touch-hit [--touch-hit:-6px_-4px]"
+                      className="relative block max-w-full cursor-pointer truncate text-left text-[14px] leading-5 font-medium text-ink underline-offset-2 hover:underline touch-hit [--touch-hit:-6px_-4px]"
                     >
                       {item.title || "Untitled"}
                     </button>
@@ -463,7 +467,7 @@ export function MediaTable({
                       {isFilm && item.runtime_min ? (
                         <span className="shrink-0">
                           <span aria-hidden className={item.series ? "" : "sm:hidden"}>· </span>
-                          <span className="font-mono tnum">{formatDuration(item.runtime_min)}</span>
+                          <span className="tnum">{formatDuration(item.runtime_min)}</span>
                         </span>
                       ) : null}
                       <span className="shrink-0 md:hidden">

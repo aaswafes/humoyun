@@ -458,7 +458,7 @@ export default function StatsPage() {
               </div>
 
               <div className="contents min-[1180px]:col-span-4 min-[1180px]:flex min-[1180px]:min-w-0 min-[1180px]:flex-col min-[1180px]:gap-3">
-                <div className="max-[1179px]:order-first">
+                <div className="max-[1180px]:order-first">
                   <InsightLines insights={insights} />
                 </div>
 

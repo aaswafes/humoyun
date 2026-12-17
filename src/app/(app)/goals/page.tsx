@@ -10,6 +10,7 @@ import { PageBody, PageHeader } from "@/components/shell/page-header";
 import { HiddenColumns } from "@/components/goals/column-header";
 import { useColumnPrefs } from "@/components/goals/column-prefs";
 import { Button, EmptyState, Segmented, Skeleton } from "@/components/ui/primitives";
+import { Card, CARD_PX } from "@/components/ui/card";
 import { GoalFinished } from "@/components/goals/goal-finished";
 import { Fold, useFold } from "@/components/ui/fold";
 import { GoalBoard } from "@/components/goals/goal-board";
@@ -272,26 +273,36 @@ export default function GoalsPage() {
   );
 }
 
-/** The By date ledger's shape, since that is the view the page opens on. */
+/**
+ * The By date ledger's shape, since that is the view the page opens on: the
+ * card's header line, the column heads (on a phone, the rule in their place),
+ * then the groups.
+ */
 function BoardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-lg border border-line bg-raised">
-      <div className="h-9 border-b border-line" />
-      {[4, 0, 3].map((rows, group) => (
-        <div key={group} className="border-line [&:not(:first-child)]:border-t">
-          <div className="flex h-10 items-center px-5 max-md:px-4">
-            <Skeleton className="h-3 w-24" />
-          </div>
-          {Array.from({ length: rows }, (_, i) => (
-            <div key={i} className="flex h-11 items-center gap-3 border-t border-line-soft px-5 max-md:px-4">
-              <Skeleton className="size-2 rounded-full" />
-              <Skeleton className="h-3 w-48 max-md:w-32" />
-              <div className="flex-1" />
-              <Skeleton className="h-1 w-32 max-md:w-16" />
+    <Card as="div" className="overflow-hidden">
+      <div className={cn("flex h-6 items-center gap-2.5 box-content pt-4", CARD_PX)}>
+        <Skeleton className="h-3.5 w-16" />
+        <Skeleton className="h-3 w-12" />
+      </div>
+      <div className="mt-2 border-b border-line md:h-9" />
+      <div>
+        {[4, 0, 3].map((rows, group) => (
+          <div key={group} className="border-line [&:not(:first-child)]:border-t">
+            <div className={cn("flex h-10 items-center", CARD_PX)}>
+              <Skeleton className="h-3 w-24" />
             </div>
-          ))}
-        </div>
-      ))}
-    </div>
+            {Array.from({ length: rows }, (_, i) => (
+              <div key={i} className={cn("flex h-11 items-center gap-3 border-t border-line-soft", CARD_PX)}>
+                <Skeleton className="size-2 rounded-full" />
+                <Skeleton className="h-3 w-48 max-md:w-32" />
+                <div className="flex-1" />
+                <Skeleton className="h-1 w-32 max-md:w-16" />
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </Card>
   );
 }

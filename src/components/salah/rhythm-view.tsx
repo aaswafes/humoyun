@@ -68,7 +68,7 @@ export function RhythmView({
         <div className={SPLIT}>
           <TimesCalendar today={today} hijriOffset={hijriOffset} />
           {/* The reference rail: rules between its parts, no card of its own. */}
-          <div className="flex flex-col divide-y divide-line-soft border-line-soft max-[1179px]:border-t min-[1180px]:border-l">
+          <div className="flex flex-col divide-y divide-line-soft border-line-soft max-[1180px]:border-t min-[1180px]:border-l">
             <HijriCard
               date={today}
               afterMaghrib={nowMin >= t.today.maghrib}

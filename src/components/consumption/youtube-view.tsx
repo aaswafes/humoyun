@@ -57,17 +57,6 @@ interface Group {
   rows: MediaRow[];
 }
 
-/**
- * View and grouping are per-device furniture, not data: they live in
- * localStorage, read through useSyncExternalStore so the server render and the
- * first client render agree on the fallback.
- */
-function useStickyChoice<T extends string>(
-  key: string, fallback: T, allowed: readonly T[],
-): [T, (next: T) => void] {
-  return useStoredChoice(key, fallback, allowed);
-}
-
 export function YoutubeView() {
   const { t } = useT();
   const ready = useStore((s) => s.ready);
@@ -88,8 +77,10 @@ export function YoutubeView() {
     return allTasks.filter((t) => t.media_id != null && ids.has(t.media_id));
   }, [allTasks, media]);
 
-  const [view, setView] = useStickyChoice<View>("humoyun.youtube.view", "shelf", VIEWS);
-  const [group, setGroup] = useStickyChoice<YoutubeGroupBy>("humoyun.youtube.group", "status", GROUPS);
+  // View and grouping are per-device furniture, not data, so they live in
+  // localStorage rather than in the profile.
+  const [view, setView] = useStoredChoice<View>("humoyun.youtube.view", "shelf", VIEWS);
+  const [group, setGroup] = useStoredChoice<YoutubeGroupBy>("humoyun.youtube.group", "status", GROUPS);
   const [filter, setFilter] = React.useState<YoutubeStatusFilter>("all");
   const [query, setQuery] = React.useState("");
   // A watch-later list opens on what you saved last.
@@ -198,10 +189,15 @@ export function YoutubeView() {
     </Button>
   );
 
-  // The one number this shelf exists for: how much is queued up.
-  const subtitle = media.length
-    ? `${waiting} waiting · ${media.length} saved${dueCount ? ` · ${dueCount} due today` : ""}`
-    : undefined;
+  // The one number this shelf exists for, how much is queued up, is the one
+  // in ink.
+  const subtitle = media.length ? (
+    <>
+      <span className="font-medium text-ink tnum">{waiting} waiting</span>
+      {` · ${media.length} saved`}
+      {dueCount > 0 && ` · ${dueCount} due today`}
+    </>
+  ) : undefined;
 
   return (
     <>

@@ -10,6 +10,7 @@ import {
 } from "@/lib/date";
 import type { Goal } from "@/lib/types";
 import { Button, EmptyState, IconButton, Segmented } from "@/components/ui/primitives";
+import { Card, CardHeader, CARD_PX } from "@/components/ui/card";
 import { ATTENTION_ICON, GoalDot } from "./goal-card";
 import { Fold, useFold } from "@/components/ui/fold";
 import { MilestoneMark } from "./goal-milestones";
@@ -157,49 +158,57 @@ export function GoalTimeline({
 
   return (
     <div>
-      {/* One card: a header with the period and its steppers, then the chart
-          as a ledger — the month scale is its column header row. */}
-      <div className="overflow-hidden rounded-lg border border-line bg-raised">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-5 pb-3 pt-4 max-md:px-4">
-          {/* On a phone the controls take the second line, so the count
-              keeps its words instead of truncating to "1…". */}
-          <div className="flex min-w-0 flex-1 items-baseline gap-2.5 max-md:basis-full">
-            <h2 className="text-[16px] font-medium tracking-[-0.01em] text-ink tnum">{heading}</h2>
-            <span className="truncate text-[14px] text-ink-3 tnum">
+      {/* One card: the kit's header with the period as its title, the counts
+          as its meta and the steppers at its end (on a phone they wrap under
+          the title), then the chart as a ledger: the month scale is its
+          column header row, ruled underneath only, as B draws a ledger. */}
+      <Card aria-label={`Timeline, ${heading}`} className="overflow-hidden">
+        <CardHeader
+          // Below md the title and its counts take the whole first line and
+          // the controls wrap under them. Beside the controls, the counts had
+          // 72px and broke into four lines.
+          className="max-md:[&>div:first-child]:basis-full"
+          title={<span className="tnum">{heading}</span>}
+          meta={
+            <>
               {bars.length} {bars.length === 1 ? "goal" : "goals"}
               {milestoneCount > 0 && ` · ${milestoneCount} ${milestoneCount === 1 ? "milestone" : "milestones"}`}
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Segmented value={zoom} options={ZOOM_OPTIONS} onChange={setZoom} size="sm" />
-            <div className="flex items-center gap-0.5">
-              <IconButton
-                label={zoom === "quarter" ? "Previous quarter" : "Previous year"}
-                onClick={() => stepBy(-1)}
-              >
-                <ChevronLeft />
-              </IconButton>
-              <Button size="sm" variant="ghost" onClick={() => setAnchor(today)}>
-                Today
-              </Button>
-              <IconButton
-                label={zoom === "quarter" ? "Next quarter" : "Next year"}
-                onClick={() => stepBy(1)}
-              >
-                <ChevronRight />
-              </IconButton>
-            </div>
-          </div>
-        </div>
+            </>
+          }
+          end={
+            <>
+              <Segmented value={zoom} options={ZOOM_OPTIONS} onChange={setZoom} />
+              <div className="ml-1 flex items-center gap-0.5">
+                <IconButton
+                  label={zoom === "quarter" ? "Previous quarter" : "Previous year"}
+                  onClick={() => stepBy(-1)}
+                >
+                  <ChevronLeft />
+                </IconButton>
+                <Button size="sm" variant="ghost" onClick={() => setAnchor(today)}>
+                  Today
+                </Button>
+                <IconButton
+                  label={zoom === "quarter" ? "Next quarter" : "Next year"}
+                  onClick={() => stepBy(1)}
+                >
+                  <ChevronRight />
+                </IconButton>
+              </div>
+            </>
+          }
+        />
 
-        <div className="overflow-x-auto overscroll-x-contain">
+        {/* 12px under the header, not a ledger's 8: the steppers hang 4px
+            below it, and the month rules would start right under them. */}
+        <div className="mt-3 overflow-x-auto overscroll-x-contain">
           {/* Below md the name column folds into each row — the name on one
               line, its bar across the full width under it — so the whole
               year fits the screen instead of three months beside a gutter. */}
           <div className="min-w-[760px] max-md:min-w-0">
             {/* month scale: the ledger's header row */}
-            <div className="flex border-y border-line">
-              <div className="flex w-[240px] shrink-0 items-center px-5 hairline-r max-md:hidden">
+            <div className="flex border-b border-line">
+              <div className={cn("flex w-[240px] shrink-0 items-center hairline-r max-md:hidden", CARD_PX)}>
                 <span className="text-[12px] text-ink-3">Goal</span>
               </div>
               {/* mx-4 on a phone keeps the bars off the card's edge; the rows'
@@ -284,9 +293,10 @@ export function GoalTimeline({
                         <button
                           onClick={() => onOpen(bar.goal.id)}
                           className={cn(
-                            "flex w-[240px] shrink-0 cursor-pointer items-center gap-2 px-5 text-left md:hairline-r",
+                            "flex w-[240px] shrink-0 cursor-pointer items-center gap-2 text-left md:hairline-r",
+                            CARD_PX,
                             // Phone: the name line spans the row.
-                            "max-md:w-full max-md:bg-raised max-md:px-4 max-md:pb-0.5 max-md:pt-2.5",
+                            "max-md:w-full max-md:bg-raised max-md:pb-0.5 max-md:pt-2.5",
                             // Phone or finger: the whole row, bar band included,
                             // is the press area — a thin bar is no target.
                             "max-md:after:absolute max-md:after:inset-0 max-md:after:content-['']",
@@ -369,7 +379,7 @@ export function GoalTimeline({
             )}
           </div>
         </div>
-      </div>
+      </Card>
 
       {bars.length > ROW_CAP && (
         <div className="mt-2 flex justify-center">

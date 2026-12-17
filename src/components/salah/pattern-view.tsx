@@ -9,7 +9,7 @@ import {
   monthName, startOfMonth, weekday, weekDates, yearOf,
 } from "@/lib/date";
 import { PRAYER_LABELS, PRAYER_NAMES, type PrayerStatus } from "@/lib/types";
-import { Button, IconButton, Segmented } from "@/components/ui/primitives";
+import { Button, IconButton, SectionLabel, Segmented } from "@/components/ui/primitives";
 import { MiniEmpty, VisuallyHidden } from "@/components/ui/form";
 import {
   CompositionBar, CompositionLegend, PRAYER_STATE, StateMark,
@@ -130,9 +130,9 @@ export function PatternView({
 
           {/* Day by day — the height is what was recorded, the ink foot is jamaah. */}
           <div className="mt-6 border-t border-line-soft pt-4">
-            <p className="text-[13px] font-medium text-ink-2">
+            <SectionLabel>
               Day by day <span className="font-normal text-ink-3">· ink is jamaah, grey the rest</span>
-            </p>
+            </SectionLabel>
             <div
               role="group"
               aria-label="Prayers recorded each day"
@@ -195,7 +195,7 @@ export function PatternView({
 
           {/* Per prayer — the ledger that shows which one carries the qadha. */}
           <div className="mt-6 border-t border-line-soft pt-4">
-            <p className="text-[13px] font-medium text-ink-2">By prayer</p>
+            <SectionLabel>By prayer</SectionLabel>
             <div className="mt-2">
               <div
                 aria-hidden

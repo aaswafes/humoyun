@@ -13,6 +13,15 @@ import { episodeRangeLabel } from "./watch-plan";
 const PREVIEW = 6;
 
 /**
+ * "Watched today", "Watched on Tue, 15 Dec". Only the relative words are
+ * lowered into the sentence: a weekday and a month keep their capitals.
+ */
+export function watchedOn(iso: string): string {
+  const when = friendlyDate(iso);
+  return /^(Today|Yesterday|Tomorrow)$/.test(when) ? `Watched ${when.toLowerCase()}` : `Watched on ${when}`;
+}
+
+/**
  * What was actually watched, and when. Built from ticked-off watch blocks
  * rather than a second store of its own, so the log and the calendar can never
  * tell different stories.
@@ -40,7 +49,7 @@ export function EpisodeLog({ item, className }: { item: Media; className?: strin
 
   const summary = watched.length
     ? single
-      ? lastDate ? `Watched ${friendlyDate(lastDate).toLowerCase()}` : "Watched"
+      ? lastDate ? watchedOn(lastDate) : "Watched"
       : `${watched.length} ${watched.length === 1 ? "sitting" : "sittings"} · ${episodes} watched`
     : "Nothing ticked off yet";
 
@@ -75,8 +84,9 @@ export function EpisodeLog({ item, className }: { item: Media; className?: strin
                 <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-ink tnum">
                   {single ? "Watched" : episodeRangeLabel(range)}
                 </span>
+                {/* How long it took is a length, not a clock time: sans, tnum. */}
                 {t.duration_min ? (
-                  <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[13px] text-ink-3 tnum">
+                  <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px] text-ink-3 tnum">
                     <Clock className="size-3 text-ink-4" aria-hidden />
                     {formatDuration(t.duration_min)}
                   </span>

@@ -5,9 +5,8 @@ import { BellDot, Check, Trash2 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { diffDays, formatDate, todayISO } from "@/lib/date";
 import type { Goal } from "@/lib/types";
-import { Button, IconButton, Input } from "@/components/ui/primitives";
+import { Button, IconButton, Input, SectionLabel } from "@/components/ui/primitives";
 import { MiniEmpty, Select } from "@/components/ui/form";
-import { SubLabel } from "./sub-label";
 import { fmtNum, type GoalStats } from "./goal-model";
 import {
   CADENCE_LABEL, effectiveCadence, lastCheckIn, type CheckIn, type CheckInCadence,
@@ -68,7 +67,7 @@ export function GoalCheckIns({ goal, stats }: { goal: Goal; stats: GoalStats }) 
   return (
     <section>
       <div className="flex items-center gap-2">
-        <SubLabel>Check-ins</SubLabel>
+        <SectionLabel>Check-ins</SectionLabel>
         <span className="text-[12px] text-ink-3 tnum">{meta.checkins.length}</span>
         <div className="flex-1" />
         <Select
@@ -77,7 +76,9 @@ export function GoalCheckIns({ goal, stats }: { goal: Goal; stats: GoalStats }) 
           value={cadence}
           options={CADENCE_OPTIONS}
           onChange={(next) => setMeta(goal, { cadence: next })}
-          className="relative w-[152px] touch-hit [--touch-hit:-8px_0px]"
+          // On touch the kit's select sets its words at 16px, and "Every two
+          // weeks" needs the extra width or it ends in an ellipsis.
+          className="relative w-[152px] touch-hit [--touch-hit:-8px_0px] touch:w-[176px]"
         />
       </div>
 
@@ -133,15 +134,16 @@ export function GoalCheckIns({ goal, stats }: { goal: Goal; stats: GoalStats }) 
         </MiniEmpty>
       ) : (
         <div className="mt-3">
-          {/* The history as a ledger: date, the value, the change, the note. */}
-          <div className="divide-y divide-line-soft overflow-hidden rounded-lg border border-line">
+          {/* The history as a ledger: date, the value, the change, the note.
+              Rows on rules, no box: the sheet is already the surface. */}
+          <div className="divide-y divide-line-soft">
             {shown.map((entry, i) => {
               const previous = history[i + 1];
               const delta = previous ? entry.value - previous.value : null;
               return (
                 <div
                   key={entry.id}
-                  className="group/ci flex min-h-11 items-center gap-3 px-3 transition-colors duration-150 hover:bg-hover"
+                  className="group/ci flex min-h-11 items-center gap-3 px-1.5 transition-colors duration-150 hover:bg-hover"
                 >
                   <span className="w-[52px] shrink-0 text-[13px] text-ink-3 tnum">
                     {entry.date === today ? "Today" : formatDate(entry.date, { weekday: false })}

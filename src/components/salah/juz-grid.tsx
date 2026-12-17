@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { cn } from "@/lib/cn";
-import { Button } from "@/components/ui/primitives";
+import { Button, SectionLabel } from "@/components/ui/primitives";
 import { VisuallyHidden } from "@/components/ui/form";
 import { JUZ_COUNT, juzBreakdown } from "./quran";
 
@@ -29,7 +29,7 @@ export function JuzGrid({
   return (
     <div className={className}>
       <div className="flex items-baseline justify-between gap-3">
-        <p className="text-[13px] font-medium text-ink-2">By juz</p>
+        <SectionLabel>By juz</SectionLabel>
         <p className="text-[13px] text-ink-3">
           <span className="tnum font-medium text-ink">{doneCount}</span> of <span className="tnum">{JUZ_COUNT}</span> complete
         </p>

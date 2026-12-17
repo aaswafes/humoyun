@@ -1,7 +1,9 @@
 "use client";
 
 import * as React from "react";
+import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/date";
+import { Card, CardHeader, CARD_PX } from "@/components/ui/card";
 import { Button, Input, Segmented } from "@/components/ui/primitives";
 import { Field, Toggle } from "@/components/ui/form";
 import { farzFromBirth, owedDays, spanLabel, type QazoConfig } from "./qazo-data";
@@ -56,89 +58,92 @@ export function QazoSetup({
   }
 
   return (
-    <section
-      data-tour="salah.qazo.setup"
-      className="mx-auto w-full max-w-[560px] rounded-lg border border-line bg-raised p-4 md:p-6"
-    >
-      <h2 className="text-[18px] font-semibold tracking-[-0.01em] text-ink">When did salah become fard on you?</h2>
-      <p className="mt-1 text-[14px] leading-relaxed text-ink-3">
-        Sizga namoz qachon farz bo&lsquo;lgan? Everything from that day until you started praying
-        regularly is counted as qazo, and this tab helps you pay it back.
-      </p>
-
-      <Segmented
-        className="mt-5"
-        value={mode}
-        onChange={setMode}
-        options={[
-          { value: "birthday", label: "From my birthday" },
-          { value: "date", label: "I know the date" },
-        ]}
-      />
-
-      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {mode === "birthday" ? (
+    <Card data-tour="salah.qazo.setup" className="mx-auto w-full max-w-[560px]">
+      <CardHeader
+        title="When did salah become fard on you?"
+        description={
           <>
-            <Field label="Birthday">
-              <Input type="date" value={birth} max={today} onChange={(e) => setBirth(e.target.value)} />
-            </Field>
-            <Field label="Fard from age" description="Usually 12–15, when you reached puberty.">
-              <Input
-                type="number"
-                inputMode="numeric"
-                min={7}
-                max={20}
-                value={age}
-                onChange={(e) => setAge(e.target.value)}
-              />
-            </Field>
+            Sizga namoz qachon farz bo&lsquo;lgan? Everything from that day until you started praying
+            regularly is counted as qazo, and this tab helps you pay it back.
           </>
-        ) : (
-          <Field label="Fard since" className="sm:col-span-2">
-            <Input type="date" value={farzDate} max={today} onChange={(e) => setFarzDate(e.target.value)} />
-          </Field>
-        )}
-        <Field
-          label="Praying regularly since"
-          description="The day you stopped missing. Leave it on today if you're just starting."
-          className="sm:col-span-2"
-        >
-          <Input type="date" value={regular} max={today} onChange={(e) => setRegular(e.target.value)} />
-        </Field>
-      </div>
-
-      <Toggle
-        className="mt-5"
-        checked={witr}
-        onChange={setWitr}
-        label="Count Witr too"
-        description="Witr is wajib in the Hanafi madhab, so it is made up like the five."
+        }
       />
 
-      <div className="mt-5 border-t border-line-soft pt-4" aria-live="polite">
-        {error ? (
-          <p role="alert" className="text-[14px] text-danger">{error}</p>
-        ) : ready ? (
-          <p className="text-[14px] leading-relaxed text-ink-2">
-            Fard since <b className="font-medium text-ink">{formatDate(farz, { weekday: false, year: true })}</b>. That is{" "}
-            <span className="tnum">{days.toLocaleString()}</span> days ({spanLabel(days)}) —{" "}
-            <b className="tnum font-semibold text-ink">{(days * prayers).toLocaleString()}</b> prayers to make up.
-          </p>
-        ) : (
-          <p className="text-[14px] text-ink-3">Fill in the dates and the count shows here.</p>
-        )}
-      </div>
+      <div className={cn("pb-4 md:pb-5", CARD_PX)}>
+        <Segmented
+          className="mt-5"
+          value={mode}
+          onChange={setMode}
+          options={[
+            { value: "birthday", label: "From my birthday" },
+            { value: "date", label: "I know the date" },
+          ]}
+        />
 
-      <div className="mt-5 flex justify-end gap-2">
-        {onCancel && (
-          <Button variant="secondary" onClick={onCancel}>
-            Cancel
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {mode === "birthday" ? (
+            <>
+              <Field label="Birthday">
+                <Input type="date" value={birth} max={today} onChange={(e) => setBirth(e.target.value)} />
+              </Field>
+              <Field label="Fard from age" description="Usually 12–15, when you reached puberty.">
+                <Input
+                  type="number"
+                  inputMode="numeric"
+                  min={7}
+                  max={20}
+                  value={age}
+                  onChange={(e) => setAge(e.target.value)}
+                />
+              </Field>
+            </>
+          ) : (
+            <Field label="Fard since" className="sm:col-span-2">
+              <Input type="date" value={farzDate} max={today} onChange={(e) => setFarzDate(e.target.value)} />
+            </Field>
+          )}
+          <Field
+            label="Praying regularly since"
+            description="The day you stopped missing. Leave it on today if you're just starting."
+            className="sm:col-span-2"
+          >
+            <Input type="date" value={regular} max={today} onChange={(e) => setRegular(e.target.value)} />
+          </Field>
+        </div>
+
+        <Toggle
+          className="mt-5"
+          checked={witr}
+          onChange={setWitr}
+          label="Count Witr too"
+          description="Witr is wajib in the Hanafi madhab, so it is made up like the five."
+        />
+
+        <div className="mt-5 border-t border-line-soft pt-4" aria-live="polite">
+          {error ? (
+            <p role="alert" className="text-[14px] text-danger">{error}</p>
+          ) : ready ? (
+            <p className="text-[14px] leading-relaxed text-ink-2">
+              Fard since <b className="font-medium text-ink">{formatDate(farz, { weekday: false, year: true })}</b>. That is{" "}
+              <span className="tnum">{days.toLocaleString()}</span> days ({spanLabel(days)}) —{" "}
+              <b className="tnum font-semibold text-ink">{(days * prayers).toLocaleString()}</b> prayers to make up.
+            </p>
+          ) : (
+            <p className="text-[14px] text-ink-3">Fill in the dates and the count shows here.</p>
+          )}
+        </div>
+
+        <div className="mt-5 flex justify-end gap-2">
+          {onCancel && (
+            <Button variant="secondary" onClick={onCancel}>
+              Cancel
+            </Button>
+          )}
+          <Button variant="primary" disabled={!ready} onClick={save}>
+            {initial ? "Save" : "Count my qazo"}
           </Button>
-        )}
-        <Button variant="primary" disabled={!ready} onClick={save}>
-          {initial ? "Save" : "Count my qazo"}
-        </Button>
+        </div>
       </div>
-    </section>
+    </Card>
   );
 }

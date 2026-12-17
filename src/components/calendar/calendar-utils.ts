@@ -1,6 +1,6 @@
 "use client";
 
-import { addDays, formatDate, formatDuration, friendlyDate, weekNumber } from "@/lib/date";
+import { addDays, dayName, formatDate, formatDuration, friendlyDate, weekNumber } from "@/lib/date";
 import { useStore } from "@/lib/store";
 import type { Book, Media, Profile, Task } from "@/lib/types";
 
@@ -501,10 +501,36 @@ export function moveTaskToDay(taskId: string, date: string, startMin?: number | 
   store.moveTask(taskId, date, startMin);
   store.toast({
     title: task.title || "Task",
-    description: `Moved to ${friendlyDate(date).toLowerCase()}.`,
+    description: `Moved to ${dayInSentence(date)}.`,
     tone: "success",
     action: { label: "Undo", run: () => useStore.getState().patch("tasks", taskId, prev) },
   });
+}
+
+// =========================================================
+// Days in words
+// =========================================================
+const RELATIVE_DAYS = new Set(["Today", "Tomorrow", "Yesterday"]);
+
+/**
+ * A day named in the middle of a sentence. "Today" and "Tomorrow" go lower
+ * case there, but "Friday" and "Thu, 24 Dec" keep their capitals, as weekday
+ * and month names do. Lower-casing friendlyDate whole gave "Moved to friday"
+ * and "Add to thu, 24 dec".
+ */
+export function dayInSentence(iso: string): string {
+  const name = friendlyDate(iso);
+  return RELATIVE_DAYS.has(name) ? name.toLowerCase() : name;
+}
+
+/**
+ * The word for a day, for a place that already shows its number: "Today",
+ * "Tomorrow", "Yesterday", or else the weekday. friendlyDate's "Thu, 24 Dec"
+ * would put a second 24 beside the first.
+ */
+export function dayWord(iso: string): string {
+  const name = friendlyDate(iso);
+  return RELATIVE_DAYS.has(name) ? name : dayName(iso, "long");
 }
 
 // =========================================================

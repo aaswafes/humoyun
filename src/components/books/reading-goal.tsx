@@ -91,14 +91,19 @@ export function ReadingGoal({
         {`${finished} of ${goal} books finished in ${year}, ${pace.pct}%. ${verdict}`}
       </VisuallyHidden>
 
-      <div className="flex items-baseline gap-2">
-        <h3 className="shrink-0 text-[13px] font-medium text-ink-2">{year} goal</h3>
-        <span className="text-[13px] text-ink-3 tnum">
-          <span className="font-medium text-ink">{finished}</span> / {goal} books
-        </span>
-        <span className="ml-auto flex items-center gap-1">
+      {/* Shaped like a card header: the count sits on the title's line, and
+          when the verdict leaves too little room beside them (a phone), the
+          count drops under the title whole instead of breaking mid-phrase. */}
+      <div className="flex items-baseline gap-3">
+        <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
+          <h3 className="shrink-0 text-[13px] font-medium text-ink-2">{year} goal</h3>
+          <span className="whitespace-nowrap text-[13px] text-ink-3 tnum">
+            <span className="font-medium text-ink">{finished}</span> / {goal} books
+          </span>
+        </div>
+        <span className="flex shrink-0 items-center gap-1">
           {/* Off the pace of a yearly goal is information, not an alarm. */}
-          <span className="inline-flex items-center gap-1 text-[12.5px] text-ink-3 tnum">
+          <span className="inline-flex items-center gap-1 whitespace-nowrap text-[12.5px] text-ink-3 tnum">
             {pace.daysAhead >= 0
               ? <TrendingUp className="size-3 text-ink-3" aria-hidden />
               : <TrendingDown className="size-3 text-ink-3" aria-hidden />}

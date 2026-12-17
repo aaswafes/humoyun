@@ -3,8 +3,9 @@
 import * as React from "react";
 import { addMonths, monthName, todayISO } from "@/lib/date";
 import { VisuallyHidden } from "@/components/ui/form";
+import { Stat } from "@/components/books/reading-stats";
 import { monthWatched, watchStreak, type WatchDay } from "@/components/watch/media-table";
-import { InsightsCard, Stat } from "@/components/watch/watch-insights";
+import { InsightsCard } from "@/components/watch/watch-insights";
 
 /**
  * The analysis layer of the shelf — videos finished this month, hours spent,

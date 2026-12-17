@@ -10,6 +10,7 @@ import { useStore } from "@/lib/store";
 import { formatDate, todayISO, yearOf } from "@/lib/date";
 import type { Goal } from "@/lib/types";
 import { IconButton, Progress } from "@/components/ui/primitives";
+import { Card, CARD_PX } from "@/components/ui/card";
 import { DRAG_OK, DRAG_BODY_CLASS } from "@/components/ui/drag";
 import {
   ConfirmDialog, MenuItem, MenuLabel, MenuSeparator, Popover, TintPicker,
@@ -451,7 +452,8 @@ export function GoalCard({
 
   return (
     <>
-    <div
+    <Card
+      as="div"
       data-goal-card={goal.id}
       title={summary}
       // A finger has no hover. iOS replays a tap as mouseenter and never
@@ -461,13 +463,13 @@ export function GoalCard({
       onPointerLeave={(e) => { if (e.pointerType !== "touch") onHover?.(null); }}
       {...dragProps}
       className={cn(
-        // A white card on the grey ground, no shadow (B). Hover and the open
-        // goal firm the border up rather than tinting the card.
-        "group/goal relative rounded-lg border bg-raised p-3",
+        // The kit's white card on the grey ground, no shadow (B). Hover and
+        // the open goal firm the border up rather than tinting the card.
+        "group/goal relative p-3",
         isDraggable(dragProps) && DRAG_BODY_CLASS,
         "transition-[border-color,opacity] duration-200 ease-[var(--ease-out-apple)]",
         "focus-within:border-line-strong",
-        active ? "border-line-strong" : "border-line hover:border-line-strong",
+        active ? "border-line-strong" : "hover:border-line-strong",
         dimmed && "opacity-40",
         goal.status === "dropped" && "opacity-60",
         dragging && "opacity-40",
@@ -532,7 +534,7 @@ export function GoalCard({
           <span className="truncate">{rollsUpTo || "Untitled goal"}</span>
         </p>
       )}
-    </div>
+    </Card>
     <DeleteGoalConfirm goal={goal} stats={stats} open={confirming} onClose={() => setConfirming(false)} />
     </>
   );
@@ -577,7 +579,8 @@ export function GoalRow({
       title={summary}
       {...dragProps}
       className={cn(
-        "group/goal relative flex min-h-11 items-center gap-3 px-5 py-[7px] transition-colors duration-150 max-md:px-4",
+        "group/goal relative flex min-h-11 items-center gap-3 py-[7px] transition-colors duration-150",
+        CARD_PX,
         "hover:bg-hover focus-within:bg-hover",
         isDraggable(dragProps) && DRAG_BODY_CLASS,
         goal.status === "dropped" && "opacity-60",

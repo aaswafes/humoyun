@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { BookOpen, Clapperboard, MonitorPlay } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import { YOUTUBE_KINDS } from "@/lib/types";
@@ -20,15 +19,10 @@ import { useT, type MsgKey } from "@/lib/i18n";
 
 export type ConsumptionTab = "books" | "films" | "youtube";
 
-export const CONSUMPTION_TABS: {
-  tab: ConsumptionTab;
-  href: string;
-  key: MsgKey;
-  icon: React.ComponentType<{ className?: string }>;
-}[] = [
-  { tab: "books", href: "/consumption/books", key: "nav.books", icon: BookOpen },
-  { tab: "films", href: "/consumption/films", key: "nav.watch", icon: Clapperboard },
-  { tab: "youtube", href: "/consumption/youtube", key: "nav.youtube", icon: MonitorPlay },
+export const CONSUMPTION_TABS: { tab: ConsumptionTab; href: string; key: MsgKey }[] = [
+  { tab: "books", href: "/consumption/books", key: "nav.books" },
+  { tab: "films", href: "/consumption/films", key: "nav.watch" },
+  { tab: "youtube", href: "/consumption/youtube", key: "nav.youtube" },
 ];
 
 /**
@@ -51,45 +45,61 @@ function useShelfCounts(): Record<ConsumptionTab, number> {
 
 /**
  * The shelf switcher. It lives in the page header's switcher row (pass it as
- * `PageHeader` children), beside the shelf's own Shelf / Table control, so
- * the section reads as one header rather than a header plus a strip.
+ * `PageHeader` children), beside the shelf's own Shelf / Table control.
  *
- * It looks like the sidebar's rows rather than a segmented control on
- * purpose: these are three places, not three views of one place. The current
- * one is grey, as a current nav item is in B.
+ * It is the switcher every other page puts there, Salah's Today / Tahajjud /
+ * … among them: the kit's segmented control, a white thumb on a grey track,
+ * with the count beside each word the way the Inbox's tabs carry theirs. On a
+ * phone it spans the row as Salah's does, because these three are the
+ * section's navigation, not a control at the end of a line.
+ *
+ * Only the element differs. The shelves are three routes, so each one is a
+ * link and the strip is a nav: Tab reaches each, Enter follows it, a middle
+ * click opens it in a new tab, and the current one is aria-current. Tab roles
+ * would promise arrow keys and a tab panel that a page load cannot keep.
+ * `Segmented` draws buttons and takes no href, so its track and thumb are
+ * repeated here class for class; a change to one belongs in the other.
  */
-export function ConsumptionTabs({ active, className }: { active: ConsumptionTab; className?: string }) {
+export function ConsumptionTabs({ active }: { active: ConsumptionTab }) {
   const { t } = useT();
   const counts = useShelfCounts();
 
   return (
-    <div className={cn("flex shrink-0 items-center gap-0.5", className)} role="tablist" data-tour="consumption.tabs">
-      {CONSUMPTION_TABS.map(({ tab, href, key, icon: Icon }) => {
-        const selected = tab === active;
+    <nav
+      aria-label="Shelves"
+      data-tour="consumption.tabs"
+      className={cn(
+        "relative inline-flex shrink-0 items-center gap-0.5 rounded-md bg-hover p-0.5",
+        // At least the row's width on a phone, and wider rather than spilling
+        // off the track if the counts ever outgrow it: the row scrolls.
+        "max-md:flex max-md:min-w-full",
+      )}
+    >
+      {CONSUMPTION_TABS.map(({ tab, href, key }) => {
+        const current = tab === active;
         const count = counts[tab];
         return (
           <Link
             key={tab}
             href={href}
-            role="tab"
-            aria-selected={selected}
+            aria-current={current ? "page" : undefined}
             className={cn(
-              "flex h-8 shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-2.5 text-[14px] cursor-pointer",
-              "touch:h-10 touch:px-3",
-              "transition-colors duration-150",
-              selected
-                ? "bg-active font-medium text-ink"
-                : "text-ink-2 hover:bg-hover hover:text-ink",
+              "relative inline-flex h-7 items-center justify-center gap-1.5 rounded-[5px] px-2.5",
+              "text-[13px] font-medium cursor-pointer whitespace-nowrap",
+              // Neighbours touch, so the press area only grows up and down.
+              "touch-hit [--touch-hit:-8px_0px]",
+              "transition-[color,background-color,box-shadow] duration-150 ease-[var(--ease-out-apple)]",
+              current ? "bg-raised text-ink shadow-sm" : "text-ink-3 hover:text-ink",
+              "max-md:flex-1 max-md:px-1 max-md:text-[13.5px] touch:min-w-10",
             )}
           >
-            <Icon className={cn("size-4 shrink-0", selected ? "text-ink" : "text-ink-3")} />
-            <span>{t(key)}</span>
-            {count > 0 && (
-              <span className="text-[12px] text-ink-3 tnum">{count}</span>
-            )}
+            {t(key)}
+            {/* The space keeps the link's name "Books 4" rather than "Books4";
+                between two flex items it takes no room. */}
+            {count > 0 && <>{" "}<span className="text-[12px] text-ink-3 tnum">{count}</span></>}
           </Link>
         );
       })}
-    </div>
+    </nav>
   );
 }

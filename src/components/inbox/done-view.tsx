@@ -14,7 +14,7 @@ import {
 } from "./triage-context";
 import { useTriageActions } from "./actions";
 import { TriageRow } from "./triage-dnd";
-import { CollapsibleHeader } from "./group-header";
+import { GroupHeader } from "./group-header";
 import { Fold } from "@/components/ui/fold";
 import { completedOn, doneTasks, matchesQuery } from "./archive";
 
@@ -28,6 +28,15 @@ function weekLabel(key: string, weekStart: number, today: string): string {
   if (key === addDays(thisWeek, -7)) return "Last week";
   const showYear = yearOf(key) !== yearOf(today);
   return `${formatDate(key, { weekday: false })} – ${formatDate(endOfWeek(key, weekStart), { weekday: false, year: showYear })}`;
+}
+
+/**
+ * The week's tasks named inside a sentence: "tasks finished this week", but
+ * "tasks finished 30 Nov – 6 Dec", whose month names keep their capitals.
+ */
+function weekTasks(key: string, label: string): string {
+  if (key === "none") return "tasks with no completion date";
+  return `tasks finished ${label.charAt(0).toLowerCase()}${label.slice(1)}`;
 }
 
 /** One stat, on spacing alone — the four of them used to be four bordered cards. */
@@ -269,24 +278,24 @@ export function DoneView({ onSeeUpcoming }: { onSeeUpcoming: () => void }) {
           {groups.map((group) => {
             const open = openState(group.key);
             const weekDone = group.items.length;
+            const name = weekTasks(group.key, group.label);
             return (
               <section key={group.key} aria-label={`${group.label}, ${weekDone} completed`}>
-                <CollapsibleHeader
-                  title={group.label}
+                <GroupHeader
+                  label={group.label}
                   count={weekDone}
-                  open={open}
-                  onToggle={() => toggleWeek(group.key)}
-                  action={
+                  end={
                     <Button
                       variant="ghost"
                       size="xs"
                       onClick={() => actions.setDone(group.items.map((t) => t.id), false)}
-                      title={`Reopen all ${weekDone} tasks from ${group.label.toLowerCase()}`}
+                      title={`Reopen all ${weekDone} ${name}`}
                     >
                       <RotateCcw aria-hidden className="size-3.5" />
                       Restore all
                     </Button>
                   }
+                  fold={{ open, onToggle: () => toggleWeek(group.key), name }}
                 />
                 {open && (
                   <div className="divide-y divide-line-soft">

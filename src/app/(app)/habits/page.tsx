@@ -22,6 +22,7 @@ import {
   normaliseOrder, slotOf, SLOT_HINT, SLOT_LABEL, stackOrder,
   useHabitMeta, type HabitMeta, type Slot,
 } from "@/components/habits/habit-meta";
+import { Card, CardHeader, CARD_PX, GroupLabel } from "@/components/ui/card";
 import { FoldCard, useFold } from "@/components/ui/fold";
 import { HabitsSummary } from "@/components/habits/habits-summary";
 import { TodayStrip } from "@/components/habits/today-strip";
@@ -250,7 +251,7 @@ export default function HabitsPage() {
           </div>
         ) : !active.length ? (
           <div className="space-y-3">
-            <section className="rounded-lg border border-line bg-raised">
+            <Card>
               <EmptyState
                 icon={Flame}
                 title="No habits yet"
@@ -263,7 +264,7 @@ export default function HabitsPage() {
                 }
                 className="py-16"
               />
-            </section>
+            </Card>
             {archivedFold}
           </div>
         ) : (
@@ -284,15 +285,17 @@ export default function HabitsPage() {
               className={SIDE_TOP}
             />
 
-            <section data-tour="habits.list" className={cn(LEDGER, "overflow-hidden rounded-lg border border-line bg-raised")}>
-              <header className="flex items-baseline gap-2 px-4 pb-3 pt-4 md:px-5">
-                <h2 className="text-[16px] font-medium tracking-[-0.01em] text-ink">All habits</h2>
-                <span className="text-[14px] text-ink-3 tnum">{active.length}</span>
-                <div className="flex-1" />
-                <span className="hidden text-[12px] text-ink-3 lg:block">
-                  Drag to reorder · click a square to log that day
-                </span>
-              </header>
+            <Card data-tour="habits.list" className={cn(LEDGER, "overflow-hidden")}>
+              <CardHeader
+                title="All habits"
+                meta={active.length}
+                end={
+                  <span className="hidden text-[12px] text-ink-3 lg:block">
+                    Drag to reorder · click a square to log that day
+                  </span>
+                }
+                className="pb-3"
+              />
 
               <LedgerHeader weekStart={weekStart} today={today} />
 
@@ -348,7 +351,7 @@ export default function HabitsPage() {
                   </div>
                 </SortableContext>
               </DndContext>
-            </section>
+            </Card>
 
             <HabitsSummary
               habits={active}
@@ -419,20 +422,18 @@ const SIDE_BOTTOM = "col-span-12 min-[1180px]:col-span-4 min-[1180px]:col-start-
 const FOOT = "col-span-12 min-[1180px]:col-span-8 min-[1180px]:col-start-1 min-[1180px]:row-start-4";
 
 /**
- * Which part of the day the rows below belong to: a ledger group label, 12px
- * ink-3 in sentence case. Quiet by design — the rows are the content, this is
- * only where one part of the day ends and the next begins.
+ * Which part of the day the rows below belong to: the kit's group label.
+ * Quiet by design — the rows are the content, this is only where one part of
+ * the day ends and the next begins. The wrapper carries the hint, which the
+ * label itself has no prop for.
  */
 function SlotHeader({ slot, first }: { slot: Slot; first: boolean }) {
   return (
     <div
       title={SLOT_HINT[slot]}
-      className={cn(
-        "px-4 pb-1.5 text-[12px] text-ink-3 md:px-5",
-        first ? "pt-3" : "border-t border-line-soft pt-4",
-      )}
+      className={cn("pb-1.5", CARD_PX, first ? "pt-3" : "border-t border-line-soft pt-4")}
     >
-      {SLOT_LABEL[slot]}
+      <GroupLabel>{SLOT_LABEL[slot]}</GroupLabel>
     </div>
   );
 }

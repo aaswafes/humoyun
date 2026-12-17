@@ -19,7 +19,7 @@ import { TahajjudView } from "@/components/tahajjud/tahajjud-view";
 import { QazoView } from "@/components/qazo/qazo-view";
 import { useSalahPrefs } from "@/components/salah/prefs";
 import { anchorIsha, nextPrayer, openWindow, type TimesTriple } from "@/components/salah/windows";
-import { GRID, MAIN, SIDE } from "@/components/ui/card";
+import { Card, GRID, MAIN, SIDE } from "@/components/ui/card";
 
 type View = "today" | "tahajjud" | "qazo" | "rhythm" | "quran" | "zikr";
 
@@ -167,7 +167,8 @@ function LoadingSalah() {
   // does not jump when the store arrives.
   return (
     <div className={GRID} aria-hidden>
-      <div className="col-span-12 grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-line bg-line md:grid-cols-6">
+      {/* The rules between the six are the line showing through a 1px gap. */}
+      <Card as="div" className="col-span-12 grid grid-cols-3 gap-px overflow-hidden bg-line md:grid-cols-6">
         {Array.from({ length: 6 }, (_, i) => (
           <div key={i} className="bg-raised px-5 pb-5 pt-4 max-md:px-3">
             <Skeleton className="h-4 w-12" />
@@ -175,16 +176,16 @@ function LoadingSalah() {
             <Skeleton className="mt-3 h-4 w-16" />
           </div>
         ))}
-      </div>
-      <div className={`${MAIN} rounded-lg border border-line bg-raised p-5`}>
+      </Card>
+      <Card as="div" className={`${MAIN} p-5`}>
         <Skeleton className="h-5 w-40" />
         <div className="mt-5 space-y-3">
           {Array.from({ length: 6 }, (_, i) => (
             <Skeleton key={i} className="h-9 w-full" />
           ))}
         </div>
-      </div>
-      <div className={`${SIDE} rounded-lg border border-line bg-raised p-5`}>
+      </Card>
+      <Card as="div" className={`${SIDE} p-5`}>
         <Skeleton className="h-5 w-28" />
         <Skeleton className="mt-4 h-6 w-20" />
         <div className="mt-4 space-y-1.5">
@@ -192,7 +193,7 @@ function LoadingSalah() {
             <Skeleton key={i} className="h-5 w-full" />
           ))}
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

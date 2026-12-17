@@ -10,6 +10,11 @@
 //     A step whose anchor is missing or hidden when the tour starts — an
 //     empty state, a fold that is shut, a rail the phone does not show — is
 //     dropped rather than pointing at nothing.
+//   · A control that lives in a different place at each width names every
+//     place, and the step points at the first one showing: New is the
+//     header's button on a desktop and the tab bar's + below lg. If a
+//     resize takes the target away mid-step, the step turns into a centred
+//     card instead of a cut-out over nothing.
 //   · A step about keyboard shortcuts (`keyboard: true`) is dropped on a
 //     touch screen, which has no keys to press.
 //   · Seen-ness lives on the account (`profiles.prefs.tours`), so a tour
@@ -28,8 +33,11 @@ import { cn } from "@/lib/cn";
 import type { Profile } from "@/lib/types";
 
 export interface TourStep {
-  /** `data-tour` value of the element to point at. Omit for a centred card. */
-  anchor?: string;
+  /**
+   * `data-tour` value of the element to point at, or several in order of
+   * preference, of which the first one showing wins. Omit for a centred card.
+   */
+  anchor?: string | readonly string[];
   title: string;
   body: React.ReactNode;
   /** Force a side; otherwise whichever has room. */
@@ -109,7 +117,7 @@ export function PageTour({ id, steps }: { id: string; steps: TourStep[] }) {
     // The same test as the `touch:` variant, so a skipped step and a hidden
     // Kbd agree about which screens have no keyboard.
     const touch = window.matchMedia("(pointer: coarse)").matches;
-    const usable = steps.filter((s) => (!s.anchor || visibleAnchor(s.anchor)) && !(touch && s.keyboard));
+    const usable = steps.filter((s) => (!s.anchor || findAnchor(s.anchor)) && !(touch && s.keyboard));
     if (usable.length === 0) return;
     showing = true;
     setLive(usable);
@@ -163,12 +171,21 @@ export function TourButton({ className }: { className?: string }) {
   );
 }
 
-function visibleAnchor(anchor: string) {
-  const el = document.querySelector<HTMLElement>(`[data-tour="${anchor}"]`);
-  if (!el) return false;
-  if (typeof el.checkVisibility === "function" && !el.checkVisibility()) return false;
-  const r = el.getBoundingClientRect();
-  return r.width > 0 && r.height > 0;
+/**
+ * The element a step points at: the first of its anchors that is showing.
+ * Every copy of an anchor is looked at, not only the first in the document,
+ * because a page may render one control twice and hide a different copy at
+ * each width.
+ */
+function findAnchor(anchor: string | readonly string[]): HTMLElement | null {
+  for (const name of typeof anchor === "string" ? [anchor] : anchor) {
+    for (const el of document.querySelectorAll<HTMLElement>(`[data-tour="${name}"]`)) {
+      if (typeof el.checkVisibility === "function" && !el.checkVisibility()) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) return el;
+    }
+  }
+  return null;
 }
 
 /* =========================================================
@@ -198,14 +215,17 @@ function TourOverlay({ steps, onClose }: { steps: TourStep[]; onClose: () => voi
 
   // Measure the target, and keep measuring while the page settles: a smooth
   // scroll takes ~400ms, and a card pinned to a stale rect is the most
-  // obvious way for a tour to look broken.
+  // obvious way for a tour to look broken. The target is looked up afresh on
+  // every measure, so a resize that swaps the header's New for the tab bar's
+  // + moves the cut-out with it.
   React.useEffect(() => {
-    const el = step.anchor ? document.querySelector<HTMLElement>(`[data-tour="${step.anchor}"]`) : null;
+    const anchor = step.anchor;
     const same = (a: Box | null, b: Box | null) =>
       a === b || (!!a && !!b && a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h);
 
     const measure = () => {
       setVp((v) => (v.w === window.innerWidth && v.h === window.innerHeight ? v : { w: window.innerWidth, h: window.innerHeight }));
+      const el = anchor ? findAnchor(anchor) : null;
       let box: Box | null = null;
       if (el) {
         const r = el.getBoundingClientRect();
@@ -218,10 +238,20 @@ function TourOverlay({ steps, onClose }: { steps: TourStep[]; onClose: () => voi
       setHole((h) => (same(h, box) ? h : box));
     };
 
+    const el = anchor ? findAnchor(anchor) : null;
     if (el) {
       const r = el.getBoundingClientRect();
-      if (r.top < 70 || r.bottom > window.innerHeight - 90) {
-        el.scrollIntoView({ block: r.height > window.innerHeight * 0.6 ? "start" : "center", behavior: "smooth" });
+      const offY = r.top < 70 || r.bottom > window.innerHeight - 90;
+      // A row of tabs scrolls sideways on a phone, and its last tabs start
+      // out of view (Settings' Notifications and Data). Something wider than
+      // the screen can never be wholly in view, so it stays where it is.
+      const offX = r.width < window.innerWidth && (r.left < 0 || r.right > window.innerWidth);
+      if (offY || offX) {
+        el.scrollIntoView({
+          block: !offY ? "nearest" : r.height > window.innerHeight * 0.6 ? "start" : "center",
+          inline: offX ? "center" : "nearest",
+          behavior: "smooth",
+        });
       }
     }
 

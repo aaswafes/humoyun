@@ -3,25 +3,28 @@
 import * as React from "react";
 import {
   Ban, ChevronRight, CircleCheck, Layers, Minus, Pause, Play, Plus,
-  Split, Trash2, Undo2, X,
+  Split, Trash2,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import { daysBetween, diffDays, formatDate, todayISO } from "@/lib/date";
-import type { Goal, Horizon, Tint } from "@/lib/types";
+import type { Goal, Horizon } from "@/lib/types";
 import {
-  AutoTextarea, Button, IconButton, Input, Progress, Segmented,
+  AutoTextarea, Button, IconButton, Input, Progress, SectionLabel, Segmented,
 } from "@/components/ui/primitives";
 import { Select } from "@/components/ui/form";
 import {
-  ConfirmDialog, MenuItem, MenuLabel, MenuSeparator, Popover, Sheet, TintPicker, SheetMaximize,
+  ConfirmDialog, MenuItem, MenuLabel, MenuSeparator, Popover, Sheet,
 } from "@/components/ui/overlays";
 import { MiniCalendar } from "@/components/ui/mini-calendar";
 import { TaskList } from "@/components/tasks/task-list";
 import { AttentionLine, GoalDot } from "./goal-card";
 import { GoalCheckIns } from "./goal-checkins";
-import { Fold, useFold } from "@/components/ui/fold";
-import { SubLabel } from "./sub-label";
+import { useFold } from "@/components/ui/fold";
+import {
+  SHEET_WIDTH, SheetBar, SheetColour, SheetIntro, SheetMenu, SheetScroll, SheetSection,
+  SheetStatus, SheetTitle,
+} from "@/components/sheet/sheet-parts";
 import { GoalLinks } from "./goal-links";
 import { GoalMilestones } from "./goal-milestones";
 import { GoalProgress, GoalProgressReadout } from "./goal-progress";
@@ -32,14 +35,6 @@ import {
 } from "./goal-model";
 import { PROGRESS_MODE_LABEL, readWhy } from "./goal-meta";
 import { useGoalActions, useGoalMeta } from "./use-goal-actions";
-
-// Status is words; done is ink like everything else that is finished (B).
-const STATUS_TONE: Record<Goal["status"], string> = {
-  active: "text-ink-2",
-  done: "text-ink",
-  paused: "text-ink-2",
-  dropped: "text-ink-3",
-};
 
 const HORIZON_OPTIONS = HORIZONS.map((h) => ({ value: h, label: HORIZON_LABEL[h] }));
 
@@ -61,7 +56,7 @@ export function GoalSheet({
   const goal = useStore((s) => (goalId ? s.goals.find((g) => g.id === goalId) ?? null : null));
 
   return (
-    <Sheet open={!!goal} onClose={onClose} width={496} resizeKey="goal">
+    <Sheet open={!!goal} onClose={onClose} width={SHEET_WIDTH} resizeKey="goal">
       {goal && (
         <GoalSheetBody key={goal.id} goal={goal} index={index} onClose={onClose} onOpen={onOpen} />
       )}
@@ -70,8 +65,8 @@ export function GoalSheet({
 }
 
 /**
- * Everything about one goal, in three groups: what it is, how it is measured,
- * and what hangs off it. Only the first is open on arrival — the other two say
+ * Everything about one goal: what it is, then when, how it is measured, and
+ * what hangs off it. Only what it is shows on arrival — the sections say
  * their totals on the fold line, so nothing has to be opened to be known.
  */
 function GoalSheetBody({
@@ -186,30 +181,28 @@ function GoalSheetBody({
 
   return (
     <div className="flex h-full flex-col">
-      <header className="flex h-[var(--topbar-h)] shrink-0 items-center gap-1.5 px-3 hairline-b">
-        <Popover
-          className="w-auto"
-          trigger={
-            <IconButton label="Goal colour" className={`tint-${goal.color}`}>
-              <span className="size-2.5 rounded-full" style={{ background: "var(--tint)" }} />
-            </IconButton>
-          }
-        >
-          <TintPicker
-            value={goal.color}
-            onChange={(t) => patch("goals", goal.id, { color: (t ?? "blue") as Tint })}
-          />
-        </Popover>
+      <SheetBar
+        closeLabel="Close goal"
+        onClose={onClose}
+        actions={
+          <SheetMenu label={`Actions for ${goal.title || "goal"}`} className="w-[176px]">
+            {(close) => (
+              // Completing, pausing and reopening are the status menu's; the
+              // menu keeps only what the status cannot say.
+              <MenuItem icon={Trash2} danger onClick={() => { setConfirming(true); close(); }}>
+                Delete goal
+              </MenuItem>
+            )}
+          </SheetMenu>
+        }
+      >
+        <SheetColour
+          color={goal.color}
+          label="Goal colour"
+          onChange={(color) => patch("goals", goal.id, { color })}
+        />
 
-        <Popover
-          className="w-[176px]"
-          trigger={
-            <Button size="xs" variant="subtle" className={cn("gap-1.5", STATUS_TONE[goal.status])}>
-              <span className="size-1.5 rounded-full bg-current" />
-              {STATUS_LABEL[goal.status]}
-            </Button>
-          }
-        >
+        <SheetStatus label={STATUS_LABEL[goal.status]}>
           {(close) => (
             <>
               <MenuItem icon={Play} checked={goal.status === "active"} onClick={() => { setStatus("active", "Back to active"); close(); }}>
@@ -226,37 +219,23 @@ function GoalSheetBody({
               </MenuItem>
             </>
           )}
-        </Popover>
+        </SheetStatus>
+      </SheetBar>
 
-        <div className="flex-1" />
-
-        <SheetMaximize />
-        <IconButton label="Close goal" onClick={onClose}>
-          <X />
-        </IconButton>
-      </header>
-
-      <div className="min-h-0 flex-1 space-y-8 overflow-y-auto px-5 py-6">
+      <SheetScroll>
         {/* ================= About ================= */}
-        <div className="space-y-5">
-          {/* On touch globals.css sizes text fields max(16px, 1em) of their
-              parent, so the 18px has to be here too or the goal's name shrinks
-              to 16px on a phone. Touch only: on the desktop a bigger parent
-              font would grow the line box round the inline textarea. */}
-          <div className="touch:text-[18px]">
-            <AutoTextarea
+        <SheetIntro>
+          <div>
+            <SheetTitle
               value={title}
               onChange={setTitle}
-              aria-label="Goal title"
-              onBlur={() => {
+              onCommit={() => {
                 const next = title.trim();
                 if (next && next !== goal.title) patch("goals", goal.id, { title: next });
                 else setTitle(goal.title);
               }}
+              label="Goal title"
               placeholder="Name this goal"
-              // Padding cancelled by an equal negative margin: on touch the
-              // field answers to ~40px of finger without the text moving.
-              className="text-[18px] font-semibold leading-[1.3] tracking-[-0.01em] text-ink placeholder:text-ink-4 touch:-my-2 touch:py-2"
             />
 
             <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -275,7 +254,7 @@ function GoalSheetBody({
           <GoalProgressReadout goal={goal} stats={stats} />
 
           <div>
-            <SubLabel>Why it matters</SubLabel>
+            <SectionLabel>Why it matters</SectionLabel>
             <AutoTextarea
               value={why}
               onChange={setWhyDraft}
@@ -285,12 +264,12 @@ function GoalSheetBody({
                 if (next !== storedWhy) setWhy(goal, next);
               }}
               placeholder="What changes in your life when this is done?"
-              className="mt-1 text-[14px] text-ink-2 placeholder:text-ink-4 touch:-mb-2 touch:-mt-1 touch:pb-2 touch:pt-2"
+              className="mt-1 text-[14px] text-ink placeholder:text-ink-4 touch:-mb-2 touch:-mt-1 touch:py-2"
             />
           </div>
 
           <div>
-            <SubLabel>What done looks like</SubLabel>
+            <SectionLabel>What done looks like</SectionLabel>
             <AutoTextarea
               value={done}
               onChange={setDone}
@@ -300,7 +279,7 @@ function GoalSheetBody({
                 if (next !== stats.meta.done_looks_like) setMeta(goal, { done_looks_like: next });
               }}
               placeholder="The sentence you will be able to say when this is finished."
-              className="mt-1 text-[14px] text-ink-2 placeholder:text-ink-4 touch:-mb-2 touch:-mt-1 touch:pb-2 touch:pt-2"
+              className="mt-1 text-[14px] text-ink placeholder:text-ink-4 touch:-mb-2 touch:-mt-1 touch:py-2"
             />
             {!stats.defined && (
               <p className="mt-2 text-[13px] leading-relaxed text-ink-3">
@@ -309,61 +288,59 @@ function GoalSheetBody({
               </p>
             )}
           </div>
+        </SheetIntro>
 
-          <Fold
-            id="goal-sheet-dates"
-            label="Dates"
-            summary={formatGoalRange(goal)}
-            open={dates.open}
-            onOpenChange={dates.setOpen}
-            end={
-              <Button size="xs" variant="ghost" onClick={fitToPeriod}>
-                Fit to {HORIZON_LABEL[goal.horizon].toLowerCase()}
+        <SheetSection
+          id="goal-sheet-dates"
+          label="Dates"
+          summary={formatGoalRange(goal)}
+          open={dates.open}
+          onOpenChange={dates.setOpen}
+          end={
+            <Button size="xs" variant="ghost" onClick={fitToPeriod}>
+              Fit to {HORIZON_LABEL[goal.horizon].toLowerCase()}
+            </Button>
+          }
+        >
+          <div className="flex items-center gap-2">
+            <Segmented
+              size="sm"
+              value={dateMode}
+              onChange={setDateMode}
+              options={[
+                { value: "start" as const, label: goal.start_date ? formatDate(goal.start_date, { weekday: false }) : "Start" },
+                { value: "end" as const, label: goal.end_date ? formatDate(goal.end_date, { weekday: false }) : "End" },
+              ]}
+            />
+            {(goal.start_date || goal.end_date) && (
+              <Button
+                size="xs"
+                variant="ghost"
+                onClick={() => patch("goals", goal.id, { start_date: null, end_date: null })}
+              >
+                Clear
               </Button>
-            }
-            bodyClassName="pt-1"
-          >
-            <div className="flex items-center gap-2">
-              <Segmented
-                size="sm"
-                value={dateMode}
-                onChange={setDateMode}
-                options={[
-                  { value: "start" as const, label: goal.start_date ? formatDate(goal.start_date, { weekday: false }) : "Start" },
-                  { value: "end" as const, label: goal.end_date ? formatDate(goal.end_date, { weekday: false }) : "End" },
-                ]}
-              />
-              {(goal.start_date || goal.end_date) && (
-                <Button
-                  size="xs"
-                  variant="ghost"
-                  onClick={() => patch("goals", goal.id, { start_date: null, end_date: null })}
-                >
-                  Clear
-                </Button>
-              )}
-            </div>
+            )}
+          </div>
 
-            <div className="mt-2.5">
-              <MiniCalendar
-                value={(dateMode === "start" ? goal.start_date : goal.end_date) ?? goal.start_date ?? todayISO()}
-                weekStart={weekStart}
-                markers={markers}
-                onChange={pickDate}
-              />
-            </div>
-          </Fold>
-        </div>
+          <div className="mt-2.5">
+            <MiniCalendar
+              value={(dateMode === "start" ? goal.start_date : goal.end_date) ?? goal.start_date ?? todayISO()}
+              weekStart={weekStart}
+              markers={markers}
+              onChange={pickDate}
+            />
+          </div>
+        </SheetSection>
 
         {/* ================= Progress ================= */}
-        <Fold
-          strong
+        <SheetSection
           id="goal-sheet-progress"
           label="Progress"
           summary={progressSummary}
           open={progress.open}
           onOpenChange={progress.setOpen}
-          bodyClassName="space-y-6 pt-2"
+          bodyClassName="space-y-6"
         >
           <GoalProgress
             goal={goal}
@@ -372,7 +349,7 @@ function GoalSheetBody({
           />
 
           <section>
-            <SubLabel>Target</SubLabel>
+            <SectionLabel>Target</SectionLabel>
             <div className="mt-2 flex items-center gap-1.5">
               <IconButton label="Decrease progress" size="sm" onClick={() => step(-1)}>
                 <Minus />
@@ -419,20 +396,19 @@ function GoalSheetBody({
           </section>
 
           <GoalCheckIns goal={goal} stats={stats} />
-        </Fold>
+        </SheetSection>
 
         {/* ================= Structure ================= */}
-        <Fold
-          strong
+        <SheetSection
           id="goal-sheet-structure"
           label="Structure"
           summary={structureSummary}
           open={structure.open}
           onOpenChange={structure.setOpen}
-          bodyClassName="space-y-6 pt-2"
+          bodyClassName="space-y-6"
         >
           <section>
-            <SubLabel>Rolls up to</SubLabel>
+            <SectionLabel>Rolls up to</SectionLabel>
             <div className="mt-1.5">
               <Popover
                 className="max-h-[300px] w-[260px] overflow-y-auto"
@@ -503,7 +479,7 @@ function GoalSheetBody({
           {nextHorizon && (
             <section>
               <div className="flex items-center gap-2">
-                <SubLabel>{HORIZON_LABEL[nextHorizon]} goals</SubLabel>
+                <SectionLabel>{HORIZON_LABEL[nextHorizon]} goals</SectionLabel>
                 <span className="text-[12px] text-ink-3 tnum">{children.length}</span>
                 <div className="flex-1" />
                 {plan && (
@@ -558,15 +534,16 @@ function GoalSheetBody({
               </div>
 
               {/* A small ledger of the goals under this one, the composer as
-                  its last row — the same shape as the milestones below. */}
-              <div className="mt-1.5 divide-y divide-line-soft overflow-hidden rounded-lg border border-line">
+                  its last row — the same shape as the milestones below: rows
+                  on rules, no box, since the sheet is already the surface. */}
+              <div className="mt-1.5 divide-y divide-line-soft">
                 {children.map((child) => {
                   const childStats = index.stats(child.id);
                   const childProgress = child.status === "done" ? 1 : childStats.overall;
                   return (
                     <div
                       key={child.id}
-                      className="group/child relative flex min-h-11 items-center gap-3 px-3 transition-colors duration-150 hover:bg-hover"
+                      className="group/child relative flex min-h-11 items-center gap-3 px-1.5 transition-colors duration-150 hover:bg-hover"
                     >
                       <GoalDot goal={child} />
                       <button
@@ -609,7 +586,7 @@ function GoalSheetBody({
 
           <section>
             <div className="flex items-center gap-2">
-              <SubLabel>Linked tasks</SubLabel>
+              <SectionLabel>Linked tasks</SectionLabel>
               <span className="text-[12px] text-ink-3 tnum">
                 {stats.directDone}/{stats.directTotal}
               </span>
@@ -638,39 +615,8 @@ function GoalSheetBody({
           <GoalMilestones goal={goal} stats={stats} />
 
           <GoalLinks goal={goal} stats={stats} />
-        </Fold>
-      </div>
-
-      <footer className="flex shrink-0 items-center gap-2 px-4 py-3 hairline-t">
-        {goal.status === "done" ? (
-          <Button size="sm" onClick={() => setStatus("active", "Reopened")}>
-            <Undo2 className="size-3.5" />
-            Reopen
-          </Button>
-        ) : (
-          <Button variant="primary" size="sm" onClick={() => setStatus("done", "Goal completed")}>
-            <CircleCheck className="size-3.5" />
-            Mark complete
-          </Button>
-        )}
-        {goal.status === "paused" ? (
-          <Button size="sm" variant="ghost" onClick={() => setStatus("active", "Resumed")}>
-            <Play className="size-3.5" />
-            Resume
-          </Button>
-        ) : goal.status === "active" ? (
-          <Button size="sm" variant="ghost" onClick={() => setStatus("paused", "Paused")}>
-            <Pause className="size-3.5" />
-            Pause
-          </Button>
-        ) : null}
-
-        <div className="flex-1" />
-
-        <IconButton label="Delete goal" tone="danger" onClick={() => setConfirming(true)}>
-          <Trash2 />
-        </IconButton>
-      </footer>
+        </SheetSection>
+      </SheetScroll>
 
       <ConfirmDialog
         open={confirming}
@@ -709,7 +655,7 @@ function ChildComposer({ horizon, onCreate }: { horizon: Horizon; onCreate: (tit
     return (
       <button
         onClick={() => setActive(true)}
-        className="flex min-h-11 w-full cursor-pointer items-center gap-3 px-3 text-left text-[14px] text-ink-3 transition-colors duration-150 hover:bg-hover hover:text-ink"
+        className="flex min-h-11 w-full cursor-pointer items-center gap-3 px-1.5 text-left text-[14px] text-ink-3 transition-colors duration-150 hover:bg-hover hover:text-ink"
       >
         <Plus className="size-4" />
         Add {HORIZON_LABEL[horizon].toLowerCase()} goal
@@ -718,7 +664,7 @@ function ChildComposer({ horizon, onCreate }: { horizon: Horizon; onCreate: (tit
   }
 
   return (
-    <div className="flex min-h-11 items-center gap-3 bg-hover px-3">
+    <div className="flex min-h-11 items-center gap-3 bg-hover px-1.5">
       <Plus className="size-4 shrink-0 text-ink-3" />
       <input
         ref={ref}

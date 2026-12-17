@@ -15,7 +15,8 @@ import { completionOn, tasksOn, useStore } from "@/lib/store";
 import { buildLogIndex, habitScheduledOn, habitStreakOn, isHabitComplete } from "@/lib/habits";
 import { prayerTimesFor } from "@/lib/prayer";
 import { PRAYER_LABELS, PRAYER_NAMES, type Task } from "@/lib/types";
-import { IconButton, Progress, SectionLabel } from "@/components/ui/primitives";
+import { IconButton, Progress } from "@/components/ui/primitives";
+import { GroupLabel } from "@/components/ui/card";
 import { useMounted } from "@/components/ui/overlays";
 import { MiniEmpty } from "@/components/ui/form";
 import { TaskList } from "@/components/tasks/task-list";
@@ -252,12 +253,12 @@ function HabitsDue({
 
   return (
     <section className="mt-4">
-      <div className="mb-1 flex items-baseline justify-between">
-        <SectionLabel>Habits due</SectionLabel>
-        <span className="text-[12px] text-ink-3 tnum">
-          {due.filter((h) => isHabitComplete(h, index.get(h.id)?.get(date))).length}/{due.length}
-        </span>
-      </div>
+      <GroupLabel
+        className="mb-1"
+        count={`${due.filter((h) => isHabitComplete(h, index.get(h.id)?.get(date))).length}/${due.length}`}
+      >
+        Habits due
+      </GroupLabel>
 
       {due.map((habit) => {
         const counts = index.get(habit.id);
@@ -348,7 +349,7 @@ function ReadingBlocks({ tasks }: { tasks: Task[] }) {
 
   return (
     <section className="mt-4">
-      <SectionLabel className="mb-1">Reading</SectionLabel>
+      <GroupLabel className="mb-1">Reading</GroupLabel>
       {blocks.map(({ book, span }) => (
         <div key={book.id} className={`tint-${book.color} px-1 py-1`}>
           <div className="flex items-baseline gap-2">
@@ -459,8 +460,10 @@ export function DayDetail({ date }: { date: string }) {
       >
         <MiniTimeline date={date} tasks={timed} hour12={hour12} />
 
+        {/* Salah, habits and reading each label the rows under them, so
+            each is the kit's group label. */}
         <section className="mt-4">
-          <SectionLabel>Salah</SectionLabel>
+          <GroupLabel>Salah</GroupLabel>
           <SalahRow date={date} hour12={hour12} />
         </section>
 

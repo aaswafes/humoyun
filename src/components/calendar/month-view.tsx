@@ -165,13 +165,16 @@ function MoreButton({
           aria-label={`Show ${tasks.length} more on ${formatDate(date, { year: true })}`}
           style={{ height: slotHeight(density) }}
           className={cn(
-            "pointer-events-auto flex w-full cursor-pointer items-center gap-1 rounded-md px-1.5",
+            // One line, always: it has a chip's slot, and on a tablet "+11
+            // more" wrapped onto the cell's footer. A cell too narrow for the
+            // whole of it (it measures itself) sheds the arrow, then "more".
+            "@container pointer-events-auto flex w-full cursor-pointer items-center gap-1 overflow-hidden whitespace-nowrap rounded-md px-1.5",
             "font-medium text-ink-3 transition-colors duration-150 hover:bg-hover hover:text-ink",
             CHIP_METRICS[density].text,
           )}
         >
-          <ChevronsRight className="size-3 shrink-0" aria-hidden />
-          <span className="tnum">+{tasks.length} more</span>
+          <ChevronsRight className="size-3 shrink-0 @max-[80px]:hidden" aria-hidden />
+          <span className="tnum">+{tasks.length}<span className="@max-[56px]:hidden"> more</span></span>
         </button>
       }
     >

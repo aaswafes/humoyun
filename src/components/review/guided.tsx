@@ -88,7 +88,9 @@ export function Guided({
           <ArrowLeft className="size-3.5" />
           Back
         </Button>
-        <span className="hidden items-center gap-1 text-[12px] text-ink-3 sm:inline-flex touch:hidden">
+        {/* A plain text box, not a flex row: in a flex row the spaces round
+            the keys gave way to the gap. */}
+        <span className="hidden text-[12px] text-ink-3 sm:block touch:hidden">
           <Kbd>K</Kbd> back · <Kbd>J</Kbd> next
         </span>
         <div className="flex-1" />

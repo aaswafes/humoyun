@@ -7,7 +7,7 @@ import { useStore } from "@/lib/store";
 import { diffDays, formatDate, monthName, yearOf } from "@/lib/date";
 import type { Goal } from "@/lib/types";
 import { Button, EmptyState, IconButton } from "@/components/ui/primitives";
-import { GroupLabel } from "@/components/ui/card";
+import { Card, CARD_PX, GroupLabel } from "@/components/ui/card";
 import { Fold, useFold } from "@/components/ui/fold";
 import {
   finishedOn, formatTarget, HORIZON_LABEL, STATUS_LABEL, type GoalIndex,
@@ -105,11 +105,13 @@ export function GoalFinished({
           </div>
 
           {/* One ledger card; each month is a group header row above its
-              goals, and the finish date reads straight down the right. */}
-          <div className="overflow-hidden rounded-lg border border-line bg-raised">
+              goals, and the finish date reads straight down the right. The
+              headline above names it, so the card needs no header of its own
+              and the months stay the page's h2s. */}
+          <Card as="div" className="overflow-hidden">
             {groups.map((group) => (
               <section key={group.key} className="border-line [&:not(:first-of-type)]:border-t">
-                <div className="flex h-10 items-center gap-2 border-b border-line-soft px-5 max-md:px-4">
+                <div className={cn("flex h-10 items-center gap-2 border-b border-line-soft", CARD_PX)}>
                   <GroupLabel as="h2" count={group.goals.length}>{group.label}</GroupLabel>
                 </div>
                 <div className="divide-y divide-line-soft">
@@ -125,7 +127,7 @@ export function GoalFinished({
                 </div>
               </section>
             ))}
-          </div>
+          </Card>
         </>
       )}
 
@@ -138,11 +140,14 @@ export function GoalFinished({
           onOpenChange={archive.setOpen}
           bodyClassName="pt-1"
         >
-          <div className="mt-1 divide-y divide-line-soft overflow-hidden rounded-lg border border-line bg-raised">
+          <Card as="div" className="mt-1 divide-y divide-line-soft overflow-hidden">
             {archived.map((goal) => (
               <div
                 key={goal.id}
-                className="group/row relative flex min-h-11 items-center gap-3 px-5 transition-colors duration-150 hover:bg-hover max-md:px-4"
+                className={cn(
+                  "group/row relative flex min-h-11 items-center gap-3 transition-colors duration-150 hover:bg-hover",
+                  CARD_PX,
+                )}
               >
                 {goal.status === "paused"
                   ? <Pause className="size-3.5 shrink-0 text-ink-3" />
@@ -168,7 +173,7 @@ export function GoalFinished({
                 </IconButton>
               </div>
             ))}
-          </div>
+          </Card>
         </Fold>
       )}
 
@@ -208,7 +213,7 @@ function FinishedRow({
   ].filter(Boolean).join(" · ");
 
   return (
-    <div className="group/row relative flex items-start gap-3 px-5 py-2.5 transition-colors duration-150 hover:bg-hover max-md:px-4">
+    <div className={cn("group/row relative flex items-start gap-3 py-2.5 transition-colors duration-150 hover:bg-hover", CARD_PX)}>
       {/* Done is ink (B): the tick is grey, the goal's colour is its dot. */}
       <CircleCheck className="mt-[2px] size-4 shrink-0 text-ink-3" />
 

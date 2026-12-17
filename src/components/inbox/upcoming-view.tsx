@@ -1,19 +1,18 @@
 "use client";
 
 import * as React from "react";
-import { CalendarDays, ChevronDown, ChevronRight } from "lucide-react";
-import { cn } from "@/lib/cn";
+import { CalendarDays, ChevronRight } from "lucide-react";
 import { useStore, overdueTasks, tasksOn } from "@/lib/store";
-import { addDays, formatDate, friendlyDate, todayISO } from "@/lib/date";
+import { addDays, dayName, formatDate, friendlyDate, isToday, todayISO } from "@/lib/date";
 import type { Task } from "@/lib/types";
-import { Button, EmptyState, IconButton } from "@/components/ui/primitives";
+import { Button, EmptyState } from "@/components/ui/primitives";
 import { openQuickAdd } from "@/components/shell/quick-add";
 import { InlineComposer } from "@/components/tasks/task-list";
 import { useTriage, useRegisterRows, useRegisterRowDrop, useRegisterSummary } from "./triage-context";
 import { useTriageActions } from "./actions";
 import { TriageRow, DateDropZone } from "./triage-dnd";
 import { QuickSchedule } from "./quick-schedule";
-import { DayHeader, LabelHeader } from "./group-header";
+import { GroupHeader } from "./group-header";
 
 const STEP = 14;
 
@@ -120,27 +119,16 @@ export function UpcomingView({ onSeeAll }: { onSeeAll: () => void }) {
       <div className="divide-y divide-line">
         {overdue.length > 0 && (
           <section aria-label="Overdue">
-            <LabelHeader
-              title="Overdue"
-              count={overdue.length}
-              tone="danger"
-              action={
-                <div className="flex items-center gap-1">
-                  <Button variant="ghost" size="xs" onClick={pullOverdueForward}>
-                    Move all to today
-                  </Button>
-                  <IconButton
-                    onClick={() => setOverdueOpen((v) => !v)}
-                    aria-expanded={overdueOpen}
-                    label={overdueOpen ? "Collapse overdue" : "Expand overdue"}
-                  >
-                    <ChevronDown
-                      aria-hidden
-                      className={cn("transition-transform duration-200", !overdueOpen && "-rotate-90")}
-                    />
-                  </IconButton>
-                </div>
+            <GroupHeader
+              label="Overdue"
+              // Danger marks the count alone; the label stays a quiet group label.
+              count={<span className="text-danger">{overdue.length}</span>}
+              end={
+                <Button variant="ghost" size="xs" onClick={pullOverdueForward}>
+                  Move all to today
+                </Button>
               }
+              fold={{ open: overdueOpen, onToggle: () => setOverdueOpen((v) => !v), name: "overdue tasks" }}
             />
             {overdueOpen && (
               <div className="divide-y divide-line-soft">
@@ -161,16 +149,19 @@ export function UpcomingView({ onSeeAll }: { onSeeAll: () => void }) {
         {days.map(({ iso, items }) => {
           const isOpen = !collapsed.has(iso);
           const done = items.filter((t) => t.status === "done").length;
+          const date = formatDate(iso, { weekday: false });
           return (
             <section key={iso} aria-label={`${friendlyDate(iso)}, ${items.length} tasks`}>
+              {/* Not sticky: the header is a drop target, and dnd-kit
+                  measures a target once and then moves it with the scroll,
+                  which a stuck header does not follow. */}
               <DateDropZone iso={iso} slot="day">
                 {({ isOver }) => (
-                  <DayHeader
-                    iso={iso}
-                    done={done}
-                    total={items.length}
-                    collapsed={!isOpen}
-                    onToggle={() => toggleDay(iso)}
+                  <GroupHeader
+                    label={`${isToday(iso) ? "Today" : dayName(iso, "long")}, ${date}`}
+                    count={`${done}/${items.length}`}
+                    fold={{ open: isOpen, onToggle: () => toggleDay(iso), name: `tasks on ${dayName(iso, "long")}, ${date}` }}
+                    sticky={false}
                     dropActive={isOver}
                   />
                 )}

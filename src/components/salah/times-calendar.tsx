@@ -185,11 +185,16 @@ export function TimesCalendar({ today, hijriOffset }: { today: string; hijriOffs
                       {dayNameOf(weekday(row.date), "short")}
                     </span>
                     {/* Inline it set the pinned column's width for all 31
-                        rows; under the day it costs only the Fridays a line. */}
+                        rows; under the day it costs only the Fridays a line.
+                        A real space, not a margin, keeps "Fri Jumu'ah" two
+                        words when it is read aloud or copied. */}
                     {row.friday && (
-                      <span className="ml-1 text-[12px] text-ink-3 max-md:ml-0 max-md:block max-md:leading-tight">
-                        Jumu&rsquo;ah
-                      </span>
+                      <>
+                        {" "}
+                        <span className="text-[12px] text-ink-3 max-md:block max-md:leading-tight">
+                          Jumu&rsquo;ah
+                        </span>
+                      </>
                     )}
                   </th>
                   <td className="tnum whitespace-nowrap pr-2 text-left text-[13px] text-ink-3">

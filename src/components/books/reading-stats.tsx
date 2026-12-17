@@ -6,7 +6,12 @@ import { addMonths, monthName, todayISO, yearOf } from "@/lib/date";
 import { VisuallyHidden } from "@/components/ui/form";
 import { monthTotals, type PaceStats, type ReadDay } from "./pace";
 
-function Stat({
+/**
+ * One number in a shelf's insights: a label, the figure with its unit, and a
+ * line of context. The Films and YouTube shelves draw theirs with it too, so
+ * the three read alike.
+ */
+export function Stat({
   label, display, positive, unit, footnote, delta,
 }: {
   label: string;

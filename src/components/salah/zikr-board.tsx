@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Minus, Plus } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { Button, EmptyState, IconButton } from "@/components/ui/primitives";
+import { Button, EmptyState, IconButton, SectionLabel } from "@/components/ui/primitives";
 import { groupNumber, setTotal, type ZikrCounts, type ZikrItem, type ZikrSet } from "./zikr-data";
 
 /**
@@ -47,7 +47,7 @@ export function ZikrBoard({
     <div className="flex flex-col gap-6">
       {sets.length > 0 && (
         <section>
-          <p className="text-[13px] font-medium text-ink-2">Sets</p>
+          <SectionLabel>Sets</SectionLabel>
           {/* grid-cols-1, not the implicit auto column: auto grows to fit the
               nowrap make-up line and pushed the tiles out past the card. */}
           <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -70,7 +70,7 @@ export function ZikrBoard({
 
       <section>
         {sets.length > 0 && (
-          <p className="text-[13px] font-medium text-ink-2">Zikr</p>
+          <SectionLabel>Zikr</SectionLabel>
         )}
         {/* Two across on a phone: every button stays a big thumb target and
             the whole board fits on one screen instead of a column to scroll. */}

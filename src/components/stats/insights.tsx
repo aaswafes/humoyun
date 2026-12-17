@@ -3,6 +3,7 @@
 import * as React from "react";
 import { ChevronDown, Minus, TrendingDown, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { Card, CardHeader } from "@/components/ui/card";
 import { MiniEmpty } from "@/components/ui/form";
 import type { Insight } from "./derive";
 
@@ -31,14 +32,8 @@ export function InsightLines({ insights }: { insights: Insight[] }) {
   const held = insights.filter((i) => !i.ok);
 
   return (
-    <section
-      aria-label="What the numbers say"
-      data-tour="stats.insights"
-      className="min-w-0 rounded-lg border border-line bg-raised"
-    >
-      <header className="flex flex-wrap items-baseline gap-x-2.5 px-4 pt-4 md:px-5">
-        <h2 className="text-[16px] font-medium leading-6 tracking-[-0.01em] text-ink">Findings</h2>
-      </header>
+    <Card aria-label="What the numbers say" data-tour="stats.insights">
+      <CardHeader title="Findings" />
 
       {solid.length === 0 ? (
         <MiniEmpty className="px-4 py-4 text-left md:px-5">
@@ -100,6 +95,6 @@ export function InsightLines({ insights }: { insights: Insight[] }) {
           )}
         </div>
       )}
-    </section>
+    </Card>
   );
 }

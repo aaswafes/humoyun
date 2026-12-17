@@ -7,12 +7,11 @@ import { useStore } from "@/lib/store";
 import { formatDate, isPast, todayISO } from "@/lib/date";
 import type { Goal } from "@/lib/types";
 import {
-  Button, Checkbox, IconButton, InlineInput,
+  Button, Checkbox, IconButton, InlineInput, SectionLabel,
 } from "@/components/ui/primitives";
 import { MiniCalendar } from "@/components/ui/mini-calendar";
 import { Popover } from "@/components/ui/overlays";
 import { MiniEmpty } from "@/components/ui/form";
-import { SubLabel } from "./sub-label";
 import { sortMilestones, type Milestone } from "./goal-meta";
 import type { GoalStats } from "./goal-model";
 import { useGoalMeta } from "./use-goal-actions";
@@ -40,7 +39,7 @@ export function GoalMilestones({ goal, stats }: { goal: Goal; stats: GoalStats }
   return (
     <section>
       <div className="flex items-center gap-2">
-        <SubLabel>Milestones</SubLabel>
+        <SectionLabel>Milestones</SectionLabel>
         <span className="text-[12px] text-ink-3 tnum">
           {stats.milestoneTotal ? `${stats.milestoneDone} of ${stats.milestoneTotal}` : "0"}
         </span>
@@ -61,8 +60,9 @@ export function GoalMilestones({ goal, stats }: { goal: Goal; stats: GoalStats }
       ) : (
         // A small ledger: one rule-separated row per milestone, earliest
         // first (sortMilestones, which also orders "Week 2" before
-        // "Week 10"), and the composer as its last row.
-        <div className="mt-1.5 divide-y divide-line-soft overflow-hidden rounded-lg border border-line">
+        // "Week 10"), and the composer as its last row. Rows on rules, no
+        // box: the sheet is already the surface.
+        <div className="mt-1.5 divide-y divide-line-soft">
           {list.map((milestone) => (
             <MilestoneRow
               key={milestone.id}
@@ -75,7 +75,7 @@ export function GoalMilestones({ goal, stats }: { goal: Goal; stats: GoalStats }
             />
           ))}
 
-          <div className="flex min-h-11 items-center gap-3 px-3 transition-colors duration-150 focus-within:bg-hover">
+          <div className="flex min-h-11 items-center gap-3 px-1.5 transition-colors duration-150 focus-within:bg-hover">
             <Plus className="size-4 shrink-0 text-ink-3" />
             <input
               ref={inputRef}
@@ -114,7 +114,7 @@ function MilestoneRow({
 
   // The row is a container, not a control: everything in it is its own button.
   return (
-    <div className="group/ms flex min-h-11 items-center gap-3 px-3 transition-colors duration-150 hover:bg-hover">
+    <div className="group/ms flex min-h-11 items-center gap-3 px-1.5 transition-colors duration-150 hover:bg-hover">
       <Checkbox
         checked={milestone.done}
         onChange={onToggle}

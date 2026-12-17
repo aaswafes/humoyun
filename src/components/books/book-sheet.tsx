@@ -2,30 +2,31 @@
 
 import * as React from "react";
 import {
-  CalendarX, Check, ChevronDown, ExternalLink, Gauge, MoreHorizontal, Palette,
-  PauseCircle, PlayCircle, Trash2, X,
+  CalendarX, Check, ExternalLink, Gauge, PauseCircle, PlayCircle, Trash2,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import { addDays, diffDays, formatDate, friendlyDate, startOfWeek, todayISO } from "@/lib/date";
 import type { Book, Task } from "@/lib/types";
 import {
-  AutoTextarea, Button, Checkbox, IconButton, InlineInput, Input, Progress, SectionLabel,
+  AutoTextarea, Button, Checkbox, FIELD_FOCUS, InlineInput, Input, Progress,
 } from "@/components/ui/primitives";
+import { ConfirmDialog, MenuItem, MenuSeparator, Sheet } from "@/components/ui/overlays";
+import { InlineFacet } from "@/components/watch/watch-fields";
 import {
-  ConfirmDialog, MenuItem, MenuSeparator, Popover, Sheet, TintPicker, SheetMaximize,
-} from "@/components/ui/overlays";
+  SHEET_WIDTH, SheetBar, SheetColour, SheetIntro, SheetMenu, SheetName, SheetNotice,
+  SheetScroll, SheetSection, SheetStatus, SheetSubsection, SheetTitle,
+} from "@/components/sheet/sheet-parts";
 import { facetValues } from "./facets";
 import { BookCover } from "./book-cover";
-import { Fold } from "@/components/ui/fold";
 import { Field, NumberField, RatingStars, SuggestInput } from "./fields";
 import { PlanEditor } from "./plan-editor";
-import { PlanDiffView } from "./plan-diff-view";
 import { BookCalendarStrip } from "./book-calendar-strip";
 import { SessionLog } from "./session-log";
 import { PauseDialog } from "./pause-dialog";
 import { computePlan, shortDate, skipWeekdaysOf, type PlanDraft } from "./plan";
-import { diffPlan, projectBlocks } from "./plan-diff";
+import { diffPlan, diffSummary, projectBlocks, rangeLabel } from "./plan-diff";
+import { PlanPreview } from "@/components/sheet/plan-preview";
 import { daysPhrase, paceStats, projectFinish, ratePhrase, readDays } from "./pace";
 import {
   clearPause, forgetBook, pauseUntil, seriesNames, sessionsFor, setSeries,
@@ -45,65 +46,12 @@ const STATUS_LABEL: Record<BookStatus, string> = {
 
 const STATUS_ORDER: BookStatus[] = ["reading", "planned", "paused", "finished", "dropped"];
 
-/**
- * One group of the sheet. Only Reading is open when the sheet arrives; the
- * rest state their contents on one 44px row and unfold when asked. Each is a
- * full-width row of the sheet on a line-soft rule, as rows are inside a card.
- */
-function Group({
-  storageKey, label, summary, defaultOpen, action, children,
-}: {
-  storageKey: string;
-  label: string;
-  summary: React.ReactNode;
-  defaultOpen?: boolean;
-  action?: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  return (
-    <Fold
-      storageKey={storageKey}
-      label={label}
-      summary={summary}
-      defaultOpen={defaultOpen}
-      end={action}
-      inset
-      className="border-t border-line-soft"
-      bodyClassName="pb-5 pt-1"
-    >
-      {children}
-    </Fold>
-  );
-}
-
-/** A fold inside a group — spacing and a rule, never a second card. */
-function SubGroup({
-  storageKey, label, summary, children,
-}: {
-  storageKey: string;
-  label: string;
-  summary: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  return (
-    <Fold
-      storageKey={storageKey}
-      label={label}
-      summary={summary}
-      className="mt-4 border-t border-line-soft"
-      bodyClassName="pb-1 pt-2"
-    >
-      {children}
-    </Fold>
-  );
-}
-
 // =========================================================
 export function BookSheet({ bookId, onClose }: { bookId: string | null; onClose: () => void }) {
   const book = useStore((s) => s.books.find((b) => b.id === bookId) ?? null);
 
   return (
-    <Sheet open={!!book} onClose={onClose} width={470} resizeKey="book">
+    <Sheet open={!!book} onClose={onClose} width={SHEET_WIDTH} resizeKey="book">
       {book && <BookSheetBody key={book.id} book={book} onClose={onClose} />}
     </Sheet>
   );
@@ -290,73 +238,96 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
 
   return (
     <>
-      <header className="flex h-[var(--topbar-h)] shrink-0 items-center gap-1 border-b border-line pl-5 pr-3 max-md:pl-4">
-        <SectionLabel className="flex-1 truncate">Book</SectionLabel>
+      <SheetBar
+        closeLabel="Close book"
+        onClose={onClose}
+        actions={
+          <SheetMenu label={`Actions for ${book.title}`}>
+            {(close) => (
+              <>
+                {paused ? (
+                  <MenuItem icon={PlayCircle} onClick={() => { resume(today); close(); }}>
+                    Resume today
+                  </MenuItem>
+                ) : (
+                  <MenuItem
+                    icon={PauseCircle}
+                    disabled={book.status === "finished"}
+                    onClick={() => { setPausing(true); close(); }}
+                  >
+                    Pause until…
+                  </MenuItem>
+                )}
+                <MenuItem
+                  icon={CalendarX}
+                  disabled={!upcoming}
+                  onClick={() => { setConfirmClear(true); close(); }}
+                >
+                  Clear upcoming blocks
+                </MenuItem>
+                <MenuSeparator />
+                <MenuItem icon={Trash2} danger onClick={() => { setConfirmDelete(true); close(); }}>
+                  Delete book
+                </MenuItem>
+              </>
+            )}
+          </SheetMenu>
+        }
+      >
+        <SheetColour color={book.color} label="Book colour" onChange={(color) => commit("color", color)} />
 
-        <Popover
-          align="end"
-          className="w-[210px]"
-          trigger={<IconButton label="Book options" size="sm"><MoreHorizontal /></IconButton>}
-        >
+        <SheetStatus label={STATUS_LABEL[book.status]} menuClassName="w-[168px]">
           {(close) => (
             <>
-              {paused ? (
-                <MenuItem icon={PlayCircle} onClick={() => { resume(today); close(); }}>
-                  Resume today
-                </MenuItem>
-              ) : (
+              {STATUS_ORDER.map((s) => (
                 <MenuItem
-                  icon={PauseCircle}
-                  disabled={book.status === "finished"}
-                  onClick={() => { setPausing(true); close(); }}
+                  key={s}
+                  checked={book.status === s}
+                  onClick={() => {
+                    // Pausing is a scheduling decision, so it asks for a date.
+                    if (s === "paused" && book.status !== "paused") setPausing(true);
+                    else if (s === "finished") recordReading(book.id, total);
+                    else {
+                      if (book.status === "paused") clearPause(book.id);
+                      commit("status", s);
+                    }
+                    close();
+                  }}
                 >
-                  Pause until…
+                  {STATUS_LABEL[s]}
                 </MenuItem>
-              )}
-              <MenuItem
-                icon={CalendarX}
-                disabled={!upcoming}
-                onClick={() => { setConfirmClear(true); close(); }}
-              >
-                Clear upcoming blocks
-              </MenuItem>
-              <MenuSeparator />
-              <MenuItem icon={Trash2} danger onClick={() => { setConfirmDelete(true); close(); }}>
-                Delete book
-              </MenuItem>
+              ))}
             </>
           )}
-        </Popover>
+        </SheetStatus>
+      </SheetBar>
 
-        <SheetMaximize size="sm" />
-        <IconButton label="Close" size="sm" onClick={onClose}><X /></IconButton>
-      </header>
-
-      <div className="min-h-0 flex-1 overflow-y-auto pb-10">
+      <SheetScroll>
         {/* ---- identity ---- */}
-        <div className="flex gap-4 px-5 pb-5 pt-5 max-md:px-4">
-          {/* A 64px thumbnail: the words beside it are what the sheet is for. */}
-          <div className="w-16 shrink-0">
-            <BookCover
-              title={title}
-              tint={book.color}
-              coverUrl={book.cover_url}
-              dim={book.status === "paused" || book.status === "dropped"}
-            />
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <InlineInput
-              aria-label="Book title"
+        <SheetIntro>
+          <SheetName
+            lead={
+              // A 64px thumbnail: the words beside it are what the sheet is for.
+              <div className="w-16">
+                <BookCover
+                  title={title}
+                  tint={book.color}
+                  coverUrl={book.cover_url}
+                  dim={book.status === "paused" || book.status === "dropped"}
+                />
+              </div>
+            }
+          >
+            <SheetTitle
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              onBlur={() => {
+              onChange={setTitle}
+              onCommit={() => {
                 const next = title.trim();
                 if (next) commit("title", next);
                 else setTitle(book.title);
               }}
-              onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
-              className="text-[18px] font-semibold tracking-[-0.01em] text-ink"
+              label="Book title"
+              placeholder="Name this book"
             />
             <InlineInput
               aria-label="Author"
@@ -386,162 +357,90 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
               </a>
             )}
 
-            {/* How the book is filed. Each commits on blur like the title above,
-                so there is nothing extra to save. */}
-            <div className="mt-3 grid grid-cols-4 gap-2">
-              {([
-                ["Genre", genre, setGenre, "genre"],
-                ["Topic", topic, setTopic, "topic"],
-                ["Series", seriesName, setSeriesName, "series"],
-              ] as const).map(([label, value, setValue, field]) => (
-                <label key={field} className="min-w-0">
-                  <span className="mb-0.5 block text-[12px] text-ink-3">
-                    {label}
-                  </span>
-                  <input
-                    aria-label={label}
-                    list={`book-${field}-options`}
-                    placeholder="—"
-                    value={value}
-                    onChange={(e) => setValue(e.target.value)}
-                    onBlur={() => commit(field, value.trim() || null)}
-                    onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
-                    className="w-full rounded-sm bg-transparent px-1 -mx-1 py-0.5 text-[14px] text-ink outline-none hover:bg-hover focus:bg-hover transition-colors placeholder:text-ink-4"
-                  />
-                  <datalist id={`book-${field}-options`}>
-                    {facetValues(books, field).map((v) => <option key={v} value={v} />)}
-                  </datalist>
-                </label>
-              ))}
-
-              {/* Page count lived at the bottom of the sheet behind a disclosure,
-                  which made it read as uneditable. It belongs with the other
-                  facts about the book. */}
-              <label className="min-w-0">
-                <span className="mb-0.5 block text-[12px] text-ink-3">
-                  Pages
-                </span>
-                <input
-                  aria-label="Total pages"
-                  type="number"
-                  min={1}
-                  value={pages}
-                  onChange={(e) => setPages(e.target.value)}
-                  onBlur={() => {
-                    const n = Math.max(1, Math.round(Number(pages) || book.total_pages));
-                    setPages(String(n));
-                    if (n !== book.total_pages) commit("total_pages", n);
-                  }}
-                  onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
-                  className="w-full rounded-sm bg-transparent px-1 -mx-1 py-0.5 text-[14px] text-ink tnum outline-none hover:bg-hover focus:bg-hover transition-colors"
-                />
-              </label>
+            {/* How the book is filed, and how long it is. Each commits on blur
+                like the title above, so there is nothing extra to save. Page
+                count lived at the bottom of the sheet behind a disclosure,
+                which made it read as uneditable; it belongs with the other
+                facts about the book. */}
+            <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5">
+              <InlineFacet
+                label="Genre"
+                value={genre}
+                onChange={setGenre}
+                onCommit={() => commit("genre", genre.trim() || null)}
+                suggestions={facetValues(books, "genre")}
+              />
+              <InlineFacet
+                label="Topic"
+                value={topic}
+                onChange={setTopic}
+                onCommit={() => commit("topic", topic.trim() || null)}
+                suggestions={facetValues(books, "topic")}
+              />
+              <InlineFacet
+                label="Series"
+                value={seriesName}
+                onChange={setSeriesName}
+                onCommit={() => commit("series", seriesName.trim() || null)}
+                suggestions={facetValues(books, "series")}
+              />
+              <InlineFacet
+                label="Pages"
+                value={pages}
+                onChange={setPages}
+                onCommit={() => {
+                  const n = Math.max(1, Math.round(Number(pages) || book.total_pages));
+                  setPages(String(n));
+                  if (n !== book.total_pages) commit("total_pages", n);
+                }}
+                numeric
+              />
             </div>
 
-            {/* Status and colour are small secondary controls. Status is a
-                word, not a coloured dot: a state never rides on colour alone. */}
-            <div className="mt-3 flex flex-wrap items-center gap-1.5">
-              <Popover
-                className="w-[168px]"
-                trigger={
-                  <button
-                    type="button"
-                    aria-label={`Status: ${STATUS_LABEL[book.status]}`}
-                    className={SHEET_CHIP}
-                  >
-                    {STATUS_LABEL[book.status]}
-                    <ChevronDown className="size-3.5 text-ink-3" />
-                  </button>
-                }
-              >
-                {(close) => (
-                  <>
-                    {STATUS_ORDER.map((s) => (
-                      <MenuItem
-                        key={s}
-                        checked={book.status === s}
-                        onClick={() => {
-                          // Pausing is a scheduling decision, so it asks for a date.
-                          if (s === "paused" && book.status !== "paused") setPausing(true);
-                          else if (s === "finished") recordReading(book.id, total);
-                          else {
-                            if (book.status === "paused") clearPause(book.id);
-                            commit("status", s);
-                          }
-                          close();
-                        }}
-                      >
-                        {STATUS_LABEL[s]}
-                      </MenuItem>
-                    ))}
-                  </>
-                )}
-              </Popover>
+            {library.series[book.id] && (
+              <span className="mt-3 inline-flex h-6 items-center rounded-sm bg-hover px-1.5 text-[12px] text-ink-2">
+                {library.series[book.id]}
+              </span>
+            )}
+          </SheetName>
 
-              <Popover
-                className="w-auto"
-                trigger={
-                  <button
-                    type="button"
-                    aria-label="Book colour"
-                    className={cn(`tint-${book.color}`, SHEET_CHIP)}
-                  >
-                    <Palette className="size-3.5 text-ink-3" />
-                    <span className="size-2 rounded-full" style={{ background: "var(--tint)" }} />
-                  </button>
-                }
-              >
-                <TintPicker value={book.color} onChange={(t) => { if (t) commit("color", t); }} />
-              </Popover>
-
-              {library.series[book.id] && (
-                <span className="inline-flex h-6 items-center rounded-sm bg-hover px-1.5 text-[12px] text-ink-2">
-                  {library.series[book.id]}
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* ---- paused: a state to come back from, not an alarm ---- */}
-        {paused && (
-          <div className="mx-5 mb-5 rounded-lg bg-hover px-3.5 py-3 max-md:mx-4">
-            <div className="flex items-start gap-2">
-              <PauseCircle className="mt-px size-4 shrink-0 text-ink-3" aria-hidden />
-              <div className="min-w-0 flex-1">
-                <p className="text-[13.5px] font-medium text-ink">
-                  {resumeDate
-                    ? resumeDate <= today
-                      ? "Ready to pick back up"
-                      : `Paused until ${formatDate(resumeDate)}`
-                    : "Paused"}
-                </p>
-                <p className="mt-0.5 text-[12.5px] leading-relaxed text-ink-3 tnum">
-                  {resumeDate && resumeDate > today
-                    ? `${daysPhrase(Math.max(0, diffDays(resumeDate, today)))} to go. Resuming re-lays the plan from that day.`
-                    : "Resuming re-lays the plan from the day you choose."}
-                </p>
-              </div>
-            </div>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              <Button size="sm" variant="primary" onClick={() => resume(today)}>
-                <PlayCircle className="size-3.5" />
-                Resume today
-              </Button>
-              {resumeDate && resumeDate > today && (
-                <Button size="sm" variant="secondary" onClick={() => resume(resumeDate)}>
-                  Resume on {shortDate(resumeDate)}
-                </Button>
-              )}
-              <Button size="sm" variant="ghost" onClick={() => setPausing(true)}>
-                Change date
-              </Button>
-            </div>
-          </div>
-        )}
+          {/* ---- paused: a state to come back from, not an alarm ---- */}
+          {paused && (
+            <SheetNotice
+              icon={PauseCircle}
+              title={
+                resumeDate
+                  ? resumeDate <= today
+                    ? "Ready to pick back up"
+                    : `Paused until ${formatDate(resumeDate)}`
+                  : "Paused"
+              }
+              actions={
+                <>
+                  <Button size="sm" variant="primary" onClick={() => resume(today)}>
+                    <PlayCircle className="size-3.5" />
+                    Resume today
+                  </Button>
+                  {resumeDate && resumeDate > today && (
+                    <Button size="sm" variant="secondary" onClick={() => resume(resumeDate)}>
+                      Resume on {shortDate(resumeDate)}
+                    </Button>
+                  )}
+                  <Button size="sm" variant="ghost" onClick={() => setPausing(true)}>
+                    Change date
+                  </Button>
+                </>
+              }
+            >
+              {resumeDate && resumeDate > today
+                ? `${daysPhrase(Math.max(0, diffDays(resumeDate, today)))} to go. Resuming re-lays the plan from that day.`
+                : "Resuming re-lays the plan from the day you choose."}
+            </SheetNotice>
+          )}
+        </SheetIntro>
 
         {/* ---- Reading: where you are, and moving the bookmark ---- */}
-        <Group
+        <SheetSection
           storageKey="humoyun.books.sheet.reading"
           label="Reading"
           summary={`Page ${read.toLocaleString()} of ${total.toLocaleString()}`}
@@ -603,17 +502,17 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
             </div>
           )}
 
-          <SubGroup
+          <SheetSubsection
             storageKey="humoyun.books.sheet.sessions"
             label="Sessions"
             summary={sessionsSummary}
           >
             <SessionLog book={book} sessions={sessions} weekStart={weekStart} />
-          </SubGroup>
-        </Group>
+          </SheetSubsection>
+        </SheetSection>
 
         {/* ---- Plan: the calendar side of this book ---- */}
-        <Group
+        <SheetSection
           storageKey="humoyun.books.sheet.plan"
           label="Plan"
           summary={planSummary}
@@ -626,27 +525,34 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
             weekStart={weekStart}
           />
 
+          {/* One-tap adjustments: the kit's smallest secondary button. */}
           <div className="mt-2 flex flex-wrap gap-1.5">
             {plan.startDate !== today && (
-              <QuickChip onClick={() => setPlan((p) => ({ ...p, startDate: today }))}>
+              <Button size="xs" variant="secondary" onClick={() => setPlan((p) => ({ ...p, startDate: today }))}>
                 Start today
-              </QuickChip>
+              </Button>
             )}
             {pace.perDay >= 1 && plan.mode === "rate" && Math.round(pace.perDay) !== plan.pagesPerDay && (
-              <QuickChip onClick={() => setPlan((p) => ({ ...p, pagesPerDay: Math.round(pace.perDay) }))}>
+              <Button size="xs" variant="secondary" onClick={() => setPlan((p) => ({ ...p, pagesPerDay: Math.round(pace.perDay) }))}>
                 <Gauge className="size-3" aria-hidden />
                 Match my real pace ({Math.round(pace.perDay)} pp/day)
-              </QuickChip>
+              </Button>
             )}
             {book.pages_per_day != null && plan.mode === "rate" && book.pages_per_day !== plan.pagesPerDay && (
-              <QuickChip onClick={() => setPlan((p) => ({ ...p, pagesPerDay: book.pages_per_day as number }))}>
+              <Button size="xs" variant="secondary" onClick={() => setPlan((p) => ({ ...p, pagesPerDay: book.pages_per_day as number }))}>
                 Back to {book.pages_per_day} pp/day
-              </QuickChip>
+              </Button>
             )}
           </div>
 
           {planResult.valid && (
-            <PlanDiffView diff={diff} className="mt-3" />
+            <PlanPreview
+              diff={diff}
+              summary={diffSummary(diff)}
+              label={rangeLabel}
+              words={{ changed: "Pages change", recut: "days re-paged", kept: "finished" }}
+              className="mt-3"
+            />
           )}
 
           <div className="mt-3 flex items-center gap-2">
@@ -664,12 +570,12 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
               </Button>
             )}
           </div>
-          <p className="mt-2 text-[12.5px] leading-relaxed text-ink-3">
+          <p className="mt-2 text-[13px] leading-relaxed text-ink-3">
             Applying replaces every unfinished block from {shortDate(plan.startDate)} onward. Blocks you
             have already ticked off stay put.
           </p>
 
-          <SubGroup
+          <SheetSubsection
             storageKey="humoyun.books.sheet.blocks"
             label="Reading blocks"
             summary={blocks.length
@@ -677,17 +583,17 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
               : "Nothing on the calendar yet"}
           >
             {weeks.length === 0 ? (
-              <p className="text-[13.5px] leading-relaxed text-ink-3">
+              <p className="text-[14px] leading-relaxed text-ink-3">
                 No blocks on the calendar yet. Pick a pace above and hit Schedule — Qalamchi will lay
                 them out day by day.
               </p>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-4">
                 {visibleWeeks.map((w) => (
                   <div key={w.start || "unscheduled"}>
                     {/* A small ledger per week: a 12px group label over its
                         rows, rules between them, no box around them. */}
-                    <div className="flex items-baseline justify-between gap-2 border-b border-line pb-1.5">
+                    <div className="flex h-8 items-baseline justify-between gap-2 border-b border-line pt-2">
                       <span className="text-[12px] text-ink-3">
                         {w.start ? `Week of ${shortDate(w.start)}` : "Unscheduled"}
                       </span>
@@ -703,9 +609,9 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
                           <div
                             key={t.id}
                             className={cn(
-                              "flex min-h-10 items-center gap-2.5 px-1 transition-colors",
+                              "-mx-1.5 flex min-h-10 items-center gap-3 px-1.5 transition-colors",
                               // Today's block is the one reading that is now.
-                              isToday && !done && "bg-selected",
+                              isToday && !done && "rounded-sm bg-selected",
                             )}
                           >
                             <Checkbox
@@ -716,13 +622,13 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
                             />
                             <span
                               className={cn(
-                                "w-[86px] shrink-0 text-[13px] tnum",
-                                done ? "text-ink-3" : isToday ? "font-medium text-accent" : "text-ink-2",
+                                "w-[92px] shrink-0 text-[14px] tnum",
+                                done ? "text-ink-3" : isToday ? "font-medium text-accent" : "text-ink",
                               )}
                             >
                               {t.date ? formatDate(t.date) : "No date"}
                             </span>
-                            <span className={cn("flex-1 truncate text-[13px] tnum", done ? "text-ink-3" : "text-ink-2")}>
+                            <span className={cn("flex-1 truncate text-[14px] tnum", done ? "text-ink-3" : "text-ink-2")}>
                               {t.page_from != null && t.page_to != null ? `p.${t.page_from}–${t.page_to}` : t.title}
                             </span>
                           </div>
@@ -739,11 +645,11 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
                 )}
               </div>
             )}
-          </SubGroup>
-        </Group>
+          </SheetSubsection>
+        </SheetSection>
 
         {/* ---- Insights: the projection, and the evidence behind it ---- */}
-        <Group
+        <SheetSection
           storageKey="humoyun.books.sheet.insights"
           label="Insights"
           summary={insightsSummary}
@@ -776,10 +682,10 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
             weekStart={weekStart}
             onToggle={(t) => toggleTask(t.id)}
           />
-        </Group>
+        </SheetSection>
 
         {/* ---- The verdict: one field on the book, not a note ---- */}
-        <Group
+        <SheetSection
           storageKey="humoyun.books.sheet.notes"
           label="Verdict"
           summary={notesSummary}
@@ -791,12 +697,15 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
             onBlur={() => commit("notes", notes.trim() || null)}
             minRows={3}
             placeholder="What stayed with you?"
-            className="text-[14px] text-ink placeholder:text-ink-4"
+            className={cn(
+              "rounded-md border border-line-strong bg-raised px-3 py-2 text-[14px] text-ink placeholder:text-ink-4",
+              FIELD_FOCUS,
+            )}
           />
-        </Group>
+        </SheetSection>
 
         {/* ---- Details ---- */}
-        <Group
+        <SheetSection
           storageKey="humoyun.books.sheet.details"
           label="Details"
           summary={detailsSummary}
@@ -843,8 +752,8 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
               onBlur={() => commit("source_url", source.trim() || null)}
             />
           </Field>
-        </Group>
-      </div>
+        </SheetSection>
+      </SheetScroll>
 
       <PauseDialog
         open={pausing}
@@ -882,24 +791,5 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
         description="The book, every reading block it put on your calendar, and its sessions and highlights will be removed. This cannot be undone."
       />
     </>
-  );
-}
-
-/**
- * The small secondary control the sheet uses for status, colour and the plan
- * shortcuts: the kit's xs secondary button, with its touch reach.
- */
-const SHEET_CHIP = cn(
-  "relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md bg-control px-2.5",
-  "text-[13px] font-medium text-ink transition-[background-color,transform] duration-150",
-  "hover:bg-control-hover active:translate-y-px touch-hit [--touch-hit:-8px_-4px]",
-);
-
-/** Small one-tap plan adjustment. */
-function QuickChip({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
-  return (
-    <button type="button" onClick={onClick} className={cn(SHEET_CHIP, "font-normal")}>
-      {children}
-    </button>
   );
 }

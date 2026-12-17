@@ -14,7 +14,7 @@ import {
 import { TriageRow } from "./triage-dnd";
 import { MatrixView } from "./matrix-view";
 import { QuickSchedule } from "./quick-schedule";
-import { LabelHeader } from "./group-header";
+import { GroupHeader } from "./group-header";
 import { VirtualRows } from "./virtual-list";
 import { KIND_LABELS, STATUS_LABELS, STATUS_ORDER } from "./labels";
 
@@ -74,7 +74,9 @@ function bucketOf(task: Task, group: GroupKey, today: string): { key: string; la
   switch (group) {
     case "date": {
       if (!task.date) return { key: "none", label: "No date", rank: 4 };
-      if (task.date < today) return { key: "overdue", label: "Overdue", rank: 0 };
+      // "Earlier", not "Overdue": a day that has passed is not a debt (see
+      // overdueTasks in the store), and this group holds the finished too.
+      if (task.date < today) return { key: "earlier", label: "Earlier", rank: 0 };
       if (task.date === today) return { key: today, label: "Today", rank: 1 };
       return { key: task.date, label: friendlyDate(task.date), rank: 2 };
     }
@@ -159,7 +161,7 @@ export function AllView() {
   const renderRow = React.useCallback(
     (row: ListRow) =>
       row.kind === "header" ? (
-        <LabelHeader key={row.key} title={row.label} count={row.count} sticky={!virtual} />
+        <GroupHeader key={row.key} label={row.label} count={row.count} sticky={!virtual} />
       ) : (
         <TriageRow
           key={row.key}

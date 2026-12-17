@@ -15,6 +15,7 @@ import { cn } from "@/lib/cn";
 import type { Goal, Horizon } from "@/lib/types";
 import { useAppSensors, useDragBody } from "@/components/ui/drag";
 import { MenuItem, MenuLabel, MenuSeparator } from "@/components/ui/overlays";
+import { Card } from "@/components/ui/card";
 import { GoalCard, GoalDot } from "./goal-card";
 import { HORIZON_BLURB, HORIZON_LABEL, HORIZONS, type GoalIndex } from "./goal-model";
 import { columnLabel, isHidden, setColumnPref, useColumnPrefs, type ColumnPrefs } from "./column-prefs";
@@ -354,7 +355,8 @@ export function GoalLadder({
 
       <DragOverlay dropAnimation={{ duration: 180, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }}>
         {dragged && (
-          <div className="w-[240px] cursor-grabbing rounded-lg border border-line-strong bg-raised p-3 shadow-pop">
+          // The card lifted off its rung: the one time a card has a shadow.
+          <Card as="div" className="w-[240px] cursor-grabbing border-line-strong p-3 shadow-pop">
             <div className="flex items-center gap-2">
               <GoalDot goal={dragged} />
               <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-ink">
@@ -362,7 +364,7 @@ export function GoalLadder({
               </span>
             </div>
             <p className="mt-1 pl-4 text-[12px] text-ink-3">{HORIZON_LABEL[dragged.horizon]}</p>
-          </div>
+          </Card>
         )}
       </DragOverlay>
     </DndContext>
@@ -437,7 +439,9 @@ function LadderColumn({
 
         {/* One quiet line, with or without cards above it. Empty, it also
             says what the rung is for — inline on a phone, where the stacked
-            rung has the width, and as the tooltip in a narrow column. */}
+            rung has the width, and as the tooltip in a narrow column. The
+            words are one run, so the " · " sits evenly between them as in any
+            row's meta, and the blurb is what truncates. */}
         <button
           onClick={() => onCreate(horizon)}
           title={empty ? HORIZON_BLURB[horizon] : undefined}
@@ -447,10 +451,12 @@ function LadderColumn({
           )}
         >
           <Plus className="size-3.5 shrink-0" />
-          <span className="shrink-0">Add {HORIZON_LABEL[horizon].toLowerCase()} goal</span>
-          {empty && (
-            <span className="min-w-0 truncate text-ink-3 md:hidden">· {HORIZON_BLURB[horizon]}</span>
-          )}
+          <span className="min-w-0 truncate">
+            Add {HORIZON_LABEL[horizon].toLowerCase()} goal
+            {empty && (
+              <span className="text-ink-3 md:hidden">{" · "}{HORIZON_BLURB[horizon]}</span>
+            )}
+          </span>
         </button>
       </div>
     </section>

@@ -2,8 +2,7 @@
 
 import * as React from "react";
 import {
-  ArrowRight, CalendarRange, CalendarX, Check, ChevronDown, Dot, Gauge,
-  Minus, MoreHorizontal, Palette, Plus, Trash2, X,
+  CalendarRange, CalendarX, Check, Gauge, Trash2,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
@@ -11,14 +10,14 @@ import { addDays, formatDate, formatDuration, friendlyDate, startOfWeek, todayIS
 import type { Media, Task } from "@/lib/types";
 import { MEDIA_KIND_LABELS } from "@/lib/types";
 import {
-  AutoTextarea, Button, Checkbox, FIELD_FOCUS, IconButton, InlineInput, Input, SectionLabel,
-  Segmented,
+  AutoTextarea, Button, Checkbox, FIELD_FOCUS, InlineInput, Input, Segmented,
 } from "@/components/ui/primitives";
-import { Toggle, VisuallyHidden } from "@/components/ui/form";
-import { Fold } from "@/components/ui/fold";
+import { Toggle } from "@/components/ui/form";
+import { ConfirmDialog, MenuItem, MenuSeparator, Sheet } from "@/components/ui/overlays";
 import {
-  ConfirmDialog, MenuItem, MenuSeparator, Popover, Sheet, TintPicker, SheetMaximize,
-} from "@/components/ui/overlays";
+  SHEET_WIDTH, SheetBar, SheetColour, SheetIntro, SheetMenu, SheetMeta, SheetName,
+  SheetScroll, SheetSection, SheetStatus, SheetSubsection, SheetTitle,
+} from "@/components/sheet/sheet-parts";
 import { MediaCover } from "./media-cover";
 import { mediaFacetValues } from "./facets";
 import { EpisodeLog } from "./episode-log";
@@ -28,24 +27,13 @@ import {
 import {
   computeWatchPlan, diffWatchPlan, episodeRangeLabel, projectWatchBlocks, rateLabel,
   shortDate, skipWeekdaysOf, watchDiffSummary, watchPlanSentence,
-  type WatchDiff, type WatchDiffKind, type WatchDiffRow, type WatchPlanDraft,
-  type WatchPlanMode,
+  type WatchPlanDraft, type WatchPlanMode,
 } from "./watch-plan";
+import { PlanPreview } from "@/components/sheet/plan-preview";
 
 type MediaStatus = Media["status"];
 
 const STATUS_ORDER: MediaStatus[] = ["watching", "planned", "paused", "finished", "dropped"];
-
-// A dot never carries the state on its own — the label sits right beside it —
-// so it stays grey: ink for the title you are on, quieter greys for the rest.
-// The accent is kept for now and next, and a status is neither.
-const STATUS_DOT: Record<MediaStatus, string> = {
-  watching: "var(--ink)",
-  planned: "var(--ink-3)",
-  finished: "var(--ink-3)",
-  paused: "var(--ink-4)",
-  dropped: "var(--ink-4)",
-};
 
 /** A film is watched, not finished. Everything else reads the same either way. */
 function statusLabel(status: MediaStatus, single: boolean): string {
@@ -56,59 +44,12 @@ function statusLabel(status: MediaStatus, single: boolean): string {
   return "Dropped";
 }
 
-/** One group of the sheet: a rule, a 44px fold row with its summary, and room. */
-function Group({
-  storageKey, label, summary, defaultOpen, children,
-}: {
-  storageKey: string;
-  label: string;
-  summary: React.ReactNode;
-  defaultOpen?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <Fold
-      storageKey={storageKey}
-      label={label}
-      summary={summary}
-      defaultOpen={defaultOpen}
-      inset
-      className="border-t border-line-soft"
-      bodyClassName="pb-5 pt-1"
-    >
-      {children}
-    </Fold>
-  );
-}
-
-/** A fold inside a group — spacing and a rule, never a second card. */
-function SubGroup({
-  storageKey, label, summary, children,
-}: {
-  storageKey: string;
-  label: string;
-  summary: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  return (
-    <Fold
-      storageKey={storageKey}
-      label={label}
-      summary={summary}
-      className="mt-4 border-t border-line-soft"
-      bodyClassName="pb-1 pt-1"
-    >
-      {children}
-    </Fold>
-  );
-}
-
 // =========================================================
 export function MediaSheet({ mediaId, onClose }: { mediaId: string; onClose: () => void }) {
   const item = useStore((s) => s.media.find((m) => m.id === mediaId) ?? null);
 
   return (
-    <Sheet open={!!item} onClose={onClose} width={470} resizeKey="media">
+    <Sheet open={!!item} onClose={onClose} width={SHEET_WIDTH} resizeKey="media">
       {item && <MediaSheetBody key={item.id} item={item} onClose={onClose} />}
     </Sheet>
   );
@@ -289,55 +230,77 @@ function MediaSheetBody({ item, onClose }: { item: Media; onClose: () => void })
 
   return (
     <>
-      <header className="flex h-[var(--topbar-h)] shrink-0 items-center gap-2 px-3 hairline-b">
-        <SectionLabel className="flex-1 truncate">{MEDIA_KIND_LABELS[item.kind]}</SectionLabel>
+      <SheetBar
+        closeLabel={`Close ${MEDIA_KIND_LABELS[item.kind].toLowerCase()}`}
+        onClose={onClose}
+        actions={
+          <SheetMenu label={`Actions for ${item.title}`}>
+            {(close) => (
+              <>
+                <MenuItem
+                  icon={CalendarX}
+                  disabled={!upcoming}
+                  onClick={() => { setConfirmClear(true); close(); }}
+                >
+                  Clear upcoming blocks
+                </MenuItem>
+                <MenuSeparator />
+                <MenuItem icon={Trash2} danger onClick={() => { setConfirmDelete(true); close(); }}>
+                  Delete {single ? "film" : "title"}
+                </MenuItem>
+              </>
+            )}
+          </SheetMenu>
+        }
+      >
+        <SheetColour color={item.color} label="Colour" onChange={(color) => commit("color", color)} />
 
-        <Popover
-          align="end"
-          className="w-[210px]"
-          trigger={<IconButton label="Title options" size="sm"><MoreHorizontal /></IconButton>}
-        >
+        <SheetStatus label={statusLabel(item.status, single)} menuClassName="w-[168px]">
           {(close) => (
             <>
-              <MenuItem
-                icon={CalendarX}
-                disabled={!upcoming}
-                onClick={() => { setConfirmClear(true); close(); }}
-              >
-                Clear upcoming blocks
-              </MenuItem>
-              <MenuSeparator />
-              <MenuItem icon={Trash2} danger onClick={() => { setConfirmDelete(true); close(); }}>
-                Delete {single ? "film" : "title"}
-              </MenuItem>
+              {STATUS_ORDER.map((s) => (
+                <MenuItem
+                  key={s}
+                  checked={item.status === s}
+                  onClick={() => {
+                    // Finishing is a progress fact, not a label — it has to
+                    // move the bookmark or the two disagree.
+                    if (s === "finished") logWatch(item.id, total);
+                    else commit("status", s);
+                    close();
+                  }}
+                >
+                  {statusLabel(s, single)}
+                </MenuItem>
+              ))}
             </>
           )}
-        </Popover>
+        </SheetStatus>
 
-        <SheetMaximize size="sm" />
-        <IconButton label="Close" size="sm" onClick={onClose}><X /></IconButton>
-      </header>
+        <SheetMeta>{MEDIA_KIND_LABELS[item.kind]}</SheetMeta>
+      </SheetBar>
 
-      <div className="min-h-0 flex-1 overflow-y-auto pb-10">
+      <SheetScroll>
         {/* ---- identity ---- */}
-        <div className="flex gap-4 px-5 pb-5 pt-4 max-md:px-4">
-          <div className="w-16 shrink-0">
-            {/* The draft title, so the poster keeps up while you retype it. */}
-            <MediaCover item={{ ...item, title }} />
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <InlineInput
-              aria-label="Title"
+        <SheetIntro>
+          <SheetName
+            lead={
+              <div className="w-16">
+                {/* The draft title, so the poster keeps up while you retype it. */}
+                <MediaCover item={{ ...item, title }} />
+              </div>
+            }
+          >
+            <SheetTitle
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              onBlur={() => {
+              onChange={setTitle}
+              onCommit={() => {
                 const next = title.trim();
                 if (next) commit("title", next);
                 else setTitle(item.title);
               }}
-              onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
-              className="text-[18px] font-semibold tracking-[-0.01em] text-ink"
+              label="Title"
+              placeholder={`Name this ${MEDIA_KIND_LABELS[item.kind].toLowerCase()}`}
             />
             <InlineInput
               aria-label={single ? "Director" : "Studio"}
@@ -393,63 +356,11 @@ function MediaSheetBody({ item, onClose }: { item: Media; onClose: () => void })
                 />
               )}
             </div>
-
-            <div className="mt-3 flex flex-wrap items-center gap-1.5">
-              <Popover
-                className="w-[168px]"
-                trigger={
-                  <button
-                    type="button"
-                    className={SHEET_CHIP}
-                  >
-                    <span aria-hidden className="size-1.5 rounded-full" style={{ background: STATUS_DOT[item.status] }} />
-                    {statusLabel(item.status, single)}
-                    <ChevronDown className="size-3.5 text-ink-3" aria-hidden />
-                  </button>
-                }
-              >
-                {(close) => (
-                  <>
-                    {STATUS_ORDER.map((s) => (
-                      <MenuItem
-                        key={s}
-                        checked={item.status === s}
-                        onClick={() => {
-                          // Finishing is a progress fact, not a label — it has to
-                          // move the bookmark or the two disagree.
-                          if (s === "finished") logWatch(item.id, total);
-                          else commit("status", s);
-                          close();
-                        }}
-                      >
-                        {statusLabel(s, single)}
-                      </MenuItem>
-                    ))}
-                  </>
-                )}
-              </Popover>
-
-              <Popover
-                className="w-auto"
-                trigger={
-                  <button
-                    type="button"
-                    aria-label="Colour"
-                    className={cn(`tint-${item.color}`, SHEET_CHIP)}
-                  >
-                    <Palette className="size-3.5 text-ink-3" aria-hidden />
-                    <span aria-hidden className="size-2 rounded-full" style={{ background: "var(--tint)" }} />
-                  </button>
-                }
-              >
-                <TintPicker value={item.color} onChange={(t) => { if (t) commit("color", t); }} />
-              </Popover>
-            </div>
-          </div>
-        </div>
+          </SheetName>
+        </SheetIntro>
 
         {/* ---- Progress: a film answers yes or no, a series counts ---- */}
-        <Group
+        <SheetSection
           storageKey="humoyun.watch.sheet.progress"
           label="Progress"
           summary={progressSummary}
@@ -535,12 +446,12 @@ function MediaSheetBody({ item, onClose }: { item: Media; onClose: () => void })
           )}
 
           <EpisodeLog item={item} />
-        </Group>
+        </SheetSection>
 
         {/* ---- Plan: episodes a day, the way a book gets pages a day.
                 A film has one sitting, so there is nothing here to decide. ---- */}
         {!single && (
-          <Group
+          <SheetSection
             storageKey="humoyun.watch.sheet.plan"
             label="Plan"
             summary={planSummary}
@@ -610,21 +521,30 @@ function MediaSheetBody({ item, onClose }: { item: Media; onClose: () => void })
               </p>
             </div>
 
+            {/* One-tap adjustments: the kit's smallest secondary button. */}
             <div className="mt-2 flex flex-wrap gap-1.5">
               {plan.startDate !== today && (
-                <QuickChip onClick={() => setPlan((p) => ({ ...p, startDate: today }))}>
+                <Button size="xs" variant="secondary" onClick={() => setPlan((p) => ({ ...p, startDate: today }))}>
                   Start today
-                </QuickChip>
+                </Button>
               )}
               {item.episodes_per_day != null && plan.mode === "perDay"
                 && item.episodes_per_day !== plan.perDay && (
-                <QuickChip onClick={() => setPlan((p) => ({ ...p, perDay: item.episodes_per_day as number }))}>
+                <Button size="xs" variant="secondary" onClick={() => setPlan((p) => ({ ...p, perDay: item.episodes_per_day as number }))}>
                   Back to {rateLabel(item.episodes_per_day)}
-                </QuickChip>
+                </Button>
               )}
             </div>
 
-            {planResult.valid && <WatchDiffView diff={diff} className="mt-3" />}
+            {planResult.valid && (
+              <PlanPreview
+                diff={diff}
+                summary={watchDiffSummary(diff)}
+                label={episodeRangeLabel}
+                words={{ changed: "Episodes change", recut: "days re-cut", kept: "watched" }}
+                className="mt-3"
+              />
+            )}
 
             <div className="mt-3 flex items-center gap-2">
               <Button
@@ -646,7 +566,7 @@ function MediaSheetBody({ item, onClose }: { item: Media; onClose: () => void })
               have already ticked off stay put.
             </p>
 
-            <SubGroup
+            <SheetSubsection
               storageKey="humoyun.watch.sheet.blocks"
               label="Watch blocks"
               summary={blocks.length
@@ -717,12 +637,12 @@ function MediaSheetBody({ item, onClose }: { item: Media; onClose: () => void })
                   )}
                 </div>
               )}
-            </SubGroup>
-          </Group>
+            </SheetSubsection>
+          </SheetSection>
         )}
 
         {/* ---- The verdict, and the stars ---- */}
-        <Group
+        <SheetSection
           storageKey="humoyun.watch.sheet.notes"
           label="Verdict"
           summary={notesSummary}
@@ -735,7 +655,6 @@ function MediaSheetBody({ item, onClose }: { item: Media; onClose: () => void })
           </div>
 
           <div className="mt-4">
-            <p className="mb-1 text-[13px] font-medium text-ink-2">Your verdict</p>
             <AutoTextarea
               aria-label="Verdict"
               value={notes}
@@ -749,10 +668,10 @@ function MediaSheetBody({ item, onClose }: { item: Media; onClose: () => void })
               )}
             />
           </div>
-        </Group>
+        </SheetSection>
 
         {/* ---- Details ---- */}
-        <Group
+        <SheetSection
           storageKey="humoyun.watch.sheet.details"
           label="Details"
           summary={detailsSummary}
@@ -779,8 +698,8 @@ function MediaSheetBody({ item, onClose }: { item: Media; onClose: () => void })
               onBlur={() => commit("cover_url", cover.trim() || null)}
             />
           </Field>
-        </Group>
-      </div>
+        </SheetSection>
+      </SheetScroll>
 
       <ConfirmDialog
         open={confirmClear}
@@ -813,124 +732,5 @@ function MediaSheetBody({ item, onClose }: { item: Media; onClose: () => void })
         description="The title and every watch block it put on your calendar will be removed. This cannot be undone."
       />
     </>
-  );
-}
-
-/** Small one-tap plan adjustment: the kit's smallest secondary button. */
-function QuickChip({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
-  return (
-    <Button size="xs" variant="secondary" onClick={onClick}>
-      {children}
-    </Button>
-  );
-}
-
-/** The status and colour triggers under the title: small secondary controls. */
-const SHEET_CHIP = cn(
-  "relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md bg-control px-2.5 touch-hit",
-  "text-[13px] font-medium text-ink transition-[background-color,transform] duration-150",
-  "hover:bg-control-hover active:translate-y-px",
-);
-
-
-// =========================================================
-// The live before/after for a reschedule, rendered under the plan controls so
-// the calendar damage is visible while the pace is still being dialled in.
-// =========================================================
-const PREVIEW_ROWS = 7;
-
-const KIND_META: Record<WatchDiffKind, {
-  icon: React.ComponentType<{ className?: string }>;
-  tone: string;
-  verb: string;
-}> = {
-  added:   { icon: Plus,       tone: "text-ink",     verb: "New block" },
-  removed: { icon: Minus,      tone: "text-ink-3",   verb: "Block removed" },
-  changed: { icon: ArrowRight, tone: "text-ink-2",   verb: "Episodes change" },
-  same:    { icon: Dot,        tone: "text-ink-3",   verb: "Unchanged" },
-};
-
-function DiffChip({ n, mark, word, tone }: { n: number; mark: string; word: string; tone: string }) {
-  if (!n) return null;
-  return (
-    <span className={cn("inline-flex items-center gap-1 text-[13px] font-medium tnum", tone)}>
-      <span aria-hidden>{mark}</span>
-      <span aria-hidden>{n}</span>
-      <VisuallyHidden>{`${n} ${word}`}</VisuallyHidden>
-    </span>
-  );
-}
-
-function DiffRow({ row, divided }: { row: WatchDiffRow; divided: boolean }) {
-  const meta = KIND_META[row.kind];
-  const Icon = meta.icon;
-  return (
-    <div className={cn("flex min-h-8 items-center gap-2 px-3", divided && "border-t border-line-soft")}>
-      <Icon className={cn("size-3 shrink-0", meta.tone)} aria-hidden />
-      <VisuallyHidden>{`${meta.verb}. `}</VisuallyHidden>
-      <span className={cn("w-[78px] shrink-0 text-[13px] tnum", row.kind === "same" ? "text-ink-3" : "text-ink-2")}>
-        {formatDate(row.date)}
-      </span>
-      {row.kind === "changed" ? (
-        <span className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px] tnum">
-          <span className="truncate text-ink-3 line-through">{episodeRangeLabel(row.before)}</span>
-          <ArrowRight className="size-3 shrink-0 text-ink-4" aria-hidden />
-          <span className="truncate text-ink">{episodeRangeLabel(row.after)}</span>
-        </span>
-      ) : (
-        <span
-          className={cn(
-            "min-w-0 flex-1 truncate text-[13px] tnum",
-            row.kind === "removed" ? "text-ink-3 line-through" : row.kind === "added" ? "text-ink" : "text-ink-3",
-          )}
-        >
-          {episodeRangeLabel(row.after ?? row.before)}
-        </span>
-      )}
-    </div>
-  );
-}
-
-function WatchDiffView({ diff, className }: { diff: WatchDiff; className?: string }) {
-  const [expanded, setExpanded] = React.useState(false);
-
-  // Unchanged days are noise while scanning a diff — show them only on request.
-  const interesting = diff.rows.filter((r) => r.kind !== "same");
-  const source = interesting.length ? interesting : diff.rows;
-  const visible = expanded ? source : source.slice(0, PREVIEW_ROWS);
-
-  return (
-    <div className={cn("rounded-md border border-line", className)}>
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-line-soft px-3 py-2.5">
-        <p className="text-[13px] text-ink-2 tnum" aria-live="polite">{watchDiffSummary(diff)}</p>
-        <span className="flex items-center gap-2.5">
-          <DiffChip n={diff.added} mark="+" word="days added" tone="text-ink" />
-          <DiffChip n={diff.changed} mark="~" word="days re-cut" tone="text-ink-2" />
-          <DiffChip n={diff.removed} mark="−" word="days dropped" tone="text-ink-3" />
-        </span>
-      </div>
-
-      {/* No inner scroll: the sheet already scrolls, and a second scroll region
-          inside it traps the wheel. The show-more button governs the length. */}
-      {visible.length > 0 && (
-        <div>
-          {visible.map((row, i) => <DiffRow key={row.date} row={row} divided={i > 0} />)}
-        </div>
-      )}
-
-      {source.length > PREVIEW_ROWS && (
-        <div className="border-t border-line-soft p-1">
-          <Button size="sm" variant="ghost" className="w-full" onClick={() => setExpanded((v) => !v)}>
-            {expanded ? "Show fewer days" : `Show all ${source.length} days`}
-          </Button>
-        </div>
-      )}
-
-      {diff.kept > 0 && (
-        <p className="border-t border-line-soft px-3 py-2 text-[13px] text-ink-3 tnum">
-          {diff.kept} watched {diff.kept === 1 ? "block stays" : "blocks stay"} where {diff.kept === 1 ? "it is" : "they are"}.
-        </p>
-      )}
-    </div>
   );
 }

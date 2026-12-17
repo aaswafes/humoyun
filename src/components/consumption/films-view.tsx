@@ -57,17 +57,6 @@ interface Group {
   rows: MediaRow[];
 }
 
-/**
- * View and grouping are per-device furniture, not data: they live in
- * localStorage, read through useSyncExternalStore so the server render and the
- * first client render agree on the fallback.
- */
-function useStickyChoice<T extends string>(
-  key: string, fallback: T, allowed: readonly T[],
-): [T, (next: T) => void] {
-  return useStoredChoice(key, fallback, allowed);
-}
-
 export function FilmsView() {
   const { t } = useT();
   const ready = useStore((s) => s.ready);
@@ -80,8 +69,10 @@ export function FilmsView() {
   );
   const tasks = useStore((s) => s.tasks);
 
-  const [view, setView] = useStickyChoice<View>("humoyun.watch.view", "shelf", VIEWS);
-  const [group, setGroup] = useStickyChoice<WatchGroupBy>("humoyun.watch.group", "status", GROUPS);
+  // View and grouping are per-device furniture, not data, so they live in
+  // localStorage rather than in the profile.
+  const [view, setView] = useStoredChoice<View>("humoyun.watch.view", "shelf", VIEWS);
+  const [group, setGroup] = useStoredChoice<WatchGroupBy>("humoyun.watch.group", "status", GROUPS);
   const [filter, setFilter] = React.useState<WatchStatusFilter>("all");
   const [query, setQuery] = React.useState("");
   const [sort, setSort] = React.useState<MediaSortKey>("title");
@@ -191,9 +182,15 @@ export function FilmsView() {
     </Button>
   );
 
-  const subtitle = media.length
-    ? `${media.length} ${media.length === 1 ? "title" : "titles"} · ${watchingCount} watching${dueCount ? ` · ${dueCount} due today` : ""}`
-    : undefined;
+  // The number the page is about is the one in ink, as on Books.
+  const subtitle = media.length ? (
+    <>
+      {media.length} {media.length === 1 ? "title" : "titles"}
+      {" · "}
+      <span className="font-medium text-ink tnum">{watchingCount} watching</span>
+      {dueCount > 0 && ` · ${dueCount} due today`}
+    </>
+  ) : undefined;
 
   return (
     <>

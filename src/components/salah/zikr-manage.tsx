@@ -4,7 +4,7 @@ import * as React from "react";
 import { Pencil, Plus, Trash2, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { Tint } from "@/lib/types";
-import { Button, IconButton, Input } from "@/components/ui/primitives";
+import { Button, IconButton, Input, SectionLabel } from "@/components/ui/primitives";
 import { Field, MiniEmpty, Select } from "@/components/ui/form";
 import { ConfirmDialog, Modal, TintPicker } from "@/components/ui/overlays";
 import { groupNumber, setTotal, type ZikrItem, type ZikrSet } from "./zikr-data";
@@ -41,7 +41,7 @@ export function ZikrManage({
     <div className="flex flex-col gap-5 px-4 pb-4 pt-3 md:px-5">
       <section>
         <div className="flex items-center justify-between gap-2">
-          <p className="text-[13px] font-medium text-ink-2">Zikr</p>
+          <SectionLabel>Zikr</SectionLabel>
           <Button size="sm" variant="ghost" onClick={() => onEditingChange({ kind: "item", item: null })}>
             <Plus aria-hidden className="size-3.5" />
             Add zikr
@@ -82,7 +82,7 @@ export function ZikrManage({
 
       <section>
         <div className="flex items-center justify-between gap-2">
-          <p className="text-[13px] font-medium text-ink-2">Sets</p>
+          <SectionLabel>Sets</SectionLabel>
           <Button
             size="sm"
             variant="ghost"

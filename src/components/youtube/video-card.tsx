@@ -124,11 +124,12 @@ export function VideoCard({
                 : <span className="text-ink-3">{single ? "Watched" : `${total} videos`}</span>
             ) : single ? (
               // A single video has no counting to do: its state is a word and
-              // its length is the number that means something.
+              // its length is the number that means something. A length is
+              // not a clock time, so it keeps the row's sans figures.
               <span className="flex min-w-0 items-baseline gap-1.5">
                 <span className="text-ink-2">{statusWord(item)}</span>
                 {item.runtime_min ? (
-                  <span className="font-mono text-ink-3">{formatDuration(item.runtime_min)}</span>
+                  <span className="text-ink-3">{formatDuration(item.runtime_min)}</span>
                 ) : null}
               </span>
             ) : unstarted ? (

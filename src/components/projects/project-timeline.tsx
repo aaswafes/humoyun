@@ -11,6 +11,7 @@ import {
 import type { Project, Task } from "@/lib/types";
 import { Button, EmptyState, IconButton, Segmented } from "@/components/ui/primitives";
 import { Fold, useFold } from "@/components/ui/fold";
+import { Card, CardHeader } from "@/components/ui/card";
 import { ProjectDot } from "./project-card";
 import { TodayMarker } from "./today-marker";
 import {
@@ -162,51 +163,65 @@ export function ProjectTimeline({
 
   return (
     <div>
-      {/* One card: a header like every card's (the period as its title, the
-          counts as its meta, the steppers pushed right), then the chart, which
-          scrolls sideways inside the card rather than widening the page. */}
-      <section className="overflow-hidden rounded-lg border border-line bg-raised" aria-label={`Timeline, ${heading}`}>
-        <header className="flex flex-wrap items-center gap-x-3 gap-y-2 px-5 pb-3 pt-4 max-md:px-4">
-          <div className="flex min-w-0 flex-1 items-baseline gap-2">
-            <h2 className="text-[16px] font-medium tracking-[-0.01em] text-ink tnum">{heading}</h2>
-            <span className="truncate text-[14px] text-ink-3 tnum">
+      {/* One card: the kit's header with the period as its title, the counts
+          as its meta and the steppers at its end (on a phone they wrap under
+          the title, as on the goals timeline), then the chart, which scrolls
+          sideways inside the card rather than widening the page. */}
+      <Card aria-label={`Timeline, ${heading}`} className="overflow-hidden">
+        <CardHeader
+          // Below md the title and its counts take the whole first line and
+          // the controls wrap under them. Beside the controls, the counts had
+          // 72px and broke into four lines.
+          className="max-md:[&>div:first-child]:basis-full"
+          title={<span className="tnum">{heading}</span>}
+          meta={
+            <>
               {bars.length} {bars.length === 1 ? "project" : "projects"}
               {milestoneCount > 0 && ` · ${milestoneCount} ${milestoneCount === 1 ? "milestone" : "milestones"}`}
-            </span>
-          </div>
-          <div className="flex items-center gap-2 max-md:w-full max-md:justify-between">
-            <Segmented value={zoom} options={ZOOM_OPTIONS} onChange={setZoom} />
-            <div className="flex items-center gap-0.5">
-              <IconButton
-                label={zoom === "quarter" ? "Previous quarter" : "Previous year"}
-                onClick={() => stepBy(-1)}
-              >
-                <ChevronLeft />
-              </IconButton>
-              <Button size="sm" variant="ghost" onClick={() => setAnchor(today)}>
-                Today
-              </Button>
-              <IconButton
-                label={zoom === "quarter" ? "Next quarter" : "Next year"}
-                onClick={() => stepBy(1)}
-              >
-                <ChevronRight />
-              </IconButton>
-            </div>
-          </div>
-        </header>
+            </>
+          }
+          end={
+            <>
+              <Segmented value={zoom} options={ZOOM_OPTIONS} onChange={setZoom} />
+              <div className="ml-1 flex items-center gap-0.5">
+                <IconButton
+                  label={zoom === "quarter" ? "Previous quarter" : "Previous year"}
+                  onClick={() => stepBy(-1)}
+                >
+                  <ChevronLeft />
+                </IconButton>
+                <Button size="sm" variant="ghost" onClick={() => setAnchor(today)}>
+                  Today
+                </Button>
+                <IconButton
+                  label={zoom === "quarter" ? "Next quarter" : "Next year"}
+                  onClick={() => stepBy(1)}
+                >
+                  <ChevronRight />
+                </IconButton>
+              </div>
+            </>
+          }
+        />
 
       {/* Below md the name column goes: each project's name sits above its
           own bar, so the whole period spans the screen and nothing scrolls
           sideways. A 240px name column beside 760px of months left a phone
-          showing names and January, with every bar off the right edge. */}
-      <div className="overflow-x-auto overscroll-x-contain">
+          showing names and January, with every bar off the right edge.
+          It sits 12px under the header, not a ledger's 8: the steppers hang
+          4px below it, and the month rules would start right under them. */}
+      <div className="mt-3 overflow-x-auto overscroll-x-contain">
         <div className="min-w-[760px] max-md:min-w-0">
           <div className="flex border-b border-line">
             <div className="flex w-[240px] shrink-0 items-center pl-5 pr-3 max-md:hidden">
               <span className="text-[12px] text-ink-3">Project</span>
             </div>
-            <div className="relative flex flex-1">
+            {/* mx-4 on a phone matches the inset of the rows' bars, and the
+                gridlines carry it too, so a date reads straight down. Without
+                it the scale and the today line ran to the card's edges while
+                the bars stopped 16px short, and today fell past a bar that
+                still had two weeks to run. */}
+            <div className="relative flex flex-1 max-md:mx-4">
               {columns.map((column, i) => (
                 <div
                   key={column.key}
@@ -248,7 +263,7 @@ export function ProjectTimeline({
             />
           ) : (
             <div className="relative">
-              <div className="pointer-events-none absolute inset-y-0 left-[240px] right-0 max-md:left-0">
+              <div className="pointer-events-none absolute inset-y-0 left-[240px] right-0 max-md:left-4 max-md:right-4">
                 {gridlines.map((line) => (
                   <div
                     key={line.key}
@@ -256,10 +271,11 @@ export function ProjectTimeline({
                     style={{ left: `${line.left}%` }}
                   />
                 ))}
+                {/* A bare line, as on the goals timeline: with the header's
+                    "Today" it is this screen's second accent, and B allows
+                    no third, so the line has no dot of its own. */}
                 {todayLeft != null && (
-                  <div className="absolute inset-y-0 w-px bg-accent" style={{ left: `${todayLeft}%` }}>
-                    <span className="absolute left-1/2 top-0 size-1.5 -translate-x-1/2 rounded-full bg-accent" />
-                  </div>
+                  <div className="absolute inset-y-0 w-px bg-accent" style={{ left: `${todayLeft}%` }} />
                 )}
               </div>
 
@@ -325,7 +341,13 @@ export function ProjectTimeline({
                         )}
                       >
                         <span
-                          className="absolute inset-y-0 left-0 bg-ink-3 transition-[width] duration-500 ease-[var(--ease-out-apple)]"
+                          className={cn(
+                            "absolute inset-y-0 left-0 transition-[width] duration-500 ease-[var(--ease-out-apple)]",
+                            // B's progress fill is ink; a finished project reads
+                            // ink-3, as its name does and as the goals timeline
+                            // draws a finished goal.
+                            bar.project.status === "done" ? "bg-ink-3" : "bg-ink",
+                          )}
                           style={{ width: `${Math.max(bar.progress * 100, 0)}%` }}
                         />
                       </button>
@@ -336,8 +358,11 @@ export function ProjectTimeline({
                           title={`${task.title || "Milestone"} — ${formatDate(task.date as string, { weekday: false })}${task.status === "done" ? " · reached" : ""}`}
                           style={{ left: `${left}%` }}
                           className={cn(
-                            "pointer-events-none absolute top-1/2 z-[1] size-[9px] -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[2px] border-[1.5px] border-ink",
-                            task.status === "done" ? "bg-ink" : "bg-raised",
+                            "pointer-events-none absolute top-1/2 z-[1] size-[9px] -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[2px] border-[1.5px]",
+                            // A reached one is grey, edged in the card colour so
+                            // it still reads on the ink fill, as MilestoneMark
+                            // draws a goal's; one still ahead is hollow ink.
+                            task.status === "done" ? "border-raised bg-ink-3" : "border-ink bg-raised",
                           )}
                         />
                       ))}
@@ -349,7 +374,7 @@ export function ProjectTimeline({
           )}
         </div>
       </div>
-      </section>
+      </Card>
 
       {bars.length > ROW_CAP && (
         <div className="mt-2 flex justify-center">

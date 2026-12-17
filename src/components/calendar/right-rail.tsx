@@ -8,9 +8,7 @@ import {
   PanelRightClose, PanelRightOpen, X,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
-import {
-  addDays, formatDate, formatDuration, formatTime, friendlyDate,
-} from "@/lib/date";
+import { addDays, formatDate, formatDuration, formatTime } from "@/lib/date";
 import { inboxTasks, useStore } from "@/lib/store";
 import { MEDIA_KIND_LABELS, type Book, type Media, type Task } from "@/lib/types";
 import { Button, IconButton, Progress } from "@/components/ui/primitives";
@@ -21,7 +19,7 @@ import { openQuickAdd } from "@/components/shell/quick-add";
 import { MediaCover } from "@/components/watch/media-cover";
 import { Fold, ON_OFF, useFold } from "@/components/ui/fold";
 import {
-  mediaPreview, moveTaskToDay, scheduleBookOnDay, scheduleMediaOnDay,
+  dayInSentence, mediaPreview, moveTaskToDay, scheduleBookOnDay, scheduleMediaOnDay,
 } from "./calendar-utils";
 
 type Section = "books" | "watch" | "unscheduled";
@@ -190,7 +188,7 @@ function BookCard({ book, date }: { book: Book; date: string }) {
     <RailCard
       dragId={`book:${book.id}`}
       payload={{ type: "book", id: book.id }}
-      actionLabel={`Schedule ${book.title} from ${friendlyDate(date)}`}
+      actionLabel={`Schedule ${book.title} from ${dayInSentence(date)}`}
       onAction={() => scheduleBookOnDay(book.id, date)}
       cover={
         <CoverBlock tint={book.color}>
@@ -275,8 +273,8 @@ function MediaCard({ item, date }: { item: Media; date: string }) {
       payload={{ type: "media", id: item.id }}
       actionLabel={
         single
-          ? `Schedule ${item.title} on ${friendlyDate(date)}`
-          : `Schedule ${item.title} from ${friendlyDate(date)}`
+          ? `Schedule ${item.title} for ${dayInSentence(date)}`
+          : `Schedule ${item.title} from ${dayInSentence(date)}`
       }
       onAction={() => scheduleMediaOnDay(item.id, date)}
       cover={
@@ -364,7 +362,7 @@ function UnscheduledCard({ task, date }: { task: Task; date: string }) {
     <RailCard
       dragId={`task:${task.id}`}
       payload={{ type: "task", taskId: task.id }}
-      actionLabel={`Schedule ${task.title || "task"} on ${friendlyDate(date)}`}
+      actionLabel={`Schedule ${task.title || "task"} for ${dayInSentence(date)}`}
       onAction={() => moveTaskToDay(task.id, date)}
       openLabel={`Open ${task.title || "task"}`}
       onOpen={() => openInspector(task.id)}
@@ -560,7 +558,7 @@ export function RightRail({
         <div className="min-w-0 flex-1">
           <h2 className="text-[16px] font-medium tracking-[-0.01em] text-ink">Shelves</h2>
           <p className="truncate text-[13px] text-ink-3">
-            Drag onto any day · buttons use {friendlyDate(date).toLowerCase()}
+            Drag onto any day · buttons use {dayInSentence(date)}
           </p>
         </div>
         <IconButton label="Hide the rail" size="md" onClick={() => onOpenChange(false)} className="-mr-1.5">
@@ -596,7 +594,7 @@ export function RailSheet({
         <div className="min-w-0 flex-1">
           <h2 className="text-[18px] font-semibold tracking-[-0.01em] text-ink">Books &amp; shelves</h2>
           <p className="truncate text-[14px] text-ink-3">
-            Buttons schedule on {friendlyDate(date).toLowerCase()}
+            Buttons schedule for {dayInSentence(date)}
           </p>
         </div>
         <IconButton label="Close" size="lg" onClick={onClose}>
