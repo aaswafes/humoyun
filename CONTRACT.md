@@ -874,3 +874,8 @@ never delete a capability because the screen is small.
   mark, regenerate all three.
 - `applyAppearance` writes the canvas colour into `<meta name="theme-color">`,
   so Safari's toolbar follows the app's theme rather than the OS's.
+
+## Claude connector & Telegram briefs
+
+- **Claude connector**: `/api/mcp/[token]` is a stateless MCP server (Streamable HTTP, JSON responses). Settings → Notifications → Claude makes the URL; only its SHA-256 is stored in `profiles.prefs.connector_hash`, so the link is shown once and revoking clears the hash. Tools live in `src/lib/assistant/tools.ts` and must keep the store's side effects (ticking a reading block moves the bookmark, a habit block writes the habit log, delete is a soft delete). Service-role client: every query filters by `user_id`.
+- **Telegram briefs**: `/api/telegram/brief?slot=morning|evening`, run by Vercel Cron (`vercel.json`, 04:00 / 16:00 UTC = 09:00 / 21:00 Tashkent). It checks each user's local hour, so other timezones aren't messaged at night. Needs `CRON_SECRET` and `TELEGRAM_BOT_TOKEN`. Opt-out: `prefs.telegram_briefs === false` (toggle in the Telegram pane). No AI: plain lists from the database.

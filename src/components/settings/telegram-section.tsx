@@ -6,6 +6,7 @@ import { useStore } from "@/lib/store";
 import { supabase } from "@/lib/supabase/client";
 import { SOLO } from "@/lib/local-db";
 import { Button, Spinner } from "@/components/ui/primitives";
+import { Toggle } from "@/components/ui/form";
 import { ConfirmDialog } from "@/components/ui/overlays";
 import { Callout, Pane, Row } from "./ui";
 
@@ -45,6 +46,9 @@ interface LinkRow {
 export function TelegramSection() {
   const userId = useStore((s) => s.userId);
   const toast = useStore((s) => s.toast);
+  const profile = useStore((s) => s.profile);
+  const updateProfile = useStore((s) => s.updateProfile);
+  const briefsOn = profile?.prefs?.telegram_briefs !== false;
 
   const [row, setRow] = React.useState<LinkRow | null | undefined>(undefined);
   const [busy, setBusy] = React.useState(false);
@@ -119,7 +123,7 @@ export function TelegramSection() {
   return (
     <Pane
       title="Telegram"
-      description="Text the bot and it lands in your Inbox. Messages go through the same parser as quick add, so “gym friday 7am for 45m #health !high” means the same thing from your phone."
+      description="Your plan every morning at 9:00 and a recap at 21:00. You can also text the bot and it lands in your Inbox — “gym friday 7am for 45m #health !high” works like quick add."
     >
       {!BOT && (
         <Callout tone="warn" title="Bot not configured yet" className="mb-5">
@@ -140,6 +144,13 @@ export function TelegramSection() {
               Linked
             </span>
           </Row>
+          <Toggle
+            className="mt-4"
+            checked={briefsOn}
+            onChange={(next) => profile && updateProfile({ prefs: { ...(profile.prefs ?? {}), telegram_briefs: next } })}
+            label="Daily briefs"
+            description="Today's plan at 9:00, and what you got done at 21:00."
+          />
           <div className="mt-4">
             <Button variant="secondary" size="sm" onClick={() => setUnlinkOpen(true)} disabled={busy}>
               <Unlink className="size-3.5" />

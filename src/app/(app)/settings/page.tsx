@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Bell, CalendarDays, Database, Hourglass, Languages, LogOut, MoonStar, Palette, User } from "lucide-react";
+import { Bell, CalendarDays, Database, Hourglass, LogOut, MoonStar, Palette, User } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
@@ -16,10 +16,10 @@ import { CalendarSection } from "@/components/settings/calendar-section";
 import { SalahSection } from "@/components/settings/salah-section";
 import { NotificationsSection } from "@/components/settings/notifications-section";
 import { TelegramSection } from "@/components/settings/telegram-section";
+import { ClaudeSection } from "@/components/settings/claude-section";
 import { PushSection } from "@/components/settings/push-section";
 import { DataSection } from "@/components/settings/data-section";
 import { TrashSection } from "@/components/settings/trash-section";
-import { LanguageSection } from "@/components/settings/language-section";
 import { UmrSection } from "@/components/settings/umr-section";
 import { ShortcutsCard } from "@/components/settings/shortcuts-card";
 import { startReminders } from "@/components/settings/reminders";
@@ -31,7 +31,6 @@ import { SETTINGS_TOUR } from "@/components/tour/tours/settings";
 const TABS = [
   { id: "profile", labelKey: "settings.profile", icon: User },
   { id: "appearance", labelKey: "settings.appearance", icon: Palette },
-  { id: "language", labelKey: "settings.language", icon: Languages },
   { id: "calendar", labelKey: "settings.calendar", icon: CalendarDays },
   { id: "salah", labelKey: "settings.salah", icon: MoonStar },
   { id: "umr", labelKey: "settings.umr", icon: Hourglass },
@@ -173,7 +172,6 @@ export default function SettingsPage() {
           >
             {tab === "profile" && <ProfileSection />}
             {tab === "appearance" && <AppearanceSection />}
-            {tab === "language" && <LanguageSection />}
             {tab === "calendar" && <CalendarSection />}
             {tab === "salah" && <SalahSection />}
             {tab === "umr" && <UmrSection />}
@@ -182,6 +180,7 @@ export default function SettingsPage() {
                 <NotificationsSection />
                 <PushSection />
                 <TelegramSection />
+                <ClaudeSection />
               </>
             )}
             {tab === "data" && (
