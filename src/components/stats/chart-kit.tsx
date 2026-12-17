@@ -9,7 +9,9 @@ import { isSectionOpen, toggleSection, useSectionState } from "./sections";
 // =========================================================
 // Chart kit — the only drawing primitives the Stats page uses.
 // Everything is hand-drawn SVG on semantic tokens, so both
-// themes come for free.
+// themes come for free. Charts are ink and greys: the accent
+// marks only the current period (today, this week), and a tint
+// appears only where the colour is itself the data (a category).
 // =========================================================
 
 /** Charts are drawn in real pixels, so they need the container width first. */
@@ -146,8 +148,14 @@ export function swatchStyle(
 export interface TipRow {
   label: string;
   value: string;
-  /** A css colour expression — always a token, e.g. "var(--accent)". */
+  /** A css colour expression — always a token, e.g. "var(--ink-3)". */
   color?: string;
+  /**
+   * An entity tint by name, for a row whose swatch is a category's colour.
+   * The tooltip sits outside the chart's `tint-*` group, so `var(--tint)`
+   * would not resolve there; the swatch takes the class itself.
+   */
+  tint?: string;
   /** Redundant shape channel, so a row is never colour-only. */
   pattern?: PatternKey;
   mark?: string;
@@ -174,26 +182,30 @@ function ChartTooltip({ tip, width, animate }: { tip: TipState; width: number; a
   return (
     <div
       className={cn(
+        // It floats, so it is the one thing on a chart that casts a shadow; the
+        // token's 1px ring is its edge.
         "pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full rounded-lg",
-        "border border-line bg-raised px-2.5 py-1.5 shadow-md",
+        "bg-raised px-2.5 py-1.5 shadow-lg",
         animate && "anim-fade",
       )}
       style={{ left, top: tip.y - 10, width: cardW }}
     >
-      <p className="truncate text-[12.5px] font-semibold leading-tight text-ink">{tip.title}</p>
+      <p className="truncate text-[12.5px] font-medium leading-tight text-ink">{tip.title}</p>
       <div className="mt-1 flex flex-col gap-0.5">
         {tip.rows.map((r) => (
           <div key={r.label} className="flex items-center gap-1.5">
-            {r.color && (
+            {r.tint ? (
+              <span className={cn("size-2 shrink-0 rounded-full", `tint-${r.tint}`)} style={{ background: "var(--tint)" }} />
+            ) : r.color ? (
               <span
-                className="size-1.5 shrink-0 rounded-[2px]"
+                className="size-2 shrink-0 rounded-xs"
                 style={swatchStyle(r.color, r.pattern ?? "solid", r.mark)}
               />
-            )}
-            <span className={cn("min-w-0 flex-1 truncate text-[12px]", r.muted ? "text-ink-4" : "text-ink-3")}>
+            ) : null}
+            <span className="min-w-0 flex-1 truncate text-[12px] text-ink-3">
               {r.label}
             </span>
-            <span className={cn("shrink-0 text-[12px] font-medium tnum", r.muted ? "text-ink-3" : "text-ink")}>
+            <span className={cn("shrink-0 text-[12px] tnum", r.muted ? "text-ink-3" : "font-medium text-ink")}>
               {r.value}
             </span>
           </div>
@@ -317,7 +329,7 @@ export function Chart({
       </VisuallyHidden>
 
       {nav && focused && (
-        <p className="mt-1.5 text-[12px] leading-snug text-ink-4">
+        <p className="mt-1.5 text-[12px] leading-snug text-ink-3">
           {nav.hint ??
             `Arrow keys step through the data${nav.step?.vertical ? " · up and down move a row" : ""}`}
           {" · Home and End jump to the ends"}
@@ -339,12 +351,20 @@ export interface TableSpec {
 
 const TABLE_LIMIT = 400;
 
+/** A clock time, which the timetable face sets in mono. */
+const CLOCK = /^\d{1,2}:\d{2}/;
+
+/**
+ * A ledger, edge to edge in its card: 12px column headers over a `line`
+ * rule, `line-soft` between rows, numbers right-aligned. It runs past the
+ * body's padding so its rules meet the card's border like every other row.
+ */
 function DataTable({ spec }: { spec: TableSpec }) {
   const rows = spec.rows.slice(0, TABLE_LIMIT);
   return (
-    <div className="mt-4 max-h-[320px] overflow-auto rounded-md border border-line">
+    <div className="-mx-4 mt-4 max-h-[320px] overflow-auto overscroll-contain border-t border-line-soft md:-mx-5">
       <table className="w-full border-collapse text-left">
-        <caption className="px-2.5 py-1.5 text-left text-[12.5px] text-ink-4">{spec.caption}</caption>
+        <caption className="px-4 pb-1 pt-3 text-left text-[12px] text-ink-3 md:px-5">{spec.caption}</caption>
         <thead>
           <tr>
             {spec.columns.map((c, i) => (
@@ -352,8 +372,8 @@ function DataTable({ spec }: { spec: TableSpec }) {
                 key={c}
                 scope="col"
                 className={cn(
-                  "sticky top-0 z-10 whitespace-nowrap bg-raised px-2.5 py-1.5 text-[12px]",
-                  "font-semibold uppercase tracking-[0.06em] text-ink-3 hairline-b",
+                  "sticky top-0 z-10 h-9 whitespace-nowrap bg-raised px-3 text-[12px] font-normal text-ink-3 hairline-b",
+                  "first:pl-4 last:pr-4 md:first:pl-5 md:last:pr-5",
                   i > 0 && "text-right",
                 )}
               >
@@ -362,15 +382,16 @@ function DataTable({ spec }: { spec: TableSpec }) {
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody className="divide-y divide-line-soft">
           {rows.map((row, ri) => (
-            <tr key={ri} className="hairline-b">
+            <tr key={ri}>
               {row.map((cell, ci) => (
                 <td
                   key={ci}
                   className={cn(
-                    "whitespace-nowrap px-2.5 py-1 text-[13px]",
+                    "h-9 whitespace-nowrap px-3 text-[13px] first:pl-4 last:pr-4 md:first:pl-5 md:last:pr-5",
                     ci === 0 ? "text-ink-2" : "text-right text-ink tnum",
+                    typeof cell === "string" && CLOCK.test(cell) && "font-mono",
                   )}
                 >
                   {cell}
@@ -381,7 +402,7 @@ function DataTable({ spec }: { spec: TableSpec }) {
         </tbody>
       </table>
       {spec.rows.length > rows.length && (
-        <p className="px-2.5 py-1.5 text-[12px] text-ink-4">
+        <p className="px-4 py-3 text-[12px] text-ink-3 md:px-5">
           Showing the first <span className="tnum">{rows.length}</span> of{" "}
           <span className="tnum">{spec.rows.length}</span> rows — the CSV export carries all of them.
         </p>
@@ -390,15 +411,23 @@ function DataTable({ spec }: { spec: TableSpec }) {
   );
 }
 
+/**
+ * One finding, as a card. The header is the fold: a 16px title, its one
+ * number as meta, and — while folded — the sentence that says what is
+ * inside. Open, the chart says it instead, so the sentence steps back to
+ * screen readers rather than printing the same numbers twice.
+ */
 export function Panel({
-  id, title, subtitle, actions, table, children, className, tour,
+  id, title, meta, subtitle, actions, table, children, className, tour,
 }: {
   /** Also the fold key this panel is remembered under. */
   id: string;
   /** `data-tour` anchor for the page tour, put on the fold's header row. */
   tour?: string;
   title: string;
-  /** The one sentence that says what the chart says, readable while folded. */
+  /** The one number this card is about, beside the title, open or folded. */
+  meta?: React.ReactNode;
+  /** The sentence that says what the chart says, shown while folded. */
   subtitle?: React.ReactNode;
   actions?: React.ReactNode;
   /** Renders a "Data table" disclosure holding every value the chart draws. */
@@ -413,7 +442,11 @@ export function Panel({
   const hasTable = !!table && table.rows.length > 0;
 
   return (
-    <section id={id} aria-label={title} className={cn("scroll-mt-[64px] py-5", className)}>
+    <section
+      id={id}
+      aria-label={title}
+      className={cn("min-w-0 scroll-mt-3 rounded-lg border border-line bg-raised", className)}
+    >
       <h2 data-tour={tour}>
         <button
           type="button"
@@ -421,24 +454,29 @@ export function Panel({
           aria-expanded={open}
           onClick={() => toggleSection(id)}
           className={cn(
-            "group -mx-2 flex w-[calc(100%+1rem)] cursor-pointer items-start gap-3 rounded-lg px-2 py-1.5",
-            "text-left transition-colors duration-150 hover:bg-hover",
+            // The card's own corner, less its 1px border.
+            "group flex w-full cursor-pointer items-start gap-3 px-4 py-4 text-left md:px-5",
+            "transition-colors duration-150 hover:bg-hover",
+            open ? "rounded-t-[7px]" : "rounded-[7px]",
           )}
         >
           <span className="min-w-0 flex-1">
-            <span className="block text-[14px] font-semibold tracking-[-0.01em] text-ink">
-              {title}
+            <span className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+              <span className="text-[16px] font-medium leading-6 tracking-[-0.01em] text-ink">{title}</span>
+              {meta != null && meta !== "" && (
+                <span className="text-[14px] text-ink-3 tnum">{meta}</span>
+              )}
             </span>
-            {subtitle && (
-              <span className="mt-1.5 block max-w-[76ch] text-[13.5px] leading-[1.6] text-ink-3">
+            {subtitle && !open && (
+              <span className="mt-1 block max-w-[76ch] text-[14px] leading-5 text-ink-3">
                 {subtitle}
               </span>
             )}
           </span>
           <ChevronDown
             className={cn(
-              "mt-0.5 size-4 shrink-0 text-ink-4 transition-transform duration-200",
-              "ease-[var(--ease-out-apple)] group-hover:text-ink-3",
+              "mt-1 size-4 shrink-0 text-ink-3 transition-transform duration-200",
+              "ease-[var(--ease-out-apple)] group-hover:text-ink",
               open && "rotate-180",
             )}
             aria-hidden
@@ -448,9 +486,14 @@ export function Panel({
 
       {open && (
         <div
-          className="pt-4"
+          // A container, so what sits inside lays itself out by the card's
+          // width, not the window's: the same panel is 740px in the main
+          // column and 300px in the side one.
+          className="@container px-4 pb-5 md:px-5"
           style={reduced ? undefined : { animation: "hm-pop-in 200ms var(--ease-out-apple) both" }}
         >
+          {subtitle && <VisuallyHidden>{subtitle}</VisuallyHidden>}
+
           {(actions || hasTable) && (
             <div className="mb-4 flex flex-wrap items-center gap-2">
               {actions}
@@ -460,13 +503,13 @@ export function Panel({
                   onClick={() => setShowTable((v) => !v)}
                   aria-expanded={showTable}
                   className={cn(
-                    "ml-auto inline-flex h-7 items-center gap-1 rounded-md px-2 text-[12.5px] touch:h-9",
-                    "cursor-pointer transition-colors duration-150",
-                    showTable ? "bg-hover text-ink" : "text-ink-4 hover:bg-hover hover:text-ink-2",
+                    "relative ml-auto inline-flex h-7 items-center gap-1 rounded-md px-2 text-[13px]",
+                    "touch-hit [--touch-hit:-8px_-4px] cursor-pointer transition-colors duration-150",
+                    showTable ? "bg-active text-ink" : "text-ink-3 hover:bg-hover hover:text-ink",
                   )}
                 >
                   <ChevronDown
-                    className={cn("size-3 transition-transform duration-200", showTable && "rotate-180")}
+                    className={cn("size-3.5 transition-transform duration-200", showTable && "rotate-180")}
                     aria-hidden
                   />
                   Data table
@@ -484,7 +527,32 @@ export function Panel({
 }
 
 export function PanelNote({ children }: { children: React.ReactNode }) {
-  return <p className="mt-3 text-[12.5px] leading-relaxed text-ink-4">{children}</p>;
+  return <p className="mt-4 max-w-[76ch] text-[12.5px] leading-relaxed text-ink-3">{children}</p>;
+}
+
+export interface StatCell {
+  label: string;
+  value: string;
+  sub?: string;
+}
+
+/**
+ * The small numbers a card opens with: a 13px label, a 22px display numeral,
+ * and one quiet line under it. Four across when the card is wide, two when
+ * it is a side column or a phone.
+ */
+export function StatCells({ cells, className }: { cells: StatCell[]; className?: string }) {
+  return (
+    <dl className={cn("grid grid-cols-2 gap-x-6 gap-y-4 @lg:grid-cols-4", className)}>
+      {cells.map((cell) => (
+        <div key={cell.label} className="min-w-0">
+          <dt className="text-[13px] text-ink-3">{cell.label}</dt>
+          <dd className="display-serif mt-1 text-[22px] leading-7 text-ink tnum">{cell.value}</dd>
+          {cell.sub && <dd className="mt-0.5 truncate text-[12px] text-ink-3 tnum">{cell.sub}</dd>}
+        </div>
+      ))}
+    </dl>
+  );
 }
 
 // ---------------------------------------------------------
@@ -519,11 +587,11 @@ export function Legend({
         {items.map((it) => (
           <li key={it.key} className="flex items-center gap-1.5 text-[12px] text-ink-3">
             <span
-              className="size-2 shrink-0 rounded-[3px]"
+              className="size-2 shrink-0 rounded-xs"
               style={{ ...swatchStyle(it.color, it.pattern, it.mark), opacity: it.opacity }}
             />
             {it.label}
-            {it.value && <span className="text-ink-4 tnum">{it.value}</span>}
+            {it.value && <span className="text-ink tnum">{it.value}</span>}
           </li>
         ))}
       </ul>
@@ -544,20 +612,21 @@ export function Legend({
             aria-pressed={picked}
             onClick={() => onToggle(it.key)}
             className={cn(
-              "inline-flex h-7 items-center gap-1.5 rounded-md px-1.5 text-[12px] cursor-pointer",
-              "transition-[background-color,color,opacity] duration-150",
-              picked && "bg-hover text-ink font-medium",
+              "relative inline-flex h-7 items-center gap-1.5 rounded-md px-1.5 text-[12px] cursor-pointer",
+              "touch-hit [--touch-hit:-8px_0px] transition-[background-color,color,opacity] duration-150",
+              // Picked is grey, like a selected segment: blue means now.
+              picked && "bg-active text-ink font-medium",
               !picked && showing && "text-ink-2 hover:bg-hover",
-              !showing && "text-ink-4 opacity-55 hover:bg-hover hover:opacity-100",
+              !showing && "text-ink-3 opacity-60 hover:bg-hover hover:opacity-100",
             )}
           >
             <span
-              className="size-2 shrink-0 rounded-[3px]"
+              className="size-2 shrink-0 rounded-xs"
               style={{ ...swatchStyle(it.color, it.pattern, it.mark), opacity: it.opacity }}
               aria-hidden
             />
             {it.label}
-            {it.value && <span className="text-ink-4 tnum">{it.value}</span>}
+            {it.value && <span className="text-ink-3 tnum">{it.value}</span>}
           </button>
         );
       })}
@@ -608,14 +677,13 @@ export function GridY({
         <g key={t}>
           <line
             x1={x0} x2={x1} y1={y(t)} y2={y(t)}
-            stroke="var(--line)"
+            stroke={t === 0 ? "var(--line)" : "var(--line-soft)"}
             strokeWidth={1}
-            opacity={t === 0 ? 1 : 0.7}
             shapeRendering="crispEdges"
           />
           <text
-            x={x0 - 6} y={y(t) + 3.5} textAnchor="end"
-            className="text-[11px] tnum" fill="var(--ink-4)"
+            x={x0 - 6} y={y(t) + 4} textAnchor="end"
+            className="font-mono text-[12px] tnum" fill="var(--ink-3)"
           >
             {format(t)}
           </text>
@@ -626,19 +694,21 @@ export function GridY({
 }
 
 export function AxisText({
-  x, y, children, anchor = "middle", strong,
+  x, y, children, anchor = "middle", strong, mono,
 }: {
   x: number;
   y: number;
   children: React.ReactNode;
   anchor?: "start" | "middle" | "end";
   strong?: boolean;
+  /** Clock times and bare numbers are set in the timetable face. */
+  mono?: boolean;
 }) {
   return (
     <text
       x={x} y={y} textAnchor={anchor}
-      className="text-[11px] tnum"
-      fill={strong ? "var(--ink-2)" : "var(--ink-4)"}
+      className={cn("text-[12px] tnum", mono && "font-mono")}
+      fill={strong ? "var(--ink)" : "var(--ink-3)"}
       aria-hidden
     >
       {children}
@@ -651,7 +721,7 @@ export function AxisText({
  * here, so they stay on the type scale and stay quiet.
  */
 export function UnitLabel({
-  x, y, children, anchor = "start", fill = "var(--ink-4)",
+  x, y, children, anchor = "start", fill = "var(--ink-3)",
 }: {
   x: number;
   y: number;
@@ -662,7 +732,7 @@ export function UnitLabel({
   return (
     <text
       x={x} y={y} textAnchor={anchor}
-      className="text-[11px]"
+      className="text-[12px]"
       fill={fill}
       aria-hidden
     >
@@ -673,7 +743,7 @@ export function UnitLabel({
 
 /** The vertical rule and dot that mark the cursor on a line or bar chart. */
 export function Crosshair({
-  x, y, top, bottom, color = "var(--accent)",
+  x, y, top, bottom, color = "var(--ink)",
 }: {
   x: number;
   y?: number | null;
@@ -749,13 +819,19 @@ export function HoverSurface({
 // ---------------------------------------------------------
 // Sparkline — the tiny series under a headline tile
 // ---------------------------------------------------------
+/**
+ * Grey by default: it is texture under a number, not a chart to read. With
+ * `fluid` it stretches to its box (the drawing is scaled, the stroke is not),
+ * so a tile's line runs the tile's full width at any column count.
+ */
 export function Sparkline({
-  values, width = 92, height = 22, color = "var(--accent)", className,
+  values, width = 92, height = 22, color = "var(--ink-3)", fluid, className,
 }: {
   values: number[];
   width?: number;
   height?: number;
   color?: string;
+  fluid?: boolean;
   className?: string;
 }) {
   if (values.length < 2) return null;
@@ -766,17 +842,24 @@ export function Sparkline({
 
   return (
     <svg
-      width={width} height={height}
-      className={cn("block", className)}
+      width={fluid ? "100%" : width}
+      height={height}
+      viewBox={`0 0 ${width} ${height}`}
+      preserveAspectRatio={fluid ? "none" : undefined}
+      className={cn("block overflow-visible", className)}
       aria-hidden
       focusable="false"
     >
-      <path d={areaPath(pts, height)} fill={color} opacity={0.12} />
+      <path d={areaPath(pts, height)} fill={color} opacity={0.08} />
       <path
         d={linePath(pts)} fill="none" stroke={color}
         strokeWidth={1.25} strokeLinejoin="round" strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
       />
-      <circle cx={x(values.length - 1)} cy={y(values[values.length - 1])} r={1.75} fill={color} />
+      {/* A stretched circle is an ellipse, so the end dot is for fixed size only. */}
+      {!fluid && (
+        <circle cx={x(values.length - 1)} cy={y(values[values.length - 1])} r={1.75} fill={color} />
+      )}
     </svg>
   );
 }

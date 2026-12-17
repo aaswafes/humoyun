@@ -369,15 +369,26 @@ export default function StatsPage() {
 
   return (
     <>
-      <PageHeader
-        title="Stats"
-        subtitle={label}
-        actions={
-          <div className="flex" data-tour="stats.range">
-            <Segmented value={range} onChange={setRange} options={RANGE_OPTIONS} size="sm" />
-          </div>
-        }
-      />
+      {/* The window and the filters are the page's view switchers, so they get
+          the header's own row: in reach while the cards scroll, and on a phone
+          a row that scrolls sideways instead of crowding the title. */}
+      <PageHeader title="Stats" subtitle={label} actions={<></>}>
+        <div className="flex shrink-0" data-tour="stats.range">
+          <Segmented value={range} onChange={setRange} options={RANGE_OPTIONS} />
+        </div>
+        {hasAnything && (
+          <FilterBar
+            tags={tagList}
+            active={activeTags}
+            onToggle={toggleTag}
+            onClear={() => setActiveTags([])}
+            compare={compare}
+            onCompare={setCompare}
+            compareLabel={`Compare with the previous ${days.length} days`}
+            onExport={exportCsv}
+          />
+        )}
+      </PageHeader>
 
       <PageBody wide>
         {!hasAnything ? (
@@ -393,77 +404,79 @@ export default function StatsPage() {
             }
           />
         ) : (
-          <div className="flex flex-col gap-8">
-            {/* The headline: one control, four numbers, and the page in sentences. */}
-            <div className="flex flex-col gap-5">
-              <FilterBar
-                tags={tagList}
-                active={activeTags}
-                onToggle={toggleTag}
-                onClear={() => setActiveTags([])}
-                compare={compare}
-                onCompare={setCompare}
-                compareLabel={`Compare with the previous ${days.length} days`}
-                onExport={exportCsv}
-                filteredNote={filteredNote}
-              />
+          <div className="flex flex-col gap-3">
+            {filteredNote && (
+              <p className="max-w-[76ch] text-[13px] leading-5 text-ink-3">{filteredNote}</p>
+            )}
 
-              <StatTiles tiles={tiles} tour="stats.tiles" />
-              <InsightLines insights={insights} />
+            {/* The headline: six numbers on one board. */}
+            <StatTiles tiles={tiles} tour="stats.tiles" />
+
+            {/* Then a card per finding. Open one for the chart behind it; its
+                summary line stands on its own until then. The charts that need
+                width take the wide column; the page in sentences heads the side
+                one, with salah, goals and the shelves under it.
+                Below 1180px the two columns dissolve (`contents`) into one
+                stack, so the sentences can move up to sit right under the
+                numbers instead of after every chart. */}
+            <div className="flex flex-col gap-3 min-[1180px]:grid min-[1180px]:grid-cols-12 min-[1180px]:items-start">
+              <div className="contents min-[1180px]:col-span-8 min-[1180px]:flex min-[1180px]:min-w-0 min-[1180px]:flex-col min-[1180px]:gap-3">
+                <CompletionTrend
+                  stats={stats}
+                  average={average}
+                  previous={compare ? alignPrevious(stats, prevStats) : null}
+                  previousLabel={previousLabel}
+                />
+
+                <WeekdayPanel
+                  rows={weekdays}
+                  previous={compare ? prevWeekdays : null}
+                  previousLabel={previousLabel}
+                />
+
+                <HourPanel
+                  hours={hours}
+                  hour12={hour12}
+                  previous={compare ? prevHours : null}
+                  previousLabel={previousLabel}
+                />
+
+                <TagDrift
+                  rows={tagDrift}
+                  activeTags={activeTags}
+                  onToggleTag={toggleTag}
+                  previousLabel={previousLabel}
+                />
+
+                <ConsistencyHeatmap scores={scores} weekStart={weekStart} />
+
+                <HabitMatrix series={habitSeries} days={days} />
+
+                <ReadingPanel weeks={weeks} projections={projections} history={readingHistory} />
+
+                <WellbeingPanel data={wellbeing} />
+              </div>
+
+              <div className="contents min-[1180px]:col-span-4 min-[1180px]:flex min-[1180px]:min-w-0 min-[1180px]:flex-col min-[1180px]:gap-3">
+                <div className="max-[1179px]:order-first">
+                  <InsightLines insights={insights} />
+                </div>
+
+                <SalahPanel
+                  stats={prayerStats}
+                  streak={salahStreak}
+                  days={days.length}
+                />
+
+                <TahajjudPanel days={days} index={nightIndex} hour12={hour12} />
+
+                <GoalsPanel data={goalStats} days={days.length} />
+
+                <LibraryPanel shelves={shelfStats} days={days.length} />
+              </div>
             </div>
 
-            {/* Everything below reads as a list of findings. Open one for the
-                chart behind it; the summary line stands on its own until then. */}
-            <div className="divide-y divide-line">
-              <CompletionTrend
-                stats={stats}
-                average={average}
-                previous={compare ? alignPrevious(stats, prevStats) : null}
-                previousLabel={previousLabel}
-              />
-
-              <WeekdayPanel
-                rows={weekdays}
-                previous={compare ? prevWeekdays : null}
-                previousLabel={previousLabel}
-              />
-
-              <HourPanel
-                hours={hours}
-                hour12={hour12}
-                previous={compare ? prevHours : null}
-                previousLabel={previousLabel}
-              />
-
-              <TagDrift
-                rows={tagDrift}
-                activeTags={activeTags}
-                onToggleTag={toggleTag}
-                previousLabel={previousLabel}
-              />
-
-              <ConsistencyHeatmap scores={scores} weekStart={weekStart} />
-
-              <HabitMatrix series={habitSeries} days={days} />
-
-              <SalahPanel
-                stats={prayerStats}
-                streak={salahStreak}
-                days={days.length}
-              />
-
-              <TahajjudPanel days={days} index={nightIndex} hour12={hour12} />
-
-              <ReadingPanel weeks={weeks} projections={projections} history={readingHistory} />
-
-              <WellbeingPanel data={wellbeing} />
-
-              <GoalsPanel data={goalStats} days={days.length} />
-
-              <LibraryPanel shelves={shelfStats} days={days.length} />
-            </div>
-
-            <p className="max-w-[76ch] text-[12.5px] leading-relaxed text-ink-4">
+            <p className="mt-5 max-w-[76ch] text-[12.5px] leading-relaxed text-ink-3">
               Every figure here is computed from your own records across these{" "}
               <span className="tnum">{days.length}</span> days. Nothing is estimated, smoothed or
               filled in for you — where a reading would need a bigger sample to be honest, it says so

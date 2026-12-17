@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Check, Download, GitCompareArrows, SlidersHorizontal, X } from "lucide-react";
+import { Download, GitCompareArrows, SlidersHorizontal, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { MenuItem, MenuLabel, MenuSeparator, Popover } from "@/components/ui/overlays";
 import { MiniEmpty } from "@/components/ui/form";
@@ -13,9 +13,13 @@ import type { TagUsage } from "./derive";
  * and the CSV of what is on screen. The count on the button is the only thing
  * that has to be read at rest. Clicking a tag anywhere else on the page still
  * lands here as a chip.
+ *
+ * It sits in the page header's switcher row, which scrolls sideways on a
+ * phone, so nothing in it wraps; the plain-words note of what a filter
+ * narrows is the page's to print, under the header.
  */
 export function FilterBar({
-  tags, active, onToggle, onClear, compare, onCompare, compareLabel, onExport, filteredNote,
+  tags, active, onToggle, onClear, compare, onCompare, compareLabel, onExport,
 }: {
   tags: TagUsage[];
   active: string[];
@@ -25,17 +29,15 @@ export function FilterBar({
   onCompare: (next: boolean) => void;
   compareLabel: string;
   onExport: () => void;
-  /** What the filter is currently narrowing, in plain words. */
-  filteredNote: string | null;
 }) {
   const activeSet = React.useMemo(() => new Set(active), [active]);
   const count = active.length + (compare ? 1 : 0);
 
   return (
-    <div className="flex flex-wrap items-center gap-2" data-tour="stats.filters">
+    <div className="flex shrink-0 items-center gap-2" data-tour="stats.filters">
       <Popover
         align="start"
-        className="max-h-[360px] w-[264px] overflow-y-auto"
+        className="max-h-[360px] w-[304px] overflow-y-auto"
         trigger={
           <button
             type="button"
@@ -46,16 +48,16 @@ export function FilterBar({
                 : "Filters. Tags, comparison window and export."
             }
             className={cn(
-              "inline-flex h-8 items-center gap-1.5 rounded-md border border-line px-2.5 touch:h-10",
-              "text-[13.5px] font-medium cursor-pointer transition-colors duration-150",
-              count ? "text-ink" : "text-ink-3 hover:bg-hover hover:text-ink-2",
+              "relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-3 text-[13px] font-medium",
+              "touch-hit [--touch-hit:-8px_-4px] cursor-pointer select-none active:translate-y-px",
+              "bg-control text-ink transition-[background-color,transform] duration-150 hover:bg-control-hover",
             )}
           >
-            <SlidersHorizontal className="size-3.5" aria-hidden />
+            <SlidersHorizontal className="size-3.5 text-ink-3" aria-hidden />
             Filters
             {count > 0 && (
               <span
-                className="rounded-full bg-accent-soft px-1.5 text-[12px] font-medium text-accent tnum"
+                className="min-w-[18px] rounded-full bg-ink px-1 text-center text-[12px] leading-[18px] text-canvas tnum"
                 aria-hidden
               >
                 {count}
@@ -80,14 +82,14 @@ export function FilterBar({
                     checked={activeSet.has(t.name)}
                     onClick={() => onToggle(t.name)}
                   >
-                    <span className="flex items-center gap-1.5">
+                    <span className="flex items-center gap-2">
                       <span
                         className={cn("size-2 shrink-0 rounded-full", t.tint ? `tint-${t.tint}` : "tint-slate")}
                         style={{ background: "var(--tint)" }}
                         aria-hidden
                       />
                       <span className="min-w-0 flex-1 truncate">{t.name}</span>
-                      <span className="shrink-0 text-[12px] text-ink-4 tnum">
+                      <span className="shrink-0 text-[12px] text-ink-3 tnum">
                         {`${t.tasks}×`}
                       </span>
                     </span>
@@ -115,6 +117,8 @@ export function FilterBar({
         )}
       </Popover>
 
+      {/* The tag's colour stays a dot: the chip itself is grey, like any
+          other chip that is a control rather than a label. */}
       {active.map((tag) => {
         const usage = tags.find((t) => t.name === tag);
         return (
@@ -124,28 +128,27 @@ export function FilterBar({
             onClick={() => onToggle(tag)}
             aria-label={`Remove the ${tag} filter`}
             className={cn(
-              usage?.tint ? `tint-${usage.tint}` : "tint-slate",
-              "inline-flex h-8 max-w-[200px] items-center gap-1 rounded-full px-2.5 cursor-pointer",
-              "bg-[var(--tint-soft)] text-[var(--tint-ink)] text-[13px] font-medium",
-              "transition-[filter] duration-150 hover:brightness-95 dark:hover:brightness-110",
+              "relative inline-flex h-8 max-w-[200px] shrink-0 items-center gap-1.5 rounded-md px-2.5 cursor-pointer",
+              "touch-hit [--touch-hit:-8px_-2px] bg-hover text-[13px] font-medium text-ink",
+              "transition-colors duration-150 hover:bg-active",
             )}
           >
-            <Check className="size-3 shrink-0" aria-hidden />
+            <span
+              className={cn("size-2 shrink-0 rounded-full", usage?.tint ? `tint-${usage.tint}` : "tint-slate")}
+              style={{ background: "var(--tint)" }}
+              aria-hidden
+            />
             <span className="truncate">{tag}</span>
-            <X className="size-3 shrink-0 opacity-70" aria-hidden />
+            <X className="size-3.5 shrink-0 text-ink-3" aria-hidden />
           </button>
         );
       })}
 
       {compare && (
-        <span className="inline-flex h-8 items-center gap-1.5 text-[12.5px] text-ink-4">
+        <span className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap text-[13px] text-ink-3">
           <GitCompareArrows className="size-3.5" aria-hidden />
           {compareLabel}
         </span>
-      )}
-
-      {filteredNote && (
-        <p className="w-full text-[12.5px] leading-snug text-ink-4">{filteredNote}</p>
       )}
     </div>
   );

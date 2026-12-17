@@ -7,13 +7,14 @@ import { diffDays, formatDate, formatDuration, todayISO, yearOf } from "@/lib/da
 import { Button, EmptyState, Progress } from "@/components/ui/primitives";
 import type { ReadingHistory } from "@/components/books/reading-history";
 import {
-  AxisText, Chart, GridY, HoverSurface, Legend, Panel, PanelNote, UnitLabel,
+  AxisText, Chart, GridY, HoverSurface, Legend, Panel, PanelNote, StatCells, UnitLabel,
   axisTicks, fmt, niceMax,
   type TableSpec, type TipState,
 } from "./chart-kit";
 import type { Projection, WeekPages } from "./derive";
 
-const PAD = { l: 30, r: 8, t: 18, b: 20 };
+// Room on the left for a four-digit page count in the mono axis face.
+const PAD = { l: 36, r: 8, t: 18, b: 20 };
 const H = 168;
 
 function finishLabel(p: Projection): string {
@@ -49,9 +50,11 @@ export function ReadingPanel({
   const soonest = projections.find((p) => p.finish);
   const finished = history.books.filter((b) => b.finishedOn);
 
+  const meta = totalPages ? `${fmt(perWeek, 0)} pages a week` : undefined;
+
   const summary = totalPages
     ? [
-        `${totalPages} pages read, about ${fmt(perWeek, 0)} a week across ${history.daysRead}` +
+        `${totalPages} pages read across ${history.daysRead}` +
           ` reading ${history.daysRead === 1 ? "day" : "days"}.`,
         finished.length
           ? `${finished.length} ${finished.length === 1 ? "book" : "books"} finished: ` +
@@ -94,9 +97,9 @@ export function ReadingPanel({
     if (cursor == null || !weeks[cursor]) return null;
     const k = weeks[cursor];
     const g = geom(w);
-    const rows = [{ label: "Books", value: String(k.pages), color: "var(--accent)" }];
-    if (k.quranPages) rows.push({ label: "Qur'an", value: String(k.quranPages), color: "var(--success)" });
-    if (k.minutes) rows.push({ label: "Time", value: formatDuration(k.minutes), color: "var(--ink-4)" });
+    const rows = [{ label: "Books", value: String(k.pages), color: "var(--ink-3)" }];
+    if (k.quranPages) rows.push({ label: "Qur'an", value: String(k.quranPages), color: "var(--ink)" });
+    if (k.minutes) rows.push({ label: "Time", value: formatDuration(k.minutes), color: "var(--active)" });
     return { x: g.cx(cursor), y: g.y(k.pages + k.quranPages), title: k.title, rows };
   };
 
@@ -137,21 +140,16 @@ export function ReadingPanel({
   }
 
   return (
-    <Panel id="panel-reading" title="Reading" subtitle={summary} table={table}>
-      <div className="mb-4 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
-        {[
+    <Panel id="panel-reading" title="Reading" meta={meta} subtitle={summary} table={table}>
+      <StatCells
+        className="mb-5"
+        cells={[
           { label: "Pages", value: String(history.pages), sub: "books" },
           { label: "Qur'an", value: String(history.quranPages), sub: history.quranPages ? `${fmt(history.quranPages / 20, 1)} juz` : "none logged" },
           { label: "Books finished", value: String(history.booksFinished), sub: history.booksFinished ? finished.map((b) => b.book.title).join(", ") : "none closed out" },
           { label: "At the page", value: history.minutes ? formatDuration(history.minutes) : "—", sub: history.minutes ? `over ${history.daysRead} ${history.daysRead === 1 ? "day" : "days"}` : "no sitting timed" },
-        ].map((cell) => (
-          <div key={cell.label} className="min-w-0">
-            <div className="text-[12.5px] text-ink-3">{cell.label}</div>
-            <div className="display-serif mt-1 text-[22px] leading-none text-ink tnum">{cell.value}</div>
-            <p className="mt-1 truncate text-[12px] text-ink-4 tnum">{cell.sub}</p>
-          </div>
-        ))}
-      </div>
+        ]}
+      />
 
       <Chart
         height={H}
@@ -172,8 +170,10 @@ export function ReadingPanel({
               />
               <UnitLabel x={0} y={9}>pages</UnitLabel>
 
+              {/* Qur'an stacks on books in ink over grey: two tones of one
+                  scale, told apart by place as much as by shade. */}
               {weeks.map((k, i) => {
-                const dim = cursor != null && cursor !== i ? 0.5 : 0.85;
+                const dim = cursor != null && cursor !== i ? 0.5 : 1;
                 const bookH = k.pages > 0 ? Math.max(2, g.baseY - g.y(k.pages)) : 0;
                 const quranH = k.quranPages > 0 ? Math.max(2, g.baseY - g.y(k.quranPages)) : 0;
                 const x = g.cx(i) - g.barW / 2;
@@ -182,14 +182,14 @@ export function ReadingPanel({
                   <g key={k.key}>
                     <rect
                       x={x} y={g.baseY - bookH} width={g.barW} height={bookH} rx={r}
-                      fill="var(--accent)" opacity={dim}
+                      fill="var(--ink-3)" opacity={dim}
                     >
                       <title>{describe(i)}</title>
                     </rect>
                     {quranH > 0 && (
                       <rect
                         x={x} y={g.baseY - bookH - quranH} width={g.barW} height={quranH} rx={r}
-                        fill="var(--success)" opacity={dim}
+                        fill="var(--ink)" opacity={dim}
                       >
                         <title>{describe(i)}</title>
                       </rect>
@@ -199,8 +199,8 @@ export function ReadingPanel({
               })}
 
               {weeks.map((k, i) =>
-                i % labelStep === 0 || i === g.n - 1 ? (
-                  <AxisText key={k.key} x={g.cx(i)} y={H - 5}>{k.label}</AxisText>
+                (i % labelStep === 0 && g.cx(g.n - 1) - g.cx(i) > 44) || i === g.n - 1 ? (
+                  <AxisText key={k.key} x={i === g.n - 1 ? g.cx(i) + g.barW / 2 : g.cx(i)} y={H - 5} anchor={i === g.n - 1 ? "end" : "middle"}>{k.label}</AxisText>
                 ) : null,
               )}
 
@@ -215,21 +215,22 @@ export function ReadingPanel({
       </Chart>
 
       <Legend
+        className="mt-3"
         items={[
-          { key: "books", label: "Books", color: "var(--accent)" },
-          { key: "quran", label: "Qur'an", color: "var(--success)" },
+          { key: "books", label: "Books", color: "var(--ink-3)" },
+          { key: "quran", label: "Qur'an", color: "var(--ink)" },
         ]}
       />
 
       {history.books.length > 0 && (
-        <div className="mt-5 hairline-t pt-4">
-          <p className="text-[12.5px] font-medium text-ink-3">Read in this window</p>
-          <ul className="mt-2.5 flex flex-col gap-2.5">
+        <div className="mt-5">
+          <p className="text-[12px] text-ink-3">Read in this window</p>
+          <ul className="mt-1 divide-y divide-line-soft">
             {history.books.slice(0, 6).map((b) => (
-              <li key={b.book.id} className={`tint-${b.book.color} flex items-baseline gap-2`}>
+              <li key={b.book.id} className={`tint-${b.book.color} flex min-h-11 items-center gap-2 py-2`}>
                 <span className="size-2 shrink-0 rounded-full" style={{ background: "var(--tint)" }} />
                 <span className="min-w-0 flex-1 truncate text-[14px] text-ink">{b.book.title}</span>
-                <span className="shrink-0 text-[12.5px] text-ink-3 tnum">
+                <span className="shrink-0 text-[13px] text-ink-3 tnum">
                   {b.pages} pp
                   {b.minutes > 0 && ` · ${formatDuration(b.minutes)}`}
                   {b.finishedOn && ` · finished ${formatDate(b.finishedOn, { weekday: false })}`}
@@ -240,37 +241,38 @@ export function ReadingPanel({
         </div>
       )}
 
-      <div className="mt-5 hairline-t pt-4">
-        <p className="text-[12.5px] font-medium text-ink-3">Finishing</p>
+      <div className="mt-5">
+        <p className="text-[12px] text-ink-3">Finishing</p>
         {projections.length === 0 ? (
-          <p className="mt-2 text-[13.5px] text-ink-4">
+          <p className="mt-2 text-[13px] text-ink-3">
             No book is currently marked as reading.
           </p>
         ) : (
-          <ul className="mt-2.5 flex flex-col gap-3">
+          <ul className="mt-1 divide-y divide-line-soft">
             {projections.slice(0, 4).map((p) => (
-              <li key={p.book.id} className={`tint-${p.book.color}`}>
+              <li key={p.book.id} className={`tint-${p.book.color} py-2.5`}>
                 <div className="flex items-baseline gap-2">
                   <span className="size-2 shrink-0 rounded-full" style={{ background: "var(--tint)" }} />
                   <p className="min-w-0 flex-1 truncate text-[14px] text-ink">{p.book.title}</p>
-                  <p className="shrink-0 text-[12.5px] font-medium text-ink-2 tnum">
+                  <p className="shrink-0 text-[13px] font-medium text-ink tnum">
                     {finishLabel(p)}
                   </p>
                 </div>
+                {/* The dot carries the book's colour; the bar is ink, so a
+                    stack of books does not become a stack of colours. */}
                 <div className="mt-1.5 flex items-center gap-2 pl-4">
                   <Progress
                     value={p.book.current_page}
                     max={Math.max(1, p.book.total_pages)}
-                    tint={p.book.color}
                     className="flex-1"
                   />
-                  <p className="shrink-0 text-[12px] text-ink-4 tnum">
+                  <p className="shrink-0 text-[12px] text-ink-3 tnum">
                     p.{p.book.current_page}/{p.book.total_pages}
                     {p.perDay > 0 && ` · ${fmt(p.perDay, 1)}/day`}
                     {p.finish && !p.farOut && ` · ${Math.max(0, diffDays(p.finish, todayISO()))}d left`}
                   </p>
                 </div>
-                <p className="mt-1 pl-4 text-[12px] text-ink-4">{sourceNote(p)}</p>
+                <p className="mt-1 pl-4 text-[12px] text-ink-3">{sourceNote(p)}</p>
               </li>
             ))}
           </ul>

@@ -6,13 +6,13 @@ import { HeartPulse } from "lucide-react";
 import { formatDate } from "@/lib/date";
 import { Button, EmptyState } from "@/components/ui/primitives";
 import {
-  AxisText, Chart, GridY, HoverSurface, Legend, Panel, PanelNote, UnitLabel,
+  AxisText, Chart, GridY, HoverSurface, Legend, Panel, PanelNote, StatCells, UnitLabel,
   axisTicks, fmt, linePath,
   type TableSpec, type TipState,
 } from "./chart-kit";
 import type { WellbeingSummary } from "./derive";
 
-const PAD = { l: 26, r: 8, t: 16, b: 20 };
+const PAD = { l: 26, r: 8, t: 22, b: 20 };
 const H = 176;
 
 /** Mood and energy are both 1–5, so one axis carries them honestly. */
@@ -34,9 +34,10 @@ export function WellbeingPanel({ data }: { data: WellbeingSummary }) {
   const rows = data.days;
   const hasAny = data.loggedDays > 0;
 
+  const meta = hasAny ? `logged ${data.loggedDays} of ${rows.length} days` : undefined;
+
   const summary = hasAny
     ? [
-        `Logged on ${data.loggedDays} of ${rows.length} days.`,
         data.mood != null ? `Mood ${fmt(data.mood, 1)}/5` : "",
         data.energy != null ? `energy ${fmt(data.energy, 1)}/5` : "",
         data.sleep != null ? `${fmt(data.sleep, 1)}h sleep` : "",
@@ -72,11 +73,11 @@ export function WellbeingPanel({ data }: { data: WellbeingSummary }) {
     if (!r) return null;
     const g = geom(w);
     const tipRows = [];
-    if (r.mood != null) tipRows.push({ label: "Mood", value: `${r.mood}/5`, color: "var(--accent)" });
-    if (r.energy != null) tipRows.push({ label: "Energy", value: `${r.energy}/5`, color: "var(--success)" });
-    if (r.sleep != null) tipRows.push({ label: "Sleep", value: `${r.sleep}h`, color: "var(--ink-3)" });
-    if (r.water > 0) tipRows.push({ label: "Water", value: `${r.water}`, color: "var(--ink-4)" });
-    if (!tipRows.length) tipRows.push({ label: "Logged", value: "nothing", color: "var(--ink-4)" });
+    if (r.mood != null) tipRows.push({ label: "Mood", value: `${r.mood}/5`, color: "var(--ink)" });
+    if (r.energy != null) tipRows.push({ label: "Energy", value: `${r.energy}/5`, color: "var(--ink-3)" });
+    if (r.sleep != null) tipRows.push({ label: "Sleep", value: `${r.sleep}h` });
+    if (r.water > 0) tipRows.push({ label: "Water", value: `${r.water}` });
+    if (!tipRows.length) tipRows.push({ label: "Logged", value: "nothing" });
     return { x: g.cx(cursor as number), y: g.y(r.mood ?? r.energy ?? 0), title: formatDate(r.date), rows: tipRows };
   };
 
@@ -99,7 +100,7 @@ export function WellbeingPanel({ data }: { data: WellbeingSummary }) {
           title="Nothing logged yet"
           description="Rate a day's mood and energy, or note how long you slept, and this panel starts telling you which weeks ran you down and whether sleep is what moves your mood."
           action={
-            <Button variant="primary" size="sm" onClick={() => router.push("/today")}>
+            <Button variant="primary" size="sm" onClick={() => router.push("/")}>
               Open today
             </Button>
           }
@@ -116,21 +117,16 @@ export function WellbeingPanel({ data }: { data: WellbeingSummary }) {
       .filter((p): p is [number, number] => p !== null);
 
   return (
-    <Panel id="panel-wellbeing" title="Mood and energy" subtitle={summary} table={table}>
-      <div className="mb-4 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
-        {[
+    <Panel id="panel-wellbeing" title="Mood and energy" meta={meta} subtitle={summary} table={table}>
+      <StatCells
+        className="mb-5"
+        cells={[
           { label: "Mood", value: data.mood != null ? fmt(data.mood, 1) : "—", sub: "out of 5" },
           { label: "Energy", value: data.energy != null ? fmt(data.energy, 1) : "—", sub: "out of 5" },
           { label: "Sleep", value: data.sleep != null ? `${fmt(data.sleep, 1)}h` : "—", sub: "a night, on logged days" },
           { label: "Steps", value: data.steps != null ? fmt(data.steps, 0) : "—", sub: data.water != null ? `${fmt(data.water, 1)} glasses water` : "a day" },
-        ].map((cell) => (
-          <div key={cell.label} className="min-w-0">
-            <div className="text-[12.5px] text-ink-3">{cell.label}</div>
-            <div className="display-serif mt-1 text-[22px] leading-none text-ink tnum">{cell.value}</div>
-            <p className="mt-1 truncate text-[12px] text-ink-4 tnum">{cell.sub}</p>
-          </div>
-        ))}
-      </div>
+        ]}
+      />
 
       <Chart
         height={H}
@@ -153,27 +149,29 @@ export function WellbeingPanel({ data }: { data: WellbeingSummary }) {
               />
               <UnitLabel x={0} y={9}>/ 5</UnitLabel>
 
+              {/* Mood is the line that matters, in ink; energy rides under it in
+                  grey and dashed, so the two differ in shape as well as tone. */}
               {energy.length > 1 && (
-                <path d={linePath(energy)} fill="none" stroke="var(--success)" strokeWidth={1.5}
-                  strokeLinecap="round" strokeLinejoin="round" opacity={0.85} />
+                <path d={linePath(energy)} fill="none" stroke="var(--ink-3)" strokeWidth={1.5}
+                  strokeDasharray="4 3" strokeLinecap="round" strokeLinejoin="round" />
               )}
               {mood.length > 1 && (
-                <path d={linePath(mood)} fill="none" stroke="var(--accent)" strokeWidth={1.75}
+                <path d={linePath(mood)} fill="none" stroke="var(--ink)" strokeWidth={1.75}
                   strokeLinecap="round" strokeLinejoin="round" />
               )}
 
               {rows.map((r, i) =>
                 r.mood == null ? null : (
                   <circle key={r.date} cx={g.cx(i)} cy={g.y(r.mood)} r={cursor === i ? 3.5 : 2}
-                    fill="var(--accent)">
+                    fill="var(--ink)">
                     <title>{describe(i)}</title>
                   </circle>
                 ),
               )}
 
               {rows.map((r, i) =>
-                i % labelStep === 0 || i === g.n - 1 ? (
-                  <AxisText key={r.date} x={g.cx(i)} y={H - 5}>
+                (i % labelStep === 0 && g.cx(g.n - 1) - g.cx(i) > 44) || i === g.n - 1 ? (
+                  <AxisText key={r.date} x={g.cx(i)} y={H - 5} anchor={i === g.n - 1 ? "end" : "middle"}>
                     {formatDate(r.date, { weekday: false })}
                   </AxisText>
                 ) : null,
@@ -190,14 +188,20 @@ export function WellbeingPanel({ data }: { data: WellbeingSummary }) {
       </Chart>
 
       <Legend
+        className="mt-3"
         items={[
-          { key: "mood", label: "Mood", color: "var(--accent)" },
-          { key: "energy", label: "Energy", color: "var(--success)" },
+          { key: "mood", label: "Mood", color: "var(--ink)" },
+          { key: "energy", label: "Energy", color: "var(--ink-3)", pattern: "hatch", mark: "var(--raised)" },
         ]}
       />
 
+      {/* The folded sentence's verdict on sleep, which no line draws. */}
+      <p className="mt-4 text-[13px] leading-5 text-ink-3">
+        {correlationPhrase(data.sleepMoodCorrelation)}
+      </p>
+
       {(data.best || data.worst) && (
-        <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1.5 text-[13px] text-ink-3">
+        <div className="mt-1.5 flex flex-wrap gap-x-6 gap-y-1.5 text-[13px] text-ink-3">
           {data.best && (
             <span>Best day: {formatDate(data.best.date)} at {data.best.mood}/5</span>
           )}

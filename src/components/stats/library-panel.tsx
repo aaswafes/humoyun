@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { formatDuration } from "@/lib/date";
-import { Panel, PanelNote, type TableSpec } from "./chart-kit";
+import { Panel, PanelNote, StatCells, type TableSpec } from "./chart-kit";
 import type { ShelfSummary } from "./derive";
 
 /**
@@ -34,8 +34,8 @@ export function LibraryPanel({
 
   return (
     <Panel id="panel-library" title="Shelves" subtitle={summary} table={table}>
-      <div className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
-        {[
+      <StatCells
+        cells={[
           {
             label: "Reading",
             value: String(shelves.booksReading),
@@ -56,14 +56,8 @@ export function LibraryPanel({
             value: String(shelves.booksFinished + shelves.mediaFinished),
             sub: "books and titles, all time",
           },
-        ].map((cell) => (
-          <div key={cell.label} className="min-w-0">
-            <div className="text-[12.5px] text-ink-3">{cell.label}</div>
-            <div className="display-serif mt-1 text-[22px] leading-none text-ink tnum">{cell.value}</div>
-            <p className="mt-1 truncate text-[12px] text-ink-4 tnum">{cell.sub}</p>
-          </div>
-        ))}
-      </div>
+        ]}
+      />
 
       <PanelNote>
         Shelf counts are the state of the shelves today; episodes are what happened inside this

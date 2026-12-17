@@ -82,8 +82,8 @@ export function TagDrift({
       wide: true,
       title: r.name,
       rows: [
-        { label: "This window", value: fmt(now), color: "var(--tint)" },
-        { label: previousLabel, value: fmt(before), color: "var(--ink-4)", muted: true },
+        { label: "This window", value: fmt(now), tint: r.tint ?? "slate" },
+        { label: previousLabel, value: fmt(before), color: "var(--ink-3)", muted: true },
         { label: "Change", value: deltaText(now, before) },
         { label: "Share now", value: `${pctOf(now, nowTotal)}%` },
       ],
@@ -161,25 +161,27 @@ export function TagDrift({
                       >
                         <title>{describe(i)}</title>
 
+                        {/* A filtering tag reads as a selected row: the soft
+                            selected fill, an ink tick and ink text. */}
                         {isActive && (
                           <rect
                             x={0} y={top + 1} width={w} height={ROW_H - 2} rx={6}
-                            fill="var(--accent)" opacity={0.08}
+                            fill="var(--selected)"
                           />
                         )}
 
                         <text
-                          x={isActive ? 14 : 0} y={top + 19}
+                          x={isActive ? 16 : 0} y={top + 19}
                           clipPath={`url(#${clipId})`}
-                          className="text-[13px]"
-                          fill={isActive ? "var(--accent)" : "var(--ink-2)"}
+                          className={isActive ? "text-[13px] font-medium" : "text-[13px]"}
+                          fill={isActive ? "var(--ink)" : "var(--ink-2)"}
                         >
                           {r.name}
                         </text>
                         {isActive && (
                           <path
                             d={`M3 ${top + 15} l3 3 l6 -6.5`}
-                            fill="none" stroke="var(--accent)" strokeWidth={1.8}
+                            fill="none" stroke="var(--ink)" strokeWidth={1.8}
                             strokeLinecap="round" strokeLinejoin="round"
                           />
                         )}
@@ -191,14 +193,16 @@ export function TagDrift({
                         <line
                           x1={x(Math.min(now, before))} x2={x(Math.max(now, before))}
                           y1={top + 15} y2={top + 15}
-                          stroke={grew ? "var(--tint)" : "var(--ink-4)"}
+                          // The tag's colour is the 8px dot for where it is now;
+                          // the span between then and now stays grey.
+                          stroke={grew ? "var(--ink-3)" : "var(--line-strong)"}
                           strokeWidth={2.5}
                           strokeLinecap="round"
                         />
                         {/* Hollow dot is where it was, filled is where it is. */}
                         <circle
                           cx={x(before)} cy={top + 15} r={3}
-                          fill="var(--canvas)" stroke="var(--ink-4)" strokeWidth={1.5}
+                          fill="var(--raised)" stroke="var(--ink-3)" strokeWidth={1.5}
                         />
                         <circle cx={x(now)} cy={top + 15} r={4} fill="var(--tint)" />
                         {/* Direction is a shape, not just the dot order. */}
@@ -208,13 +212,13 @@ export function TagDrift({
                               ? `M${x(now) + 6} ${top + 15} l-4 -3 v6 Z`
                               : `M${x(now) - 6} ${top + 15} l4 -3 v6 Z`
                           }
-                          fill={grew ? "var(--tint)" : "var(--ink-4)"}
+                          fill="var(--ink-3)"
                         />
 
                         <text
                           x={w} y={top + 19} textAnchor="end"
-                          className="text-[12.5px] font-medium tnum"
-                          fill={now === before ? "var(--ink-4)" : grew ? "var(--tint-ink)" : "var(--ink-3)"}
+                          className="text-[13px] font-medium tnum"
+                          fill={grew && now !== before ? "var(--ink)" : "var(--ink-3)"}
                         >
                           {deltaText(now, before)}
                         </text>
@@ -238,12 +242,14 @@ export function TagDrift({
           <Legend
             className="mt-3"
             items={[
-              { key: "before", label: previousLabel, color: "var(--canvas)", pattern: "grid", mark: "var(--ink-4)" },
+              { key: "before", label: previousLabel, color: "var(--raised)", pattern: "grid", mark: "var(--ink-3)" },
               { key: "now", label: "This window", color: "var(--ink-2)" },
             ]}
           />
 
           <PanelNote>
+            {/* The folded sentence's total, which the rows do not draw. */}
+            {`All tags together went from ${fmt(beforeTotal)} to ${fmt(nowTotal)} tagged tasks. `}
             {rows.length > shown.length
               ? `The ${rows.length - shown.length} steadiest tags are not drawn — the data table and the CSV carry all ${rows.length}. `
               : ""}

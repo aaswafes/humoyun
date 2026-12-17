@@ -6,7 +6,7 @@ import { Target } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/date";
 import { Button, EmptyState, Progress } from "@/components/ui/primitives";
-import { Panel, PanelNote, pctOf, type TableSpec } from "./chart-kit";
+import { Panel, PanelNote, StatCells, pctOf, type TableSpec } from "./chart-kit";
 import type { GoalSummary } from "./derive";
 
 const SHOWN = 6;
@@ -58,41 +58,36 @@ export function GoalsPanel({ data, days }: { data: GoalSummary; days: number }) 
 
   return (
     <Panel id="panel-goals" title="Goals and projects" subtitle={summary} table={table}>
-      <div className="mb-4 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
-        {[
+      <StatCells
+        className="mb-4"
+        cells={[
           { label: "Moved", value: String(moved.length), sub: `of ${data.active} active` },
           { label: "Gone quiet", value: String(stalled.length), sub: stalled.length ? "no task closed" : "all in motion" },
           { label: "Projects open", value: String(data.projectsActive), sub: `${data.projectsDone} finished` },
           { label: "Unattached", value: String(data.unattached), sub: "closed tasks serving nothing" },
-        ].map((cell) => (
-          <div key={cell.label} className="min-w-0">
-            <div className="text-[12.5px] text-ink-3">{cell.label}</div>
-            <div className="display-serif mt-1 text-[22px] leading-none text-ink tnum">{cell.value}</div>
-            <p className="mt-1 truncate text-[12px] text-ink-4 tnum">{cell.sub}</p>
-          </div>
-        ))}
-      </div>
+        ]}
+      />
 
-      <ul className="flex flex-col gap-3">
+      <ul className="divide-y divide-line-soft">
         {visible.map((r) => (
-          <li key={r.goal.id} className={cn(`tint-${r.goal.color}`, "min-w-0")}>
+          <li key={r.goal.id} className={cn(`tint-${r.goal.color}`, "min-w-0 py-2.5")}>
             <div className="flex items-baseline gap-2">
               <span className="size-2 shrink-0 rounded-full" style={{ background: "var(--tint)" }} />
               <span className="min-w-0 flex-1 truncate text-[14px] text-ink">{r.goal.title}</span>
               {/* Quiet, not alarming: a goal nothing touched is information. */}
-              <span className="shrink-0 text-[12.5px] text-ink-3 tnum">
+              <span className="shrink-0 text-[13px] text-ink-3 tnum">
                 {r.closed ? `${r.closed} closed` : "no work"}
               </span>
             </div>
+            {/* The dot carries the goal's colour; the bar stays ink. */}
             <div className="mt-1.5 flex items-center gap-2 pl-4">
               <Progress
                 value={r.pct ?? pctOf(r.closed, Math.max(1, r.closed))}
                 max={100}
-                tint={r.goal.color}
                 height={3}
                 className="flex-1"
               />
-              <span className="shrink-0 text-[12px] text-ink-4 tnum">
+              <span className="shrink-0 text-[12px] text-ink-3 tnum">
                 {r.pct != null
                   ? `${r.pct}%`
                   : r.goal.unit

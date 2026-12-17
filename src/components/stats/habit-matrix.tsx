@@ -76,16 +76,18 @@ function HabitCard({ series, days }: { series: HabitSeries; days: string[] }) {
             {
               label: series.values[cursor] == null ? "Rest day" : "Logged",
               value: `${series.counts[cursor]}/${target}${unit}`,
-              color: "var(--tint)",
+              color: "var(--ink)",
             },
           ]
         : [
-            { label: "7-day rate", value: `${Math.round((rate[cursor] ?? 0) * 100)}%`, color: "var(--tint)" },
+            { label: "7-day rate", value: `${Math.round((rate[cursor] ?? 0) * 100)}%`, color: "var(--ink)" },
             { label: "Logged", value: `${series.counts[cursor]}/${target}${unit}` },
           ],
     };
   };
 
+  // The habit's colour is its 8px dot. The strip is grey: its name sits right
+  // above it, so a coloured strip would only say the name a second time.
   return (
     <div className={`tint-${series.habit.color}`}>
       <div className="flex items-baseline gap-2">
@@ -93,9 +95,9 @@ function HabitCard({ series, days }: { series: HabitSeries; days: string[] }) {
         <p className="min-w-0 flex-1 truncate text-[14px] font-medium text-ink">
           {series.habit.name}
         </p>
-        <p className="shrink-0 text-[12.5px] text-ink-3 tnum">{pct}%</p>
+        <p className="shrink-0 text-[13px] text-ink tnum">{pct}%</p>
       </div>
-      <p className="mt-0.5 text-[12px] text-ink-4 tnum">
+      <p className="mt-0.5 text-[12px] text-ink-3 tnum">
         {cadence}
         {series.streak > 0 && ` · ${series.streak}-day streak`}
       </p>
@@ -153,8 +155,8 @@ function HabitCard({ series, days }: { series: HabitSeries; days: string[] }) {
                       key={d}
                       x={x} y={baseY - height} width={barW} height={height}
                       rx={Math.min(1.5, barW / 2)}
-                      fill="var(--tint)"
-                      opacity={v >= 1 ? 1 : 0.5}
+                      fill="var(--ink-3)"
+                      opacity={v >= 1 ? 1 : 0.4}
                     >
                       {title}
                     </rect>
@@ -187,9 +189,9 @@ function HabitCard({ series, days }: { series: HabitSeries; days: string[] }) {
                 x1={0} x2={w} y1={baseY} y2={baseY}
                 stroke="var(--line)" strokeWidth={1} shapeRendering="crispEdges"
               />
-              <path d={areaPath(pts, baseY)} fill="var(--tint)" opacity={0.14} />
+              <path d={areaPath(pts, baseY)} fill="var(--ink)" opacity={0.05} />
               <path
-                d={linePath(pts)} fill="none" stroke="var(--tint)"
+                d={linePath(pts)} fill="none" stroke="var(--ink)"
                 strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round"
               >
                 <title>{`${series.habit.name}: trailing 7-day completion rate`}</title>
@@ -197,7 +199,7 @@ function HabitCard({ series, days }: { series: HabitSeries; days: string[] }) {
               {cursor != null && (
                 <g pointerEvents="none">
                   <line x1={x(cursor)} x2={x(cursor)} y1={0} y2={baseY} stroke="var(--line-strong)" strokeWidth={1} />
-                  <circle cx={x(cursor)} cy={y(rate[cursor] ?? 0)} r={2.5} fill="var(--tint)" />
+                  <circle cx={x(cursor)} cy={y(rate[cursor] ?? 0)} r={2.5} fill="var(--ink)" />
                 </g>
               )}
               <HoverSurface
@@ -242,9 +244,10 @@ export function HabitMatrix({ series, days }: { series: HabitSeries[]; days: str
     [series],
   );
 
+  const meta = series.length ? `${pctOf(totalHit, totalDue)}% of due days kept` : undefined;
+
   const summary = series.length
-    ? `${series.length} live ${series.length === 1 ? "habit" : "habits"}, ${totalHit} of ${totalDue} due days kept ` +
-      `(${pctOf(totalHit, totalDue)}%). ` +
+    ? `${series.length} live ${series.length === 1 ? "habit" : "habits"}, ${totalHit} of ${totalDue} due days kept. ` +
       (best ? `${best.habit.name} leads at ${pctOf(best.hit, best.due)}%` : "") +
       (worst && best && worst.habit.id !== best.habit.id
         ? `, ${worst.habit.name} trails at ${pctOf(worst.hit, worst.due)}%.`
@@ -271,6 +274,7 @@ export function HabitMatrix({ series, days }: { series: HabitSeries[]; days: str
     <Panel
       id="panel-habits"
       title="Habit matrix"
+      meta={meta}
       subtitle={summary}
       table={table}
       actions={
@@ -293,14 +297,14 @@ export function HabitMatrix({ series, days }: { series: HabitSeries[]; days: str
         />
       ) : (
         <>
-          <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-x-8 gap-y-5 @xl:grid-cols-2 @4xl:grid-cols-3">
             {ordered.map((s) => (
               <HabitCard key={s.habit.id} series={s} days={days} />
             ))}
           </div>
           <PanelNote>
             {days.length <= BAR_LIMIT
-              ? "One bar per day — full colour is a day you hit the target, a faint bar is partial, a stub is a miss, and a hairline is a rest day."
+              ? "One bar per day — a full bar is a day you hit the target, a faint bar is partial, a stub is a miss, and a hairline is a rest day."
               : "Each line is the trailing 7-day completion rate, counting only the days that habit was due."}
             {" "}
             {formatDate(days[0], { weekday: false })} → {formatDate(days[days.length - 1], { weekday: false })}.

@@ -7,11 +7,12 @@ import {
   formatDate, isToday, monthName, startOfWeek, weekday, weekdayHeaders,
 } from "@/lib/date";
 import { EmptyState } from "@/components/ui/primitives";
-import { Chart, Legend, Panel, PanelNote, type TableSpec, type TipState } from "./chart-kit";
+import { Chart, Legend, Panel, PanelNote, StatCells, type TableSpec, type TipState } from "./chart-kit";
 import { useOpenDay } from "./open-day";
 import type { DayScore } from "./derive";
 
-// Five steps of one accent — anything more becomes decoration.
+// Five steps of ink — anything more becomes decoration. The accent is kept
+// for today's square alone, the way a calendar marks today.
 const LEVEL_OPACITY = [0.14, 0.32, 0.5, 0.72, 1];
 const STRONG = 0.8;
 
@@ -40,7 +41,8 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 function layoutFor(w: number, weeks: number): Layout {
   if (weeks <= 14) {
     const gap = 3;
-    const gutter = 46;
+    // Wide enough for "23 Nov" at the 12px axis size.
+    const gutter = 54;
     const headerH = 18;
     const cell = clamp(Math.floor((w - gutter) / 7) - gap, 12, 40);
     return {
@@ -51,7 +53,7 @@ function layoutFor(w: number, weeks: number): Layout {
     };
   }
   const gap = 2;
-  const gutter = 26;
+  const gutter = 30;
   const headerH = 16;
   const cell = clamp(Math.floor((w - gutter) / weeks) - gap, 5, 15);
   return {
@@ -126,8 +128,10 @@ export function ConsistencyHeatmap({
     };
   }, [scores]);
 
+  const meta = digest.tracked ? `${Math.round(digest.mean * 100)}% average` : undefined;
+
   const summary = digest.tracked
-    ? `${digest.tracked} tracked days at ${Math.round(digest.mean * 100)}% average completion, ` +
+    ? `${digest.tracked} tracked days, ` +
       `${digest.perfect} of them clean sweeps, longest strong run ${digest.longest} days. ` +
       (digest.weakest
         ? `${digest.weakest.label} is the part holding the average down, at ${Math.round(digest.weakest.rate * 100)}%.`
@@ -167,7 +171,14 @@ export function ConsistencyHeatmap({
   };
 
   return (
-    <Panel id="panel-consistency" tour="stats.consistency" title="Consistency" subtitle={summary} table={table}>
+    <Panel
+      id="panel-consistency"
+      tour="stats.consistency"
+      title="Consistency"
+      meta={meta}
+      subtitle={summary}
+      table={table}
+    >
       {!digest.tracked ? (
         <EmptyState
           className="py-8"
@@ -177,8 +188,10 @@ export function ConsistencyHeatmap({
         />
       ) : (
         <div className="flex flex-col gap-3">
-          {/* A month of squares shouldn't stretch to fill a 1300px panel. */}
-          <div className={cn("min-w-0 flex-1", orientation === "calendar" && "sm:max-w-[430px]")}>
+          {/* A month of squares shouldn't stretch to fill a wide card, so in
+              a wide one the numbers behind it take the room beside it. */}
+          <div className={cn("flex flex-col gap-5", orientation === "calendar" && "@2xl:flex-row @2xl:items-start")}>
+          <div className={cn("min-w-0 flex-1", orientation === "calendar" && "@2xl:max-w-[430px]")}>
             <Chart
               height={(w) => layoutFor(w, weeks.list.length).height}
               animateKey={`${scores.length}-${orientation}`}
@@ -205,7 +218,7 @@ export function ConsistencyHeatmap({
                         {
                           label: "Day score",
                           value: `${Math.round((s.score ?? 0) * 100)}%`,
-                          color: "var(--accent)",
+                          color: "var(--ink)",
                         },
                       ]
                     : [{ label: "Nothing tracked", value: "—" }],
@@ -248,7 +261,7 @@ export function ConsistencyHeatmap({
                           <text
                             key={`${d}-${i}`}
                             x={gut + i * step + L.cell / 2} y={11}
-                            textAnchor="middle" className="text-[11px]" fill="var(--ink-4)"
+                            textAnchor="middle" className="text-[12px]" fill="var(--ink-3)"
                           >
                             {d}
                           </text>
@@ -257,7 +270,7 @@ export function ConsistencyHeatmap({
                           <text
                             key={wk}
                             x={gut - 8} y={L.headerH + i * step + L.cell / 2 + 3.5}
-                            textAnchor="end" className="text-[11px] tnum" fill="var(--ink-4)"
+                            textAnchor="end" className="text-[12px] tnum" fill="var(--ink-3)"
                           >
                             {formatDate(wk, { weekday: false })}
                           </text>
@@ -266,10 +279,15 @@ export function ConsistencyHeatmap({
                     ) : (
                       <g aria-hidden>
                         {weeks.list.map((wk, i) =>
-                          i === 0 || monthName(wk) !== monthName(weeks.list[i - 1]) ? (
+                          // The first column is labelled too, unless the next
+                          // month begins within three weeks and the two names
+                          // would print over each other.
+                          (i === 0
+                            ? !weeks.list.slice(1, 3).some((w2) => monthName(w2) !== monthName(wk))
+                            : monthName(wk) !== monthName(weeks.list[i - 1])) ? (
                             <text
                               key={wk} x={gut + i * step} y={10}
-                              className="text-[11px]" fill="var(--ink-4)"
+                              className="text-[12px]" fill="var(--ink-3)"
                             >
                               {monthName(wk, true)}
                             </text>
@@ -279,7 +297,7 @@ export function ConsistencyHeatmap({
                           <text
                             key={di}
                             x={gut - 6} y={L.headerH + di * step + L.cell / 2 + 3.5}
-                            textAnchor="end" className="text-[11px]" fill="var(--ink-4)"
+                            textAnchor="end" className="text-[12px]" fill="var(--ink-3)"
                           >
                             {dowHeaders[di]}
                           </text>
@@ -297,10 +315,10 @@ export function ConsistencyHeatmap({
                           <rect
                             x={p.x} y={p.y} width={L.cell} height={L.cell}
                             rx={Math.min(4, L.cell / 3)}
-                            fill={level <= 0 ? "var(--hover)" : "var(--accent)"}
-                            fillOpacity={level <= 0 ? (level < 0 ? 0.4 : 1) : LEVEL_OPACITY[level - 1]}
-                            stroke={isCursor ? "var(--accent)" : today ? "var(--ink-3)" : "none"}
-                            strokeWidth={isCursor ? 2 : 1}
+                            fill={level <= 0 ? "var(--active)" : "var(--ink)"}
+                            fillOpacity={level <= 0 ? (level < 0 ? 0.5 : 1) : LEVEL_OPACITY[level - 1]}
+                            stroke={isCursor ? "var(--ink)" : today ? "var(--accent)" : "none"}
+                            strokeWidth={isCursor || today ? 2 : 1}
                             onMouseEnter={() => setCursor(i)}
                             onMouseLeave={() => setCursor((c) => (c === i ? null : c))}
                             onClick={() => openDay(s.date)}
@@ -326,22 +344,42 @@ export function ConsistencyHeatmap({
 
           </div>
 
+          {/* What the folded sentence said beyond the average, as numbers. */}
+          <StatCells
+            className={cn(orientation === "calendar" && "@2xl:flex-1 @2xl:grid-cols-2 @2xl:pt-5")}
+            cells={[
+              { label: "Clean sweeps", value: String(digest.perfect), sub: `of ${digest.tracked} tracked days` },
+              { label: "Longest strong run", value: String(digest.longest), sub: digest.longest === 1 ? "day" : "days" },
+              {
+                label: "Holding it down",
+                value: digest.weakest ? `${Math.round(digest.weakest.rate * 100)}%` : "—",
+                sub: digest.weakest ? digest.weakest.label : "every part is level",
+              },
+              {
+                label: "Best day",
+                value: digest.best ? `${Math.round((digest.best.score ?? 0) * 100)}%` : "—",
+                sub: digest.best ? formatDate(digest.best.date, { weekday: false }) : "nothing tracked",
+              },
+            ]}
+          />
+          </div>
+
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <div className="flex items-center gap-1.5">
-              <span className="text-[12px] text-ink-4">Less</span>
-              <span className="size-2.5 rounded-[3px] bg-hover" />
+              <span className="text-[12px] text-ink-3">Less</span>
+              <span className="size-2.5 rounded-xs bg-active" />
               {LEVEL_OPACITY.map((o) => (
                 <span
                   key={o}
-                  className="size-2.5 rounded-[3px]"
-                  style={{ background: "var(--accent)", opacity: o }}
+                  className="size-2.5 rounded-xs"
+                  style={{ background: "var(--ink)", opacity: o }}
                 />
               ))}
-              <span className="text-[12px] text-ink-4">More</span>
+              <span className="text-[12px] text-ink-3">More</span>
             </div>
             <Legend
               items={[
-                { key: "untracked", label: "Nothing tracked", color: "var(--hover)", pattern: "back-hatch", mark: "var(--line-strong)" },
+                { key: "untracked", label: "Nothing tracked", color: "var(--active)", pattern: "back-hatch", mark: "var(--line-strong)" },
               ]}
             />
           </div>

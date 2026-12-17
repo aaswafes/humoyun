@@ -17,17 +17,19 @@ const VALUE_W = 44;
 const BAR_H = 10;
 
 /**
- * Five states, five colours — and five fills. Qadha and "not logged" were two
- * near-identical greys, so they now differ in tone *and* in shape.
+ * Five states, in ink and greys — a chart is achromatic unless the colour is
+ * the data. Tone runs from ink (jamaah) down to the bare track (not logged),
+ * and the three in between also differ in shape, so no two states are told
+ * apart by lightness alone.
  */
 type SalahSegment = SeriesStyle & { key: "jamaah" | "prayed" | "late" | "qadha" | "missing" };
 
 const SEGMENTS: readonly SalahSegment[] = [
-  { key: "jamaah", label: "Jamaah", color: "var(--success)", pattern: "solid" },
-  { key: "prayed", label: "On time", color: "var(--accent)", pattern: "solid" },
-  { key: "late", label: "Late", color: "var(--warn)", pattern: "hatch", mark: "var(--raised)" },
+  { key: "jamaah", label: "Jamaah", color: "var(--ink)", pattern: "solid" },
+  { key: "prayed", label: "On time", color: "var(--ink-3)", pattern: "solid" },
+  { key: "late", label: "Late", color: "var(--ink-4)", pattern: "hatch", mark: "var(--raised)" },
   { key: "qadha", label: "Qadha", color: "var(--ink-2)", pattern: "dots", mark: "var(--raised)" },
-  { key: "missing", label: "Not logged", color: "var(--hover)", pattern: "back-hatch", mark: "var(--line-strong)" },
+  { key: "missing", label: "Not logged", color: "var(--active)", pattern: "back-hatch", mark: "var(--line-strong)" },
 ];
 
 export function SalahPanel({
@@ -65,6 +67,7 @@ export function SalahPanel({
   const selectedSum = (p: PrayerStat) =>
     SEGMENTS.reduce((sum, s) => (isolated.has(s.key) ? sum + p[s.key] : sum), 0);
 
+  // No header number here: open, the ring states the share kept on time.
   const summary = hasData
     ? `${pctOf(kept, total)}% of your ${total} prayers were kept on time` +
       (jamaah ? `, ${jamaah} of them in jamaah` : "") +
@@ -123,23 +126,27 @@ export function SalahPanel({
           }
         />
       ) : (
-        <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
+        <div className="flex flex-col items-center gap-6 @md:flex-row @md:items-start">
           <div className="flex shrink-0 flex-col items-center gap-2">
-            <Ring value={kept} max={Math.max(1, total)} size={112} stroke={8}>
+            <Ring value={kept} max={Math.max(1, total)} size={112} stroke={6}>
               <div className="text-center">
                 <p className="display-serif text-[22px] leading-none text-ink tnum">
                   {pctOf(kept, total)}
-                  <span className="text-[13.5px]">%</span>
+                  <span className="text-[13px]">%</span>
                 </p>
-                <p className="mt-0.5 text-[11px] text-ink-4">on time</p>
+                <p className="mt-1 text-[12px] text-ink-3">on time</p>
               </div>
             </Ring>
-            <p className="text-[12px] text-ink-4 tnum">
+            <p className="text-center text-[12px] leading-[18px] text-ink-3 tnum">
               {pctOf(jamaah, Math.max(1, kept))}% of those in jamaah
+              <br />
+              {streak > 0
+                ? `${streak} full ${streak === 1 ? "day" : "days"} in a row`
+                : "No full day kept end to end yet"}
             </p>
           </div>
 
-          <div className="min-w-0 flex-1">
+          <div className="w-full min-w-0 flex-1">
             <Chart
               height={stats.length * ROW_H}
               animateKey={`salah-${days}`}
@@ -212,8 +219,8 @@ export function SalahPanel({
 
                           <text
                             x={w} y={top + 17} textAnchor="end"
-                            className="text-[12.5px] tnum"
-                            fill={isolating ? "var(--ink-2)" : "var(--ink-3)"}
+                            className="text-[13px] tnum"
+                            fill={isolating ? "var(--ink)" : "var(--ink-3)"}
                           >
                             {isolating ? selectedSum(p) : `${pctOf(onTime(p), p.total)}%`}
                           </text>
@@ -250,7 +257,7 @@ export function SalahPanel({
             <PanelNote>
               {isolating
                 ? "The number at the end of each bar counts only the states you picked. Press a legend button again to release it."
-                : "Every state has a fill of its own as well as a colour. Press a legend button to isolate one and read its count per prayer."}
+                : "Every state has a shade and a fill of its own. Press a legend button to isolate one and read its count per prayer."}
             </PanelNote>
           </div>
         </div>

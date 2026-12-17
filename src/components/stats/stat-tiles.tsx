@@ -48,19 +48,29 @@ function Delta({ value, of }: { value: number; of?: string }) {
       role="img"
       aria-label={words}
       title={words}
-      className="inline-flex items-center gap-0.5 text-[12px] text-ink-4 tnum"
+      className="inline-flex items-center gap-0.5 text-[13px] text-ink-3 tnum"
     >
-      <Icon className="size-3" aria-hidden />
+      <Icon className="size-3.5" aria-hidden />
       {flat ? "flat" : `${Math.abs(Math.round(value))}%`}
     </span>
   );
 }
 
+/**
+ * One slot of the board, read top to bottom like a timetable slot: what it
+ * counts, the number, then a line under it. The line is the window's shape
+ * where there is one, and the hint in words where there is not, so every
+ * slot ends at the same height.
+ */
 function TileBody({ tile }: { tile: Tile }) {
+  const spark = tile.spark && tile.spark.length > 1 ? tile.spark : null;
   return (
     <>
-      <span className="flex items-baseline gap-2">
-        <span className="text-[12.5px] text-ink-3">{tile.label}</span>
+      <span className="block truncate text-[13px] text-ink-3">{tile.label}</span>
+
+      <span className="mt-1.5 flex items-baseline gap-2">
+        <span className="display-serif text-[32px] leading-9 text-ink tnum">{tile.value}</span>
+        {tile.unit && <span className="text-[13px] text-ink-3">{tile.unit}</span>}
         {tile.delta != null && (
           <span className="ml-auto shrink-0">
             <Delta value={tile.delta} of={tile.deltaOf} />
@@ -68,15 +78,11 @@ function TileBody({ tile }: { tile: Tile }) {
         )}
       </span>
 
-      <span className="mt-3 flex items-end justify-between gap-2">
-        <span className="flex items-baseline gap-1">
-          <span className="display-serif text-[32px] leading-none text-ink tnum">{tile.value}</span>
-          {tile.unit && <span className="text-[13.5px] text-ink-4">{tile.unit}</span>}
-        </span>
-        {tile.spark && tile.spark.length > 1 && (
-          <span className="shrink-0 pb-1">
-            <Sparkline values={tile.spark} width={64} height={18} color="var(--ink-4)" />
-          </span>
+      <span className="mt-2 block h-5">
+        {spark ? (
+          <Sparkline values={spark} height={20} fluid />
+        ) : (
+          <span className="block truncate text-[13px] leading-5 text-ink-3">{tile.hint}</span>
         )}
       </span>
     </>
@@ -84,9 +90,10 @@ function TileBody({ tile }: { tile: Tile }) {
 }
 
 /**
- * Four numbers, one bordered surface, hairlines between them. Each one is a
- * button onto the section that explains it — and because that section may be
- * folded, opening it is part of the jump.
+ * The headline board: one card, six slots split by 1px rules, the way the
+ * prayer timetable is on Today. Each slot is a button onto the section that
+ * explains it — and because that section may be folded, opening it is part
+ * of the jump.
  */
 export function StatTiles({ tiles, tour }: { tiles: Tile[]; /** `data-tour` anchor for the page tour. */ tour?: string }) {
   const reduced = useReducedMotion();
@@ -102,13 +109,19 @@ export function StatTiles({ tiles, tour }: { tiles: Tile[]; /** `data-tour` anch
     });
   }
 
+  // Each slot draws its own right and bottom rule; the grid hangs 1px past
+  // the card on those two sides, so the outermost rules fall outside the clip
+  // and the rules hold whichever way the six slots wrap.
+  const slot =
+    "flex min-w-0 flex-col px-4 py-4 text-left md:px-5 shadow-[inset_-1px_-1px_0_var(--line)]";
+
   return (
-    <div className="surface overflow-hidden" data-tour={tour}>
-      <div className="grid grid-cols-2 gap-px bg-line lg:grid-cols-3">
+    <div className="overflow-hidden rounded-lg border border-line bg-raised" data-tour={tour}>
+      <div className="-mb-px -mr-px grid grid-cols-2 md:grid-cols-3 min-[1180px]:grid-cols-6">
         {tiles.map((t) => {
           if (!t.target) {
             return (
-              <div key={t.key} className="flex flex-col justify-between bg-raised p-4 md:p-5">
+              <div key={t.key} className={slot}>
                 <TileBody tile={t} />
               </div>
             );
@@ -125,8 +138,8 @@ export function StatTiles({ tiles, tour }: { tiles: Tile[]; /** `data-tour` anch
                 `Go to ${t.targetLabel ?? t.label}.`
               }
               className={cn(
-                "flex flex-col justify-between bg-raised p-4 text-left cursor-pointer md:p-5",
-                "transition-colors duration-150 ease-[var(--ease-out-apple)] hover:bg-hover",
+                slot,
+                "cursor-pointer transition-colors duration-150 ease-[var(--ease-out-apple)] hover:bg-hover",
               )}
             >
               <TileBody tile={t} />

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { CheckCircle2 } from "lucide-react";
-import { formatDate } from "@/lib/date";
+import { formatDate, isToday } from "@/lib/date";
 import { Button, EmptyState } from "@/components/ui/primitives";
 import { openQuickAdd } from "@/components/shell/quick-add";
 import {
@@ -44,11 +44,14 @@ export function CompletionTrend({
     };
   }, [stats, average, ghost]);
 
+  // The share of the plan closed is the card's one number; the sentence
+  // carries the rest, so neither says the other's figure again.
+  const meta = totals.done && totals.planned
+    ? `${pctOf(totals.done, totals.planned)}% of ${totals.planned} planned closed`
+    : undefined;
+
   const summary = totals.done
     ? `${totals.done} tasks completed` +
-      (totals.planned
-        ? ` of ${totals.planned} planned, ${pctOf(totals.done, totals.planned)}% closed`
-        : "") +
       ` — ${fmt(totals.perDay, 1)} a day on average, best day ${totals.best.done} on ` +
       `${formatDate(totals.best.date)}. The 7-day average now sits at ${fmt(totals.now, 1)} a day.` +
       (ghost
@@ -91,7 +94,7 @@ export function CompletionTrend({
       y: g.y(d.done),
       title: formatDate(d.date),
       rows: [
-        { label: "Completed", value: String(d.done), color: "var(--accent)" },
+        { label: "Completed", value: String(d.done), color: "var(--ink)" },
         { label: "Planned", value: String(d.planned) },
         { label: "7-day avg", value: fmt(average[cursor] ?? 0, 1), color: "var(--ink-3)" },
         ...(ghost
@@ -115,7 +118,7 @@ export function CompletionTrend({
   };
 
   const legend: LegendItem[] = [
-    { key: "done", label: "Completed", color: "var(--accent)" },
+    { key: "done", label: "Completed", color: "var(--ink)" },
     { key: "avg", label: "7-day average", color: "var(--ink-3)", pattern: "hatch", mark: "var(--raised)" },
     ...(ghost
       ? [{ key: "prev", label: previousLabel ?? "Previous window", color: "var(--ink-4)", pattern: "dots" as const, mark: "var(--raised)" }]
@@ -123,7 +126,14 @@ export function CompletionTrend({
   ];
 
   return (
-    <Panel id="panel-completion" tour="stats.completion" title="Completion trend" subtitle={summary} table={table}>
+    <Panel
+      id="panel-completion"
+      tour="stats.completion"
+      title="Completion trend"
+      meta={meta}
+      subtitle={summary}
+      table={table}
+    >
       {!totals.done ? (
         <EmptyState
           className="py-8"
@@ -137,7 +147,7 @@ export function CompletionTrend({
           <Chart
             height={H}
             animateKey={`${stats.length}-${ghost ? 1 : 0}`}
-            label={`Tasks completed per day. ${summary}`}
+            label={`Tasks completed per day.${meta ? ` ${meta}.` : ""} ${summary}`}
             tip={({ w }) => tipAt(w)}
             nav={{
               n: stats.length,
@@ -175,9 +185,9 @@ export function CompletionTrend({
                     </path>
                   )}
 
-                  <path d={areaPath(pts, PAD.t + g.plotH)} fill="var(--accent)" opacity={0.1} />
+                  <path d={areaPath(pts, PAD.t + g.plotH)} fill="var(--ink)" opacity={0.05} />
                   <path
-                    d={linePath(pts)} fill="none" stroke="var(--accent)"
+                    d={linePath(pts)} fill="none" stroke="var(--ink)"
                     strokeWidth={1.75} strokeLinejoin="round" strokeLinecap="round"
                   >
                     <title>Tasks completed each day</title>
@@ -193,15 +203,26 @@ export function CompletionTrend({
                     <circle
                       key={stats[i].date}
                       cx={p[0]} cy={p[1]} r={2.5}
-                      fill="var(--canvas)" stroke="var(--accent)" strokeWidth={1.5}
+                      fill="var(--raised)" stroke="var(--ink)" strokeWidth={1.5}
                     >
                       <title>{describe(i)}</title>
                     </circle>
                   ))}
 
+                  {/* Today is the one point that is still moving, so it alone
+                      takes the accent. */}
+                  {g.n > 0 && isToday(stats[g.n - 1].date) && (
+                    <circle
+                      cx={pts[g.n - 1][0]} cy={pts[g.n - 1][1]} r={3.5}
+                      fill="var(--accent)" stroke="var(--raised)" strokeWidth={1.5}
+                    >
+                      <title>{`Today so far: ${describe(g.n - 1)}`}</title>
+                    </circle>
+                  )}
+
                   {stats.map((d, i) =>
-                    i % labelStep === 0 || i === g.n - 1 ? (
-                      <AxisText key={d.date} x={g.x(i)} y={H - 5}>
+                    (i % labelStep === 0 && g.x(g.n - 1) - g.x(i) > 44) || i === g.n - 1 ? (
+                      <AxisText key={d.date} x={g.x(i)} y={H - 5} anchor={i === g.n - 1 ? "end" : "middle"}>
                         {formatDate(d.date, { weekday: false })}
                       </AxisText>
                     ) : null,

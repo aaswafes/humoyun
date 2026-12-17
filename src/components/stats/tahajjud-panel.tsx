@@ -8,7 +8,7 @@ import { formatDate, formatTime } from "@/lib/date";
 import { Button, EmptyState } from "@/components/ui/primitives";
 import { VisuallyHidden } from "@/components/ui/form";
 import { summarize, type TahajjudNight } from "@/components/tahajjud/night-data";
-import { Panel, fmt, pctOf, type TableSpec } from "./chart-kit";
+import { Panel, StatCells, fmt, pctOf, type TableSpec } from "./chart-kit";
 
 /**
  * Tahajjud sits next to Salah here but is never added into it: the five are
@@ -64,7 +64,7 @@ export function TahajjudPanel({
     );
   }
 
-  const tiles = [
+  const cells = [
     { label: "Nights kept", value: String(s.nights), sub: `of ${s.of} · ${pctOf(s.nights, s.of)}%` },
     { label: "Longest run", value: String(s.longest), sub: s.longest === 1 ? "night" : "nights in a row" },
     {
@@ -81,15 +81,7 @@ export function TahajjudPanel({
 
   return (
     <Panel id="panel-tahajjud" title="Tahajjud" subtitle={summary} table={table}>
-      <div className="mb-5 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
-        {tiles.map((cell) => (
-          <div key={cell.label} className="min-w-0">
-            <div className="text-[12.5px] text-ink-3">{cell.label}</div>
-            <div className="display-serif mt-1 text-[22px] leading-none text-ink tnum">{cell.value}</div>
-            <p className="mt-1 truncate text-[12px] text-ink-4 tnum">{cell.sub}</p>
-          </div>
-        ))}
-      </div>
+      <StatCells className="mb-5" cells={cells} />
 
       {/* One square a night across the window, wrapping — a long window just
           makes more rows, never a wider page. */}
@@ -101,7 +93,7 @@ export function TahajjudPanel({
             <span
               key={d}
               title={`${formatDate(d)} · ${night ? `kept${night.rakat ? `, ${night.rakat} rakat` : ""}` : "not kept"}`}
-              className={cn("size-[11px] rounded-[3px]", night ? "bg-accent" : "bg-hover")}
+              className={cn("size-[11px] rounded-xs", night ? "bg-ink" : "bg-active")}
             />
           );
         })}

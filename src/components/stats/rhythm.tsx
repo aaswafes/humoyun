@@ -96,7 +96,7 @@ export function WeekdayPanel({
       y: g.y(weekdayValue(r, metric)),
       title: dayNameOf(r.index, "long"),
       rows: [
-        { label: "Of plan", value: r.rate == null ? "—" : `${Math.round(r.rate * 100)}%`, color: "var(--accent)" },
+        { label: "Of plan", value: r.rate == null ? "—" : `${Math.round(r.rate * 100)}%`, color: "var(--ink-3)" },
         { label: "Tasks a day", value: fmt(r.days ? r.done / r.days : 0, 1) },
         { label: "Days counted", value: String(r.days) },
         ...(ghost
@@ -176,8 +176,8 @@ export function WeekdayPanel({
                           x={g.cx(i) - g.barW / 2} y={g.baseY - height}
                           width={g.barW} height={height}
                           rx={Math.min(3, g.barW / 2)}
-                          fill="var(--accent)"
-                          opacity={r.days > 0 ? 0.9 : 0.35}
+                          fill={active ? "var(--ink)" : "var(--ink-3)"}
+                          opacity={r.days > 0 ? 1 : 0.35}
                         >
                           <title>{describe(i)}</title>
                         </rect>
@@ -214,7 +214,7 @@ export function WeekdayPanel({
             <Legend
               className="mt-3"
               items={[
-                { key: "now", label: "This window", color: "var(--accent)" },
+                { key: "now", label: "This window", color: "var(--ink-3)" },
                 { key: "prev", label: previousLabel ?? "Previous window", color: "var(--ink-4)", pattern: "hatch", mark: "var(--raised)" },
               ]}
             />
@@ -250,6 +250,14 @@ export function HourPanel({
   const totalDone = hours.reduce((s, h) => s + h.completed, 0);
   const peak = peakWindow(hours, 3);
   const hasData = totalDone > 0;
+
+  // The peak window is the card's one fact, a clock range in the timetable
+  // face; the sentence says how much of the work it holds.
+  const meta = hasData && peak ? (
+    <span className="font-mono">
+      {hourLabel(peak.from, hour12)}–{hourLabel(peak.to, hour12)}
+    </span>
+  ) : undefined;
 
   const summary = !hasData
     ? "No completion carries a time of day in this window yet."
@@ -291,7 +299,7 @@ export function HourPanel({
       y: g.y(h.completed),
       title: `${hourLabel(h.hour, hour12)} – ${hourLabel(h.hour + 1, hour12)}`,
       rows: [
-        { label: "Finished", value: String(h.completed), color: "var(--accent)" },
+        { label: "Finished", value: String(h.completed), color: "var(--ink-3)" },
         ...(ghost
           ? [{ label: previousLabel ?? "Previous", value: String(ghost[cursor].completed), color: "var(--ink-4)", muted: true }]
           : []),
@@ -308,7 +316,7 @@ export function HourPanel({
   };
 
   return (
-    <Panel id="panel-hours" title="Time of day" subtitle={summary} table={table}>
+    <Panel id="panel-hours" title="Time of day" meta={meta} subtitle={summary} table={table}>
       {!hasData ? (
         <EmptyState
           className="py-8"
@@ -340,7 +348,7 @@ export function HourPanel({
                     <rect
                       x={g.cx(peak.from) - g.band / 2} y={HR_PAD.t}
                       width={g.band * (peak.to - peak.from)} height={g.plotH}
-                      fill="var(--accent)" opacity={0.06} rx={4}
+                      fill="var(--active)" rx={4}
                     >
                       <title>
                         {`Peak window: ${hourLabel(peak.from, hour12)} to ${hourLabel(peak.to, hour12)}, ` +
@@ -358,7 +366,7 @@ export function HourPanel({
                           x={g.cx(i) - g.barW / 2} y={g.baseY - height}
                           width={g.barW} height={height}
                           rx={Math.min(2, g.barW / 2)}
-                          fill="var(--accent)"
+                          fill={active ? "var(--ink)" : "var(--ink-3)"}
                         >
                           <title>{describe(i)}</title>
                         </rect>
@@ -375,7 +383,7 @@ export function HourPanel({
 
                   {hours.map((h, i) =>
                     h.hour % 6 === 0 ? (
-                      <AxisText key={h.hour} x={g.cx(i)} y={HR_H - 6}>
+                      <AxisText key={h.hour} x={g.cx(i)} y={HR_H - 6} mono>
                         {hourLabel(h.hour, hour12)}
                       </AxisText>
                     ) : null,
@@ -395,7 +403,7 @@ export function HourPanel({
             <Legend
               className="mt-3"
               items={[
-                { key: "done", label: "Tasks finished", color: "var(--accent)" },
+                { key: "done", label: "Tasks finished", color: "var(--ink-3)" },
                 { key: "prev", label: previousLabel ?? "Previous window", color: "var(--ink-4)", pattern: "hatch", mark: "var(--raised)" },
               ]}
             />
