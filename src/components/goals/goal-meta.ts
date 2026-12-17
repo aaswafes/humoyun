@@ -237,7 +237,7 @@ export function sortMilestones(list: Milestone[]): Milestone[] {
     const ad = a.date ?? "9999-99-99";
     const bd = b.date ?? "9999-99-99";
     if (ad !== bd) return ad < bd ? -1 : 1;
-    return a.title.localeCompare(b.title);
+    return a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: "base" });
   });
 }
 
