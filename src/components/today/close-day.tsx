@@ -3,8 +3,8 @@
 import * as React from "react";
 import { Check, Moon, Pencil } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { useStore, completionOn, focusMinutesOn } from "@/lib/store";
-import { formatDuration, formatTime } from "@/lib/date";
+import { useStore, completionOn } from "@/lib/store";
+import { formatTime } from "@/lib/date";
 import { buildLogIndex, habitScheduledOn, isHabitComplete, NO_COUNTS } from "@/lib/habits";
 import { Button, Textarea } from "@/components/ui/primitives";
 import { Field } from "@/components/ui/form";
@@ -33,7 +33,6 @@ export function CloseDay({ date, now, className }: { date: string; now: number; 
   const habits = useStore((s) => s.habits);
   const habitLogs = useStore((s) => s.habitLogs);
   const prayers = useStore((s) => s.prayers);
-  const focusSessions = useStore((s) => s.focusSessions);
   const log = useStore((s) => s.dayLogs.find((d) => d.date === date));
   const weekStart = useStore((s) => s.profile?.week_start ?? 1);
   const hour12 = useStore((s) => s.hour12);
@@ -49,7 +48,6 @@ export function CloseDay({ date, now, className }: { date: string; now: number; 
   const hour = new Date(now).getHours();
   const eligible = !!closedAt || hour >= CLOSING_HOUR || (total > 0 && done === total);
 
-  const focusMinutes = focusMinutesOn(focusSessions, date);
   const prayed = prayers.filter((p) => p.date === date && COUNTED.includes(p.status)).length;
 
   const logIndex = React.useMemo(() => buildLogIndex(habitLogs), [habitLogs]);
@@ -113,9 +111,8 @@ export function CloseDay({ date, now, className }: { date: string; now: number; 
 
       <Modal open={open} onClose={() => setOpen(false)} title="Close the day" width={460}>
         <div className="px-5 pb-5 pt-4">
-          <div className="grid grid-cols-4 gap-3 rounded-lg bg-hover px-3.5 py-3">
+          <div className="grid grid-cols-3 gap-3 rounded-lg bg-hover px-3.5 py-3">
             <Stat value={total ? `${done}/${total}` : "—"} label="Tasks" />
-            <Stat value={focusMinutes ? formatDuration(focusMinutes) : "0m"} label="Focus" />
             <Stat value={`${prayed}/5`} label="Salah" />
             <Stat value={habitStat.due ? `${habitStat.hit}/${habitStat.due}` : "—"} label="Habits" />
           </div>

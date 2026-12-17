@@ -4,8 +4,8 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import {
   Search, CalendarDays, Sun, Inbox, Network, BookOpen, Flame, Moon,
-  Target, Timer, BarChart3, ClipboardCheck, Settings, Users,
-  Plus, CornerDownLeft, CheckSquare, Circle, ArrowRight, Play, SunMedium, MoonStar, Clapperboard,
+  Target, BarChart3, ClipboardCheck, Settings,
+  Plus, CornerDownLeft, CheckSquare, Circle, ArrowRight, SunMedium, MoonStar, Clapperboard,
   MonitorPlay, Boxes, Hourglass,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -39,7 +39,6 @@ export function CommandPalette() {
   const openInspector = useStore((s) => s.openInspector);
   const setSelectedDate = useStore((s) => s.setSelectedDate);
   const setTheme = useStore((s) => s.setTheme);
-  const startTimer = useStore((s) => s.startTimer);
 
   const [query, setQuery] = React.useState("");
   const [cursor, setCursor] = React.useState(0);
@@ -67,11 +66,8 @@ export function CommandPalette() {
       { id: "n-salah", label: "Salah", group: "Go to", icon: Moon, run: () => go("/salah") },
       { id: "n-tahajjud", label: "Tahajjud", group: "Go to", icon: MoonStar, keywords: "salah night qiyam last third", run: () => go("/salah?view=tahajjud") },
       { id: "n-goals", label: "Goals", group: "Go to", icon: Target, run: () => go("/goals") },
-      { id: "n-focus", label: "Focus", group: "Go to", icon: Timer, run: () => go("/focus") },
       { id: "n-stats", label: "Stats", group: "Go to", icon: BarChart3, run: () => go("/stats") },
-      { id: "n-umr-stats", label: "Umr stats", group: "Go to", icon: Hourglass, keywords: "time life balance dam budget", run: () => go("/umr/stats") },
       { id: "n-review", label: "Weekly Review", group: "Go to", icon: ClipboardCheck, run: () => go("/review") },
-      { id: "n-community", label: "Community", group: "Go to", icon: Users, run: () => go("/community") },
       { id: "n-settings", label: "Settings", group: "Go to", icon: Settings, run: () => go("/settings") },
     ];
 
@@ -83,10 +79,6 @@ export function CommandPalette() {
       {
         id: "a-today", label: "Jump to today", group: "Actions", icon: Sun,
         run: () => { setSelectedDate(todayISO()); go("/calendar"); },
-      },
-      {
-        id: "a-focus", label: "Start a focus session", group: "Actions", icon: Play,
-        run: () => { startTimer({ label: "Focus", mode: "pomodoro" }); close(); },
       },
       {
         id: "a-light", label: "Switch to light theme", group: "Actions", icon: SunMedium,
@@ -149,7 +141,7 @@ export function CommandPalette() {
       ...actions, ...nav, ...taskResults, ...bookResults,
       ...mediaResults, ...habitResults, ...goalResults, ...projectResults,
     ];
-  }, [tasks, books, media, habits, goals, projects, go, close, openInspector, setSelectedDate, setTheme, startTimer]);
+  }, [tasks, books, media, habits, goals, projects, go, close, openInspector, setSelectedDate, setTheme]);
 
   const filtered = React.useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -173,7 +165,12 @@ export function CommandPalette() {
     return scored.map((x) => x.c);
   }, [commands, query]);
 
-  React.useEffect(() => { setCursor(0); }, [query]);
+  // A new query puts the cursor back on the first result (adjusted during render).
+  const [prevQuery, setPrevQuery] = React.useState(query);
+  if (prevQuery !== query) {
+    setPrevQuery(query);
+    setCursor(0);
+  }
 
   React.useEffect(() => {
     if (!commandOpen) return;
@@ -186,9 +183,6 @@ export function CommandPalette() {
     if (e.key === "ArrowUp") { e.preventDefault(); setCursor((c) => Math.max(c - 1, 0)); }
     if (e.key === "Enter") { e.preventDefault(); filtered[cursor]?.run(); }
   }
-
-  // group headers as we render
-  let lastGroup = "";
 
   return (
     <Modal open={commandOpen} onClose={close} width={560} className="!rounded-2xl">
@@ -227,8 +221,8 @@ export function CommandPalette() {
           <p className="px-3 py-8 text-center text-[13px] text-ink-3">No matches for “{query}”.</p>
         )}
         {filtered.map((c, i) => {
-          const showGroup = c.group !== lastGroup;
-          lastGroup = c.group;
+          // group header wherever the group changes from the previous row
+          const showGroup = i === 0 || c.group !== filtered[i - 1].group;
           const Icon = c.icon;
           const active = i === cursor;
           return (

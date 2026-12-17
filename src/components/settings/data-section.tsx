@@ -30,7 +30,6 @@ const LABELS: Record<CollectionKey, string> = {
   projects: "Projects",
   prayers: "Prayers",
   dayLogs: "Day logs",
-  focusSessions: "Focus sessions",
   reviews: "Reviews",
   umrLogs: "Umr entries",
   tags: "Tags",
@@ -90,7 +89,6 @@ const VALIDATORS: Record<CollectionKey, (r: AnyRow) => string | null> = {
         : !oneOf(r.status, ["none", "prayed", "jamaah", "late", "qadha", "missed"]) ? "unknown status"
           : null,
   dayLogs: (r) => (ISO_DATE.test(String(r.date)) ? null : "date is not yyyy-mm-dd"),
-  focusSessions: (r) => (r.seconds != null && typeof r.seconds !== "number" ? "seconds is not a number" : null),
   reviews: (r) => (ISO_DATE.test(String(r.week_start)) ? null : "week_start is not yyyy-mm-dd"),
   umrLogs: (r) =>
     !ISO_DATE.test(String(r.date)) ? "date is not yyyy-mm-dd"
@@ -475,7 +473,7 @@ export function DataSection() {
           }
         >
           Ninety-one days of a believable life — tasks, four books on reading plans, six habits with two
-          months of history, prayers, focus sessions and goals. It is
+          months of history, prayers and goals. It is
           real data: edit it, or delete all of it in one click.
         </Callout>
       )}
@@ -589,7 +587,7 @@ export function DataSection() {
           label={seeded ? "Sample data is loaded" : "Load sample data"}
           hint={
             seeded
-              ? "Ninety-one days of tasks, reading plans, habits, prayers, focus sessions and goals."
+              ? "Ninety-one days of tasks, reading plans, habits, prayers and goals."
               : "Ninety-one days centred on today: every day has something, the past is mostly done, the future is planned."
           }
         >

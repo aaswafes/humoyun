@@ -10,7 +10,7 @@ import { Badge, Button, EmptyState, IconButton, Input, Segmented } from "@/compo
 import { Field, MiniEmpty } from "@/components/ui/form";
 import { Fold, Section, useHeadless } from "./section";
 import { Delta } from "./sparkline";
-import { formatHours, metricsFor, plural, type Metrics } from "./metrics";
+import { metricsFor, plural, type Metrics } from "./metrics";
 import { useMetricSource } from "./recap";
 import {
   buildPeriod, SCOPES, SCOPE_LABEL, type Period, type ReviewScope,
@@ -278,7 +278,6 @@ function PastReviewRow({
 // ---------------------------------------------------------
 const COMPARE_STATS: { label: string; read: (m: Metrics) => number; format: (n: number) => string }[] = [
   { label: "Tasks done", read: (m) => m.tasksDone, format: (n) => String(n) },
-  { label: "Focus", read: (m) => m.focusMinutes, format: formatHours },
   { label: "Habits hit", read: (m) => m.habitsHit, format: (n) => String(n) },
   { label: "Salah", read: (m) => m.salahDone, format: (n) => String(n) },
   { label: "Pages", read: (m) => m.pagesRead, format: (n) => String(n) },

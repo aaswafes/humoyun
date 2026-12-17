@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { BookOpen, Flag, Timer } from "lucide-react";
+import { BookOpen, Flag } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { dayName, dayNameOf, dayNumber, formatDate, startOfWeek, weekNumber } from "@/lib/date";
 import { cadenceLabel } from "@/lib/habits";
@@ -13,9 +13,9 @@ import { Panel, Section } from "./section";
 import { ShareBar } from "./sparkline";
 import { formatHours, pct, plural, type MetricSource } from "./metrics";
 import {
-  bookEvidence, focusByTag, goalEvidence, goalsUntouched, habitRows,
+  bookEvidence, goalEvidence, goalsUntouched, habitRows,
   salahByPrayer, salahDays, timeSinks,
-  type BookEvidence, type GoalEvidence, type HabitRow, type SalahDay, type TimeSlice,
+  type BookEvidence, type GoalEvidence, type HabitRow, type SalahDay,
 } from "./derive";
 import { useMetricSource } from "./recap";
 import { measuredDays, SCOPE_NOUN, type Period } from "./period";
@@ -343,34 +343,6 @@ function BooksPanel({ books }: { books: BookEvidence[] }) {
 // =========================================================
 // Time
 // =========================================================
-function TagsPanel({ slices, total }: { slices: TimeSlice[]; total: number }) {
-  if (!slices.length) {
-    return (
-      <Panel title="Focus by tag">
-        <MiniEmpty>No focus sessions ran. Tag a session or a task and the split appears here.</MiniEmpty>
-      </Panel>
-    );
-  }
-  return (
-    <Panel title="Focus by tag" meta={`${formatHours(total)} tracked`}>
-      <div className="flex flex-col gap-2">
-        {slices.slice(0, 6).map((s) => (
-          <div key={s.key} className="min-w-0">
-            <div className="flex items-baseline gap-2">
-              <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink-2">{s.label}</span>
-              <span className="shrink-0 text-[12px] font-medium text-ink tnum">{formatHours(s.minutes)}</span>
-              <span className="w-9 shrink-0 text-right text-[11px] text-ink-4 tnum">
-                {Math.round(s.share * 100)}%
-              </span>
-            </div>
-            <ShareBar share={s.share} className="mt-1" />
-          </div>
-        ))}
-      </div>
-    </Panel>
-  );
-}
-
 function SinksPanel({ sinks }: { sinks: ReturnType<typeof timeSinks> }) {
   const top = sinks.slices.slice(0, 3);
   const rest = sinks.slices.slice(3, 8);
@@ -381,12 +353,12 @@ function SinksPanel({ sinks }: { sinks: ReturnType<typeof timeSinks> }) {
       title="Biggest time sinks"
       meta={
         sinks.total
-          ? `${formatHours(sinks.total)} ${sinks.basis === "tracked" ? "tracked" : "booked"}`
+          ? `${formatHours(sinks.total)} booked`
           : undefined
       }
     >
       {!sinks.slices.length ? (
-        <MiniEmpty>Nothing was timed or booked, so there is no time to account for.</MiniEmpty>
+        <MiniEmpty>Nothing had a duration or a time slot, so there is no time to account for.</MiniEmpty>
       ) : (
         <>
           <div className="flex flex-col gap-2.5">
@@ -411,12 +383,9 @@ function SinksPanel({ sinks }: { sinks: ReturnType<typeof timeSinks> }) {
               </p>
             </div>
           )}
-          {sinks.basis === "booked" && (
-            <p className="mt-2 inline-flex items-center gap-1 text-[11px] text-ink-4">
-              <Timer className="size-3" />
-              No timer ran, so this is what the calendar had booked.
-            </p>
-          )}
+          <p className="mt-2 text-[11px] text-ink-4">
+            What the calendar booked — durations and time slots, not tracked time.
+          </p>
         </>
       )}
     </Panel>
@@ -446,12 +415,9 @@ export function Evidence({
       books: bookEvidence(days, src),
       habits: habitRows(days, src.habits, src.habitLogs, weekStartDay),
       salah: salahDays(days, src.prayers),
-      tags: focusByTag(days, src.focusSessions, src.tasks),
-      sinks: timeSinks(days, src.focusSessions, src.tasks),
+      sinks: timeSinks(days, src.tasks),
     };
   }, [days, src, weekStartDay]);
-
-  const tagTotal = data.tags.reduce((sum, s) => sum + s.minutes, 0);
 
   if (!days.length) {
     return (
@@ -509,7 +475,6 @@ export function Evidence({
           <SalahLegend />
         </Panel>
 
-        <TagsPanel slices={data.tags} total={tagTotal} />
         <SinksPanel sinks={data.sinks} />
       </div>
     </Section>
@@ -538,15 +503,11 @@ export function evidenceLines(
     habits.forEach((h) =>
       lines.push(`  - ${h.habit.name} — ${h.hit}/${h.due} (${pct(h.hit, h.due)}%) · ${cadenceLabel(h.habit, (i) => dayNameOf(i))}`));
   }
-  const sinks = timeSinks(days, src.focusSessions, src.tasks);
+  const sinks = timeSinks(days, src.tasks);
   if (sinks.slices.length) {
-    lines.push(`Biggest time sinks (${sinks.basis}):`);
+    lines.push("Biggest time sinks (booked):");
     sinks.slices.slice(0, 3).forEach((s, i) =>
       lines.push(`  ${i + 1}. ${s.label} — ${formatHours(s.minutes)} (${Math.round(s.share * 100)}%)`));
-  }
-  const tags = focusByTag(days, src.focusSessions, src.tasks);
-  if (tags.length) {
-    lines.push(`Focus by tag: ${tags.slice(0, 5).map((t) => `${t.label} ${formatHours(t.minutes)}`).join(", ")}`);
   }
   return lines;
 }

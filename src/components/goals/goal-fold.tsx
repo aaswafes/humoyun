@@ -3,6 +3,7 @@
 import * as React from "react";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { useStoredBool } from "@/lib/use-stored";
 
 // =========================================================
 // Folding, for this surface only.
@@ -14,31 +15,12 @@ import { cn } from "@/lib/cn";
 
 const PREFIX = "humoyun.goals.";
 
-function readPref(key: string): string | null {
-  try { return localStorage.getItem(PREFIX + key); } catch { return null; }
-}
-
-function writePref(key: string, value: string) {
-  try { localStorage.setItem(PREFIX + key, value); } catch { /* private mode */ }
-}
-
 /**
- * Resting state for one panel, remembered. Read after mount rather than in the
- * initialiser: the server render has no localStorage, and disagreeing with it
- * costs a hydration error.
+ * Resting state for one panel, remembered as "1"/"0" under PREFIX + key and
+ * read hydration-safely through useStoredBool.
  */
 export function useFold(key: string, defaultOpen = false) {
-  const [open, setOpen] = React.useState(defaultOpen);
-
-  React.useEffect(() => {
-    const saved = readPref(key);
-    if (saved === "1" || saved === "0") setOpen(saved === "1");
-  }, [key]);
-
-  const set = React.useCallback((next: boolean) => {
-    writePref(key, next ? "1" : "0");
-    setOpen(next);
-  }, [key]);
+  const [open, set] = useStoredBool(PREFIX + key, defaultOpen);
 
   const toggle = React.useCallback(() => set(!open), [set, open]);
 

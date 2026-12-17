@@ -4,11 +4,11 @@ import {
 } from "@/lib/date";
 import {
   buildLogIndex, habitScheduledOn as sharedScheduledOn, habitStreakOn, isHabitComplete,
-  NO_COUNTS, type HabitCounts,
+  NO_COUNTS,
 } from "@/lib/habits";
 import { PRAYER_NAMES } from "@/lib/types";
 import type {
-  Book, DayLog, FocusSession, Goal, Habit, HabitLog, Media, Prayer, PrayerName,
+  Book, DayLog, Goal, Habit, HabitLog, Media, Prayer, PrayerName,
   Project, Task, Tint,
 } from "@/lib/types";
 import { PACE_WINDOW, paceStats, type ReadDay } from "@/components/books/pace";
@@ -51,13 +51,6 @@ export function rangeLabel(days: string[]): string {
 // ---------------------------------------------------------
 // Small numeric helpers
 // ---------------------------------------------------------
-export function median(values: number[]): number | null {
-  if (!values.length) return null;
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = sorted.length >> 1;
-  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
-}
-
 /** Percentage change of `now` against `before`. Null when there is no baseline. */
 export function changePct(now: number, before: number): number | null {
   if (before <= 0) return null;
@@ -65,7 +58,7 @@ export function changePct(now: number, before: number): number | null {
 }
 
 // ---------------------------------------------------------
-// Task + focus primitives
+// Task primitives
 // ---------------------------------------------------------
 
 /** Planned minutes: explicit duration, else the length of the booked slot. */
@@ -90,36 +83,14 @@ export function doneByDate(tasks: Task[]): Map<string, number> {
   return m;
 }
 
-export function sessionDate(s: FocusSession): string {
-  return toISO(new Date(s.started_at));
-}
-
-/** Breaks are not focus — they never count as time worked. */
-export function isFocus(s: FocusSession): boolean {
-  return s.mode !== "break";
-}
-
-export function focusMinutesByDate(sessions: FocusSession[]): Map<string, number> {
-  const m = new Map<string, number>();
-  for (const s of sessions) {
-    if (!isFocus(s)) continue;
-    const d = sessionDate(s);
-    m.set(d, (m.get(d) ?? 0) + s.seconds / 60);
-  }
-  return m;
-}
-
 export interface DayStat {
   date: string;
   done: number;
   planned: number;
   plannedMin: number;
-  focusMin: number;
 }
 
-export function buildDayStats(
-  days: string[], tasks: Task[], sessions: FocusSession[],
-): DayStat[] {
+export function buildDayStats(days: string[], tasks: Task[]): DayStat[] {
   const done = new Map<string, number>();
   const planned = new Map<string, number>();
   const plannedMin = new Map<string, number>();
@@ -131,14 +102,11 @@ export function buildDayStats(
     if (t.status === "done") done.set(t.date, (done.get(t.date) ?? 0) + 1);
   }
 
-  const focus = focusMinutesByDate(sessions);
-
   return days.map((date) => ({
     date,
     done: done.get(date) ?? 0,
     planned: planned.get(date) ?? 0,
     plannedMin: plannedMin.get(date) ?? 0,
-    focusMin: focus.get(date) ?? 0,
   }));
 }
 
@@ -163,17 +131,16 @@ export interface TagUsage {
   name: string;
   tint: Tint | null;
   tasks: number;
-  minutes: number;
 }
 
-/** Every tag that shows up on a task or a session inside the window. */
+/** Every tag that shows up on a task inside the window. */
 export function tagUsage(
-  days: string[], tasks: Task[], sessions: FocusSession[], tagColors: Map<string, Tint>,
+  days: string[], tasks: Task[], tagColors: Map<string, Tint>,
 ): TagUsage[] {
   const dates = new Set(days);
   const rows = new Map<string, TagUsage>();
   const touch = (name: string) => {
-    const row = rows.get(name) ?? { name, tint: tagColors.get(name) ?? null, tasks: 0, minutes: 0 };
+    const row = rows.get(name) ?? { name, tint: tagColors.get(name) ?? null, tasks: 0 };
     rows.set(name, row);
     return row;
   };
@@ -183,299 +150,26 @@ export function tagUsage(
     for (const name of t.tags) touch(name).tasks += 1;
   }
 
-  const taskById = new Map(tasks.map((t) => [t.id, t]));
-  for (const s of sessions) {
-    if (!isFocus(s) || !dates.has(sessionDate(s))) continue;
-    const inherited = s.tags.length ? s.tags : (s.task_id ? taskById.get(s.task_id)?.tags ?? [] : []);
-    for (const name of inherited) touch(name).minutes += s.seconds / 60;
-  }
-
   return [...rows.values()].sort(
-    (a, b) => b.minutes - a.minutes || b.tasks - a.tasks || a.name.localeCompare(b.name),
+    (a, b) => b.tasks - a.tasks || a.name.localeCompare(b.name),
   );
 }
 
 /**
- * Narrows tasks and sessions to a set of tags. A subtask inherits its parent's
- * tags, and a session inherits its task's, so neither is dropped for lacking a
- * tag of its own.
+ * Narrows tasks to a set of tags. A subtask inherits its parent's tags, so it
+ * is not dropped for lacking a tag of its own.
  */
-export function applyTagFilter(
-  tasks: Task[], sessions: FocusSession[], tags: string[],
-): { tasks: Task[]; sessions: FocusSession[] } {
-  if (!tags.length) return { tasks, sessions };
+export function applyTagFilter(tasks: Task[], tags: string[]): Task[] {
+  if (!tags.length) return tasks;
   const wanted = new Set(tags);
   const byId = new Map(tasks.map((t) => [t.id, t]));
   const hit = (list: string[]) => list.some((name) => wanted.has(name));
 
-  const keptTasks = tasks.filter((t) => {
+  return tasks.filter((t) => {
     if (hit(t.tags)) return true;
     const parent = t.parent_id ? byId.get(t.parent_id) : undefined;
     return parent ? hit(parent.tags) : false;
   });
-
-  const keptIds = new Set(keptTasks.map((t) => t.id));
-  const keptSessions = sessions.filter(
-    (s) => hit(s.tags) || (s.task_id != null && keptIds.has(s.task_id)),
-  );
-
-  return { tasks: keptTasks, sessions: keptSessions };
-}
-
-// ---------------------------------------------------------
-// Buckets — daily bars stop being readable past a month
-// ---------------------------------------------------------
-export interface Bucket {
-  key: string;
-  label: string;
-  title: string;
-  plannedMin: number;
-  focusMin: number;
-  days: number;
-}
-
-export function bucketize(
-  stats: DayStat[], mode: "day" | "week", weekStart: number,
-): Bucket[] {
-  if (mode === "day") {
-    return stats.map((s) => ({
-      key: s.date,
-      label: formatDate(s.date, { weekday: false }),
-      title: formatDate(s.date),
-      plannedMin: s.plannedMin,
-      focusMin: s.focusMin,
-      days: 1,
-    }));
-  }
-
-  const map = new Map<string, Bucket>();
-  for (const s of stats) {
-    const key = startOfWeek(s.date, weekStart);
-    const bucket = map.get(key) ?? {
-      key,
-      label: formatDate(key, { weekday: false }),
-      title: `Week of ${formatDate(key)}`,
-      plannedMin: 0,
-      focusMin: 0,
-      days: 0,
-    };
-    bucket.plannedMin += s.plannedMin;
-    bucket.focusMin += s.focusMin;
-    bucket.days += 1;
-    map.set(key, bucket);
-  }
-  return [...map.values()].sort((a, b) => a.key.localeCompare(b.key));
-}
-
-// ---------------------------------------------------------
-// Where the time went
-// ---------------------------------------------------------
-export interface Slice {
-  key: string;
-  label: string;
-  minutes: number;
-  tint: Tint | null;
-  /** Set when the slice is a tag, so clicking it can cross-filter. */
-  tag?: string;
-}
-
-function topSlices(slices: Slice[], limit: number): Slice[] {
-  const sorted = slices.filter((s) => s.minutes > 0).sort((a, b) => b.minutes - a.minutes);
-  if (sorted.length <= limit) return sorted;
-  const head = sorted.slice(0, limit);
-  const rest = sorted.slice(limit);
-  head.push({
-    key: "__other",
-    label: `${rest.length} more`,
-    minutes: rest.reduce((sum, s) => sum + s.minutes, 0),
-    tint: null,
-  });
-  return head;
-}
-
-/** A session wearing several tags is counted once under each of them. */
-export function focusByTag(
-  sessions: FocusSession[], tasks: Task[], dates: Set<string>, tagColors: Map<string, Tint>,
-): Slice[] {
-  const taskById = new Map(tasks.map((t) => [t.id, t]));
-  const totals = new Map<string, number>();
-
-  for (const s of sessions) {
-    if (!isFocus(s) || !dates.has(sessionDate(s))) continue;
-    const task = s.task_id ? taskById.get(s.task_id) : undefined;
-    const tags = s.tags.length ? s.tags : (task?.tags ?? []);
-    const minutes = s.seconds / 60;
-    if (!tags.length) {
-      totals.set("Untagged", (totals.get("Untagged") ?? 0) + minutes);
-      continue;
-    }
-    for (const tag of tags) totals.set(tag, (totals.get(tag) ?? 0) + minutes);
-  }
-
-  return topSlices(
-    [...totals].map(([label, minutes]) => ({
-      key: label,
-      label,
-      minutes,
-      tint: tagColors.get(label) ?? null,
-      tag: label === "Untagged" ? undefined : label,
-    })),
-    8,
-  );
-}
-
-export function focusByTask(
-  sessions: FocusSession[], tasks: Task[], dates: Set<string>,
-): Slice[] {
-  const taskById = new Map(tasks.map((t) => [t.id, t]));
-  const totals = new Map<string, { label: string; minutes: number; tint: Tint | null }>();
-
-  for (const s of sessions) {
-    if (!isFocus(s) || !dates.has(sessionDate(s))) continue;
-    const task = s.task_id ? taskById.get(s.task_id) : undefined;
-    const key = task?.id ?? (s.label || "__unlabelled");
-    const label = task?.title || s.label || "Unlabelled focus";
-    const entry = totals.get(key) ?? { label, minutes: 0, tint: task?.color ?? null };
-    entry.minutes += s.seconds / 60;
-    totals.set(key, entry);
-  }
-
-  return topSlices(
-    [...totals].map(([key, v]) => ({ key, label: v.label, minutes: v.minutes, tint: v.tint })),
-    8,
-  );
-}
-
-// ---------------------------------------------------------
-// Estimate accuracy — how wrong the durations you book are
-// ---------------------------------------------------------
-
-/** Minutes of focus attributed to each task, from the sessions themselves. */
-export function actualMinutesByTask(sessions: FocusSession[]): Map<string, number> {
-  const m = new Map<string, number>();
-  for (const s of sessions) {
-    if (!isFocus(s) || !s.task_id) continue;
-    m.set(s.task_id, (m.get(s.task_id) ?? 0) + s.seconds / 60);
-  }
-  return m;
-}
-
-export interface EstimateSample {
-  date: string;
-  taskId: string;
-  title: string;
-  planned: number;
-  actual: number;
-  /** actual / planned. 1 is a perfect call. */
-  ratio: number;
-}
-
-/**
- * One row per finished task that carries both an estimate and a measured time.
- * `actual_min` is what the timer wrote back; a session that was never attached
- * to the task would be invisible there, so the larger of the two wins.
- */
-export function estimateSamples(
-  days: string[], tasks: Task[], sessions: FocusSession[],
-): EstimateSample[] {
-  const dates = new Set(days);
-  const measured = actualMinutesByTask(sessions);
-  const out: EstimateSample[] = [];
-
-  for (const t of tasks) {
-    if (!t.date || !dates.has(t.date) || t.parent_id || t.status !== "done") continue;
-    const planned = plannedMinutes(t);
-    if (planned <= 0) continue;
-    const actual = Math.max(t.actual_min ?? 0, measured.get(t.id) ?? 0);
-    if (actual <= 0) continue;
-    out.push({ date: t.date, taskId: t.id, title: t.title, planned, actual, ratio: actual / planned });
-  }
-
-  return out.sort((a, b) => a.date.localeCompare(b.date));
-}
-
-export interface EstimatePoint {
-  key: string;
-  label: string;
-  title: string;
-  n: number;
-  /** Median actual/planned inside the bucket. Null when nothing comparable. */
-  ratio: number | null;
-  plannedMin: number;
-  actualMin: number;
-}
-
-export function bucketEstimates(
-  days: string[], samples: EstimateSample[], mode: "day" | "week", weekStart: number,
-): EstimatePoint[] {
-  const keyOf = (date: string) => (mode === "day" ? date : startOfWeek(date, weekStart));
-  const order: string[] = [];
-  const seen = new Set<string>();
-  for (const d of days) {
-    const key = keyOf(d);
-    if (!seen.has(key)) { seen.add(key); order.push(key); }
-  }
-
-  const grouped = new Map<string, EstimateSample[]>();
-  for (const s of samples) {
-    const key = keyOf(s.date);
-    const list = grouped.get(key) ?? [];
-    list.push(s);
-    grouped.set(key, list);
-  }
-
-  return order.map((key) => {
-    const list = grouped.get(key) ?? [];
-    return {
-      key,
-      label: formatDate(key, { weekday: false }),
-      title: mode === "day" ? formatDate(key) : `Week of ${formatDate(key)}`,
-      n: list.length,
-      ratio: median(list.map((s) => s.ratio)),
-      plannedMin: list.reduce((sum, s) => sum + s.planned, 0),
-      actualMin: list.reduce((sum, s) => sum + s.actual, 0),
-    };
-  });
-}
-
-export interface EstimateSummary {
-  n: number;
-  /** Median actual/planned across the window. */
-  ratio: number | null;
-  over: number;
-  under: number;
-  close: number;
-  /** Median ratio of the second half minus the first — negative is improving. */
-  drift: number | null;
-  worst: EstimateSample | null;
-}
-
-/** Anything inside ±15% counts as a fair call, not a miss. */
-const CLOSE = 0.15;
-
-export function summariseEstimates(samples: EstimateSample[]): EstimateSummary {
-  const ratios = samples.map((s) => s.ratio);
-  const half = Math.floor(samples.length / 2);
-  const firstHalf = median(ratios.slice(0, half));
-  const lastHalf = median(ratios.slice(half));
-
-  let worst: EstimateSample | null = null;
-  for (const s of samples) {
-    if (!worst || Math.abs(s.ratio - 1) > Math.abs(worst.ratio - 1)) worst = s;
-  }
-
-  return {
-    n: samples.length,
-    ratio: median(ratios),
-    over: samples.filter((s) => s.ratio > 1 + CLOSE).length,
-    under: samples.filter((s) => s.ratio < 1 - CLOSE).length,
-    close: samples.filter((s) => Math.abs(s.ratio - 1) <= CLOSE).length,
-    drift:
-      samples.length >= 6 && firstHalf != null && lastHalf != null
-        ? Math.abs(lastHalf - 1) - Math.abs(firstHalf - 1)
-        : null,
-    worst,
-  };
 }
 
 // ---------------------------------------------------------
@@ -488,7 +182,6 @@ export interface WeekdayStat {
   days: number;
   done: number;
   planned: number;
-  focusMin: number;
   /** done / planned, null when nothing was ever planned on that weekday. */
   rate: number | null;
 }
@@ -500,7 +193,7 @@ export function buildWeekdayStats(stats: DayStat[], weekStart: number): WeekdayS
     rows.set(index, {
       index,
       label: dayNameOf(index, "short"),
-      days: 0, done: 0, planned: 0, focusMin: 0, rate: null,
+      days: 0, done: 0, planned: 0, rate: null,
     });
   }
 
@@ -510,7 +203,6 @@ export function buildWeekdayStats(stats: DayStat[], weekStart: number): WeekdayS
     row.days += 1;
     row.done += d.done;
     row.planned += d.planned;
-    row.focusMin += d.focusMin;
   }
 
   const ordered = Array.from({ length: 7 }, (_, i) => rows.get((weekStart + i) % 7)!);
@@ -523,41 +215,12 @@ export function buildWeekdayStats(stats: DayStat[], weekStart: number): WeekdayS
 // ---------------------------------------------------------
 export interface HourStat {
   hour: number;
-  focusMin: number;
-  sessions: number;
   completed: number;
 }
 
-/** A session that runs past the hour is split across the hours it covers. */
-function spreadSession(s: FocusSession, into: HourStat[]): void {
-  const start = new Date(s.started_at);
-  if (Number.isNaN(start.getTime())) return;
-  let minute = start.getHours() * 60 + start.getMinutes();
-  let left = s.seconds / 60;
-  into[start.getHours()].sessions += 1;
-  // 24 hops covers a full day; nothing legitimate runs longer.
-  for (let guard = 0; guard < 24 && left > 0.01; guard++) {
-    const hour = Math.floor(minute / 60) % 24;
-    const room = 60 - (minute % 60);
-    const used = Math.min(left, room);
-    into[hour].focusMin += used;
-    left -= used;
-    minute += used;
-  }
-}
-
-export function buildHourStats(
-  days: string[], tasks: Task[], sessions: FocusSession[],
-): HourStat[] {
+export function buildHourStats(days: string[], tasks: Task[]): HourStat[] {
   const dates = new Set(days);
-  const hours: HourStat[] = Array.from({ length: 24 }, (_, hour) => ({
-    hour, focusMin: 0, sessions: 0, completed: 0,
-  }));
-
-  for (const s of sessions) {
-    if (!isFocus(s) || !dates.has(sessionDate(s))) continue;
-    spreadSession(s, hours);
-  }
+  const hours: HourStat[] = Array.from({ length: 24 }, (_, hour) => ({ hour, completed: 0 }));
 
   for (const t of tasks) {
     if (t.status !== "done" || t.parent_id || !t.completed_at) continue;
@@ -569,19 +232,19 @@ export function buildHourStats(
   return hours;
 }
 
-export interface HourWindow { from: number; to: number; minutes: number; share: number }
+export interface HourWindow { from: number; to: number; count: number; share: number }
 
-/** The best contiguous `span`-hour block of focus, and what share of it lands there. */
+/** The best contiguous `span`-hour block of finished tasks, and what share of them lands there. */
 export function peakWindow(hours: HourStat[], span = 3): HourWindow | null {
-  const total = hours.reduce((sum, h) => sum + h.focusMin, 0);
+  const total = hours.reduce((sum, h) => sum + h.completed, 0);
   if (total <= 0) return null;
-  let best = { from: 0, minutes: -1 };
+  let best = { from: 0, count: -1 };
   for (let start = 0; start <= 24 - span; start++) {
     let sum = 0;
-    for (let k = 0; k < span; k++) sum += hours[start + k].focusMin;
-    if (sum > best.minutes) best = { from: start, minutes: sum };
+    for (let k = 0; k < span; k++) sum += hours[start + k].completed;
+    if (sum > best.count) best = { from: start, count: sum };
   }
-  return { from: best.from, to: best.from + span, minutes: best.minutes, share: best.minutes / total };
+  return { from: best.from, to: best.from + span, count: best.count, share: best.count / total };
 }
 
 export function hourLabel(hour: number, hour12: boolean): string {
@@ -594,28 +257,15 @@ export function hourLabel(hour: number, hour12: boolean): string {
 export interface TagDriftRow {
   name: string;
   tint: Tint | null;
-  minutes: number;
-  minutesBefore: number;
   tasks: number;
   tasksBefore: number;
 }
 
-export type DriftMetric = "minutes" | "tasks";
-
-export function driftValue(row: TagDriftRow, metric: DriftMetric): number {
-  return metric === "minutes" ? row.minutes : row.tasks;
-}
-
-export function driftValueBefore(row: TagDriftRow, metric: DriftMetric): number {
-  return metric === "minutes" ? row.minutesBefore : row.tasksBefore;
-}
-
 export function buildTagDrift(
-  days: string[], prevDays: string[], tasks: Task[], sessions: FocusSession[],
-  tagColors: Map<string, Tint>,
+  days: string[], prevDays: string[], tasks: Task[], tagColors: Map<string, Tint>,
 ): TagDriftRow[] {
-  const now = tagUsage(days, tasks, sessions, tagColors);
-  const before = tagUsage(prevDays, tasks, sessions, tagColors);
+  const now = tagUsage(days, tasks, tagColors);
+  const before = tagUsage(prevDays, tasks, tagColors);
   const beforeByName = new Map(before.map((r) => [r.name, r]));
   const names = new Set([...now.map((r) => r.name), ...before.map((r) => r.name)]);
   const nowByName = new Map(now.map((r) => [r.name, r]));
@@ -627,15 +277,13 @@ export function buildTagDrift(
       return {
         name,
         tint: a?.tint ?? b?.tint ?? null,
-        minutes: a?.minutes ?? 0,
-        minutesBefore: b?.minutes ?? 0,
         tasks: a?.tasks ?? 0,
         tasksBefore: b?.tasks ?? 0,
       };
     })
     .sort((x, y) => {
-      const dx = Math.abs(x.minutes - x.minutesBefore) + Math.abs(x.tasks - x.tasksBefore) * 15;
-      const dy = Math.abs(y.minutes - y.minutesBefore) + Math.abs(y.tasks - y.tasksBefore) * 15;
+      const dx = Math.abs(x.tasks - x.tasksBefore);
+      const dy = Math.abs(y.tasks - y.tasksBefore);
       return dy - dx || x.name.localeCompare(y.name);
     });
 }
@@ -931,7 +579,6 @@ export interface InsightInput {
   habitLogs: HabitLog[];
   weekdays: WeekdayStat[];
   hours: HourStat[];
-  estimate: EstimateSummary;
   weekStart: number;
   hour12: boolean;
 }
@@ -942,7 +589,7 @@ export interface InsightInput {
  * data as a finding.
  */
 export function buildInsights(input: InsightInput): Insight[] {
-  const { stats, prayers, habits, habitLogs, weekdays, hours, estimate, weekStart, hour12 } = input;
+  const { stats, prayers, habits, habitLogs, weekdays, hours, weekStart, hour12 } = input;
   const out: Insight[] = [];
 
   // --- Fajr ---
@@ -991,61 +638,21 @@ export function buildInsights(input: InsightInput): Insight[] {
     });
   }
 
-  // --- Estimates ---
-  if (estimate.n > 0 && estimate.ratio != null) {
-    const off = Math.round(Math.abs(estimate.ratio - 1) * 100);
-    const over = estimate.ratio > 1;
-    out.push({
-      key: "estimate",
-      ok: estimate.n >= 8 && off >= 5,
-      sample: estimate.n,
-      need: 8,
-      tone: over ? "down" : "up",
-      text:
-        off < 5
-          ? `Your estimates are honest — the middle task lands within ${off}% of the time you booked for it.`
-          : `Your estimates run ${off}% ${over ? "short" : "long"} — an hour you book usually takes ` +
-            `${Math.round(60 * estimate.ratio)} minutes.`,
-      evidence: `${estimate.n} measured ${estimate.n === 1 ? "task" : "tasks"}`,
-      shortfall: `Only ${estimate.n} finished ${estimate.n === 1 ? "task carries" : "tasks carry"} both an estimate and a measured time; 8 is the floor.`,
-    });
-  }
-
-  // --- Focus ---
-  const withFocus = splitRate(stats.filter((d) => d.focusMin > 0));
-  const noFocus = splitRate(stats.filter((d) => d.focusMin <= 0));
-  if (withFocus.days > 0) {
-    const sample = Math.min(withFocus.days, noFocus.days);
-    const lift = noFocus.rate > 0 ? ((withFocus.rate - noFocus.rate) / noFocus.rate) * 100 : 0;
-    out.push({
-      key: "focus",
-      ok: sample >= 5 && noFocus.rate > 0 && Math.abs(lift) >= 5,
-      sample,
-      need: 5,
-      tone: lift > 0 ? "up" : "down",
-      text:
-        `Days you run the timer close ${asPct(withFocus.rate)}% of the plan, against ${asPct(noFocus.rate)}% on days you don't — ` +
-        `${Math.abs(Math.round(lift))}% ${lift > 0 ? "better" : "worse"}.`,
-      evidence: `${sample} planned days on the thinner side`,
-      shortfall: `Timed and untimed days both need 5 planned days; the thinner side has ${sample}.`,
-    });
-  }
-
   // --- Peak window ---
   const peak = peakWindow(hours, 3);
-  const totalFocus = hours.reduce((sum, h) => sum + h.focusMin, 0);
+  const totalDone = hours.reduce((sum, h) => sum + h.completed, 0);
   if (peak) {
     out.push({
       key: "peak",
-      ok: totalFocus >= 240,
-      sample: Math.round(totalFocus),
-      need: 240,
+      ok: totalDone >= 20,
+      sample: totalDone,
+      need: 20,
       tone: "flat",
       text:
-        `${asPct(peak.share)}% of your focus lands between ${hourLabel(peak.from, hour12)} and ` +
+        `${asPct(peak.share)}% of the tasks you finish are ticked off between ${hourLabel(peak.from, hour12)} and ` +
         `${hourLabel(peak.to, hour12)} — that is the block worth defending.`,
-      evidence: `${Math.round(totalFocus)} minutes of logged focus`,
-      shortfall: `A time-of-day pattern needs 4 hours of logged focus; there ${totalFocus === 1 ? "is" : "are"} ${Math.round(totalFocus)} minutes.`,
+      evidence: `${totalDone} timestamped ${totalDone === 1 ? "completion" : "completions"}`,
+      shortfall: `A time-of-day pattern needs 20 timestamped completions; there ${totalDone === 1 ? "is" : "are"} ${totalDone}.`,
     });
   }
 

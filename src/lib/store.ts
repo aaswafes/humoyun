@@ -1,6 +1,7 @@
 "use client";
 
 import { create } from "zustand";
+import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase } from "./supabase/client";
 import {
   TABLE_OF,
@@ -10,7 +11,6 @@ import {
   type Collections,
   type CollectionKey,
   type DayLog,
-  type FocusSession,
   type Goal,
   type Habit,
   type HabitLog,
@@ -26,11 +26,17 @@ import {
   type UmrCategory,
   type UmrLog,
 } from "./types";
-import { addDays, todayISO, toISO, startOfWeek, weekday } from "./date";
+import { addDays, todayISO, startOfWeek, weekday } from "./date";
 import { horizonForDate } from "./timeframe";
 import { MINUTES_IN_DAY } from "./umr";
-import { SOLO, SOLO_PROFILE, SOLO_USER_ID, loadLocal, saveLocal } from "./local-db";
+import { SOLO, SOLO_PROFILE, loadLocal, saveLocal } from "./local-db";
 import { recordOpen } from "./recents";
+import { Outbox, type OutboxStorage, type WriteResult } from "./sync/outbox";
+import { loadSnapshot, saveSnapshot, clearSnapshot } from "./sync/cache";
+import {
+  applyPending, applyRemoteRow, mergeSnapshot, pendingKeys, rowKey,
+  type OutboxOp, type Row,
+} from "./sync/merge";
 import {
   ACCENT_PRESETS, applyAppearance, cacheForBoot, readAppearance,
   type Appearance,
@@ -87,99 +93,61 @@ export interface Toast {
 
 export type CalendarView = "day" | "week" | "month" | "agenda";
 
-export interface TimerState {
-  taskId: string | null;
-  label: string;
-  /**
-   * The kinds of living this sitting is, chosen on the dial before it starts.
-   * More than one is allowed and the minutes split evenly between them.
-   */
-  umrKinds: UmrCategory[];
-  mode: "stopwatch" | "pomodoro";
-  startedAt: number | null;   // epoch ms of current run segment
-  accumulated: number;        // seconds banked from previous segments
-  running: boolean;
-  targetMinutes: number;      // pomodoro length
-  sessionStart: string | null;
+
+// =========================================================
+// Sync runtime
+//
+// Writes go through a persistent outbox (see ./sync/outbox), the last copy of
+// the data lives in IndexedDB (./sync/cache), and the merge rules that keep
+// those two and the server in step are pure functions (./sync/merge).
+// This block is the glue: one outbox per signed-in account, the realtime
+// channel, and a record of which rows were touched locally and when.
+// =========================================================
+let outbox: Outbox | null = null;
+let realtime: RealtimeChannel | null = null;
+let refreshing: Promise<void> | null = null;
+let lastRefreshAt = 0;
+let snapshotTimer: ReturnType<typeof setTimeout> | null = null;
+let unsubscribeSnapshot: (() => void) | null = null;
+let detachLifecycle: (() => void) | null = null;
+
+/** rowKey → when this device last wrote that row. */
+const touchedAt = new Map<string, number>();
+
+function markTouched(table: string, id: string) {
+  touchedAt.set(rowKey(table, id), Date.now());
 }
 
-const EMPTY_TIMER: TimerState = {
-  taskId: null,
-  label: "",
-  umrKinds: [],
-  mode: "stopwatch",
-  startedAt: null,
-  accumulated: 0,
-  running: false,
-  targetMinutes: 25,
-  sessionStart: null,
-};
-
-const TIMER_KEY = "humoyun.timer";
-
-/**
- * Every Supabase mutation goes through one FIFO chain.
- *
- * Local state is optimistic, so a caller can create a book and eight reading
- * blocks that reference it in the same tick. Fired in parallel, the tasks
- * regularly reached Postgres before the book did and were rejected by
- * tasks_book_id_fkey — leaving a half-scheduled book behind. Serialising the
- * writes makes "created earlier locally" mean "committed earlier remotely",
- * which is exactly the guarantee foreign keys need.
- *
- * The UI never waits on this; it is already showing the optimistic row.
- */
-let writeChain: Promise<unknown> = Promise.resolve();
-
-/** The request never reached the server: Wi-Fi blinked, the laptop slept. */
-function isNetworkFailure(result: unknown): boolean {
-  const message =
-    (result as { error?: { message?: string } } | null)?.error?.message ??
-    (result instanceof Error ? result.message : "");
-  return /failed to fetch|networkerror|load failed|network request failed|fetch failed/i.test(message);
+function touchedSince(since: number): Set<string> {
+  const out = new Set<string>();
+  for (const [k, t] of touchedAt) if (t >= since) out.add(k);
+  return out;
 }
 
-const RETRY_DELAYS_MS = [1000, 2000, 4000, 8000, 15000, 30000];
+const outboxKey = (userId: string) => `qalamchi.outbox.${userId}`;
 
-function waitForRetry(ms: number): Promise<void> {
-  return new Promise((resolve) => {
-    // Offline: wait until the connection comes back (or the delay, whichever
-    // is later) so we don't burn retries while there is nothing to reach.
-    if (typeof navigator !== "undefined" && navigator.onLine === false && typeof window !== "undefined") {
-      const onOnline = () => { window.removeEventListener("online", onOnline); setTimeout(resolve, 500); };
-      window.addEventListener("online", onOnline);
-      return;
-    }
-    setTimeout(resolve, ms);
-  });
+function localStorageSlot(key: string): OutboxStorage {
+  return {
+    read: () => { try { return localStorage.getItem(key); } catch { return null; } },
+    write: (v) => { localStorage.setItem(key, v); },
+  };
 }
 
-/**
- * Every write here is idempotent (update by id, upsert, delete/soft-delete by
- * id), so a request that died on the network is simply sent again. Only once
- * the retries run out does the caller see the error and roll back.
- */
-async function withNetworkRetry<T>(op: () => PromiseLike<T>): Promise<T> {
-  for (let attempt = 0; ; attempt++) {
-    let result: T;
-    try {
-      result = await op();
-    } catch (err) {
-      if (!isNetworkFailure(err) || attempt >= RETRY_DELAYS_MS.length) throw err;
-      await waitForRetry(RETRY_DELAYS_MS[attempt]);
-      continue;
-    }
-    if (!isNetworkFailure(result) || attempt >= RETRY_DELAYS_MS.length) return result;
-    await waitForRetry(RETRY_DELAYS_MS[attempt]);
+/** Send one queued write to Supabase. */
+async function execOp(op: OutboxOp): Promise<WriteResult> {
+  const t = supabase.from(op.table);
+  if (op.kind === "upsert") {
+    const { error } = await t.upsert(op.row as object, { onConflict: op.onConflict });
+    return { error };
   }
-}
-
-function enqueue<T>(op: () => PromiseLike<T>): Promise<T> {
-  const attempt = () => withNetworkRetry(op);
-  const run = writeChain.then(attempt, attempt);
-  // A failed write must not poison the queue for everything behind it.
-  writeChain = run.then(() => undefined, () => undefined);
-  return run as Promise<T>;
+  if (op.kind === "update") {
+    const { error } = await t.update(op.changes as object).eq("id", op.rowId);
+    return { error };
+  }
+  const { error } = op.soft
+    ? await t.update({ deleted_at: op.at }).eq("id", op.rowId)
+    : await t.delete().eq("id", op.rowId);
+  return { error };
 }
 
 // =========================================================
@@ -202,14 +170,21 @@ interface StoreState extends CollectionState {
   inspectorTaskId: string | null;
   hour12: boolean;
   toasts: Toast[];
-  timer: TimerState;
   /** Solo mode booted with an empty database and wants the sample week. */
   soloNeedsSeed: boolean;
   undoStack: UndoEntry[];
   redoStack: UndoEntry[];
 
+  // ---- sync ----
+  /** Writes saved on this device that the server has not confirmed yet. */
+  pendingWrites: number;
+  /** The last attempt to reach the server failed. */
+  offline: boolean;
+
   // ---- lifecycle ----
   hydrate: (userId: string, email?: string | null) => Promise<void>;
+  /** Re-read everything from the server and fold it in. Safe to call any time. */
+  refresh: () => Promise<void>;
   reset: () => void;
 
   // ---- undo ----
@@ -301,15 +276,6 @@ interface StoreState extends CollectionState {
   logWatch: (mediaId: string, episode: number) => void;
   logReading: (bookId: string, page: number) => void;
 
-  // ---- timer ----
-  startTimer: (opts?: {
-    taskId?: string | null; label?: string; umrKinds?: UmrCategory[];
-    mode?: "stopwatch" | "pomodoro"; targetMinutes?: number;
-  }) => void;
-  pauseTimer: () => void;
-  resumeTimer: () => void;
-  stopTimer: (save?: boolean) => void;
-  timerSeconds: () => number;
 }
 
 /**
@@ -334,20 +300,22 @@ async function fetchAll(table: string, liveOnly: boolean) {
     const scoped = liveOnly ? base.is("deleted_at", null) : base;
     const { data, error } = await scoped.order("id").range(from, from + PAGE_SIZE - 1);
     if (error) {
+      // A partial table is worse than a stale one: the caller keeps what it
+      // already had for this table instead of replacing it with half of it.
       console.error(`fetchAll(${table}) stopped at offset ${from}:`, error.message);
-      break;
+      return { data: rows as Row[], ok: false };
     }
     const page = data ?? [];
     rows.push(...page);
     if (page.length < PAGE_SIZE) break;
   }
-  return { data: rows };
+  return { data: rows as Row[], ok: true };
 }
 
 const COLLECTION_KEYS: CollectionKey[] = [
   "tasks", "books", "media", "habits", "habitLogs", "goals",
   "projects", "prayers", "dayLogs",
-  "focusSessions", "umrLogs", "reviews", "tags",
+  "umrLogs", "reviews", "tags",
 ];
 
 /**
@@ -364,7 +332,7 @@ const COLLECTION_KEYS: CollectionKey[] = [
 const HAS_UPDATED_AT: Record<CollectionKey, boolean> = {
   tasks: true, books: true, media: true, habits: true,
   goals: true, projects: true, dayLogs: true, reviews: true, umrLogs: true,
-  habitLogs: false, prayers: false, focusSessions: false, tags: false,
+  habitLogs: false, prayers: false, tags: false,
 };
 
 /**
@@ -475,8 +443,6 @@ function defaultsFor(key: CollectionKey, userId: string): Record<string, unknown
         ...base, date: todayISO(), mood: null, energy: null, focus_score: null, gratitude: null,
         highlight: null, note: null, quran_pages: 0, water: 0, sleep_hours: null, steps: null, data: {},
       };
-    case "focusSessions":
-      return { id: base.id, user_id: userId, task_id: null, label: null, umr_kinds: [], tags: [], mode: "stopwatch", started_at: nowIso(), ended_at: null, seconds: 0, completed: false, note: null };
     case "umrLogs":
       return {
         ...base, date: todayISO(), category: "xordiq", minutes: 0, label: null,
@@ -507,22 +473,6 @@ function logFor(state: StoreState, habitId: string, date: string): HabitLog | un
   return best;
 }
 
-function persistTimer(timer: TimerState) {
-  try { localStorage.setItem(TIMER_KEY, JSON.stringify(timer)); } catch { /* private mode */ }
-}
-
-function restoreTimer(): TimerState {
-  try {
-    const raw = localStorage.getItem(TIMER_KEY);
-    if (!raw) return EMPTY_TIMER;
-    const parsed = JSON.parse(raw) as Partial<TimerState>;
-    // A timer persisted by an older build carries a single `umr` string and no
-    // `umrKinds`, and one `.map` on undefined would take the shell down.
-    const kinds = Array.isArray(parsed.umrKinds) ? parsed.umrKinds : [];
-    return { ...EMPTY_TIMER, ...parsed, umrKinds: kinds };
-  } catch { return EMPTY_TIMER; }
-}
-
 // =========================================================
 // Undo
 //
@@ -551,7 +501,7 @@ const SINGULAR: Partial<Record<CollectionKey, string>> = {
   tasks: "task", books: "book", media: "title", habits: "habit",
   habitLogs: "habit log", goals: "goal", projects: "project",
   prayers: "prayer", dayLogs: "day",
-  focusSessions: "session", umrLogs: "Umr entry", reviews: "review", tags: "tag",
+  umrLogs: "Umr entry", reviews: "review", tags: "tag",
 };
 
 function singular(key: CollectionKey): string {
@@ -621,6 +571,130 @@ function persistSolo(state: StoreState) {
   });
 }
 
+
+// ---------------------------------------------------------
+// Sync lifecycle helpers. They reach the store through useStore, which is
+// defined below; none of them runs before it exists.
+// ---------------------------------------------------------
+function applyProfileOps(profile: Profile | null, ops: readonly OutboxOp[]): Profile | null {
+  if (!profile) return profile;
+  let out = profile;
+  for (const op of ops) {
+    if (op.table === "profiles" && op.kind === "update" && op.rowId === profile.id) {
+      out = { ...out, ...(op.changes as Partial<Profile>) };
+    }
+  }
+  return out;
+}
+
+function teardownSync() {
+  if (realtime) { void supabase.removeChannel(realtime); realtime = null; }
+  detachLifecycle?.(); detachLifecycle = null;
+  unsubscribeSnapshot?.(); unsubscribeSnapshot = null;
+  if (snapshotTimer) { clearTimeout(snapshotTimer); snapshotTimer = null; }
+  outbox = null;
+  touchedAt.clear();
+  lastRefreshAt = 0;
+}
+
+function writeSnapshotNow(userId: string) {
+  const state = useStore.getState();
+  if (state.userId !== userId || !state.ready) return;
+  void saveSnapshot(userId, {
+    savedAt: nowIso(),
+    profile: state.profile,
+    collections: Object.fromEntries(COLLECTION_KEYS.map((k) => [k, state[k]])) as Record<string, unknown[]>,
+  });
+}
+
+/** Keep the device copy current: a quiet second after the data last changed. */
+function startSnapshots(userId: string) {
+  unsubscribeSnapshot?.();
+  writeSnapshotNow(userId);
+  unsubscribeSnapshot = useStore.subscribe((state, prev) => {
+    const changed = state.profile !== prev.profile || COLLECTION_KEYS.some((k) => state[k] !== prev[k]);
+    if (!changed) return;
+    if (snapshotTimer) clearTimeout(snapshotTimer);
+    snapshotTimer = setTimeout(() => { snapshotTimer = null; writeSnapshotNow(userId); }, 1000);
+  });
+}
+
+/** Coming back to the app, or back online, catches up with other devices. */
+function attachLifecycle() {
+  if (typeof window === "undefined") return;
+  detachLifecycle?.();
+  const catchUp = () => {
+    void outbox?.drain();
+    if (Date.now() - lastRefreshAt > 15_000) void useStore.getState().refresh();
+  };
+  const onVisible = () => { if (document.visibilityState === "visible") catchUp(); };
+  const onOnline = () => { useStore.setState({ offline: false }); void outbox?.drain(); void useStore.getState().refresh(); };
+  const onOffline = () => useStore.setState({ offline: true });
+  const onHide = () => {
+    const id = useStore.getState().userId;
+    if (id && snapshotTimer) { clearTimeout(snapshotTimer); snapshotTimer = null; writeSnapshotNow(id); }
+  };
+  document.addEventListener("visibilitychange", onVisible);
+  window.addEventListener("focus", catchUp);
+  window.addEventListener("online", onOnline);
+  window.addEventListener("offline", onOffline);
+  window.addEventListener("pagehide", onHide);
+  detachLifecycle = () => {
+    document.removeEventListener("visibilitychange", onVisible);
+    window.removeEventListener("focus", catchUp);
+    window.removeEventListener("online", onOnline);
+    window.removeEventListener("offline", onOffline);
+    window.removeEventListener("pagehide", onHide);
+  };
+}
+
+/**
+ * Live changes from other devices. Row-level security decides what arrives,
+ * so no filter is needed; a delete carries only the id, which matches
+ * nothing here unless the row is ours.
+ */
+function subscribeRealtime() {
+  if (realtime) void supabase.removeChannel(realtime);
+  const channel = supabase.channel("qalamchi-sync");
+  for (const key of COLLECTION_KEYS) {
+    const table = TABLE_OF[key];
+    channel.on(
+      "postgres_changes",
+      { event: "*", schema: "public", table },
+      (payload: { eventType: string; new: Record<string, unknown>; old: Record<string, unknown> }) => {
+        const state = useStore.getState();
+        const isDelete = payload.eventType === "DELETE";
+        const id = String((isDelete ? payload.old?.id : payload.new?.id) ?? "");
+        if (!id) return;
+        const row = isDelete ? null : (payload.new as Row);
+        if (row && row.user_id && row.user_id !== state.userId) return;
+        // Rows with an unconfirmed local write are skipped inside
+        // applyRemoteRow. Echoes of confirmed writes arrive in commit order,
+        // so the last one always matches what this device sent.
+        const next = applyRemoteRow(table, state[key] as unknown as Row[], id, row, pendingKeys(outbox?.pending() ?? []));
+        if (next) useStore.setState({ [key]: next } as unknown as Partial<StoreState>);
+      },
+    );
+  }
+  channel.on(
+    "postgres_changes",
+    { event: "UPDATE", schema: "public", table: "profiles" },
+    (payload: { new: Record<string, unknown> }) => {
+      const state = useStore.getState();
+      if (!state.profile || payload.new?.id !== state.profile.id) return;
+      if (pendingKeys(outbox?.pending() ?? []).has(rowKey("profiles", state.profile.id))) return;
+      useStore.setState({ profile: payload.new as unknown as Profile });
+    },
+  );
+  channel.subscribe((status: string) => {
+    // A dropped socket misses events; the reconnect catches up by re-reading.
+    if (status === "SUBSCRIBED" && lastRefreshAt && Date.now() - lastRefreshAt > 5000) {
+      void useStore.getState().refresh();
+    }
+  });
+  realtime = channel;
+}
+
 export const useStore = create<StoreState>((set, get) => ({
   ...emptyCollections(),
   ready: false,
@@ -636,8 +710,9 @@ export const useStore = create<StoreState>((set, get) => ({
   inspectorTaskId: null,
   hour12: true,
   toasts: [],
-  timer: EMPTY_TIMER,
   soloNeedsSeed: false,
+  pendingWrites: 0,
+  offline: false,
   undoStack: [],
   redoStack: [],
 
@@ -662,7 +737,6 @@ export const useStore = create<StoreState>((set, get) => ({
         ...collections,
         profile,
         hour12: (profile.prefs as Record<string, unknown>)?.hour12 !== false,
-        timer: restoreTimer(),
         soloNeedsSeed: !saved?.seeded,
         ready: true,
         loading: false,
@@ -670,47 +744,129 @@ export const useStore = create<StoreState>((set, get) => ({
       return;
     }
 
-    const tables = COLLECTION_KEYS.map((k) => [k, TABLE_OF[k]] as const);
-    const [{ data: profile }, ...results] = await Promise.all([
-      supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
-      // A trashed row is still in Postgres; it just stops existing as far as
-      // the app is concerned, which is what keeps every surface unchanged.
-      ...tables.map(([key, table]) => fetchAll(table, TRASHABLE.has(key))),
-    ]);
-
-    const next: Partial<CollectionState> = {};
-    results.forEach((res, i) => {
-      const key = tables[i][0];
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (next as any)[key] = (res as any).data ?? [];
+    // ---- account mode: device copy first, server second ----
+    teardownSync();
+    outbox = new Outbox(localStorageSlot(outboxKey(userId)), execOp, {
+      // A write from an earlier session has nobody waiting to roll it back,
+      // so it is reported here; a fresh one is reported by its caller.
+      onRejected: (_op, message, hadWaiter) => {
+        if (!hadWaiter) get().toast({ title: "A change couldn't be saved", description: writeFailure(message), tone: "danger" });
+      },
+      onChange: (n) => set({ pendingWrites: n }),
     });
+    set({ pendingWrites: outbox.pending().length });
 
-    let resolvedProfile = profile as Profile | null;
-    if (!resolvedProfile) {
-      const row = {
-        id: userId,
-        display_name: email?.split("@")[0] ?? "You",
-        city: "Tashkent", latitude: 41.2995, longitude: 69.2401,
-        timezone: "Asia/Tashkent", calc_method: "MuslimWorldLeague", madhab: "hanafi",
-        week_start: 1, theme: "system", accent: "blue", prefs: {},
-      };
-      const { data } = await supabase.from("profiles").upsert(row).select().maybeSingle();
-      resolvedProfile = (data as Profile) ?? (row as unknown as Profile);
+    const snap = await loadSnapshot(userId);
+    if (snap && get().userId === userId) {
+      const ops = outbox.pending();
+      const cols = emptyCollections() as unknown as Record<string, unknown[]>;
+      for (const key of COLLECTION_KEYS) {
+        const rows = Array.isArray(snap.collections[key]) ? (snap.collections[key] as Row[]) : [];
+        cols[key] = applyPending(TABLE_OF[key], rows, ops);
+      }
+      const profile = applyProfileOps(snap.profile as Profile | null, ops);
+      set({
+        ...(cols as unknown as CollectionState),
+        profile,
+        hour12: (profile?.prefs as Record<string, unknown> | undefined)?.hour12 !== false,
+        ready: true,
+      });
     }
 
-    set({
-      ...(next as CollectionState),
-      profile: resolvedProfile,
-      hour12: (resolvedProfile?.prefs as Record<string, unknown>)?.hour12 !== false,
-      timer: restoreTimer(),
-      ready: true,
-      loading: false,
-    });
+    void outbox.drain();
+    await get().refresh();
+    if (get().userId !== userId) return;
+
+    if (!get().ready) {
+      // Offline on a device that has never loaded this account: there is
+      // nothing to show, but an empty app that says why beats a spinner.
+      set({ ready: true });
+      get().toast({
+        title: "You're offline",
+        description: "This device has no saved copy yet. Your data will appear once you're back online.",
+        tone: "danger",
+      });
+    }
+    set({ loading: false });
+
+    startSnapshots(userId);
+    attachLifecycle();
+    subscribeRealtime();
+  },
+
+  async refresh() {
+    if (SOLO || !outbox) return;
+    if (refreshing) return refreshing;
+    const userId = get().userId;
+    if (!userId) return;
+
+    refreshing = (async () => {
+      const startedAt = Date.now();
+      const tables = COLLECTION_KEYS.map((k) => [k, TABLE_OF[k]] as const);
+      const [profileRes, ...results] = await Promise.all([
+        supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
+        // A trashed row is still in Postgres; it just stops existing as far as
+        // the app is concerned, which is what keeps every surface unchanged.
+        ...tables.map(([key, table]) => fetchAll(table, TRASHABLE.has(key))),
+      ]);
+      if (get().userId !== userId || !outbox) return;
+
+      const ops = outbox.pending();
+      const keep = touchedSince(startedAt);
+      const next: Record<string, unknown> = {};
+      let anyOk = false;
+      results.forEach((res, i) => {
+        const [key, table] = tables[i];
+        if (!res.ok) return;
+        anyOk = true;
+        const server = applyPending(table, res.data, ops);
+        next[key] = mergeSnapshot(table, get()[key] as unknown as Row[], server, keep);
+      });
+
+      let profile = get().profile;
+      if (!profileRes.error) {
+        if (profileRes.data) {
+          profile = applyProfileOps(profileRes.data as Profile, ops);
+        } else {
+          // Only a definite "no row" creates one. An error used to land here
+          // too, and replaced a real profile with the defaults.
+          const row = {
+            id: userId,
+            display_name: get().email?.split("@")[0] ?? "You",
+            city: "Tashkent", latitude: 41.2995, longitude: 69.2401,
+            timezone: "Asia/Tashkent", calc_method: "MuslimWorldLeague", madhab: "hanafi",
+            week_start: 1, theme: "system", accent: "blue", prefs: {},
+          };
+          const { data } = await supabase.from("profiles").upsert(row).select().maybeSingle();
+          profile = (data as Profile) ?? (row as unknown as Profile);
+        }
+      }
+
+      if (!anyOk && profileRes.error) {
+        set({ offline: true });
+        return;
+      }
+      lastRefreshAt = Date.now();
+      set({
+        ...(next as Partial<StoreState>),
+        profile,
+        hour12: (profile?.prefs as Record<string, unknown> | undefined)?.hour12 !== false,
+        ready: true,
+        offline: false,
+      });
+    })().finally(() => { refreshing = null; });
+    return refreshing;
   },
 
   reset() {
-    set({ ...emptyCollections(), ready: false, userId: null, email: null, profile: null, timer: EMPTY_TIMER });
+    const userId = get().userId;
+    teardownSync();
+    // Signing out takes this account's copy off the device. Unsent writes
+    // stay queued under the account and go out at its next sign-in.
+    if (userId && !SOLO) void clearSnapshot(userId);
+    set({ ...emptyCollections(), ready: false, loading: false, userId: null, email: null, profile: null, pendingWrites: 0 });
   },
+
 
   // -------------------------------------------------------
   // Generic optimistic CRUD
@@ -734,8 +890,11 @@ export const useStore = create<StoreState>((set, get) => ({
     // is still present in Postgres (soft-deleted), and this restores it —
     // carrying `deleted_at: null` from the row — instead of colliding.
     const conflict = UPSERT_ON[key] ?? "id";
-    enqueue(() => supabase.from(TABLE_OF[key]).upsert(full as object, { onConflict: conflict })
-    ).then(({ error }) => {
+    const fullId = (full as { id: string }).id;
+    markTouched(TABLE_OF[key], fullId);
+    outbox?.push({
+      kind: "upsert", table: TABLE_OF[key], rowId: fullId, row: full as unknown as Row, onConflict: conflict,
+    }).then(({ error }) => {
       if (error) {
         set((s) => ({
           [key]: (s[key] as { id: string }[]).filter((r) => r.id !== (full as { id: string }).id),
@@ -780,7 +939,8 @@ export const useStore = create<StoreState>((set, get) => ({
 
     const payload = { ...changes } as Record<string, unknown>;
     if (stamped) payload.updated_at = (merged as { updated_at: string }).updated_at;
-    enqueue(() => supabase.from(TABLE_OF[key]).update(payload).eq("id", id)).then(({ error }) => {
+    markTouched(TABLE_OF[key], id);
+    outbox?.push({ kind: "update", table: TABLE_OF[key], rowId: id, changes: payload }).then(({ error }) => {
       if (error) {
         set((s) => ({
           [key]: (s[key] as { id: string }[]).map((r) => (r.id === id ? prev : r)),
@@ -801,10 +961,10 @@ export const useStore = create<StoreState>((set, get) => ({
 
     if (SOLO) { persistSolo(get()); return; }
 
-    enqueue(() => (TRASHABLE.has(key)
-      ? supabase.from(TABLE_OF[key]).update({ deleted_at: nowIso() }).eq("id", id)
-      : supabase.from(TABLE_OF[key]).delete().eq("id", id)
-    )).then(({ error }) => {
+    markTouched(TABLE_OF[key], id);
+    outbox?.push({
+      kind: "delete", table: TABLE_OF[key], rowId: id, soft: TRASHABLE.has(key), at: nowIso(),
+    }).then(({ error }) => {
       if (error) {
         set((s) => ({ [key]: [...(s[key] as unknown[]), prev] } as unknown as Partial<StoreState>));
         get().toast({ title: "Couldn't delete", description: writeFailure(error.message), tone: "danger" });
@@ -997,7 +1157,8 @@ export const useStore = create<StoreState>((set, get) => ({
     const merged = { ...profile, ...changes };
     set({ profile: merged });
     if (SOLO) { persistSolo(get()); return; }
-    enqueue(() => supabase.from("profiles").update(changes as object).eq("id", profile.id)).then(({ error }) => {
+    markTouched("profiles", profile.id);
+    outbox?.push({ kind: "update", table: "profiles", rowId: profile.id, changes: changes as Record<string, unknown> }).then(({ error }) => {
       if (error) set({ profile });
     });
   },
@@ -1357,76 +1518,6 @@ export const useStore = create<StoreState>((set, get) => ({
     });
   },
 
-  // -------------------------------------------------------
-  // Focus timer
-  // -------------------------------------------------------
-  startTimer(opts = {}) {
-    const current = get().timer;
-    if (current.running || current.accumulated > 0) get().stopTimer(true);
-    const timer: TimerState = {
-      taskId: opts.taskId ?? null,
-      label: opts.label ?? "",
-      umrKinds: opts.umrKinds ?? [],
-      mode: opts.mode ?? "stopwatch",
-      startedAt: Date.now(),
-      accumulated: 0,
-      running: true,
-      targetMinutes: opts.targetMinutes ?? 25,
-      sessionStart: nowIso(),
-    };
-    set({ timer });
-    persistTimer(timer);
-  },
-
-  pauseTimer() {
-    const t = get().timer;
-    if (!t.running || !t.startedAt) return;
-    const timer: TimerState = {
-      ...t,
-      accumulated: t.accumulated + Math.floor((Date.now() - t.startedAt) / 1000),
-      startedAt: null,
-      running: false,
-    };
-    set({ timer });
-    persistTimer(timer);
-  },
-
-  resumeTimer() {
-    const t = get().timer;
-    if (t.running) return;
-    const timer: TimerState = { ...t, startedAt: Date.now(), running: true };
-    set({ timer });
-    persistTimer(timer);
-  },
-
-  stopTimer(save = true) {
-    const t = get().timer;
-    const seconds = t.accumulated + (t.running && t.startedAt ? Math.floor((Date.now() - t.startedAt) / 1000) : 0);
-    if (save && seconds >= 20) {
-      get().insert("focusSessions", {
-        task_id: t.taskId,
-        label: t.label || null,
-        umr_kinds: t.umrKinds,
-        mode: t.mode,
-        started_at: t.sessionStart ?? nowIso(),
-        ended_at: nowIso(),
-        seconds,
-        completed: t.mode === "pomodoro" ? seconds >= t.targetMinutes * 60 : true,
-      });
-      if (t.taskId) {
-        const task = get().tasks.find((x) => x.id === t.taskId);
-        if (task) get().patch("tasks", task.id, { actual_min: task.actual_min + Math.round(seconds / 60) });
-      }
-      get().toast({ title: "Session logged", description: `${Math.round(seconds / 60)} minutes of focus.`, tone: "success" });
-    }
-    set({ timer: EMPTY_TIMER });
-    persistTimer(EMPTY_TIMER);
-  },
-
-  timerSeconds() {
-    const t = get().timer;
-    return t.accumulated + (t.running && t.startedAt ? Math.floor((Date.now() - t.startedAt) / 1000) : 0);
-  },
 }));
 
 // =========================================================
@@ -1505,15 +1596,13 @@ export function prayerStreak(prayers: Prayer[], upTo = todayISO()): number {
   return streak;
 }
 
-export function focusMinutesOn(sessions: FocusSession[], date: string): number {
-  return Math.round(
-    sessions
-      .filter((s) => toISO(new Date(s.started_at)) === date)
-      .reduce((sum, s) => sum + s.seconds, 0) / 60,
-  );
-}
-
 export type {
   Task, Book, Media, Habit, HabitLog, Goal,
-  Prayer, DayLog, FocusSession, UmrLog, Review, Tag, Profile, Tint,
+  Prayer, DayLog, UmrLog, Review, Tag, Profile, Tint,
 };
+
+// A handle for end-to-end tests and console debugging. It exposes nothing the
+// signed-in page could not already read.
+if (typeof window !== "undefined") {
+  (window as unknown as { __qalamchiStore?: typeof useStore }).__qalamchiStore = useStore;
+}

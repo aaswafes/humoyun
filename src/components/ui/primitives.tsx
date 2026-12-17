@@ -359,7 +359,7 @@ export function Progress({
   );
 }
 
-/** Circular progress used by the pomodoro dial and habit rings. */
+/** Circular progress used by the habit rings. */
 export function Ring({
   value, max = 100, size = 40, stroke = 3, tint, children, className,
 }: {

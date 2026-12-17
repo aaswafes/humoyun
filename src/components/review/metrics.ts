@@ -1,9 +1,9 @@
-import { startOfWeek, toISO } from "@/lib/date";
+import { startOfWeek } from "@/lib/date";
 import {
   habitScheduledOn, isHabitComplete, weeklyTarget, type HabitCounts,
 } from "@/lib/habits";
 import type {
-  Book, DayLog, FocusSession, Goal, Habit, HabitLog, Prayer, PrayerStatus, Task,
+  Book, DayLog, Goal, Habit, HabitLog, Prayer, PrayerStatus, Task,
 } from "@/lib/types";
 import type { ReadingSession } from "@/components/books/library-prefs";
 import { buildReadingHistory, EMPTY_HISTORY, type ReadingHistory } from "@/components/books/reading-history";
@@ -21,7 +21,6 @@ export interface MetricSource {
   habits: Habit[];
   habitLogs: HabitLog[];
   prayers: Prayer[];
-  focusSessions: FocusSession[];
   goals: Goal[];
   books: Book[];
   /** Logged sittings. They live in `profile.prefs.books`, not in a table. */
@@ -34,8 +33,6 @@ export interface Metrics {
   tasksDone: number;
   tasksPlanned: number;
   tasksOpen: number;
-  focusMinutes: number;
-  sessionCount: number;
   habitsHit: number;
   habitsDue: number;
   salahDone: number;
@@ -61,7 +58,6 @@ export interface Metrics {
 export const EMPTY_METRICS: Metrics = {
   days: [],
   tasksDone: 0, tasksPlanned: 0, tasksOpen: 0,
-  focusMinutes: 0, sessionCount: 0,
   habitsHit: 0, habitsDue: 0,
   salahDone: 0, salahDue: 0, salahJamaah: 0,
   pagesRead: 0, booksFinished: 0, readingMinutes: 0, pagesSettled: 0, quranPages: 0,
@@ -72,11 +68,6 @@ export const EMPTY_METRICS: Metrics = {
 
 /** Matches `prayerStreak` in the store so the review never contradicts the streak. */
 export const COMPLETED_PRAYER = new Set<PrayerStatus>(["prayed", "jamaah", "late"]);
-
-/** A break is rest, not focus — counting it would flatter every stat that uses it. */
-export const isFocusSession = (s: FocusSession) => s.mode !== "break";
-
-export const sessionDate = (s: FocusSession) => toISO(new Date(s.started_at));
 
 /** Tasks that belong to the period and are worth counting. */
 export function tasksIn(tasks: Task[], inRange: Set<string>): Task[] {
@@ -148,7 +139,6 @@ export function metricsFor(days: string[], src: MetricSource, weekStartDay = 1):
   const scoped = tasksIn(src.tasks, inRange);
   const done = scoped.filter((t) => t.status === "done");
 
-  const sessions = src.focusSessions.filter((s) => isFocusSession(s) && inRange.has(sessionDate(s)));
   const habits = habitTally(days, src.habits, src.habitLogs, weekStartDay);
 
   const prayers = src.prayers.filter((p) => inRange.has(p.date));
@@ -174,8 +164,6 @@ export function metricsFor(days: string[], src: MetricSource, weekStartDay = 1):
     tasksDone: done.length,
     tasksPlanned: scoped.length,
     tasksOpen: scoped.length - done.length,
-    focusMinutes: Math.round(sessions.reduce((sum, s) => sum + s.seconds, 0) / 60),
-    sessionCount: sessions.length,
     habitsHit: habits.hit,
     habitsDue: habits.due,
     salahDone: prayers.filter((p) => COMPLETED_PRAYER.has(p.status)).length,

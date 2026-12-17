@@ -3,6 +3,7 @@
 import * as React from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { useStoredBool, useStoredChoice } from "@/lib/use-stored";
 
 // =========================================================
 // Folded sections.
@@ -15,41 +16,9 @@ import { cn } from "@/lib/cn";
 
 const NS = "humoyun.salah.";
 
-function readKey(key: string): string | null {
-  try {
-    return window.localStorage.getItem(NS + key);
-  } catch {
-    // Blocked storage and private mode both throw; the default is fine.
-    return null;
-  }
-}
-
-function writeKey(key: string, value: string) {
-  try {
-    window.localStorage.setItem(NS + key, value);
-  } catch {
-    // The fold still works, it just will not be remembered.
-  }
-}
-
-/** Open/closed, remembered. Storage is read after mount so SSR markup matches. */
+/** Open/closed, remembered as "1"/"0". Read hydration-safely via lib/use-stored. */
 export function useFold(key: string, defaultOpen = false): [boolean, (next: boolean) => void] {
-  const [open, setOpen] = React.useState(defaultOpen);
-
-  React.useEffect(() => {
-    const stored = readKey(key);
-    if (stored === "0" || stored === "1") setOpen(stored === "1");
-  }, [key]);
-
-  const set = React.useCallback(
-    (next: boolean) => {
-      setOpen(next);
-      writeKey(key, next ? "1" : "0");
-    },
-    [key],
-  );
-
-  return [open, set];
+  return useStoredBool(NS + key, defaultOpen);
 }
 
 /** The same memory for a choice inside a section — pass a stable `allowed`. */
@@ -58,22 +27,7 @@ export function useRemembered<T extends string>(
   fallback: T,
   allowed: readonly T[],
 ): [T, (next: T) => void] {
-  const [value, setValue] = React.useState<T>(fallback);
-
-  React.useEffect(() => {
-    const stored = readKey(key);
-    if (stored && (allowed as readonly string[]).includes(stored)) setValue(stored as T);
-  }, [key, allowed]);
-
-  const set = React.useCallback(
-    (next: T) => {
-      setValue(next);
-      writeKey(key, next);
-    },
-    [key],
-  );
-
-  return [value, set];
+  return useStoredChoice(NS + key, fallback, allowed);
 }
 
 /**

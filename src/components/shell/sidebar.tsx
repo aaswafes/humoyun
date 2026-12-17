@@ -1,12 +1,13 @@
 "use client";
 
 import * as React from "react";
+import { useStoredString, writeStored } from "@/lib/use-stored";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   CalendarDays, Sun, Inbox, Network, Flame, Moon, Target,
-  Timer, BarChart3, ClipboardCheck, Settings, Search, Library, Hourglass,
-  Boxes, Users,
+  BarChart3, ClipboardCheck, Settings, Search, Library, Hourglass,
+  Boxes,
   Plus, ChevronDown, ChevronRight, LogOut, Monitor, SunMedium, MoonStar, Check,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -59,27 +60,22 @@ export function Sidebar() {
 export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const { t } = useT();
-  // Read in an effect, not a useState initialiser — localStorage does not exist
-  // during SSR and reading it inline produces a hydration mismatch.
-  const [calendarOpen, setCalendarOpen] = React.useState(false);
-  const [collapsed, setCollapsed] = React.useState<Set<string>>(() => new Set());
-  React.useEffect(() => {
-    try {
-      setCalendarOpen(localStorage.getItem(CAL_KEY) === "1");
-      const raw = localStorage.getItem(GROUPS_KEY);
-      if (raw) setCollapsed(new Set(JSON.parse(raw) as string[]));
-    } catch { /* private mode */ }
-  }, []);
+  // Read through useSyncExternalStore (lib/use-stored): the server and the
+  // first client render see nothing stored, so hydration always matches.
+  const calendarOpen = useStoredString(CAL_KEY) === "1";
+  const setCalendarOpen = React.useCallback((next: boolean) => writeStored(CAL_KEY, next ? "1" : "0"), []);
+  const groupsRaw = useStoredString(GROUPS_KEY);
+  const collapsed = React.useMemo<Set<string>>(() => {
+    if (!groupsRaw) return new Set();
+    try { return new Set(JSON.parse(groupsRaw) as string[]); } catch { return new Set(); }
+  }, [groupsRaw]);
 
   const toggleGroup = React.useCallback((label: string) => {
-    setCollapsed((prev) => {
-      const next = new Set(prev);
-      if (next.has(label)) next.delete(label);
-      else next.add(label);
-      try { localStorage.setItem(GROUPS_KEY, JSON.stringify([...next])); } catch { /* private mode */ }
-      return next;
-    });
-  }, []);
+    const next = new Set(collapsed);
+    if (next.has(label)) next.delete(label);
+    else next.add(label);
+    writeStored(GROUPS_KEY, JSON.stringify([...next]));
+  }, [collapsed]);
   const {
     profile, email, tasks, selectedDate, setSelectedDate,
     setCommandOpen, setTheme, setAccent,
@@ -121,7 +117,6 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         { href: "/habits", label: t("nav.habits"), icon: Flame },
         { href: "/salah", label: t("nav.salah"), icon: Moon },
         { href: "/consumption", label: t("nav.consumption"), icon: Library },
-        { href: "/focus", label: t("nav.focus"), icon: Timer },
       ],
     },
     {
@@ -130,15 +125,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       items: [
         { href: "/goals", label: t("nav.goals"), icon: Target },
         { href: "/stats", label: t("nav.stats"), icon: BarChart3 },
-        { href: "/umr/stats", label: t("nav.umrStats"), icon: Hourglass },
         { href: "/review", label: t("nav.review"), icon: ClipboardCheck },
-      ],
-    },
-    {
-      id: "community",
-      label: t("nav.group.community"),
-      items: [
-        { href: "/community", label: t("nav.community"), icon: Users },
       ],
     },
   ];
@@ -334,7 +321,6 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           onClick={() => {
             const next = !calendarOpen;
             setCalendarOpen(next);
-            try { localStorage.setItem(CAL_KEY, next ? "1" : "0"); } catch { /* private mode */ }
           }}
           className="flex w-full items-center gap-1.5 px-3 py-2 text-left hover:bg-hover cursor-pointer transition-colors"
         >

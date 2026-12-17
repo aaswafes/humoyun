@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import {
-  X, Calendar, Clock, Flag, Hash, Palette, Trash2, Play, Plus, Repeat,
+  X, Calendar, Clock, Flag, Hash, Palette, Trash2, Plus, Repeat,
   Target, ListTree, Timer as TimerIcon, CheckSquare, Inbox, Shapes,
   History, Copy, MoreHorizontal, Ban, Link2, ChevronUp,
   ChevronDown, ChevronRight, CornerDownRight, Sparkles, Milestone, CalendarClock,
@@ -11,7 +11,7 @@ import {
 import { cn } from "@/lib/cn";
 import { useStore, subtasksOf, orderBetween, uid } from "@/lib/store";
 import {
-  formatClock, formatDuration, formatTime, friendlyDate, parseTime, todayISO, toISO,
+  formatDuration, formatTime, friendlyDate, parseTime, todayISO, toISO,
 } from "@/lib/date";
 import { PRIORITY_LABELS, type ChecklistItem, type Recurrence, type Task, type Tint } from "@/lib/types";
 import {
@@ -238,14 +238,12 @@ export function TaskInspector() {
   const goals = useStore((s) => s.goals);
   const projects = useStore((s) => s.projects);
   const books = useStore((s) => s.books);
-  const focusSessions = useStore((s) => s.focusSessions);
   const storeTags = useStore((s) => s.tags);
   const hour12 = useStore((s) => s.hour12);
   const weekStart = useStore((s) => s.profile?.week_start ?? 1);
   const patch = useStore((s) => s.patch);
   const insert = useStore((s) => s.insert);
   const remove = useStore((s) => s.remove);
-  const startTimer = useStore((s) => s.startTimer);
   const createSeries = useStore((s) => s.createSeries);
   const deleteSeries = useStore((s) => s.deleteSeries);
   const duplicateTask = useStore((s) => s.duplicateTask);
@@ -268,10 +266,6 @@ export function TaskInspector() {
   const book = task?.book_id ? books.find((b) => b.id === task.book_id) : null;
   const checklistDone = task?.checklist.filter((c) => c.done).length ?? 0;
   const subDone = subtasks.filter((s) => s.status === "done").length;
-  const sessions = React.useMemo(
-    () => (task ? focusSessions.filter((s) => s.task_id === task.id) : []),
-    [focusSessions, task],
-  );
 
   const blockerIds = task ? blockersOf(links, task.id) : [];
   const blocksIds = task ? blockedByThis(links, task.id) : [];
@@ -456,19 +450,11 @@ export function TaskInspector() {
   // ---- activity trail -----------------------------------------------------
   const trail: { at: string; icon: React.ComponentType<{ className?: string }>; label: string; detail?: string; tone?: string }[] = [
     { at: current.created_at, icon: Sparkles, label: "Created" },
-    ...sessions.map((s) => ({
-      at: s.started_at,
-      icon: TimerIcon,
-      label: s.mode === "pomodoro" ? "Pomodoro" : "Focus session",
-      detail: `${formatClock(s.seconds)}${s.completed ? "" : " · stopped early"}`,
-      tone: "text-success",
-    })),
   ];
   if (current.completed_at) {
     trail.push({ at: current.completed_at, icon: Check, label: "Completed", tone: "text-success" });
   }
   trail.sort((a, b) => (b.at ?? "").localeCompare(a.at ?? ""));
-  const loggedSeconds = sessions.reduce((sum, s) => sum + s.seconds, 0);
 
   // ---- fold summaries -----------------------------------------------------
   // Every folded section says what is inside it, so nothing has to be opened
@@ -561,13 +547,6 @@ export function TaskInspector() {
             )}
           </Popover>
 
-          <IconButton
-            label="Start focus timer"
-            size="md"
-            onClick={() => { startTimer({ taskId: current.id, label: current.title, mode: "pomodoro" }); toast({ title: "Focus started" }); }}
-          >
-            <Play />
-          </IconButton>
           <IconButton label="Delete task" size="md" tone="danger" onClick={() => setConfirmDelete(true)}>
             <Trash2 />
           </IconButton>
@@ -1372,11 +1351,7 @@ export function TaskInspector() {
               id="activity"
               icon={History}
               title="Activity"
-              summary={
-                loggedSeconds > 0
-                  ? `${formatClock(loggedSeconds)} logged · ${trail.length} events`
-                  : `Last edited ${stamp(current.updated_at, hour12) || "—"}`
-              }
+              summary={`Last edited ${stamp(current.updated_at, hour12) || "—"}`}
               defaultOpen={false}
             >
             <ol className="space-y-1.5">

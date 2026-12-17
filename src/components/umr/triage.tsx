@@ -32,12 +32,8 @@ function groupRows(entries: UmrEntry[]): Row[] {
   const by = new Map<string, Row>();
   for (const e of entries) {
     if (e.category) continue;
-    // Sessions answer through their task, so a task and its sittings are one
-    // row — fixing it once fixes both.
     const target: Row["target"] =
-      e.source === "task" || e.source === "session"
-        ? e.sourceId && e.source === "task" ? { kind: "task", id: e.sourceId } : null
-        : e.source === "habit" && e.sourceId ? { kind: "habit", id: e.sourceId } : null;
+      e.source === "habit" && e.sourceId ? { kind: "habit", id: e.sourceId } : null;
 
     const key = target ? `${target.kind}:${target.id}` : `label:${e.label.toLowerCase()}`;
     const hit = by.get(key);
@@ -51,21 +47,6 @@ function groupRows(entries: UmrEntry[]): Row[] {
   return [...by.values()].sort((a, b) => b.minutes - a.minutes);
 }
 
-/**
- * A session inherits from its task, so an untargeted session row has to find
- * the task behind it before it can be answered.
- */
-function targetOf(row: Row, taskIdOf: (sessionId: string) => string | null): Row["target"] {
-  if (row.target) return row.target;
-  for (const e of row.entries) {
-    if (e.source === "session" && e.sourceId) {
-      const taskId = taskIdOf(e.sourceId);
-      if (taskId) return { kind: "task", id: taskId };
-    }
-  }
-  return null;
-}
-
 export function UmrTriage({
   entries, className, limit = 6,
 }: {
@@ -73,23 +54,17 @@ export function UmrTriage({
   className?: string;
   limit?: number;
 }) {
-  const sessions = useStore((s) => s.focusSessions);
   const setTaskUmr = useStore((s) => s.setTaskUmr);
   const setHabitUmr = useStore((s) => s.setHabitUmr);
   const toast = useStore((s) => s.toast);
   const [expanded, setExpanded] = React.useState(false);
-
-  const taskIdOf = React.useCallback(
-    (sessionId: string) => sessions.find((s) => s.id === sessionId)?.task_id ?? null,
-    [sessions],
-  );
 
   const rows = React.useMemo(() => groupRows(entries), [entries]);
   const total = rows.reduce((n, r) => n + r.minutes, 0);
   const visible = expanded ? rows : rows.slice(0, limit);
 
   function assign(row: Row, category: UmrCategory) {
-    const target = targetOf(row, taskIdOf);
+    const target = row.target;
     if (!target) {
       toast({
         title: "Nothing to write it on",

@@ -1,4 +1,4 @@
-# Humoyun — build contract
+# Qalamchi — build contract
 
 Read this before writing a line. Everything here already exists and works; do not
 re-invent it, do not edit the files listed under "Do not touch".
@@ -8,7 +8,7 @@ re-invent it, do not edit the files listed under "Do not touch".
 A calendar-first personal operating system. Notion's structure (checkboxes, inline
 editing, tints, templates) with Apple's manners (hairlines, springs, restraint,
 tabular numerals). One user, their whole life: tasks, events, reading plans, habits,
-salah, goals, focus timers, the Umr time ledger, and weekly review.
+salah, goals, the Umr time ledger, and weekly review. One owner, English only.
 
 ## Stack
 
@@ -72,7 +72,7 @@ actions confirm via `ConfirmDialog`. Empty states always offer the action that f
 
 ```ts
 const { tasks, books, media, habits, habitLogs, goals, projects,
-        prayers, dayLogs, focusSessions, umrLogs, reviews, tags,
+        prayers, dayLogs, umrLogs, reviews, tags,
         profile, ready, selectedDate, calendarView, hour12 } = useStore();
 ```
 
@@ -88,7 +88,7 @@ removeWhere(collectionKey, predicate)
 ```
 
 Collection keys: `tasks books media habits habitLogs goals projects
-prayers dayLogs focusSessions umrLogs reviews tags`.
+prayers dayLogs umrLogs reviews tags`.
 
 Semantic actions already written — call these instead of hand-rolling:
 
@@ -110,7 +110,7 @@ setTheme(t) setAccent(a) updateProfile(changes)
 
 Selectors exported from the same module:
 `tasksOn(tasks,date)`, `subtasksOf`, `inboxTasks`, `overdueTasks`, `completionOn`,
-`habitStreak`, `prayerStreak`, `focusMinutesOn`, `orderBetween(before,after)`, `uid()`.
+`habitStreak`, `prayerStreak`, `orderBetween(before,after)`, `uid()`.
 
 ### `@/lib/username`
 
@@ -331,8 +331,8 @@ what they share.
 Umr is a lifetime, counted. Every minute the app knows about belongs to one of
 six kinds of living: **taʼlim** (learning), **ibodat** (worship), **xordiq**
 (restoring yourself), **dam** (amusement), **inson** (people) and **isrof**
-(waste). The section is `/umr` in the Plan group, with its own long stats page
-at `/umr/stats` in Reflect.
+(waste). The section is `/umr` in the Plan group. (A separate `/umr/stats` page and the
+Focus timer that fed most of the ledger were both removed on 2026-12-17.)
 
 **Isrof is not Dam.** Dam is amusement you chose and budgeted for; Isrof is
 time that left nothing behind. Keeping them apart is the point — one bucket
@@ -341,7 +341,7 @@ you do not ration waste, you drive it to zero, so it has no ratio and does not
 spend the Dam budget.
 
 **Adding a kind means SQL.** Six CHECK constraints name the allowed words
-(`tasks`, `habits`, `focus_sessions.umr` + `.umr_kinds`, `umr_logs`), and a
+(`tasks`, `habits`, `focus_sessions.umr` + `.umr_kinds` — the table stays though nothing reads it — `umr_logs`), and a
 CHECK can only be widened by dropping and re-adding it. `docs/sql/umr-isrof.sql`
 is the worked example. Everything in TypeScript derives from `UMR_CATEGORIES`,
 so a seventh kind is one line there plus one SQL file — never a hand-written
@@ -358,7 +358,7 @@ nothing.
 ### `@/lib/umr` is the only place any of this is decided
 
 `UMR_CATEGORIES`, `UMR_META` (label, gloss, examples, tint), `parseUmrPrefs` /
-`writeUmrPrefs`, `buildUmrIndex`, `taskCategory`, `sessionCategory`,
+`writeUmrPrefs`, `buildUmrIndex`, `taskCategory`,
 `habitCategory`, `buildLedger`, `totalsOf`, `damBalance`, `ratioPhrase`.
 **No surface re-derives a category or a budget.** `@/components/umr/use-umr`
 wraps it for React (`useUmrLedger`, `useDamBalance`, `useSetUmrPrefs`) and
@@ -366,8 +366,9 @@ wraps it for React (`useUmrLedger`, `useDamBalance`, `useSetUmrPrefs`) and
 
 ### What is stored, and what is not
 
-Almost nothing is stored. Focus sessions, minutes on tasks, prayers and habit
-ticks are already rows; Umr reads them. Only two things were added:
+Almost nothing is stored. Prayers, habit ticks and sleep are already rows; Umr
+reads them. Focus sessions and timer minutes on tasks are **not** counted any
+more: the timer was removed, and the owner chose to let its history go too. Only two things were added:
 
 - `tasks.umr` and `habits.umr` — nullable text, checked against the five names.
   **Null means nobody has said yet**, which is not the same as "none": the Umr
@@ -381,69 +382,16 @@ Everything else — the ratio, the budget window, the minutes a prayer is worth,
 the kind and tag rules, the minutes a habit tick is worth, where sleep goes —
 lives in `profiles.prefs.umr`, so retuning a rule never needs a migration.
 
-### The Focus dial asks for a kind, not a task
-
-`/focus` times a **kind of living**, not a goal and not a task:
-`kind-picker.tsx` is the dial's picker and writes `focus_sessions.umr_kinds`,
-with an optional free-text label saying *what exactly* (the Umr stats group by
-it, so "Chemistry" and "Qurʼan" stay tellable apart inside Taʼlim).
-
-**More than one kind is allowed, and the minutes SPLIT EVENLY between them.**
-An hour studying with a friend is Taʼlim and Inson both, so it is thirty
-minutes of each. Counting the whole hour to each would let a day total more
-than a day and would let the Dam cap be gamed by ticking Taʼlim beside it —
-the ledger's one invariant is that every minute is counted exactly once.
-`splitMinutes` in `@/lib/umr` does the division and hands the remainder to the
-earliest shares, so nothing is lost: 25 minutes across two kinds is 13 and 12.
-Both the ledger and the Focus "Kinds" panel call it, so they cannot disagree.
-
-Choosing a kind closes the list — a choice should feel like one — and a second
-kind is one more tap on the pill, because the toggle is additive.
-
-- `sessionCategories` reads `session.umr_kinds` first and only then falls back
-  to the task, the tags and the kind rules — and that fallback can only ever
-  name one. A sitting started on the dial answers for itself; one started from
-  a task row still inherits, and still credits that task's `actual_min`.
-- `focus_sessions.umr` (singular) is dead and deliberately not dropped, the
-  same decision `tasks.template_id` made: dropping it would have broken the
-  deployed build for the minute between the migration and the deploy.
-- `subject-picker.tsx` survives for exactly one job — re-attaching a logged
-  session to a task in the editor — and no longer speaks `FocusSubject`.
-- Choosing Dam draws `dam-line.tsx` under the dial with the live balance. It
-  never blocks the start button; it states the number while the choice can
-  still change, which is the only moment it can do any good.
-- A logged sitting is worth **at least one minute** in the ledger. Plain
-  rounding dropped anything under thirty seconds, so Focus said "1m logged" and
-  Umr said nothing had happened.
-- **A sitting's length is editable**, through `setSessionMinutes`, which moves
-  the minutes off the task it was credited to as well. This exists for the one
-  failure the dial cannot prevent: a timer left running writes hours nobody
-  spent. Deleting the row would lose the part that was real, so the length is
-  correctable and the delete is the second option, not the only one.
-
 ### Fixing the record, on any day
 
-`UmrEntryList` gives **every** row a menu, because the place a runaway timer is
-noticed is the Umr day page, not the Focus history — so that is where it has to
-be fixable, and the day arrows reach any date. A sitting offers "Fix the
-length…" (the Focus session editor, hosted by the Umr page) and delete; a
-hand-logged minute offers delete; a task, a prayer, a habit and sleep each open
-the page that owns them rather than pretending this list does. Deleting a
-sitting goes through `deleteSession` so the task it was credited to gets its
-minutes back.
-
-### Counting a minute exactly once
-
-Stopping a timer credits `task.actual_min`, so a task and its sessions describe
-the same minutes. **Sessions win** — they carry a clock time, which the hour
-profile needs — and a task contributes only the residual it can prove beyond
-them. Taking the larger of the two, the way the Stats page does for a single
-figure, would double-count here.
+`UmrEntryList` gives every row a menu: a hand-logged minute offers delete; a
+prayer, a habit and sleep each open the page that owns them rather than
+pretending this list does.
 
 ### The honesty rules, which must not be softened
 
-- **Nothing is estimated.** A minute is in the ledger because a timer measured
-  it, a row records it, or the user said so. Prayers are the single declared
+- **Nothing is estimated.** A minute is in the ledger because a row records it
+  or the user said so. Prayers are the single declared
   figure, at a length the user sets, and every surface that shows them says so.
 - **The gap stays visible.** Bars are drawn against the whole 24 hours, not
   against what was recorded, so the hours nothing knows about read as empty
@@ -461,8 +409,7 @@ figure, would double-count here.
 Tints are theme-aware and tint-set aware, so a hex value in a chart is wrong in
 dark mode and wrong again under "vivid". Custom properties inherit through SVG:
 put `tint-<name>` on a `<g>` and every shape inside reads `var(--tint)`. That is
-what `@/components/umr/stats/shared.tsx` exists for, and it is why no chart in
-this section names a colour.
+why no chart in this section names a colour.
 
 ## Accessibility floor
 
@@ -601,20 +548,10 @@ be a literal**, so the subset arrays are repeated rather than shared.
 
 ## Language
 
-`lib/i18n.ts`. `const { t } = useT()` and `t("nav.today")`. English is the
-source of truth and every key exists there; a missing Uzbek string falls back
-to English rather than rendering a raw key.
-
-Uzbek is Latin script and needs `oʻ` / `gʻ` — U+02BB MODIFIER LETTER TURNED
-COMMA, not an apostrophe. That is why every face loads `latin-ext`.
-
-**Never key persistent state on a translated string.** The sidebar groups
-carry an `id` for their collapse state and a `label` for display, precisely
-so switching language does not silently reset what is folded.
-
-Coverage today is navigation, settings, the Inbox tabs, the matrix, note
-links and the offline bar. Other surfaces are still English and fall back
-cleanly; translate them as you touch them.
+English only. Uzbek was removed on 2026-12-17. `lib/i18n.ts` still holds the
+UI strings in one flat dictionary — `const { t } = useT()` and
+`t("nav.today")` — so new strings may go there or inline; don't add a second
+language without asking the owner.
 
 ## Storage keys stay `humoyun.*`
 
@@ -626,66 +563,41 @@ same reason — old exports must keep importing.
 
 ---
 
-# Community — the one door
+# Sync — device copy, outbox, realtime
 
-This is the only surface in the app where one account reads another's data,
-and the rule that makes it safe is short:
+Added 2026-12-17. Code in `src/lib/sync/` (pure, unit-tested in
+`tests/sync.test.mts`, run with `npm test`) and the glue in `src/lib/store.ts`.
 
-**Never add a policy to an existing table.** `tasks`, `prayers`, `books`,
-`profiles` and the rest each carry exactly one policy — `auth.uid() = user_id`
-— and nothing in Community changed that. A second permissive policy on `tasks`
-is five conditions on the table holding a person's whole life, and one wrong
-`or` leaks all of it, silently, forever.
+- **Boot is cache-first.** `hydrate` opens from the IndexedDB copy
+  (`sync/cache.ts`), then `refresh()` re-reads every table in the background and
+  folds it in with `mergeSnapshot`. A table whose fetch fails keeps what it had —
+  never replace a table with a partial page.
+- **Every write goes through the outbox** (`sync/outbox.ts`), persisted in
+  localStorage under `qalamchi.outbox.<userId>` *before* it is sent. Network
+  failures retry forever (waiting for `online`); only a server *rejection* is
+  dropped, rolled back and toasted. Writes keep their order (foreign keys).
+  Never call `supabase.from(...).insert/update/delete` from a component for
+  store-owned tables — go through `insert/patch/remove`.
+- **Local wins while it is unconfirmed.** A refresh replays pending outbox ops
+  over the server copy (`applyPending`) and keeps any row touched locally after
+  the fetch began. Realtime events for a row with a pending outbox write are
+  ignored; echoes of confirmed writes arrive in commit order, so they settle on
+  what this device sent.
+- **Realtime** (`subscribeRealtime`) listens to every store table plus
+  `profiles`; RLS decides delivery. Tables must be in the `supabase_realtime`
+  publication — `docs/sql/realtime-sync.sql`. A new store table needs adding there.
+- Coming back to the tab (visibility/focus, >15 s since the last read) or coming
+  back online re-reads. Signing out deletes the device copy; unsent writes stay
+  queued for that account.
+- `patch` sends only the changed fields, so two devices editing different
+  fields of one row never overwrite each other.
 
-Everything that crosses an account boundary goes through **one security-definer
-function**, `community_feed`, in `docs/sql/community.sql`. Its select list *is*
-the privacy policy: display name, avatar, today's top-level task titles and
-done state, today's five prayer statuses. Adding a field there is a privacy
-decision, not a refactor.
+# Backups
 
-Two rules for anything added to that file:
-
-1. A definer function bypasses RLS, so its **first statement is the membership
-   check**. That check is the lock, not a validation.
-2. `set search_path` on every definer function, or a caller can point `tasks`
-   at a table of their own.
-
-**Sharing is three booleans per membership, all `false`.** `share_plan`,
-`share_salah`, `share_shelf`, on `community_members` — per community, so a
-study group seeing your plan never implies your family sees your salah. Only
-the member owning the row may write it; the owner cannot flip anyone's switch.
-
-**"Today" is each member's own today**, derived server-side from their profile
-timezone. The function deliberately takes no date parameter: a client that can
-name the date can ask for any date, and "today only" stops being true.
-
-**Community data does not live in the store.** `hydrate` pulls rows where
-`user_id = you` and the CRUD stamps `user_id` on write; community rows fail
-both halves. `src/components/community/community-data.ts` owns its own reads,
-refreshed on mount and on window focus — and a refresh never returns the
-surface to its loading state, because replacing a roster you are reading with
-skeletons is a flicker, not information.
-
-`null` plan and `[]` plan are different things and the UI must keep saying so:
-null is "not sharing", empty is "shared, nothing planned". Collapsing them
-accuses people of doing nothing.
-
-**`.insert().select()` is a trap wherever the SELECT policy depends on a row you
-have not written yet.** Creating a community from the client could not work:
-`communities` is readable by members only, so at the instant the row exists its
-creator is not yet a member, Postgres applies the SELECT policy to the RETURNING
-clause, denies it, and rolls the whole INSERT back. It reads as a permissions
-bug and is an ordering one. `create_community` does both writes server-side,
-which also makes them atomic. Anything else added here that creates a row plus
-the membership that makes it visible belongs in the same shape.
-
-**Read Supabase errors off the object.** A `PostgrestError` is a plain object,
-not an `Error`. `err instanceof Error` is false and `String(err)` gives the
-literal "[object Object]", which is what this surface showed for every failure
-until `messageOf()` in `community-data.ts` existed. Never surface a raw caught
-value as a toast.
-
----
+`backup.take_snapshot()` runs weekly via pg_cron (`qalamchi-weekly-backup`,
+Saturday 22:00 UTC) and keeps the newest 8 JSON snapshots in
+`backup.snapshots`. The `backup` schema is not reachable through the API.
+`docs/sql/weekly-backup.sql` documents restoring.
 
 # Zikr — a tab on Salah
 

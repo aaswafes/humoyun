@@ -2,13 +2,13 @@
 
 import * as React from "react";
 import { useDroppable } from "@dnd-kit/core";
-import { ArrowDownToLine, ChevronRight, Clock, Sun, Timer } from "lucide-react";
+import { ArrowDownToLine, ChevronRight, Clock, Sun } from "lucide-react";
 import { cn } from "@/lib/cn";
 import {
   addDays, dayName, dayNumber, formatDuration, formatTime, friendlyDate,
   monthName, todayISO, yearOf,
 } from "@/lib/date";
-import { completionOn, focusMinutesOn, useStore } from "@/lib/store";
+import { completionOn, useStore } from "@/lib/store";
 import type { Task } from "@/lib/types";
 import { Button, Progress, SectionLabel } from "@/components/ui/primitives";
 import { TaskList } from "@/components/tasks/task-list";
@@ -61,7 +61,6 @@ export function DayView({
 }) {
   const tasks = useStore((s) => s.tasks);
   const profile = useStore((s) => s.profile);
-  const sessions = useStore((s) => s.focusSessions);
   const moveTask = useStore((s) => s.moveTask);
   const patch = useStore((s) => s.patch);
   const toast = useStore((s) => s.toast);
@@ -103,7 +102,6 @@ export function DayView({
     };
   }, [timed, work]);
 
-  const focusMin = React.useMemo(() => focusMinutesOn(sessions, date), [sessions, date]);
 
   // Yesterday's loose ends are the most common thing a day starts with.
   const carryOver = React.useMemo(() => {
@@ -202,7 +200,6 @@ export function DayView({
               value={`${formatTime(load.first, hour12)} – ${formatTime(Math.min(load.last, DAY_MIN), hour12)}`}
             />
           )}
-          {focusMin > 0 && <Stat icon={Timer} label="Focused" value={formatDuration(focusMin)} />}
         </Fold>
 
         {carryOver.length > 0 && (

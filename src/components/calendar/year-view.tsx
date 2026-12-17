@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { CalendarOff, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 import {
-  addDays, addMonths, dayName, dayNumber, formatDuration, formatTime, isSameMonth,
+  addDays, addMonths, dayName, dayNumber, formatTime, isSameMonth,
   monthGrid, monthName, monthNameOf, todayISO, toISO, weekday, weekdayHeaders, yearOf,
 } from "@/lib/date";
 import { buildLogIndex, habitScheduledOn, isHabitComplete, NO_COUNTS } from "@/lib/habits";
@@ -19,8 +19,8 @@ import { openQuickAdd } from "@/components/shell/quick-add";
 // =========================================================
 // Year view — twelve mini-months as one contribution graph.
 //
-// Every square blends the four things this app actually tracks: tasks closed,
-// habits hit, salah logged and focus time. One number per day, five steps of
+// Every square blends the three things this app tracks day by day: tasks
+// closed, habits hit and salah logged. One number per day, five steps of
 // accent, so a year reads as a texture before it reads as data.
 // =========================================================
 
@@ -29,9 +29,6 @@ const LEVEL_OPACITY = [0.14, 0.32, 0.5, 0.72, 1];
 
 /** Only these count as prayed — mirrors the stats page. */
 const PRAYED: ReadonlySet<string> = new Set(["prayed", "jamaah", "late"]);
-
-/** An hour of deep work is a full day's worth of the focus component. */
-const FOCUS_FULL_MIN = 60;
 
 const TITLE_CAP = 4;
 
@@ -57,7 +54,6 @@ interface YearDay {
   prayerDone: number;
   /** 0 when salah isn't tracked on this day, otherwise 5. */
   prayerTotal: number;
-  focusMin: number;
   titles: DayTitle[];
   extraTitles: number;
   /** null = nothing was expected or recorded; 0..1 otherwise. */
@@ -81,8 +77,6 @@ interface YearModel {
   months: MonthStat[];
   taskDone: number;
   taskTotal: number;
-  focusMin: number;
-  focusSessions: number;
   perfectDays: number;
   trackedDays: number;
   activeDays: number;
@@ -123,7 +117,6 @@ function useYearModel(year: number, weekStart: number): YearModel {
   const habits = useStore((s) => s.habits);
   const habitLogs = useStore((s) => s.habitLogs);
   const prayers = useStore((s) => s.prayers);
-  const focusSessions = useStore((s) => s.focusSessions);
   const books = useStore((s) => s.books);
 
   return React.useMemo<YearModel>(() => {
@@ -160,20 +153,6 @@ function useYearModel(year: number, weekStart: number): YearModel {
           readingBlocks++;
         }
       }
-    }
-
-    // ---- focus ----
-    const focusByDate = new Map<string, number>();
-    let focusMinutes = 0;
-    let focusCount = 0;
-    for (const s of focusSessions) {
-      if (s.mode === "break") continue;
-      const date = toISO(new Date(s.started_at));
-      if (date < earliest) earliest = date;
-      if (!inYear(date)) continue;
-      focusByDate.set(date, (focusByDate.get(date) ?? 0) + s.seconds / 60);
-      focusMinutes += s.seconds / 60;
-      focusCount++;
     }
 
     // ---- salah ----
@@ -236,18 +215,14 @@ function useYearModel(year: number, weekStart: number): YearModel {
 
       const prayerTotal = expectable && tracksPrayer ? 5 : 0;
       const prayerDone = Math.min(5, prayedByDate.get(date) ?? 0);
-      const focusMin = Math.round(focusByDate.get(date) ?? 0);
 
       const parts: number[] = [];
       if (taskTotal > 0) parts.push(taskDone / taskTotal);
       if (habitTotal > 0) parts.push(habitDone / habitTotal);
       if (prayerTotal > 0) parts.push(prayerDone / prayerTotal);
-      // Focus only joins the average on days it actually happened — a day
-      // without a timer running was never asked for one.
-      if (focusMin > 0) parts.push(Math.min(1, focusMin / FOCUS_FULL_MIN));
 
       const score = parts.length ? parts.reduce((sum, v) => sum + v, 0) / parts.length : null;
-      const anyDone = taskDone > 0 || habitDone > 0 || prayerDone > 0 || focusMin > 0;
+      const anyDone = taskDone > 0 || habitDone > 0 || prayerDone > 0;
 
       const titles: DayTitle[] = (list ?? []).slice(0, TITLE_CAP).map((t) => ({
         id: t.id,
@@ -265,7 +240,6 @@ function useYearModel(year: number, weekStart: number): YearModel {
         habitTotal,
         prayerDone,
         prayerTotal,
-        focusMin,
         titles,
         extraTitles: Math.max(0, taskTotal - titles.length),
         score,
@@ -317,8 +291,6 @@ function useYearModel(year: number, weekStart: number): YearModel {
       months,
       taskDone: taskDoneTotal,
       taskTotal: taskTotalAll,
-      focusMin: Math.round(focusMinutes),
-      focusSessions: focusCount,
       perfectDays: perfect,
       trackedDays: tracked,
       activeDays: active,
@@ -329,9 +301,9 @@ function useYearModel(year: number, weekStart: number): YearModel {
       pagesRead,
       readingBlocks,
       meanScore: tracked ? scoreSum / tracked : 0,
-      hasData: tracked > 0 || taskTotalAll > 0 || focusMinutes > 0 || booksFinished > 0,
+      hasData: tracked > 0 || taskTotalAll > 0 || booksFinished > 0,
     };
-  }, [tasks, habits, habitLogs, prayers, focusSessions, books, year, weekStart]);
+  }, [tasks, habits, habitLogs, prayers, books, year, weekStart]);
 }
 
 // ---------------------------------------------------------
@@ -342,7 +314,6 @@ function describeDay(day: YearDay): string {
   if (day.taskTotal) bits.push(`${day.taskDone} of ${day.taskTotal} tasks done`);
   if (day.habitTotal) bits.push(`${day.habitDone} of ${day.habitTotal} habits`);
   if (day.prayerTotal) bits.push(`${day.prayerDone} of 5 prayers`);
-  if (day.focusMin) bits.push(`${formatDuration(day.focusMin)} focus`);
   if (!bits.length) return "nothing tracked";
   if (day.planned) return `${bits.join(", ")} — nothing closed out yet`;
   return bits.join(", ");
@@ -378,7 +349,6 @@ function DayTip({ day, anchor, hour12 }: { day: YearDay; anchor: TipAnchor; hour
   if (day.taskTotal) rows.push({ label: "Tasks", value: `${day.taskDone}/${day.taskTotal}` });
   if (day.habitTotal) rows.push({ label: "Habits", value: `${day.habitDone}/${day.habitTotal}` });
   if (day.prayerTotal) rows.push({ label: "Salah", value: `${day.prayerDone}/5` });
-  if (day.focusMin) rows.push({ label: "Focus", value: formatDuration(day.focusMin) });
 
   return createPortal(
     <div
@@ -731,9 +701,6 @@ export function YearView({
 
   const tipDay = tip ? model.byDate.get(tip.date) : null;
 
-  const focusHours = model.focusMin / 60;
-  const focusLabel = focusHours >= 100 ? String(Math.round(focusHours)) : focusHours.toFixed(1);
-
   const summary = model.trackedDays
     ? `${model.trackedDays} tracked ${model.trackedDays === 1 ? "day" : "days"} · ` +
       `${model.activeDays} with something done · ${Math.round(model.meanScore * 100)}% average day`
@@ -742,7 +709,7 @@ export function YearView({
   const gridSummary =
     `Activity for ${year}, one square per day. ` +
     `${model.trackedDays} days tracked, ${model.activeDays} with something completed, ` +
-    `${model.perfectDays} perfect. Each square blends that day's tasks, habits, salah and focus time. ` +
+    `${model.perfectDays} perfect. Each square blends that day's tasks, habits and salah. ` +
     `Use the arrow keys to move a day at a time, Page Up and Page Down for months, ` +
     `Home and End for 1 January and 31 December, Enter to open a day and Space to select it.`;
 
@@ -779,16 +746,11 @@ export function YearView({
 
       {/* ---- headline stats ---- */}
       {model.hasData && (
-        <div className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 min-[720px]:grid-cols-3 min-[1120px]:grid-cols-6">
+        <div className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 min-[720px]:grid-cols-3 min-[1120px]:grid-cols-5">
           <Stat
             value={grouped(model.taskDone)}
             label="Tasks done"
             detail={model.taskTotal ? `of ${grouped(model.taskTotal)} planned` : "nothing planned"}
-          />
-          <Stat
-            value={focusLabel}
-            label="Focus hours"
-            detail={`${model.focusSessions} ${model.focusSessions === 1 ? "session" : "sessions"}`}
           />
           <Stat
             value={String(model.perfectDays)}
@@ -822,7 +784,7 @@ export function YearView({
           className="py-10"
           icon={CalendarOff}
           title={`Nothing recorded in ${year}`}
-          description="No tasks, habits, salah or focus time landed anywhere in this year. Jump back to today, or start planning a day right here — every square below is still a live calendar."
+          description="No tasks, habits or salah landed anywhere in this year. Jump back to today, or start planning a day right here — every square below is still a live calendar."
           action={
             <div className="flex items-center gap-2">
               <Button variant="primary" size="sm" onClick={onToday}>
@@ -915,7 +877,7 @@ export function YearView({
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <SectionLabel>Completion by month</SectionLabel>
           <p className="text-[11.5px] text-ink-4">
-            Average day score — tasks, habits, salah and focus combined
+            Average day score — tasks, habits and salah combined
           </p>
         </div>
 

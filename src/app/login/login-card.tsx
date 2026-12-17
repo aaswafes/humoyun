@@ -9,20 +9,19 @@ import {
 import { supabase } from "@/lib/supabase/client";
 import { Button, Input, Spinner } from "@/components/ui/primitives";
 import { Field } from "@/components/ui/form";
-import { credentialToEmail, emailForUsername, usernameError } from "@/lib/username";
+import { credentialToEmail } from "@/lib/username";
 import { cn } from "@/lib/cn";
 
-// A new account is a username and a password. Nothing is mailed, nothing has
-// to be confirmed, and you are signed in the moment it exists — see
-// `@/lib/username` for how a username is stored.
+// Sign-in only. Qalamchi is a personal app: new accounts are not created here
+// (public signup was closed on 2026-12-17). An account is a username and a
+// password — see `@/lib/username` for how a username is stored.
 //
-// The two email modes below stay for the accounts made before this, which are
-// the only ones with an inbox a link could ever reach.
-type Mode = "signin" | "signup" | "magic" | "reset";
+// The two email modes below stay for the accounts made before usernames,
+// which are the only ones with an inbox a link could ever reach.
+type Mode = "signin" | "magic" | "reset";
 
 const TITLES: Record<Mode, { title: string; sub: string }> = {
   signin: { title: "Welcome back", sub: "Pick up where the day left off." },
-  signup: { title: "Make it yours", sub: "Pick a username, pick a password. That is the whole form." },
   magic: { title: "No password needed", sub: "We'll email you a link that signs you straight in." },
   reset: { title: "Reset your password", sub: "For accounts made with an email address." },
 };
@@ -44,14 +43,17 @@ export function LoginCard() {
   const next = params.get("next") || "/";
 
   const [mode, setMode] = React.useState<Mode>("signin");
-  // A username in signin/signup, an email address in the two link modes.
+  // A username in signin, an email address in the two link modes.
   const [identity, setIdentity] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [showPassword, setShowPassword] = React.useState(false);
   const [capsOn, setCapsOn] = React.useState(false);
   const [loading, setLoading] = React.useState<null | "email" | "google">(null);
-  const [error, setError] = React.useState<string | null>(null);
-  const [nameError, setNameError] = React.useState<string | null>(null);
+  // An OAuth round trip that failed comes back with ?error=…; show it once.
+  const [error, setError] = React.useState<string | null>(() => {
+    const oauthError = params.get("error");
+    return oauthError ? decodeURIComponent(oauthError) : null;
+  });
   const [notice, setNotice] = React.useState<string | null>(null);
   const [needsConfirm, setNeedsConfirm] = React.useState(false);
   const [googleEnabled, setGoogleEnabled] = React.useState(false);
@@ -69,15 +71,9 @@ export function LoginCard() {
     return () => { cancelled = true; };
   }, []);
 
-  React.useEffect(() => {
-    const oauthError = params.get("error");
-    if (oauthError) setError(decodeURIComponent(oauthError));
-  }, [params]);
-
   function switchMode(m: Mode) {
     setMode(m);
     setError(null);
-    setNameError(null);
     setNotice(null);
     setNeedsConfirm(false);
   }
@@ -112,7 +108,6 @@ export function LoginCard() {
     e.preventDefault();
     setLoading("email");
     setError(null);
-    setNameError(null);
     setNotice(null);
     setNeedsConfirm(false);
 
@@ -121,7 +116,8 @@ export function LoginCard() {
     if (mode === "magic") {
       const { error } = await supabase.auth.signInWithOtp({
         email: typed,
-        options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
+        // Never let a magic link quietly create a new account.
+        options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
       });
       setLoading(null);
       if (error) setError(error.message);
@@ -136,41 +132,6 @@ export function LoginCard() {
       setLoading(null);
       if (error) setError(error.message);
       else setNotice(`Reset link sent to ${typed}.`);
-      return;
-    }
-
-    if (mode === "signup") {
-      const problem = usernameError(typed);
-      if (problem) { setLoading(null); setNameError(problem); return; }
-
-      // The account is made on the server with the service-role key, because
-      // the browser's own signUp can only ever make an unconfirmed one.
-      const res = await fetch("/api/auth/signup", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ username: typed, password }),
-      }).catch(() => null);
-
-      const payload = res ? await res.json().catch(() => ({})) : {};
-      if (!res || !res.ok) {
-        setLoading(null);
-        setError((payload as { error?: string }).error ?? "Could not reach the server. Try again.");
-        return;
-      }
-
-      const { error } = await supabase.auth.signInWithPassword({
-        email: emailForUsername(typed),
-        password,
-      });
-      setLoading(null);
-      if (error) {
-        // The account exists now, so hand them the form that uses it rather
-        // than leaving them staring at a sign-up that looks like it failed.
-        switchMode("signin");
-        setNotice("Account created. Sign in with it.");
-        return;
-      }
-      land();
       return;
     }
 
@@ -198,7 +159,7 @@ export function LoginCard() {
   }
 
   const copy = TITLES[mode];
-  const passwordMode = mode === "signin" || mode === "signup";
+  const passwordMode = mode === "signin";
   const busy = loading !== null;
 
   return (
@@ -206,7 +167,7 @@ export function LoginCard() {
       {/* wordmark */}
       <div className="mb-8 flex flex-col items-center text-center">
         <div className="mb-4 grid size-11 place-items-center rounded-[14px] bg-ink text-canvas shadow-lg">
-          <span className="display-serif text-[22px] leading-none">H</span>
+          <span className="display-serif text-[22px] leading-none">Q</span>
         </div>
         <h1 className="display-serif text-[44px] leading-none tracking-[-0.01em] text-ink">
           Qalamchi
@@ -217,26 +178,7 @@ export function LoginCard() {
       </div>
 
       <div className="surface p-6 shadow-lg">
-        {passwordMode ? (
-          <div className="mb-5 flex rounded-lg bg-hover p-0.5">
-            {([["signin", "Sign in"], ["signup", "Create account"]] as const).map(([m, label]) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => switchMode(m)}
-                className={cn(
-                  "h-7 flex-1 rounded-[7px] text-[13px] font-medium cursor-pointer",
-                  "transition-[background-color,color,box-shadow] duration-200 ease-[var(--ease-out-apple)]",
-                  mode === m
-                    ? "bg-raised text-ink shadow-[0_1px_3px_rgba(0,0,0,0.10),0_0_0_0.5px_rgba(0,0,0,0.06)]"
-                    : "text-ink-3 hover:text-ink-2",
-                )}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        ) : (
+        {!passwordMode && (
           <button
             type="button"
             onClick={() => switchMode("signin")}
@@ -279,8 +221,6 @@ export function LoginCard() {
         <form onSubmit={submit} className="space-y-3.5">
           <Field
             label={passwordMode ? "Username" : "Email"}
-            error={nameError}
-            description={mode === "signup" ? "3–24 characters. This is what you sign in with." : undefined}
           >
             {(wiring) => (
               <div className="relative">
@@ -299,7 +239,7 @@ export function LoginCard() {
                   autoFocus
                   required
                   value={identity}
-                  onChange={(e) => { setIdentity(e.target.value); setNameError(null); }}
+                  onChange={(e) => setIdentity(e.target.value)}
                   placeholder={passwordMode ? "yourname" : "you@example.com"}
                   className="h-9 pl-8"
                 />
@@ -321,7 +261,6 @@ export function LoginCard() {
                   </button>
                 ) : undefined
               }
-              description={mode === "signup" ? "At least 6 characters." : undefined}
             >
               {(wiring) => (
                 <div className="relative">
@@ -382,7 +321,6 @@ export function LoginCard() {
 
           <Button type="submit" variant="primary" size="lg" loading={loading === "email"} className="w-full">
             {mode === "signin" && "Sign in"}
-            {mode === "signup" && "Create account"}
             {mode === "magic" && "Email me a link"}
             {mode === "reset" && "Send reset link"}
             {!busy && <ArrowRight className="size-4" />}

@@ -11,10 +11,10 @@ import { IconButton } from "./primitives";
 // =========================================================
 // useMounted — portals need the client
 // =========================================================
+// false on the server and during hydration, true on the client afterwards.
+const noopSubscribe = () => () => {};
 export function useMounted() {
-  const [mounted, setMounted] = React.useState(false);
-  React.useEffect(() => setMounted(true), []);
-  return mounted;
+  return React.useSyncExternalStore(noopSubscribe, () => true, () => false);
 }
 
 // =========================================================
@@ -47,6 +47,13 @@ export function Popover({
   const [pos, setPos] = React.useState<{ top: number; left: number } | null>(null);
   const mounted = useMounted();
 
+  // Closing forgets the last position, so the next open stays hidden until placed.
+  const [wasOpen, setWasOpen] = React.useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
+    if (!open) setPos(null);
+  }
+
   const place = React.useCallback(() => {
     const anchor = anchorRef.current?.firstElementChild ?? anchorRef.current;
     const panel = panelRef.current;
@@ -74,7 +81,7 @@ export function Popover({
   }, [align, side, offset]);
 
   React.useLayoutEffect(() => {
-    if (!open) { setPos(null); return; }
+    if (!open) return;
     place();
     const onScroll = () => place();
     const vv = window.visualViewport;

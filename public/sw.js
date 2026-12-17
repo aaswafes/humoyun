@@ -1,5 +1,5 @@
 // =========================================================
-// Humoyun's service worker.
+// Qalamchi's service worker.
 //
 // Two jobs, and deliberately no third:
 //
@@ -11,15 +11,14 @@
 //  2. Receive push messages and open the right page when one is tapped.
 //
 // What it deliberately does NOT do is cache anything from Supabase or from
-// /api. Those carry account data and auth tokens, a stale copy of either is
-// worse than no copy, and writes must never appear to succeed offline when
-// nothing was saved. Every one of those requests goes straight to the
-// network and is allowed to fail honestly.
+// /api. Those carry auth tokens and must go straight to the network. Offline
+// data is the app's job, not this worker's: the last copy of the account
+// lives in IndexedDB and unsent writes in a persistent outbox (src/lib/sync).
 // =========================================================
 
-const VERSION = "v1";
-const STATIC = `humoyun-static-${VERSION}`;
-const PAGES = `humoyun-pages-${VERSION}`;
+const VERSION = "v2";
+const STATIC = `qalamchi-static-${VERSION}`;
+const PAGES = `qalamchi-pages-${VERSION}`;
 
 // The shell is enough to boot the app; everything else arrives as it is used.
 const PRECACHE = ["/", "/manifest.webmanifest"];
@@ -102,16 +101,16 @@ self.addEventListener("push", (event) => {
   try {
     payload = event.data ? event.data.json() : {};
   } catch {
-    payload = { title: "Humoyun", body: event.data ? event.data.text() : "" };
+    payload = { title: "Qalamchi", body: event.data ? event.data.text() : "" };
   }
 
-  const title = payload.title || "Humoyun";
+  const title = payload.title || "Qalamchi";
   event.waitUntil(
     self.registration.showNotification(title, {
       body: payload.body || "",
       // `tag` collapses repeats: a second Asr reminder replaces the first
       // rather than stacking a second copy of the same fact.
-      tag: payload.tag || "humoyun",
+      tag: payload.tag || "qalamchi",
       data: { url: payload.url || "/" },
       icon: "/icon.svg",
       badge: "/icon.svg",

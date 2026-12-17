@@ -210,7 +210,12 @@ export function GoalCard({
   const [draft, setDraft] = React.useState(goal.title);
   const renameRef = React.useRef<HTMLInputElement>(null);
 
-  React.useEffect(() => { setDraft(goal.title); }, [goal.title]);
+  // A title changed elsewhere resets the draft (adjusted during render).
+  const [prevTitle, setPrevTitle] = React.useState(goal.title);
+  if (prevTitle !== goal.title) {
+    setPrevTitle(goal.title);
+    setDraft(goal.title);
+  }
   React.useEffect(() => {
     if (renaming) { renameRef.current?.focus(); renameRef.current?.select(); }
   }, [renaming]);

@@ -304,7 +304,7 @@ export function HabitMatrix({ series, days }: { series: HabitSeries[]; days: str
               : "Each line is the trailing 7-day completion rate, counting only the days that habit was due."}
             {" "}
             {formatDate(days[0], { weekday: false })} → {formatDate(days[days.length - 1], { weekday: false })}.
-            Due days follow each habit's own cadence, so a 4× a week habit is never marked down for
+            Due days follow each habit&apos;s own cadence, so a 4× a week habit is never marked down for
             the days it was never owed.
           </PanelNote>
         </>

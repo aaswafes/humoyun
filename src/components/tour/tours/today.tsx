@@ -18,7 +18,7 @@ export const TODAY_TOUR: TourStep[] = [
   {
     anchor: "today.now",
     title: "What is next",
-    body: "The next prayer, your focus timer and your next timed task. Tap Start 25 minutes to begin a focus session.",
+    body: "The next prayer and your next timed task. Tap the task to open it.",
   },
   {
     anchor: "today.plan",

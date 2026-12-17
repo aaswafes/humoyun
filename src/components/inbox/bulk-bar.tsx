@@ -107,7 +107,7 @@ function SelectAllButton({ onClick }: { onClick: () => void }) {
 }
 
 /**
- * Floating bar that appears while rows are selected. Sits above the focus timer pill.
+ * Floating bar that appears while rows are selected.
  *
  * On a phone it is a docked panel above the tab bar rather than a pill: seven
  * controls never fit across 390px, so the count and the two quick verbs take
@@ -119,7 +119,6 @@ export function BulkBar() {
   const tasks = useStore((s) => s.tasks);
   const tagRows = useStore((s) => s.tags);
   const weekStart = useStore((s) => s.profile?.week_start ?? 1);
-  const timer = useStore((s) => s.timer);
 
   const [confirming, setConfirming] = React.useState(false);
   const [draftTag, setDraftTag] = React.useState("");
@@ -155,7 +154,6 @@ export function BulkBar() {
   }, [tasks, idSet, parentQuery]);
 
   const noun = targets.length === 1 ? "task" : "tasks";
-  const timerActive = timer.running || timer.accumulated > 0;
   const anyOpen = targets.some((t) => t.status !== "done");
   const anyNested = targets.some((t) => t.parent_id);
 
@@ -179,10 +177,8 @@ export function BulkBar() {
     "material shadow-lg anim-slide",
     // --bottom-inset is 0 on a desktop, so the pill sits where it always has;
     // on a phone it clears the tab bar and the home indicator instead of
-    // landing on top of them, and clears the focus pill when that is up.
-    timerActive
-      ? "bottom-[calc(var(--bottom-inset)+74px)] max-md:bottom-[calc(var(--bottom-inset)+66px)]"
-      : "bottom-[calc(var(--bottom-inset)+20px)] max-md:bottom-[calc(var(--bottom-inset)+12px)]",
+    // landing on top of them.
+    "bottom-[calc(var(--bottom-inset)+20px)] max-md:bottom-[calc(var(--bottom-inset)+12px)]",
     "max-md:left-3 max-md:right-3 max-md:max-w-none max-md:translate-x-0 max-md:rounded-2xl max-md:p-2",
   );
 

@@ -49,7 +49,6 @@ function TabLabel({
 function InboxSurface() {
   const { t } = useT();
   const tasks = useStore((s) => s.tasks);
-  const timerUp = useStore((s) => s.timer.running || s.timer.accumulated > 0);
   const {
     tab, setTab, filters, selecting, setSelecting, message, legendOpen, setLegendOpen,
   } = useTriage();
@@ -175,7 +174,7 @@ function InboxSurface() {
         <div
           className={cn(
             "mx-auto w-full max-w-[1120px]",
-            selecting && (timerUp ? "max-md:pb-40" : "max-md:pb-28"),
+            selecting && "max-md:pb-28",
           )}
         >
           <TriageDnd>

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { useStoredString, writeStored } from "@/lib/use-stored";
 import { SectionLabel } from "@/components/ui/primitives";
 
 // =========================================================
@@ -73,29 +74,16 @@ export function Section({
 const FOLD_PREFIX = "humoyun.review.";
 
 /**
- * Fold state, remembered per surface. localStorage does not exist while the
- * page renders on the server, so the stored value is read after mount instead
- * of derived — the first paint always matches what the server sent.
+ * Fold state, remembered per surface as "1"/"0" (any other stored value reads
+ * as closed, a missing one as the default). Read through useStoredString, so
+ * the first paint always matches what the server sent.
  */
 export function useFold(key: string, defaultOpen = false): [boolean, (next: boolean) => void] {
-  const [open, setOpen] = React.useState(defaultOpen);
-
-  React.useEffect(() => {
-    try {
-      const stored = window.localStorage.getItem(FOLD_PREFIX + key);
-      if (stored != null) setOpen(stored === "1");
-    } catch {
-      // Blocked storage (private window, locked-down origin) just keeps the default.
-    }
-  }, [key]);
+  const stored = useStoredString(FOLD_PREFIX + key);
+  const open = stored != null ? stored === "1" : defaultOpen;
 
   const set = React.useCallback((next: boolean) => {
-    setOpen(next);
-    try {
-      window.localStorage.setItem(FOLD_PREFIX + key, next ? "1" : "0");
-    } catch {
-      // Losing the memory of a fold is not worth an error.
-    }
+    writeStored(FOLD_PREFIX + key, next ? "1" : "0");
   }, [key]);
 
   return [open, set];

@@ -32,7 +32,12 @@ export function MiniCalendar({
   footer?: React.ReactNode;
 }) {
   const [cursor, setCursor] = React.useState(value);
-  React.useEffect(() => { setCursor(value); }, [value]);
+  // A new `value` moves the visible month back to it (adjusted during render).
+  const [prevValue, setPrevValue] = React.useState(value);
+  if (prevValue !== value) {
+    setPrevValue(value);
+    setCursor(value);
+  }
 
   const grid = React.useMemo(() => monthGrid(cursor, weekStart), [cursor, weekStart]);
   const headers = React.useMemo(() => weekdayHeaders(weekStart, "min"), [weekStart]);

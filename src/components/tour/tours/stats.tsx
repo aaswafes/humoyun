@@ -1,12 +1,12 @@
 import type { TourStep } from "@/components/tour/tour";
 
-// The Stats page: tasks, focus, habits, salah, reading and more over a window.
+// The Stats page: tasks, habits, salah, reading and more over a window.
 export const STATS_TOUR: TourStep[] = [
   {
     title: "Your numbers",
     body: (
       <>
-        Stats reads what you do across the app, from tasks and focus to habits, prayers and reading.
+        Stats reads what you do across the app, from tasks and habits to prayers and reading.
         Press <b>G</b> then <b>A</b> to come here from anywhere.
       </>
     ),
@@ -68,16 +68,6 @@ export const STATS_TOUR: TourStep[] = [
       <>
         Open Consistency for a grid of day scores. <b>Click</b> any square to open that day in the
         calendar.
-      </>
-    ),
-  },
-  {
-    anchor: "stats.focus",
-    title: "Filter by clicking a tag",
-    body: (
-      <>
-        In Where the time went, <b>click</b> a tag bar to narrow the whole page to that tag. It shows
-        up as a chip by Filters; click the chip to clear it.
       </>
     ),
   },

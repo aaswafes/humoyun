@@ -899,11 +899,17 @@ export function TaskList({
   const selectionActive = selectable && selected.size > 0;
 
   // Rows can vanish under a live selection (deleted from another surface).
-  React.useEffect(() => {
-    if (!selected.size) return;
-    const live = new Set([...selected].filter((id) => allTasks.some((t) => t.id === id)));
-    if (live.size !== selected.size) setSelected(live);
-  }, [allTasks, selected]);
+  // Pruned during render whenever the task list or the selection changes.
+  const [pruneSeen, setPruneSeen] = React.useState({ allTasks, selected });
+  if (pruneSeen.allTasks !== allTasks || pruneSeen.selected !== selected) {
+    let next = selected;
+    if (selected.size) {
+      const live = new Set([...selected].filter((id) => allTasks.some((t) => t.id === id)));
+      if (live.size !== selected.size) next = live;
+    }
+    setPruneSeen({ allTasks, selected: next });
+    if (next !== selected) setSelected(next);
+  }
 
   const clearSelection = React.useCallback(() => {
     setSelected(new Set<string>());

@@ -11,9 +11,9 @@ import {
 } from "@/lib/habits";
 import { PRAYER_NAMES } from "@/lib/types";
 import type {
-  FocusSession, Goal, Habit, HabitLog, Prayer, PrayerName, PrayerStatus, Task, Tint,
+  Goal, Habit, HabitLog, Prayer, PrayerName, PrayerStatus, Task, Tint,
 } from "@/lib/types";
-import { COMPLETED_PRAYER, isFocusSession, sessionDate, tasksIn } from "./metrics";
+import { COMPLETED_PRAYER, tasksIn } from "./metrics";
 import {
   buildReadingHistory, type BookReading, type ReadingSource,
 } from "@/components/books/reading-history";
@@ -201,48 +201,7 @@ export interface TimeSlice {
   tint: Tint | null;
 }
 
-/**
- * A session carries its own tags when the timer was started freehand; when it
- * was started from a task it inherits the task's. Untagged time is still time,
- * so it gets a bucket rather than being dropped.
- */
-export function focusByTag(days: string[], sessions: FocusSession[], tasks: Task[]): TimeSlice[] {
-  const inRange = new Set(days);
-  const byTask = new Map(tasks.map((t) => [t.id, t]));
-  const totals = new Map<string, number>();
-  let total = 0;
-
-  for (const s of sessions) {
-    if (!isFocusSession(s) || !inRange.has(sessionDate(s))) continue;
-    const minutes = s.seconds / 60;
-    total += minutes;
-    const task = s.task_id ? byTask.get(s.task_id) : undefined;
-    const tags = s.tags.length ? s.tags : (task?.tags ?? []);
-    if (!tags.length) {
-      totals.set("—", (totals.get("—") ?? 0) + minutes);
-      continue;
-    }
-    // Split evenly across a session's tags so the shares still sum to the hour.
-    for (const tag of tags) {
-      totals.set(tag, (totals.get(tag) ?? 0) + minutes / tags.length);
-    }
-  }
-
-  return [...totals.entries()]
-    .map(([key, minutes]) => ({
-      key,
-      label: key === "—" ? "Untagged" : key,
-      minutes: Math.round(minutes),
-      share: total > 0 ? minutes / total : 0,
-      tint: null,
-    }))
-    .filter((s) => s.minutes > 0)
-    .sort((a, b) => b.minutes - a.minutes);
-}
-
 export interface TimeSinks {
-  /** Tracked time is real timer runs; booked time is what the calendar promised. */
-  basis: "tracked" | "booked";
   total: number;
   slices: TimeSlice[];
 }
@@ -254,39 +213,17 @@ export function plannedMinutes(t: Task): number {
   return 0;
 }
 
-/**
- * The biggest consumers of the period. Tracked timer runs are the honest
- * answer; with no timer runs at all the calendar's own blocks stand in, clearly
- * labelled, rather than showing an empty panel.
- */
-export function timeSinks(days: string[], sessions: FocusSession[], tasks: Task[]): TimeSinks {
+/** The biggest consumers of the period, by the time the calendar booked for them. */
+export function timeSinks(days: string[], tasks: Task[]): TimeSinks {
   const inRange = new Set(days);
-  const byTask = new Map(tasks.map((t) => [t.id, t]));
   const totals = new Map<string, { label: string; minutes: number; tint: Tint | null }>();
   let total = 0;
 
-  for (const s of sessions) {
-    if (!isFocusSession(s) || !inRange.has(sessionDate(s))) continue;
-    const task = s.task_id ? byTask.get(s.task_id) : undefined;
-    const label = task?.title || s.label || "Untitled session";
-    const key = task?.id ?? `label:${label.toLowerCase()}`;
-    const minutes = s.seconds / 60;
+  for (const t of tasksIn(tasks, inRange)) {
+    const minutes = plannedMinutes(t);
+    if (!minutes) continue;
     total += minutes;
-    const cur = totals.get(key) ?? { label, minutes: 0, tint: task?.color ?? null };
-    cur.minutes += minutes;
-    totals.set(key, cur);
-  }
-
-  let basis: TimeSinks["basis"] = "tracked";
-  if (total === 0) {
-    basis = "booked";
-    for (const t of tasksIn(tasks, inRange)) {
-      const minutes = plannedMinutes(t);
-      if (!minutes) continue;
-      total += minutes;
-      const key = `task:${t.id}`;
-      totals.set(key, { label: t.title || "Untitled", minutes, tint: t.color });
-    }
+    totals.set(`task:${t.id}`, { label: t.title || "Untitled", minutes, tint: t.color });
   }
 
   const slices = [...totals.entries()]
@@ -300,7 +237,7 @@ export function timeSinks(days: string[], sessions: FocusSession[], tasks: Task[
     .filter((s) => s.minutes > 0)
     .sort((a, b) => b.minutes - a.minutes);
 
-  return { basis, total: Math.round(total), slices };
+  return { total: Math.round(total), slices };
 }
 
 // ---------------------------------------------------------
@@ -310,20 +247,11 @@ export interface DayEntry {
   date: string;
   done: Task[];
   open: Task[];
-  focusMinutes: number;
 }
 
-export function dayEntries(days: string[], tasks: Task[], sessions: FocusSession[]): DayEntry[] {
+export function dayEntries(days: string[], tasks: Task[]): DayEntry[] {
   const inRange = new Set(days);
   const scoped = tasksIn(tasks, inRange);
-
-  const focus = new Map<string, number>();
-  for (const s of sessions) {
-    if (!isFocusSession(s)) continue;
-    const d = sessionDate(s);
-    if (!inRange.has(d)) continue;
-    focus.set(d, (focus.get(d) ?? 0) + s.seconds / 60);
-  }
 
   const byDay = new Map<string, { done: Task[]; open: Task[] }>();
   for (const t of scoped) {
@@ -341,7 +269,6 @@ export function dayEntries(days: string[], tasks: Task[], sessions: FocusSession
       date,
       done: [...bucket.done].sort(order),
       open: [...bucket.open].sort(order),
-      focusMinutes: Math.round(focus.get(date) ?? 0),
     };
   });
 }

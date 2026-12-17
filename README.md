@@ -4,9 +4,11 @@ A calendar-first personal operating system. Notion's structure, Apple's manners.
 
 Tasks and events live on one timeline. Books, films and videos share one
 Consumption shelf, and a book drags onto the calendar and schedules itself.
-Umr divides every recorded minute into five kinds of living — taʼlim, ibodat,
-xordiq, dam, inson — and caps amusement at a share of study. Habits, salah,
-focus timers and a weekly review all feed the same day.
+Umr divides every recorded minute into kinds of living — taʼlim, ibodat,
+xordiq, dam, inson — and caps amusement at a share of study. Habits, salah
+and a weekly review all feed the same day.
+
+It is a personal app: one owner, English only, no public signup.
 
 ## Schema changes
 
@@ -42,18 +44,19 @@ SUPABASE_SERVICE_ROLE_KEY=           # server only, never NEXT_PUBLIC_
 
 ### Accounts
 
-An account is a username and a password. There is no email step and nothing to
-confirm — `/api/auth/signup` creates the user with the service-role key and
-`email_confirm: true`, then the browser signs in with it immediately.
+An account is a username and a password. Public signup is closed: the login
+page only signs in, and new accounts are made by hand in the Supabase
+dashboard (Authentication → Users → Add user, with "Auto confirm" on, email
+`<username>@users.qalamchi.app`). Also keep "Allow new users to sign up"
+switched off under Authentication → Sign In / Providers, which closes the
+direct API route as well.
 
 A username is stored as an address inside `users.qalamchi.app`, a domain that
 exists only as an identifier; nothing is ever sent to it. Accounts made before
 this still have real addresses and still sign in — the field takes either.
 
-**`SUPABASE_SERVICE_ROLE_KEY` is therefore required, not optional.** Without it
-`/api/auth/signup` answers 503 and nobody can create an account. Supabase ->
-Settings -> API -> `service_role`, then set it in `.env.local` *and* in the
-Vercel project (env changes need a redeploy to take effect).
+`SUPABASE_SERVICE_ROLE_KEY` is used by the Telegram webhook (server only, never
+`NEXT_PUBLIC_`). Env changes on Vercel need a redeploy to take effect.
 
 ### Optional — Telegram capture
 
@@ -76,37 +79,22 @@ curl "https://api.telegram.org/bot<TOKEN>/setWebhook"   -d "url=https://<your-do
 Then open Settings -> Notifications -> Telegram, generate a code and send
 `/start <code>` to the bot. The code is one-time and expires in 15 minutes.
 
-### Optional — push notifications
-
-`reminders.ts` can only fire while a tab is open. Push is what reaches you
-when Qalamchi is closed. Generate a VAPID pair (`npx web-push generate-vapid-keys`)
-and set the public half for the app:
-
-```
-NEXT_PUBLIC_VAPID_PUBLIC_KEY=
-```
-
-The sender lives in `supabase/functions/push-reminders/` — its own header
-documents the two deploy commands and the `cron.schedule` call. The service
-worker is registered only in a production build, so the switch in
-Settings -> Notifications -> Push does nothing under `next dev`.
-
 ## Shape of it
 
 ```
 src/
   app/
-    (app)/            the signed-in shell: today, calendar, projects, books,
-                      habits, salah, focus, goals, stats, review, community,
-                      settings
-    login/            email + password
+    (app)/            the signed-in shell: today, calendar, inbox, projects, umr,
+                      consumption, habits, salah, goals, stats, review, settings
+    login/            sign in (no signup)
   components/
     ui/               design-system primitives — buttons, overlays, calendar picker
-    shell/            sidebar, command palette, quick add, timer bar, page chrome
+    shell/            sidebar, command palette, quick add, page chrome
     tasks/            task row, list, inspector — reused by every surface
     <feature>/        one folder per surface
   lib/
     store.ts          Zustand + optimistic Supabase writes; the whole data layer
+    sync/             offline outbox, IndexedDB copy, merge rules (unit-tested)
     types.ts          domain model, mirrors the database
     date.ts           'yyyy-MM-dd' strings and minutes-from-midnight, no timezones
     parse.ts          natural language: "gym friday 7am for 45m #health !high"
@@ -117,6 +105,29 @@ src/
 Data lives in Supabase with row-level security on every table, so a row is only
 ever readable by the account that owns it. Schema changes ship as SQL under
 `docs/sql/` — run them once against the project.
+
+## Sync and offline
+
+The app opens from the copy of your data saved on the device (IndexedDB), then
+loads a fresh copy in the background. Every write goes into an outbox saved in
+localStorage before it is sent, so edits made offline survive closing the tab
+and go out when the connection returns. Other devices' changes arrive live over
+Supabase Realtime, and the app re-reads when you come back to it.
+See `src/lib/sync/` and `docs/sql/realtime-sync.sql`.
+
+## Backups
+
+Every Saturday 22:00 UTC a JSON snapshot of all app tables is written to
+`backup.snapshots` (newest 8 kept). See `docs/sql/weekly-backup.sql` for how to
+restore from one.
+
+## Checks
+
+```bash
+npm test          # unit tests (node:test) for the sync layer
+npm run typecheck
+npm run lint
+```
 
 `CONTRACT.md` documents the design tokens and the store API. Read it before
 adding a surface.
@@ -129,5 +140,5 @@ adding a surface.
 | `N` | quick add — one line of natural language |
 | `T` | jump to today |
 | `⇧←` `⇧→` | previous / next day |
-| `G` then `C` | calendar (also `T` today, `I` inbox, `P` projects, `U` Umr, `B` consumption, `H` habits, `S` salah, `F` focus, `G` goals, `R` review, `A` stats) |
+| `G` then `C` | calendar (also `T` today, `I` inbox, `P` projects, `U` Umr, `B` consumption, `H` habits, `S` salah, `G` goals, `R` review, `A` stats) |
 | `⌘\` | toggle sidebar |

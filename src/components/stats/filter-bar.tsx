@@ -3,7 +3,6 @@
 import * as React from "react";
 import { Check, Download, GitCompareArrows, SlidersHorizontal, X } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { formatDuration } from "@/lib/date";
 import { MenuItem, MenuLabel, MenuSeparator, Popover } from "@/components/ui/overlays";
 import { MiniEmpty } from "@/components/ui/form";
 import type { TagUsage } from "./derive";
@@ -89,7 +88,7 @@ export function FilterBar({
                       />
                       <span className="min-w-0 flex-1 truncate">{t.name}</span>
                       <span className="shrink-0 text-[11px] text-ink-4 tnum">
-                        {t.minutes >= 1 ? formatDuration(Math.round(t.minutes)) : `${t.tasks}×`}
+                        {`${t.tasks}×`}
                       </span>
                     </span>
                   </MenuItem>

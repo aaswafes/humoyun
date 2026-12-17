@@ -11,7 +11,6 @@ import { addDays, todayISO } from "@/lib/date";
 import { Sidebar } from "./sidebar";
 import { CommandPalette } from "./command-palette";
 import { QuickAdd, openQuickAdd } from "./quick-add";
-import { TimerBar } from "./timer-bar";
 import { OfflineBar } from "./offline-bar";
 import { TabBar } from "./tab-bar";
 import { MobileNav } from "./mobile-nav";
@@ -62,10 +61,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    supabase.auth.getUser().then(({ data }) => {
+    // The session saved on this device first, so the app opens offline and
+    // without a round trip. Asking the server ("getUser") failed when there
+    // was no network, and that failure used to look like being signed out.
+    supabase.auth.getSession().then(async ({ data }) => {
       if (cancelled) return;
-      if (!data.user) { router.replace("/login"); return; }
-      hydrate(data.user.id, data.user.email);
+      const local = data.session?.user;
+      if (local) hydrate(local.id, local.email);
+      // Then confirm with the server. Only a definite "no user" signs out;
+      // a network error leaves the device session alone.
+      const { data: verified, error } = await supabase.auth.getUser();
+      if (cancelled) return;
+      if (verified.user) {
+        if (!local) hydrate(verified.user.id, verified.user.email);
+        return;
+      }
+      const unreachable = !navigator.onLine || /fetch|network/i.test(error?.message ?? "");
+      if (!local || !unreachable) router.replace("/login");
     });
 
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
@@ -164,7 +176,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       "g then y": () => router.push("/consumption/youtube"),
       "g then h": () => router.push("/habits"),
       "g then s": () => router.push("/salah"),
-      "g then f": () => router.push("/focus"),
       "g then g": () => router.push("/goals"),
       "g then r": () => router.push("/review"),
       "g then a": () => router.push("/stats"),
@@ -177,7 +188,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="grid h-dvh-app place-items-center bg-canvas">
         <div className="flex flex-col items-center gap-3">
           <div className="grid size-10 place-items-center rounded-xl bg-ink text-canvas">
-            <span className="display-serif text-[22px] leading-none">H</span>
+            <span className="display-serif text-[22px] leading-none">Q</span>
           </div>
           <Spinner />
         </div>
@@ -210,7 +221,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <CommandPalette />
       <QuickAdd />
       <TaskInspector />
-      <TimerBar />
     </div>
   );
 }

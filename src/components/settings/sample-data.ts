@@ -18,7 +18,6 @@ import {
   PRAYER_NAMES,
   TABLE_OF,
   type CollectionKey,
-  type FocusSession,
   type PrayerStatus,
   type Task,
   type TaskKind,
@@ -380,21 +379,6 @@ const GRATITUDE = [
   "Being able to read at all.",
 ];
 
-const FOCUS_LABELS = [
-  "Month view drag",
-  "Task inspector",
-  "Store rewrite",
-  "Habits heatmap",
-  "Settings surface",
-  "Reading planner",
-  "Landing hero",
-  "Launch essay",
-  "Inbox triage",
-  "Timeline mode",
-  "Command palette",
-  "Salah calendar",
-];
-
 // ---------------------------------------------------------
 // Shape of a day
 // ---------------------------------------------------------
@@ -443,7 +427,6 @@ interface Ctx {
   goals: Record<string, string>;
   projects: Record<string, string>;
   habits: Record<string, string>;
-  deepWorkByDate: Map<string, string>;
   rows: number;
 }
 
@@ -538,7 +521,6 @@ export function loadSampleData(): number {
     goals: {},
     projects: {},
     habits: {},
-    deepWorkByDate: new Map(),
     rows: 0,
   };
 
@@ -554,7 +536,6 @@ export function loadSampleData(): number {
   fillEmptyDays(ctx);
   seedHabitLogs(ctx);
   seedPrayers(ctx);
-  seedFocus(ctx);
   seedDayLogs(ctx);
   seedReviews(ctx);
 
@@ -585,7 +566,6 @@ export function topUpSampleData(): number {
     goals: {},
     projects: {},
     habits: {},
-    deepWorkByDate: new Map(),
     rows: 0,
   };
   // The sample's goals are found by name, since this workspace was seeded
@@ -923,7 +903,6 @@ function seedRoutines(ctx: Ctx) {
   );
   ctx.rows += deep.length;
   settleSeries(deep, ctx, 0.82);
-  deep.forEach((t) => { if (t.date) ctx.deepWorkByDate.set(t.date, t.id); });
 
   // ---- standup ----
   const standup = s.createSeries(
@@ -1349,61 +1328,6 @@ function seedPrayers(ctx: Ctx) {
       });
       ctx.rows++;
     });
-  }
-}
-
-function seedFocus(ctx: Ctx) {
-  const s = store();
-  const slots = [H(8, 45), H(10, 25), H(14, 15), H(16, 5), H(21, 10)];
-
-  for (let off = -PAST; off <= 0; off++) {
-    const date = addDays(ctx.today, off);
-    const dow = weekday(date);
-    const weekend = dow === 0 || dow === 6;
-    const quality = dayQuality(date, off);
-    if (off <= -20 && off >= -23) continue;   // conference days, no deep work
-
-    const roll = rand(off, 0, 51);
-    const count = quality < 0.25
-      ? (roll < 0.3 ? 1 : 0)                       // the day that fell apart
-      : weekend
-        ? (roll < 0.42 ? 1 : 0)
-        : roll < quality - 0.2 ? 3 : roll < quality + 0.2 ? 2 : 1;
-
-    for (let i = 0; i < count; i++) {
-      const start = slots[(i + (weekend ? 4 : 0)) % slots.length] + jitter(off, i + 10, 14);
-      const minutes = 25 + Math.round(rand(off, i, 52) * 70);
-      if (off === 0 && start + minutes > ctx.minutesNow) continue;
-
-      const pomodoro = rand(off, i, 53) < 0.72;
-      const mode: FocusSession["mode"] = pomodoro ? "pomodoro" : "stopwatch";
-      const label = pick(FOCUS_LABELS, off, i, 54);
-      const linked = i === 0 ? ctx.deepWorkByDate.get(date) ?? null : null;
-
-      s.insert("focusSessions", {
-        task_id: linked,
-        label,
-        mode,
-        tags: pomodoro ? ["deep"] : ["admin"],
-        started_at: stamp(date, start),
-        ended_at: stamp(date, Math.min(1439, start + minutes)),
-        seconds: minutes * 60,
-        completed: rand(off, i, 55) > 0.13,
-        note: rand(off, i, 56) < 0.16 ? "Phone in the other room. It worked." : null,
-      });
-      ctx.rows++;
-
-      // The break that follows a long pomodoro is worth seeing in the history.
-      if (pomodoro && minutes > 55 && rand(off, i, 57) < 0.45) {
-        s.insert("focusSessions", {
-          label: "Break", mode: "break", tags: [],
-          started_at: stamp(date, Math.min(1439, start + minutes)),
-          ended_at: stamp(date, Math.min(1439, start + minutes + 10)),
-          seconds: 600, completed: true,
-        });
-        ctx.rows++;
-      }
-    }
   }
 }
 

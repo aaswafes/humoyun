@@ -104,7 +104,7 @@ export function StatTiles({ tiles, tour }: { tiles: Tile[]; /** `data-tour` anch
 
   return (
     <div className="surface overflow-hidden" data-tour={tour}>
-      <div className="grid grid-cols-2 gap-px bg-line lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-px bg-line lg:grid-cols-3">
         {tiles.map((t) => {
           if (!t.target) {
             return (

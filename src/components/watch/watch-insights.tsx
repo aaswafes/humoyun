@@ -3,32 +3,17 @@
 import * as React from "react";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { useStoredBool } from "@/lib/use-stored";
 import { addMonths, monthName, todayISO, yearOf } from "@/lib/date";
 import { VisuallyHidden } from "@/components/ui/form";
 import { monthWatched, watchStreak, type WatchDay } from "./media-table";
 
 /**
  * One remembered open/closed answer, keyed per surface.
- * localStorage does not exist while the page is rendered on the server, so the
- * stored answer arrives one paint later rather than as a hydration mismatch.
- * It cannot be derived from anything — it is the user's memory.
+ * Stored as "1"/"0" and read hydration-safely through useStoredBool.
  */
 function useSticky(key: string, fallback: boolean): [boolean, (next: boolean) => void] {
-  const [open, setOpen] = React.useState(fallback);
-
-  React.useEffect(() => {
-    try {
-      const stored = window.localStorage.getItem(key);
-      if (stored === "1" || stored === "0") setOpen(stored === "1");
-    } catch { /* private mode: the default stands */ }
-  }, [key]);
-
-  const set = React.useCallback((next: boolean) => {
-    setOpen(next);
-    try { window.localStorage.setItem(key, next ? "1" : "0"); } catch { /* ignore */ }
-  }, [key]);
-
-  return [open, set];
+  return useStoredBool(key, fallback);
 }
 
 function Stat({

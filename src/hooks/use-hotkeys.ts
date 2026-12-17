@@ -33,7 +33,11 @@ export function useHotkeys(
   { allowInInput = false, enabled = true }: { allowInInput?: boolean; enabled?: boolean } = {},
 ) {
   const mapRef = React.useRef(map);
-  mapRef.current = map;
+  // Keep the latest handlers without re-binding the listener; updated after
+  // commit (before any key event can arrive) rather than during render.
+  React.useLayoutEffect(() => {
+    mapRef.current = map;
+  });
 
   React.useEffect(() => {
     if (!enabled) return;

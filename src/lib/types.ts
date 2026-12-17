@@ -311,32 +311,6 @@ export interface DayLog {
   updated_at: string;
 }
 
-export interface FocusSession {
-  id: string;
-  user_id: string;
-  task_id: string | null;
-  label: string | null;
-  /**
-   * The kinds of living this sitting was, chosen on the dial before it started.
-   * A session says it itself rather than inheriting from a task, because on the
-   * Focus page there is no task to inherit from.
-   *
-   * More than one is allowed — an hour studying with a friend is Taʼlim and
-   * Inson both — and the minutes then **split evenly between them**. Counting
-   * the full hour to each would let a day total more than a day and would let
-   * the Dam cap be gamed by ticking Taʼlim beside it.
-   *
-   * Empty means nobody has said, which is not the same as "none".
-   */
-  umr_kinds: UmrCategory[];
-  tags: string[];
-  mode: "stopwatch" | "pomodoro" | "break";
-  started_at: string;
-  ended_at: string | null;
-  seconds: number;
-  completed: boolean;
-  note: string | null;
-}
 
 /**
  * A minute of life nothing else in the app records: sleep, a meal, a commute,
@@ -391,7 +365,6 @@ export interface Collections {
   projects: Project;
   prayers: Prayer;
   dayLogs: DayLog;
-  focusSessions: FocusSession;
   umrLogs: UmrLog;
   reviews: Review;
   tags: Tag;
@@ -409,7 +382,6 @@ export const TABLE_OF: Record<CollectionKey, string> = {
   projects: "projects",
   prayers: "prayers",
   dayLogs: "day_logs",
-  focusSessions: "focus_sessions",
   umrLogs: "umr_logs",
   reviews: "reviews",
   tags: "tags",

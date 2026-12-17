@@ -1,6 +1,6 @@
 import { UMR_CATEGORIES, type UmrCategory } from "./types";
 import type {
-  Book, FocusSession, Habit, HabitLog, Media, Prayer, Task, TaskKind, Tint, UmrLog,
+  Book, Habit, HabitLog, Media, Prayer, Task, TaskKind, Tint, UmrLog,
 } from "./types";
 
 export { UMR_CATEGORIES };
@@ -17,10 +17,10 @@ export type { UmrCategory, UmrLog };
 // amusement. That rule is the reason everything here funnels through ONE
 // ledger: if study time and game time were counted by two different pieces of
 // code, the cap would drift and mean nothing. Every surface — the Umr page,
-// its stats, Today, the timer — calls into this file and nowhere else.
+// Today, Stats — calls into this file and nowhere else.
 //
-// Almost nothing here is stored. Focus sessions, minutes on tasks, prayers and
-// habit ticks are already rows; Umr reads them. Only two things are written:
+// Almost nothing here is stored. Prayers and habit ticks are already rows;
+// Umr reads them. Only two things are written:
 // the category on a task or a habit, and `umr_logs` for the minutes nothing
 // else records — sleep, meals, a commute, an hour on the phone.
 // =========================================================
@@ -255,60 +255,11 @@ export function taskCategory(task: Task, index: UmrIndex): UmrCategory | null {
   return null;
 }
 
-/**
- * Every kind a sitting belongs to.
- *
- * What the sitting says about itself wins: the Focus dial asks before the clock
- * starts, so this is the usual answer and nothing downstream has to guess. Only
- * a sitting that says nothing — one started from a task row — falls back to the
- * task, its tags and the kind rules, and that fallback can only ever name one.
- */
-export function sessionCategories(session: FocusSession, index: UmrIndex): UmrCategory[] {
-  const own = (session.umr_kinds ?? []).filter(isUmrCategory);
-  if (own.length) return [...new Set(own)];
-
-  // A break is time off, whatever the task under it was.
-  if (session.mode === "break") return ["xordiq"];
-
-  if (session.task_id) {
-    const task = index.taskById.get(session.task_id);
-    if (task) {
-      const hit = taskCategory(task, index);
-      if (hit) return [hit];
-    }
-  }
-  for (const tag of session.tags) {
-    const hit = index.prefs.tagRules[tag.toLowerCase()];
-    if (hit) return [hit];
-  }
-  return [];
-}
-
-/** The first of them, for the one or two places that can only draw one. */
-export function sessionCategory(session: FocusSession, index: UmrIndex): UmrCategory | null {
-  return sessionCategories(session, index)[0] ?? null;
-}
-
-/**
- * Divide `minutes` between `n` shares, losing nothing.
- *
- * Plain division leaves a remainder that either vanishes or gets counted twice,
- * and the whole ledger rests on every minute being counted exactly once. The
- * remainder goes to the earliest shares, one each, so 25 minutes across two
- * kinds is 13 and 12 rather than 12.5 twice or 12 and 12.
- */
-export function splitMinutes(minutes: number, n: number): number[] {
-  if (n <= 0) return [];
-  const base = Math.floor(minutes / n);
-  let rest = minutes - base * n;
-  return Array.from({ length: n }, () => base + (rest-- > 0 ? 1 : 0));
-}
-
 // ---------------------------------------------------------
 // The ledger
 // ---------------------------------------------------------
 
-export type UmrSource = "session" | "task" | "prayer" | "habit" | "sleep" | "manual";
+export type UmrSource = "prayer" | "habit" | "sleep" | "manual";
 
 export interface UmrEntry {
   id: string;
@@ -326,8 +277,6 @@ export interface UmrEntry {
 
 export interface LedgerInput {
   days: string[];
-  tasks: Task[];
-  sessions: FocusSession[];
   prayers: Prayer[];
   habits: Habit[];
   habitLogs: HabitLog[];
@@ -336,100 +285,21 @@ export interface LedgerInput {
   index: UmrIndex;
 }
 
-const localDay = (iso: string) => {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime())
-    ? iso.slice(0, 10)
-    : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
-
 const localStartMin = (iso: string): number | null => {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? null : d.getHours() * 60 + d.getMinutes();
 };
 
 /**
- * Every minute, once.
- *
- * The overlap that matters: stopping a timer credits `task.actual_min`, so a
- * task and its sessions describe the same minutes. Sessions win — they carry
- * a clock time, which the hour profile needs — and the task contributes only
- * the remainder it can prove beyond them. Taking the larger of the two, the
- * way the Stats page does for a single figure, would double-count here.
+ * Every minute, once. Prayers and habit ticks carry declared minutes, sleep
+ * comes from the day log, and everything else is an entry written by hand.
+ * The focus timer that used to feed this was removed on 2026-12-17; its old
+ * sessions and the task minutes it credited are no longer counted.
  */
 export function buildLedger(input: LedgerInput): UmrEntry[] {
-  const { days, tasks, sessions, prayers, habitLogs, umrLogs, index } = input;
+  const { days, prayers, habitLogs, umrLogs, index } = input;
   const inRange = new Set(days);
   const out: UmrEntry[] = [];
-
-  // ---- tracked sittings ----
-  const sessionMinutesByTask = new Map<string, number>();
-  for (const s of sessions) {
-    // A sitting the store bothered to log is worth at least a minute. Plain
-    // rounding dropped anything under thirty seconds, so the Focus page said
-    // "1m logged" and Umr said nothing happened at all.
-    const minutes = Math.max(s.seconds > 0 ? 1 : 0, Math.round(s.seconds / 60));
-    if (minutes <= 0) continue;
-    if (s.task_id) {
-      sessionMinutesByTask.set(s.task_id, (sessionMinutesByTask.get(s.task_id) ?? 0) + minutes);
-    }
-    const date = localDay(s.started_at);
-    if (!inRange.has(date)) continue;
-    const task = s.task_id ? index.taskById.get(s.task_id) : undefined;
-    const label = s.label?.trim() || task?.title?.trim() || "Focus";
-    const startMin = localStartMin(s.started_at);
-    const kinds = sessionCategories(s, index);
-
-    if (kinds.length <= 1) {
-      out.push({
-        id: `fs-${s.id}`,
-        date,
-        category: kinds[0] ?? null,
-        minutes,
-        label,
-        source: "session",
-        sourceId: s.id,
-        startMin,
-      });
-      continue;
-    }
-
-    // An hour that was two things at once is half an hour of each. The shares
-    // add back up to the minute, so the day still totals what it should.
-    const shares = splitMinutes(minutes, kinds.length);
-    kinds.forEach((category, i) => {
-      if (shares[i] <= 0) return;
-      out.push({
-        id: `fs-${s.id}-${category}`,
-        date,
-        category,
-        minutes: shares[i],
-        label,
-        source: "session",
-        sourceId: s.id,
-        startMin,
-      });
-    });
-  }
-
-  // ---- minutes written on a task by hand ----
-  for (const t of tasks) {
-    if (t.deleted_at) continue;
-    const residual = Math.round(t.actual_min ?? 0) - (sessionMinutesByTask.get(t.id) ?? 0);
-    if (residual <= 0) continue;
-    const date = t.date ?? (t.completed_at ? localDay(t.completed_at) : null);
-    if (!date || !inRange.has(date)) continue;
-    out.push({
-      id: `tk-${t.id}`,
-      date,
-      category: taskCategory(t, index),
-      minutes: residual,
-      label: t.title || "Untitled task",
-      source: "task",
-      sourceId: t.id,
-      startMin: t.start_min,
-    });
-  }
 
   // ---- prayers ----
   // Declared minutes, not measured ones — and the UI says so. A prayer takes
@@ -519,15 +389,6 @@ export const ZERO_TOTALS = (): UmrTotals => Object.fromEntries(
   UMR_CATEGORIES.map((c) => [c, 0]),
 ) as UmrTotals;
 
-export interface UmrDay {
-  date: string;
-  totals: UmrTotals;
-  /** minutes nothing has categorised yet */
-  unassigned: number;
-  /** every category added up, unassigned included */
-  accounted: number;
-}
-
 export function totalsOf(entries: UmrEntry[]): { totals: UmrTotals; unassigned: number } {
   const totals = ZERO_TOTALS();
   let unassigned = 0;
@@ -542,18 +403,6 @@ export function sumTotals(t: UmrTotals): number {
   return UMR_CATEGORIES.reduce((n, c) => n + t[c], 0);
 }
 
-export function buildDays(days: string[], entries: UmrEntry[]): UmrDay[] {
-  const byDate = new Map<string, UmrEntry[]>();
-  for (const e of entries) {
-    const list = byDate.get(e.date);
-    if (list) list.push(e);
-    else byDate.set(e.date, [e]);
-  }
-  return days.map((date) => {
-    const { totals, unassigned } = totalsOf(byDate.get(date) ?? []);
-    return { date, totals, unassigned, accounted: sumTotals(totals) + unassigned };
-  });
-}
 
 /** The whole day, so "unaccounted" is a number rather than a shrug. */
 export const MINUTES_IN_DAY = 1440;

@@ -1,26 +1,17 @@
 "use client";
 
 import * as React from "react";
-import { useStore } from "./store";
 import type { Lang } from "./customize";
 
 // =========================================================
-// Two languages, one flat dictionary.
-//
-// English is the source of truth: every key exists there, and a missing
-// Uzbek string falls back to it rather than rendering a raw key. That means
-// a half-translated screen degrades into English instead of into `nav.today`.
-//
-// Uzbek here is the Latin alphabet, which is the official script. It needs
-// `oʻ` and `gʻ` — U+02BB MODIFIER LETTER TURNED COMMA, not an apostrophe —
-// which is why layout.tsx loads the latin-ext subset of every face.
+// UI strings, one flat dictionary. Qalamchi is English-only (Uzbek was
+// removed on 2026-12-17); the dictionary stays so strings live in one place.
 // =========================================================
 
 export type { Lang };
 
 export const LANGUAGES: { value: Lang; label: string; native: string }[] = [
   { value: "en", label: "English", native: "English" },
-  { value: "uz", label: "Uzbek", native: "Oʻzbekcha" },
 ];
 
 const en = {
@@ -31,23 +22,19 @@ const en = {
   "nav.projects": "Projects",
   "nav.consumption": "Consumption",
   "nav.umr": "Umr",
-  "nav.umrStats": "Umr stats",
   "nav.books": "Books",
   "nav.watch": "Films & Anime",
   "nav.youtube": "YouTube",
   "nav.habits": "Habits",
   "nav.salah": "Salah",
   "nav.goals": "Goals",
-  "nav.focus": "Focus",
   "nav.stats": "Stats",
   "nav.review": "Weekly Review",
   "nav.settings": "Settings",
-  "nav.community": "Communities",
   "nav.search": "Search",
   "nav.group.plan": "Plan",
   "nav.group.track": "Track",
   "nav.group.reflect": "Reflect",
-  "nav.group.community": "Community",
   "nav.pinned": "Pinned",
   "nav.recent": "Recent",
   "nav.more": "More",
@@ -140,7 +127,6 @@ const en = {
   "settings.umr": "Umr",
   "settings.notifications": "Notifications",
   "settings.data": "Data",
-  "settings.language": "Language",
 
   // ---- settings: appearance ----
   "appearance.theme": "Theme",
@@ -182,10 +168,6 @@ const en = {
   "appearance.narrow": "Narrow",
   "appearance.wide": "Wide",
 
-  // ---- settings: language ----
-  "language.title": "Language",
-  "language.hint": "Menus, settings and buttons. Anything you have written yourself is never translated.",
-  "language.partial": "Uzbek covers the navigation, settings and common controls. Screens that are still English will be translated as they are worked on.",
 
   // ---- trash ----
   "trash.title": "Trash",
@@ -203,183 +185,13 @@ const en = {
   "misc.off": "Off",
   "misc.items": "{n} items",
   "misc.item": "{n} item",
-  "misc.offline": "Offline — you can read everything already loaded, but changes will not save until you reconnect.",
+  "misc.offline": "Offline — your changes are saved on this device and will sync when you reconnect.",
 } as const;
 
 export type MsgKey = keyof typeof en;
 
-const uz: Partial<Record<MsgKey, string>> = {
-  "nav.today": "Bugun",
-  "nav.calendar": "Kalendar",
-  "nav.inbox": "Kiruvchi",
-  "nav.projects": "Loyihalar",
-  "nav.consumption": "Isteʼmol",
-  "nav.umr": "Umr",
-  "nav.umrStats": "Umr statistikasi",
-  "nav.books": "Kitoblar",
-  "nav.watch": "Filmlar va anime",
-  "nav.youtube": "YouTube",
-  "nav.habits": "Odatlar",
-  "nav.salah": "Namoz",
-  "nav.goals": "Maqsadlar",
-  "nav.focus": "Diqqat",
-  "nav.stats": "Statistika",
-  "nav.review": "Haftalik tahlil",
-  "nav.settings": "Sozlamalar",
-  "nav.community": "Jamoalar",
-  "nav.search": "Qidiruv",
-  "nav.more": "Yana",
-  "nav.menu": "Menyu",
-  "nav.newTask": "Yangi vazifa",
-  "nav.group.plan": "Reja",
-  "nav.group.track": "Kuzatuv",
-  "nav.group.reflect": "Tahlil",
-  "nav.group.community": "Jamoa",
-  "nav.pinned": "Qadalgan",
-  "nav.recent": "Yaqinda",
 
-  "action.new": "Yangi",
-  "action.save": "Saqlash",
-  "action.cancel": "Bekor qilish",
-  "action.delete": "Oʻchirish",
-  "action.restore": "Tiklash",
-  "action.close": "Yopish",
-  "action.done": "Bajarildi",
-  "action.undo": "Qaytarish",
-  "action.edit": "Tahrirlash",
-  "action.copy": "Nusxalash",
-  "action.copied": "Nusxalandi",
-  "action.add": "Qoʻshish",
-  "action.remove": "Olib tashlash",
-  "action.reset": "Tiklash",
-  "action.apply": "Qoʻllash",
-  "action.working": "Bajarilmoqda…",
-  "action.loading": "Yuklanmoqda…",
-
-  "when.today": "Bugun",
-  "when.tomorrow": "Ertaga",
-  "when.weekend": "Shu hafta oxiri",
-  "when.nextWeek": "Keyingi hafta",
-  "when.noDate": "Sanasiz",
-  "when.someday": "Bir kun",
-  "when.overdue": "Muddati oʻtgan",
-  "when.upcoming": "Kutilayotgan",
-  "when.all": "Barchasi",
-  "when.pickDate": "Sanani tanlang",
-
-  "task.title": "Vazifa",
-  "task.priority": "Muhimlik",
-  "task.priority.none": "Yoʻq",
-  "task.priority.low": "Past",
-  "task.priority.medium": "Oʻrta",
-  "task.priority.high": "Yuqori",
-  "task.tags": "Teglar",
-  "task.notes": "Izohlar",
-  "task.subtasks": "Ichki vazifalar",
-  "task.untitled": "Nomsiz",
-
-  "inbox.unscheduled": "{n} ta rejalashtirilmagan",
-  "inbox.nothingWaiting": "Kutayotgan narsa yoʻq",
-  "inbox.somedayCount": "{n} ta “bir kun” roʻyxatida",
-  "inbox.nothingHeldBack": "Hech narsa saqlanmagan",
-  "inbox.layout.list": "Roʻyxat",
-  "inbox.layout.matrix": "Matritsa",
-  "matrix.do": "Avval bajaring",
-  "matrix.plan": "Rejalashtiring",
-  "matrix.quick": "Tez yutuqlar",
-  "matrix.letGo": "Voz keching",
-  "matrix.do.hint": "Shoshilinch va muhim",
-  "matrix.plan.hint": "Muhim, lekin shoshilinch emas",
-  "matrix.quick.hint": "Shoshilinch, lekin muhim emas",
-  "matrix.letGo.hint": "Ikkalasi ham emas — tashlang yoki keyinga qoldiring",
-  "matrix.nothing": "Bu yerda hech narsa yoʻq",
-
-  "today.open": "{n} ta ochiq",
-  "today.allClear": "Hammasi tayyor",
-  "today.leftFrom": "{day} dan qolgan",
-  "today.moveAll": "Hammasini bugunga koʻchirish",
-  "today.notNow": "Hozir emas — ertaga yana soʻrang",
-  "today.planTomorrow": "Ertangi kunni rejalashtirish",
-
-  "notes.links": "Havolalar",
-  "notes.linkedFrom": "Havola qilgan qaydlar",
-  "notes.linksTo": "Havola qiladi",
-  "notes.aliases": "Boshqa nomlari",
-  "notes.addIcon": "Belgi qoʻshish",
-  "notes.changeIcon": "Belgini oʻzgartirish",
-  "notes.untitled": "Nomsiz qayd",
-
-  "settings.title": "Sozlamalar",
-  "settings.profile": "Profil",
-  "settings.appearance": "Koʻrinish",
-  "settings.calendar": "Kalendar",
-  "settings.salah": "Namoz",
-  "settings.umr": "Umr",
-  "settings.notifications": "Bildirishnomalar",
-  "settings.data": "Maʼlumotlar",
-  "settings.language": "Til",
-
-  "appearance.theme": "Mavzu",
-  "appearance.theme.light": "Yorugʻ",
-  "appearance.theme.dark": "Qorongʻi",
-  "appearance.theme.system": "Tizim",
-  "appearance.palette": "Fon ranglari",
-  "appearance.paletteHint": "Qolgan hamma narsa joylashadigan kulrang ohanglar.",
-  "appearance.accent": "Asosiy rang",
-  "appearance.accentCustom": "Oʻz rangingiz",
-  "appearance.accentHint": "Tanlangan va asosiy elementlar uchun bitta rang.",
-  "appearance.accentUnreadable": "Bu rang joriy fonda yaxshi oʻqilmaydi.",
-  "appearance.fonts": "Shriftlar",
-  "appearance.fontBody": "Asosiy matn",
-  "appearance.fontDisplay": "Kattalar uchun",
-  "appearance.fontMono": "Monoshrift",
-  "appearance.serifNumerals": "Serif raqamlar",
-  "appearance.serifNumeralsHint": "Katta sanalar va koʻrsatkichlar alohida shriftda. Oʻchirsangiz, hammasi bitta shriftda boʻladi.",
-  "appearance.scale": "Interfeys oʻlchami",
-  "appearance.radius": "Burchak yumaloqligi",
-  "appearance.iconStroke": "Belgilar qalinligi",
-  "appearance.sidebarWidth": "Yon panel kengligi",
-  "appearance.motion": "Animatsiya",
-  "appearance.motion.full": "Toʻliq",
-  "appearance.motion.calm": "Sokin",
-  "appearance.motion.none": "Yoʻq",
-  "appearance.motionHint": "Tizimingizdagi “harakatni kamaytirish” sozlamasi doim ustun turadi.",
-  "appearance.tints": "Elementlar ranglari",
-  "appearance.tintsHint": "Vazifalar, kitoblar, odatlar va teglar belgilanadigan oʻnta rang.",
-  "appearance.preview": "Koʻrinishi",
-  "appearance.resetAll": "Koʻrinishni tiklash",
-  "appearance.resetConfirm": "Barcha koʻrinish sozlamalari standart holatga qaytarilsinmi?",
-  "appearance.sharp": "Oʻtkir",
-  "appearance.round": "Yumaloq",
-  "appearance.light": "Ingichka",
-  "appearance.heavy": "Qalin",
-  "appearance.small": "Kichik",
-  "appearance.large": "Katta",
-  "appearance.narrow": "Tor",
-  "appearance.wide": "Keng",
-
-  "language.title": "Til",
-  "language.hint": "Menyular, sozlamalar va tugmalar. Oʻzingiz yozgan matn hech qachon tarjima qilinmaydi.",
-  "language.partial": "Oʻzbek tili navigatsiya, sozlamalar va asosiy tugmalarni qamrab oladi. Qolgan sahifalar ish jarayonida tarjima qilinadi.",
-
-  "trash.title": "Savat",
-  "trash.empty": "Savat boʻsh. Bundan keyin oʻchirilgan narsalar avval shu yerga tushadi.",
-  "trash.emptyTrash": "Savatni boʻshatish",
-  "trash.deleteForGood": "Butunlay oʻchirish",
-  "trash.putBack": "Joyiga qaytarish",
-  "trash.deletedAgo": "{ago} oʻchirilgan",
-  "trash.today": "bugun",
-  "trash.yesterday": "kecha",
-  "trash.daysAgo": "{n} kun oldin",
-
-  "misc.on": "Yoqilgan",
-  "misc.off": "Oʻchirilgan",
-  "misc.items": "{n} ta element",
-  "misc.item": "{n} ta element",
-  "misc.offline": "Oflayn — yuklangan hamma narsani oʻqishingiz mumkin, lekin ulanmaguningizcha oʻzgarishlar saqlanmaydi.",
-};
-
-const DICTS: Record<Lang, Partial<Record<MsgKey, string>>> = { en, uz };
+const DICTS: Record<Lang, Partial<Record<MsgKey, string>>> = { en };
 
 /** Fill `{name}` placeholders. Anything unmatched is left alone. */
 function interpolate(template: string, vars?: Record<string, string | number>): string {
@@ -403,10 +215,7 @@ export type TFn = (key: MsgKey, vars?: Record<string, string | number>) => strin
  * store already is one.
  */
 export function useT(): { t: TFn; lang: Lang } {
-  const lang = useStore((s) => {
-    const ui = (s.profile?.prefs?.ui ?? {}) as { lang?: unknown };
-    return ui.lang === "uz" ? "uz" : "en";
-  });
+  const lang: Lang = "en";
   const t = React.useCallback<TFn>((key, vars) => translate(lang, key, vars), [lang]);
   return { t, lang };
 }

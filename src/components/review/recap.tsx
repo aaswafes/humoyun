@@ -4,7 +4,7 @@ import * as React from "react";
 import { Sparkles } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
-import { formatDate, formatDuration } from "@/lib/date";
+import { formatDate } from "@/lib/date";
 import { Button } from "@/components/ui/primitives";
 import { useLibraryPrefs } from "@/components/books/library-prefs";
 import { Fold, Section } from "./section";
@@ -35,16 +35,6 @@ const STATS: StatDef[] = [
     read: (m) => m.tasksDone,
     format: (n) => String(n),
     detail: (m) => (m.tasksPlanned ? `of ${m.tasksPlanned} planned · ${pct(m.tasksDone, m.tasksPlanned)}%` : "nothing was planned"),
-  },
-  {
-    key: "focus",
-    label: "Focus",
-    read: (m) => m.focusMinutes,
-    format: formatHours,
-    detail: (m) =>
-      m.sessionCount
-        ? `${m.sessionCount} ${plural(m.sessionCount, "session")} · ${formatDuration(Math.round(m.focusMinutes / m.sessionCount))} each`
-        : "no timer runs",
   },
   {
     key: "habits",
@@ -144,15 +134,14 @@ export function useMetricSource(): MetricSource {
   const habits = useStore((s) => s.habits);
   const habitLogs = useStore((s) => s.habitLogs);
   const prayers = useStore((s) => s.prayers);
-  const focusSessions = useStore((s) => s.focusSessions);
   const goals = useStore((s) => s.goals);
   const books = useStore((s) => s.books);
   const dayLogs = useStore((s) => s.dayLogs);
   // Sittings are not a table — they ride along in the profile's prefs bag.
   const { sessions } = useLibraryPrefs();
   return React.useMemo(
-    () => ({ tasks, habits, habitLogs, prayers, focusSessions, goals, books, sessions, dayLogs }),
-    [tasks, habits, habitLogs, prayers, focusSessions, goals, books, sessions, dayLogs],
+    () => ({ tasks, habits, habitLogs, prayers, goals, books, sessions, dayLogs }),
+    [tasks, habits, habitLogs, prayers, goals, books, sessions, dayLogs],
   );
 }
 

@@ -10,11 +10,10 @@ import { openQuickAdd } from "@/components/shell/quick-add";
 import { Button, EmptyState, Segmented } from "@/components/ui/primitives";
 import { fmt, pctOf } from "@/components/stats/chart-kit";
 import {
-  RANGE_OPTIONS, applyTagFilter, bucketEstimates, buildDayScores, buildDayStats,
+  RANGE_OPTIONS, applyTagFilter, buildDayScores, buildDayStats,
   buildHabitSeries, buildHourStats, buildInsights, buildPrayerStats, buildTagDrift,
-  buildWeekdayStats, bucketize, changePct, doneByDate, estimateSamples, focusByTag,
-  focusByTask, isFocus, onTime, pagesPerWeek, perfectDays, previousDates, projectBooks,
-  rangeDates, rangeLabel, sessionDate, summariseEstimates, tagUsage, trailingAverage,
+  buildWeekdayStats, changePct, doneByDate, onTime, pagesPerWeek, perfectDays,
+  previousDates, projectBooks, rangeDates, rangeLabel, tagUsage, trailingAverage,
   buildGoalStats, buildShelfStats, buildWellbeing,
   type RangeKey,
 } from "@/components/stats/derive";
@@ -23,10 +22,7 @@ import { StatTiles, type Tile } from "@/components/stats/stat-tiles";
 import { InsightLines } from "@/components/stats/insights";
 import { FilterBar } from "@/components/stats/filter-bar";
 import { CompletionTrend } from "@/components/stats/completion-trend";
-import { EstimateAccuracy } from "@/components/stats/estimate-accuracy";
-import { PlannedVsActual } from "@/components/stats/planned-vs-actual";
 import { HourPanel, WeekdayPanel } from "@/components/stats/rhythm";
-import { TimeBreakdown } from "@/components/stats/time-breakdown";
 import { TagDrift } from "@/components/stats/tag-drift";
 import { ConsistencyHeatmap } from "@/components/stats/consistency-heatmap";
 import { HabitMatrix } from "@/components/stats/habit-matrix";
@@ -44,9 +40,8 @@ import { PageTour } from "@/components/tour/tour";
 import { STATS_TOUR } from "@/components/tour/tours/stats";
 
 /**
- * A ghost series only makes sense when it lines up index for index. Weekly
- * buckets can come out one longer, so the oldest extra is dropped rather than
- * drawn against the wrong week.
+ * A ghost series only makes sense when it lines up index for index, so the
+ * oldest extra is dropped rather than drawn against the wrong day.
  */
 function alignPrevious<T>(now: T[], before: T[]): T[] | null {
   if (!now.length || !before.length) return null;
@@ -61,7 +56,6 @@ export default function StatsPage() {
   const [activeTags, setActiveTags] = React.useState<string[]>([]);
 
   const allTasks = useStore((s) => s.tasks);
-  const allSessions = useStore((s) => s.focusSessions);
   const habits = useStore((s) => s.habits);
   const habitLogs = useStore((s) => s.habitLogs);
   const prayers = useStore((s) => s.prayers);
@@ -80,7 +74,6 @@ export default function StatsPage() {
   const today = todayISO();
   const days = React.useMemo(() => rangeDates(range, today), [range, today]);
   const previous = React.useMemo(() => previousDates(days), [days]);
-  const dateSet = React.useMemo(() => new Set(days), [days]);
 
   const tagColors = React.useMemo(
     () => new Map(tagRows.map((t) => [t.name, t.color])),
@@ -88,54 +81,30 @@ export default function StatsPage() {
   );
 
   // ---- the tag filter narrows every task-shaped series ----
-  const filtered = React.useMemo(
-    () => applyTagFilter(allTasks, allSessions, activeTags),
-    [allTasks, allSessions, activeTags],
+  const tasks = React.useMemo(
+    () => applyTagFilter(allTasks, activeTags),
+    [allTasks, activeTags],
   );
-  const tasks = filtered.tasks;
-  const focusSessions = filtered.sessions;
 
   const toggleTag = React.useCallback((tag: string) => {
     setActiveTags((prev) => (prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]));
   }, []);
 
-  // ---- tasks & time ----
-  const stats = React.useMemo(
-    () => buildDayStats(days, tasks, focusSessions),
-    [days, tasks, focusSessions],
-  );
-  const prevStats = React.useMemo(
-    () => buildDayStats(previous, tasks, focusSessions),
-    [previous, tasks, focusSessions],
-  );
+  // ---- tasks ----
+  const stats = React.useMemo(() => buildDayStats(days, tasks), [days, tasks]);
+  const prevStats = React.useMemo(() => buildDayStats(previous, tasks), [previous, tasks]);
   const doneMap = React.useMemo(() => doneByDate(tasks), [tasks]);
   const average = React.useMemo(() => trailingAverage(days, doneMap, 7), [days, doneMap]);
-
-  const grain: "day" | "week" = days.length > 31 ? "week" : "day";
-  const buckets = React.useMemo(() => bucketize(stats, grain, weekStart), [stats, grain, weekStart]);
-  const prevBuckets = React.useMemo(
-    () => bucketize(prevStats, grain, weekStart),
-    [prevStats, grain, weekStart],
-  );
-
-  const byTag = React.useMemo(
-    () => focusByTag(focusSessions, tasks, dateSet, tagColors),
-    [focusSessions, tasks, dateSet, tagColors],
-  );
-  const byTask = React.useMemo(
-    () => focusByTask(focusSessions, tasks, dateSet),
-    [focusSessions, tasks, dateSet],
-  );
 
   // The tag surfaces always read everything, so the filter can be changed from
   // inside them rather than only from the bar at the top.
   const tagList = React.useMemo(
-    () => tagUsage(days, allTasks, allSessions, tagColors),
-    [days, allTasks, allSessions, tagColors],
+    () => tagUsage(days, allTasks, tagColors),
+    [days, allTasks, tagColors],
   );
   const tagDrift = React.useMemo(
-    () => buildTagDrift(days, previous, allTasks, allSessions, tagColors),
-    [days, previous, allTasks, allSessions, tagColors],
+    () => buildTagDrift(days, previous, allTasks, tagColors),
+    [days, previous, allTasks, tagColors],
   );
 
   // ---- rhythms ----
@@ -144,33 +113,8 @@ export default function StatsPage() {
     () => buildWeekdayStats(prevStats, weekStart),
     [prevStats, weekStart],
   );
-  const hours = React.useMemo(
-    () => buildHourStats(days, tasks, focusSessions),
-    [days, tasks, focusSessions],
-  );
-  const prevHours = React.useMemo(
-    () => buildHourStats(previous, tasks, focusSessions),
-    [previous, tasks, focusSessions],
-  );
-
-  // ---- estimates ----
-  const samples = React.useMemo(
-    () => estimateSamples(days, tasks, allSessions),
-    [days, tasks, allSessions],
-  );
-  const prevSamples = React.useMemo(
-    () => estimateSamples(previous, tasks, allSessions),
-    [previous, tasks, allSessions],
-  );
-  const estimatePoints = React.useMemo(
-    () => bucketEstimates(days, samples, grain, weekStart),
-    [days, samples, grain, weekStart],
-  );
-  const prevEstimatePoints = React.useMemo(
-    () => bucketEstimates(previous, prevSamples, grain, weekStart),
-    [previous, prevSamples, grain, weekStart],
-  );
-  const estimate = React.useMemo(() => summariseEstimates(samples), [samples]);
+  const hours = React.useMemo(() => buildHourStats(days, tasks), [days, tasks]);
+  const prevHours = React.useMemo(() => buildHourStats(previous, tasks), [previous, tasks]);
 
   // ---- consistency, habits, salah, reading ----
   const scores = React.useMemo(
@@ -220,28 +164,22 @@ export default function StatsPage() {
   // ---- insights ----
   const insights = React.useMemo(
     () => buildInsights({
-      stats, prayers, habits, habitLogs, weekdays, hours, estimate, weekStart, hour12,
+      stats, prayers, habits, habitLogs, weekdays, hours, weekStart, hour12,
     }),
-    [stats, prayers, habits, habitLogs, weekdays, hours, estimate, weekStart, hour12],
+    [stats, prayers, habits, habitLogs, weekdays, hours, weekStart, hour12],
   );
 
   const totalDone = stats.reduce((s, d) => s + d.done, 0);
   const totalPlanned = stats.reduce((s, d) => s + d.planned, 0);
-  const focusTotal = stats.reduce((s, d) => s + d.focusMin, 0);
-  const sessionCount = React.useMemo(
-    () => focusSessions.filter((s) => isFocus(s) && dateSet.has(sessionDate(s))).length,
-    [focusSessions, dateSet],
-  );
   const salahStreak = prayerStreak(prayers, today);
 
   /**
-   * Four headline numbers, one idea each. Everything the old hint lines said is
+   * Six headline numbers, one idea each. Everything the old hint lines said is
    * now said once, in the summary of the panel that owns it — and the tile
    * still speaks it, so nothing is lost to a screen reader.
    */
   const tiles = React.useMemo<Tile[]>(() => {
     const prevDone = prevStats.reduce((s, d) => s + d.done, 0);
-    const prevFocus = prevStats.reduce((s, d) => s + d.focusMin, 0);
 
     return [
       {
@@ -258,32 +196,6 @@ export default function StatsPage() {
         targetLabel: "the completion trend",
       },
       {
-        key: "focus",
-        label: "Focus",
-        value: fmt(focusTotal / 60, 1),
-        unit: "hours",
-        hint: sessionCount
-          ? `across ${sessionCount} session${sessionCount === 1 ? "" : "s"}`
-          : "no sessions logged",
-        delta: changePct(focusTotal, prevFocus),
-        deltaOf: "focus time",
-        spark: stats.map((d) => d.focusMin),
-        target: "panel-focus",
-        targetLabel: "where the time went",
-      },
-      {
-        key: "estimate",
-        label: "Estimates",
-        value: estimate.ratio != null ? `${Math.round(estimate.ratio * 100)}` : "—",
-        unit: estimate.ratio != null ? "% of plan" : undefined,
-        hint: estimate.n
-          ? `${estimate.n} measured task${estimate.n === 1 ? "" : "s"}, ${estimate.over} ran over`
-          : "no task carries both numbers",
-        spark: estimatePoints.filter((p) => p.ratio != null).map((p) => p.ratio!),
-        target: "panel-estimates",
-        targetLabel: "estimate accuracy",
-      },
-      {
         key: "perfect",
         label: "Perfect days",
         value: String(perfectDays(scores)),
@@ -292,8 +204,8 @@ export default function StatsPage() {
         target: "panel-consistency",
         targetLabel: "the consistency heatmap",
       },
-      // The second row exists because each of these leads somewhere that had no
-      // way in from the top of the page at all.
+      // These exist because each leads somewhere that had no way in from the
+      // top of the page at all.
       {
         key: "pages",
         label: "Pages read",
@@ -339,12 +251,11 @@ export default function StatsPage() {
       },
     ];
   }, [
-    stats, prevStats, totalDone, totalPlanned, focusTotal, sessionCount, scores, estimate,
-    estimatePoints, readingHistory, wellbeing, goalStats,
+    stats, prevStats, totalDone, totalPlanned, scores, readingHistory, wellbeing, goalStats,
   ]);
 
   const hasAnything =
-    allTasks.length + allSessions.length + habits.length + prayers.length + books.length
+    allTasks.length + habits.length + prayers.length + books.length
     + media.length + goals.length + dayLogs.length > 0;
 
   const previousLabel = `Previous ${days.length} days`;
@@ -360,46 +271,33 @@ export default function StatsPage() {
           ["Days in window", days.length],
           ["Tasks done", stats.reduce((s, d) => s + d.done, 0)],
           ["Tasks planned", stats.reduce((s, d) => s + d.planned, 0)],
-          ["Focus minutes", Math.round(focusTotal)],
-          ["Focus sessions", sessionCount],
           ["Perfect days", perfectDays(scores)],
           ["Salah streak (days)", salahStreak],
           ["Tahajjud nights", days.filter((d) => nightIndex.has(d)).length],
-          ["Measured estimates", estimate.n],
-          ["Median actual / planned", estimate.ratio != null ? estimate.ratio.toFixed(2) : ""],
         ],
       },
       {
         title: "By day",
-        columns: ["Date", "Done", "Planned", "Planned minutes", "Focus minutes", "Day score %"],
+        columns: ["Date", "Done", "Planned", "Planned minutes", "Day score %"],
         rows: stats.map((d, i) => [
-          d.date, d.done, d.planned, Math.round(d.plannedMin), Math.round(d.focusMin),
+          d.date, d.done, d.planned, Math.round(d.plannedMin),
           scores[i]?.score == null ? "" : Math.round((scores[i].score ?? 0) * 100),
         ]),
       },
       {
         title: "By weekday",
-        columns: ["Weekday", "Days", "Done", "Planned", "Focus minutes"],
-        rows: weekdays.map((r) => [r.label, r.days, r.done, r.planned, Math.round(r.focusMin)]),
+        columns: ["Weekday", "Days", "Done", "Planned"],
+        rows: weekdays.map((r) => [r.label, r.days, r.done, r.planned]),
       },
       {
         title: "By hour",
-        columns: ["Hour", "Focus minutes", "Sessions", "Tasks finished"],
-        rows: hours.map((h) => [h.hour, Math.round(h.focusMin), h.sessions, h.completed]),
-      },
-      {
-        title: "Estimates",
-        columns: ["Date", "Task", "Planned minutes", "Actual minutes", "Ratio"],
-        rows: samples.map((s) => [
-          s.date, s.title, Math.round(s.planned), Math.round(s.actual), s.ratio.toFixed(2),
-        ]),
+        columns: ["Hour", "Tasks finished"],
+        rows: hours.map((h) => [h.hour, h.completed]),
       },
       {
         title: "Tags",
-        columns: ["Tag", "Focus minutes", "Focus minutes before", "Tasks", "Tasks before"],
-        rows: tagDrift.map((r) => [
-          r.name, Math.round(r.minutes), Math.round(r.minutesBefore), r.tasks, r.tasksBefore,
-        ]),
+        columns: ["Tag", "Tasks", "Tasks before"],
+        rows: tagDrift.map((r) => [r.name, r.tasks, r.tasksBefore]),
       },
       {
         title: "Habits",
@@ -459,13 +357,13 @@ export default function StatsPage() {
       tone: "success",
     });
   }, [
-    label, activeTags, stats, focusTotal, sessionCount, salahStreak, scores, estimate,
-    weekdays, hours, samples, tagDrift, habitSeries, prayerStats, weeks, toast,
+    label, activeTags, stats, salahStreak, scores,
+    weekdays, hours, tagDrift, habitSeries, prayerStats, weeks, toast,
     readingHistory, wellbeing, goalStats, days, nightIndex, hour12,
   ]);
 
   const filteredNote = activeTags.length
-    ? `Tasks, focus, estimates, rhythm and the day scores are narrowed to ${activeTags.join(" + ")}. ` +
+    ? `Tasks, rhythm and the day scores are narrowed to ${activeTags.join(" + ")}. ` +
       `Habits, salah and tag drift are not tag-scoped, so they still show everything.`
     : null;
 
@@ -487,7 +385,7 @@ export default function StatsPage() {
             className="py-24"
             icon={BarChart3}
             title="Nothing to measure yet"
-            description="Stats reads everything else you do here — tasks you tick, hours you focus, habits you keep, prayers you log, pages you read. Start with one task and this page fills itself in."
+            description="Stats reads everything else you do here — tasks you tick, habits you keep, prayers you log, pages you read. Start with one task and this page fills itself in."
             action={
               <Button variant="primary" size="sm" onClick={openQuickAdd}>
                 Add your first task
@@ -524,22 +422,6 @@ export default function StatsPage() {
                 previousLabel={previousLabel}
               />
 
-              <EstimateAccuracy
-                points={estimatePoints}
-                samples={samples}
-                summary={estimate}
-                grain={grain}
-                previous={compare ? alignPrevious(estimatePoints, prevEstimatePoints) : null}
-                previousLabel={previousLabel}
-              />
-
-              <PlannedVsActual
-                buckets={buckets}
-                grain={grain}
-                previous={compare ? alignPrevious(buckets, prevBuckets) : null}
-                previousLabel={previousLabel}
-              />
-
               <WeekdayPanel
                 rows={weekdays}
                 previous={compare ? prevWeekdays : null}
@@ -551,15 +433,6 @@ export default function StatsPage() {
                 hour12={hour12}
                 previous={compare ? prevHours : null}
                 previousLabel={previousLabel}
-              />
-
-              <TimeBreakdown
-                byTag={byTag}
-                byTask={byTask}
-                totalMinutes={focusTotal}
-                sessions={sessionCount}
-                activeTags={activeTags}
-                onToggleTag={toggleTag}
               />
 
               <TagDrift

@@ -58,8 +58,10 @@ export function ReadingStats({
   const month = today.slice(0, 7);
   const prevMonth = addMonths(today, -1).slice(0, 7);
 
-  const thisMonth = React.useMemo(() => monthTotals(days, month), [days, month]);
-  const lastMonth = React.useMemo(() => monthTotals(days, prevMonth), [days, prevMonth]);
+  // Plain calls: one linear pass over the read days each, cheaper than the
+  // useMemo the compiler lint could not preserve.
+  const thisMonth = monthTotals(days, month);
+  const lastMonth = monthTotals(days, prevMonth);
 
   const rate = pace.perDay >= 10 ? Math.round(pace.perDay) : Math.round(pace.perDay * 10) / 10;
 

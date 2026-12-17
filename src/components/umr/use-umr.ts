@@ -11,8 +11,8 @@ import {
 // =========================================================
 // One hook, two pages.
 //
-// The Umr page and its stats page must never disagree about a minute, so
-// neither builds a ledger of its own — both call this, and this calls
+// The Umr page, Today and Stats must never disagree about a minute, so
+// none builds a ledger of its own — all call this, and this calls
 // `@/lib/umr` and nothing else.
 // =========================================================
 
@@ -29,7 +29,6 @@ export interface UmrLedger {
 export function useUmrLedger(days: string[]): UmrLedger {
   const ready = useStore((s) => s.ready);
   const tasks = useStore((s) => s.tasks);
-  const sessions = useStore((s) => s.focusSessions);
   const prayers = useStore((s) => s.prayers);
   const habits = useStore((s) => s.habits);
   const habitLogs = useStore((s) => s.habitLogs);
@@ -54,9 +53,9 @@ export function useUmrLedger(days: string[]): UmrLedger {
 
   const entries = React.useMemo(
     () => buildLedger({
-      days, tasks, sessions, prayers, habits, habitLogs, umrLogs, sleepHoursByDate, index,
+      days, prayers, habits, habitLogs, umrLogs, sleepHoursByDate, index,
     }),
-    [days, tasks, sessions, prayers, habits, habitLogs, umrLogs, sleepHoursByDate, index],
+    [days, prayers, habits, habitLogs, umrLogs, sleepHoursByDate, index],
   );
 
   // The first day anything was recorded, which is what "All" has to span.
@@ -68,10 +67,8 @@ export function useUmrLedger(days: string[]): UmrLedger {
     for (const l of umrLogs) take(l.date);
     for (const p of prayers) take(p.date);
     for (const l of habitLogs) take(l.date);
-    for (const s of sessions) take(s.started_at.slice(0, 10));
-    for (const t of tasks) if (t.actual_min > 0) take(t.date);
     return best;
-  }, [umrLogs, prayers, habitLogs, sessions, tasks]);
+  }, [umrLogs, prayers, habitLogs]);
 
   return { entries, index, prefs, earliest, ready };
 }

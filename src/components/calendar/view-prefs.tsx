@@ -3,36 +3,30 @@
 import * as React from "react";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { readStored, useStoredChoice, useStoredString, writeStored } from "@/lib/use-stored";
 
 // =========================================================
 // Remembered preferences
 //
 // Every fold on this surface persists, so the calendar opens the way the
-// reader left it. Values are read after mount rather than in the initialiser:
-// the server render has no localStorage, and disagreeing with it costs a
-// hydration error.
+// reader left it. Values are read through useSyncExternalStore (lib/use-stored),
+// so the server render and the first client render agree on the fallback.
 // =========================================================
 export function readPref(key: string): string | null {
-  try { return localStorage.getItem(key); } catch { return null; }
+  return readStored(key);
 }
 
 export function writePref(key: string, value: string) {
-  try { localStorage.setItem(key, value); } catch { /* private mode */ }
+  writeStored(key, value);
 }
 
-/** A boolean that survives a reload. `fallback` is what the first visit sees. */
+/** A boolean that survives a reload, stored as "on"/"off". `fallback` is what the first visit sees. */
 export function useStickyFlag(key: string, fallback: boolean): [boolean, (next: boolean) => void] {
-  const [value, setValue] = React.useState(fallback);
-
-  React.useEffect(() => {
-    const stored = readPref(key);
-    if (stored === "on") setValue(true);
-    else if (stored === "off") setValue(false);
-  }, [key]);
+  const stored = useStoredString(key);
+  const value = stored === "on" ? true : stored === "off" ? false : fallback;
 
   const set = React.useCallback((next: boolean) => {
-    setValue(next);
-    writePref(key, next ? "on" : "off");
+    writeStored(key, next ? "on" : "off");
   }, [key]);
 
   return [value, set];
@@ -42,21 +36,7 @@ export function useStickyFlag(key: string, fallback: boolean): [boolean, (next: 
 export function useStickyChoice<T extends string>(
   key: string, fallback: T, options: readonly T[],
 ): [T, (next: T) => void] {
-  const [value, setValue] = React.useState<T>(fallback);
-
-  React.useEffect(() => {
-    const stored = readPref(key);
-    if (stored && (options as readonly string[]).includes(stored)) setValue(stored as T);
-    // The option list is a module constant everywhere this is used.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
-
-  const set = React.useCallback((next: T) => {
-    setValue(next);
-    writePref(key, next);
-  }, [key]);
-
-  return [value, set];
+  return useStoredChoice(key, fallback, options);
 }
 
 // =========================================================

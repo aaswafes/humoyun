@@ -4,11 +4,11 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight, Ban, Calendar, Check, ChevronRight, Flag,
-  Inbox, MoreHorizontal, Sun, Timer,
+  Inbox, MoreHorizontal, Sun,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
-import { addDays, formatDate, formatDuration, dayName, dayNumber, todayISO } from "@/lib/date";
+import { addDays, formatDate, dayName, dayNumber, todayISO } from "@/lib/date";
 import type { Horizon, Task } from "@/lib/types";
 import { Button, EmptyState, IconButton, Segmented } from "@/components/ui/primitives";
 import { ConfirmDialog, MenuItem, MenuLabel, MenuSeparator, Popover } from "@/components/ui/overlays";
@@ -30,7 +30,6 @@ const HORIZON_OF: Record<Period["scope"], Horizon> = { week: "week", month: "mon
 export function PeriodLog({ period, weekStartDay }: { period: Period; weekStartDay: number }) {
   const router = useRouter();
   const tasks = useStore((s) => s.tasks);
-  const focusSessions = useStore((s) => s.focusSessions);
   const moveTask = useStore((s) => s.moveTask);
   const patch = useStore((s) => s.patch);
   const insert = useStore((s) => s.insert);
@@ -47,7 +46,7 @@ export function PeriodLog({ period, weekStartDay }: { period: Period; weekStartD
   const over = period.phase === "past";
 
   const { entries, done, slipped, busiest, quietest } = React.useMemo(() => {
-    const list = dayEntries(period.days, tasks, focusSessions);
+    const list = dayEntries(period.days, tasks);
     const withWork = list.filter((d) => d.done.length > 0);
     const open = list.flatMap((d) => d.open);
     return {
@@ -57,7 +56,7 @@ export function PeriodLog({ period, weekStartDay }: { period: Period; weekStartD
       busiest: [...withWork].sort((a, b) => b.done.length - a.done.length)[0],
       quietest: [...list].filter((d) => d.date <= todayISO()).sort((a, b) => a.done.length - b.done.length)[0],
     };
-  }, [period.days, tasks, focusSessions]);
+  }, [period.days, tasks]);
 
   const sortedSlipped = React.useMemo(() => {
     const copy = [...slipped];
@@ -305,12 +304,6 @@ function DayGroup({ entry, divided, defaultOpen }: { entry: DayEntry; divided: b
           {dayNumber(entry.date)}
         </span>
         <span className="text-[13px] font-medium text-ink-2">{dayName(entry.date, "long")}</span>
-        {entry.focusMinutes > 0 && (
-          <span className="inline-flex items-center gap-1 text-[11.5px] text-ink-4 tnum">
-            <Timer className="size-3" />
-            {formatDuration(entry.focusMinutes)}
-          </span>
-        )}
         <span className="ml-auto text-[12px] text-ink-3 tnum">
           {entry.done.length} {plural(entry.done.length, "task")}
           {entry.open.length > 0 && ` · ${entry.open.length} left`}

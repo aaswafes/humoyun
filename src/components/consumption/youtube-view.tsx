@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useStoredChoice } from "@/lib/use-stored";
 import { LayoutGrid, MonitorPlay, Plus, Rows3 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { todayISO } from "@/lib/date";
@@ -59,27 +60,13 @@ interface Group {
 
 /**
  * View and grouping are per-device furniture, not data: they live in
- * localStorage, which the server cannot read, so the stored answer arrives one
- * paint after hydration instead of as a mismatch.
+ * localStorage, read through useSyncExternalStore so the server render and the
+ * first client render agree on the fallback.
  */
 function useStickyChoice<T extends string>(
   key: string, fallback: T, allowed: readonly T[],
 ): [T, (next: T) => void] {
-  const [value, setValue] = React.useState<T>(fallback);
-
-  React.useEffect(() => {
-    try {
-      const stored = window.localStorage.getItem(key);
-      if (stored && (allowed as readonly string[]).includes(stored)) setValue(stored as T);
-    } catch { /* private mode: the default stands */ }
-  }, [key, allowed]);
-
-  const set = React.useCallback((next: T) => {
-    setValue(next);
-    try { window.localStorage.setItem(key, next); } catch { /* ignore */ }
-  }, [key]);
-
-  return [value, set];
+  return useStoredChoice(key, fallback, allowed);
 }
 
 export function YoutubeView() {

@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useDraggable } from "@dnd-kit/core";
 import {
-  Clock, Flag, GripVertical, MoreHorizontal, Play, Copy, Trash2, Calendar,
+  Clock, Flag, GripVertical, MoreHorizontal, Copy, Trash2, Calendar,
   ChevronLeft, ChevronRight, BookOpen, Repeat, Timer as TimerIcon, ArrowRight,
   Sun, Sunrise, X, AlignLeft, Ban, CircleDot, Inbox, CornerDownRight,
   Milestone, CalendarDays, Check, Pencil, Hash, ListTree, CheckSquare, ListChecks,
@@ -498,8 +498,6 @@ function TaskRowBase({
   const insert = useStore((s) => s.insert);
   const duplicateTask = useStore((s) => s.duplicateTask);
   const openInspector = useStore((s) => s.openInspector);
-  const startTimer = useStore((s) => s.startTimer);
-  const timer = useStore((s) => s.timer);
   const toast = useStore((s) => s.toast);
   const links = useTaskLinks();
 
@@ -520,7 +518,6 @@ function TaskRowBase({
   const done = task.status === "done";
   const doing = task.status === "doing";
   const dropped = task.status === "dropped";
-  const running = timer.taskId === task.id && timer.running;
   const book = task.book_id ? books.find((b) => b.id === task.book_id) : null;
   const today = todayISO();
   // No "3d late". The date says when you meant to do it; counting how long ago
@@ -532,7 +529,12 @@ function TaskRowBase({
     .filter((t): t is Task => !!t && t.status !== "done" && t.status !== "dropped");
   const blocked = !done && openBlockers.length > 0;
 
-  React.useEffect(() => { setDraft(task.title); }, [task.title]);
+  // A title changed elsewhere resets the draft (adjusted during render).
+  const [prevTitle, setPrevTitle] = React.useState(task.title);
+  if (prevTitle !== task.title) {
+    setPrevTitle(task.title);
+    setDraft(task.title);
+  }
 
   React.useEffect(() => {
     if (editing) {
@@ -959,17 +961,11 @@ function TaskRowBase({
   // onMouseDown + onTouchStart, and no onPointerDown at all.
   const grabbable = !!(dragProps?.onPointerDown || dragProps?.onMouseDown || dragProps?.onTouchStart);
 
-  function startFocus() {
-    startTimer({ taskId: task.id, label: task.title, mode: "pomodoro" });
-    toast({ title: "Focus started", description: task.title });
-  }
-
   /**
    * The row's actions, drawn twice: the hover bar's menu for a mouse, and the
-   * "…" a finger can actually see. The touch copy also carries what the mouse
-   * gets elsewhere — the timer the hover bar shows beside its "…", and a way
-   * into selection, which a mouse starts with ⌘- or shift-click — and leaves
-   * out the keyboard letters. Its calendar folds behind one item: at a
+   * "…" a finger can actually see. The touch copy also carries a way into
+   * selection, which a mouse starts with ⌘- or shift-click, and leaves out the
+   * keyboard letters. Its calendar folds behind one item: at a
    * fingertip's row height it would make the menu three screens long.
    */
   function menuBody(close: () => void, touch: boolean) {
@@ -991,11 +987,6 @@ function TaskRowBase({
     const key = (k: string) => (touch ? undefined : k);
     return (
       <>
-        {touch && (
-          <MenuItem icon={Play} checked={running} onClick={() => { startFocus(); close(); }}>
-            {running ? "Timer running" : "Start focus timer"}
-          </MenuItem>
-        )}
         <MenuItem icon={Pencil} shortcut={key("E")} onClick={() => { setEditing(true); close(); }}>
           Rename
         </MenuItem>
@@ -1261,22 +1252,12 @@ function TaskRowBase({
           )}
         </div>
 
-        {/* Hover actions: two direct ones. Everything the bar used to carry —
-            today, tomorrow, priority, duplicate, delete — is in the menu.
-            A finger never hovers, so on touch the bar is not drawn at all and
-            the row ends in a plain "…" instead — the same menu, with the timer
-            folded into it. One quiet button per row, not a floating bar. */}
+        {/* Hover action: the menu. Everything the bar used to carry — today,
+            tomorrow, priority, duplicate, delete — is in it. A finger never
+            hovers, so on touch the bar is not drawn at all and the row ends in
+            a plain "…" instead — the same menu. One quiet button per row. */}
         {showQuickBar && (
           <QuickBar className="touch:hidden">
-            <IconButton
-              label={running ? "Timer running" : "Start focus timer"}
-              size="md"
-              active={running}
-              onClick={startFocus}
-            >
-              <Play />
-            </IconButton>
-
             <Popover
               align="end"
               className="w-[228px]"

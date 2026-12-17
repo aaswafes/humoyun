@@ -2,32 +2,22 @@
 
 import * as React from "react";
 import { Tags } from "lucide-react";
-import { formatDuration } from "@/lib/date";
-import { EmptyState, Segmented } from "@/components/ui/primitives";
+import { EmptyState } from "@/components/ui/primitives";
 import {
   Chart, Legend, Panel, PanelNote, fmt, pctOf, useSvgId,
   type TableSpec, type TipState,
 } from "./chart-kit";
-import { driftValue, driftValueBefore, type DriftMetric, type TagDriftRow } from "./derive";
+import type { TagDriftRow } from "./derive";
 
 const ROW_H = 30;
 const LABEL_W = 104;
 const VALUE_W = 78;
 const LIMIT = 8;
 
-const METRICS: { value: DriftMetric; label: string; title: string }[] = [
-  { value: "minutes", label: "Hours", title: "Focus time carried by each tag" },
-  { value: "tasks", label: "Tasks", title: "Tasks tagged with each one" },
-];
-
-function valueText(v: number, metric: DriftMetric): string {
-  return metric === "minutes" ? formatDuration(Math.round(v)) : `${fmt(v)}`;
-}
-
-function deltaText(now: number, before: number, metric: DriftMetric): string {
+function deltaText(now: number, before: number): string {
   const d = now - before;
   const sign = d > 0 ? "+" : d < 0 ? "−" : "";
-  return `${sign}${valueText(Math.abs(d), metric)}`;
+  return `${sign}${fmt(Math.abs(d))}`;
 }
 
 /**
@@ -42,33 +32,29 @@ export function TagDrift({
   onToggleTag: (tag: string) => void;
   previousLabel: string;
 }) {
-  const [metric, setMetric] = React.useState<DriftMetric>("minutes");
   const [cursor, setCursor] = React.useState<number | null>(null);
   const clipId = useSvgId("drift");
   const active = React.useMemo(() => new Set(activeTags), [activeTags]);
 
-  const anyMinutes = rows.some((r) => r.minutes > 0 || r.minutesBefore > 0);
-  const effective: DriftMetric = anyMinutes ? metric : "tasks";
-
   const shown = React.useMemo(() => {
     const sorted = [...rows].sort(
       (a, b) =>
-        Math.abs(driftValue(b, effective) - driftValueBefore(b, effective)) -
-        Math.abs(driftValue(a, effective) - driftValueBefore(a, effective)),
+        Math.abs(b.tasks - b.tasksBefore) -
+        Math.abs(a.tasks - a.tasksBefore),
     );
     return sorted.slice(0, LIMIT);
-  }, [rows, effective]);
+  }, [rows]);
 
   const biggest = shown[0];
-  const nowTotal = rows.reduce((s, r) => s + driftValue(r, effective), 0);
-  const beforeTotal = rows.reduce((s, r) => s + driftValueBefore(r, effective), 0);
+  const nowTotal = rows.reduce((s, r) => s + r.tasks, 0);
+  const beforeTotal = rows.reduce((s, r) => s + r.tasksBefore, 0);
 
   const summary = !rows.length
     ? "Nothing in either window carries a tag, so there is no drift to show."
     : biggest
-      ? `${biggest.name} moved most — ${deltaText(driftValue(biggest, effective), driftValueBefore(biggest, effective), effective)} ` +
+      ? `${biggest.name} moved most — ${deltaText(biggest.tasks, biggest.tasksBefore)} ` +
         `against ${previousLabel.toLowerCase()}. Across every tag the total went from ` +
-        `${valueText(beforeTotal, effective)} to ${valueText(nowTotal, effective)}.`
+        `${fmt(beforeTotal)} to ${fmt(nowTotal)} tagged tasks.`
       : "Every tag held steady against the previous window.";
 
   const height = Math.max(ROW_H, shown.length * ROW_H);
@@ -76,29 +62,29 @@ export function TagDrift({
   const describe = React.useCallback((i: number) => {
     const r = shown[i];
     if (!r) return "";
-    const now = driftValue(r, effective);
-    const before = driftValueBefore(r, effective);
+    const now = r.tasks;
+    const before = r.tasksBefore;
     const state = active.has(r.name) ? " Currently filtering the page." : "";
     return (
-      `${r.name}: ${valueText(now, effective)} this window, ${valueText(before, effective)} before — ` +
-      `${deltaText(now, before, effective)}.${state}`
+      `${r.name}: ${fmt(now)} ${now === 1 ? "task" : "tasks"} this window, ${fmt(before)} before — ` +
+      `${deltaText(now, before)}.${state}`
     );
-  }, [shown, effective, active]);
+  }, [shown, active]);
 
   const tipAt = (w: number): TipState | null => {
     if (cursor == null || !shown[cursor]) return null;
     const r = shown[cursor];
-    const now = driftValue(r, effective);
-    const before = driftValueBefore(r, effective);
+    const now = r.tasks;
+    const before = r.tasksBefore;
     return {
       x: Math.min(w - 40, LABEL_W + 40),
       y: cursor * ROW_H + 6,
       wide: true,
       title: r.name,
       rows: [
-        { label: "This window", value: valueText(now, effective), color: "var(--tint)" },
-        { label: previousLabel, value: valueText(before, effective), color: "var(--ink-4)", muted: true },
-        { label: "Change", value: deltaText(now, before, effective) },
+        { label: "This window", value: fmt(now), color: "var(--tint)" },
+        { label: previousLabel, value: fmt(before), color: "var(--ink-4)", muted: true },
+        { label: "Change", value: deltaText(now, before) },
         { label: "Share now", value: `${pctOf(now, nowTotal)}%` },
       ],
     };
@@ -106,14 +92,8 @@ export function TagDrift({
 
   const table: TableSpec = {
     caption: "Tag totals this window against the one before it.",
-    columns: ["Tag", "Hours now", "Hours before", "Tasks now", "Tasks before"],
-    rows: rows.map((r) => [
-      r.name,
-      fmt(r.minutes / 60, 1),
-      fmt(r.minutesBefore / 60, 1),
-      r.tasks,
-      r.tasksBefore,
-    ]),
+    columns: ["Tag", "Tasks now", "Tasks before"],
+    rows: rows.map((r) => [r.name, r.tasks, r.tasksBefore]),
   };
 
   return (
@@ -122,11 +102,6 @@ export function TagDrift({
       title="Tag drift"
       subtitle={summary}
       table={table}
-      actions={
-        anyMinutes && rows.length > 0 ? (
-          <Segmented value={metric} onChange={setMetric} options={METRICS} size="sm" />
-        ) : undefined
-      }
     >
       {!rows.length ? (
         <EmptyState
@@ -139,8 +114,8 @@ export function TagDrift({
         <>
           <Chart
             height={height}
-            animateKey={`${effective}-${shown.length}`}
-            label={`Tag drift against the previous window, measured in ${effective === "minutes" ? "focus time" : "tagged tasks"}. ${summary}`}
+            animateKey={`tasks-${shown.length}`}
+            label={`Tag drift against the previous window, measured in tagged tasks. ${summary}`}
             tip={({ w }) => tipAt(w)}
             nav={{
               n: shown.length,
@@ -158,7 +133,7 @@ export function TagDrift({
               const trackW = Math.max(24, w - LABEL_W - VALUE_W);
               const max = Math.max(
                 1,
-                ...shown.map((r) => Math.max(driftValue(r, effective), driftValueBefore(r, effective))),
+                ...shown.map((r) => Math.max(r.tasks, r.tasksBefore)),
               );
               const x = (v: number) => trackX + (v / max) * trackW;
 
@@ -172,8 +147,8 @@ export function TagDrift({
 
                   {shown.map((r, i) => {
                     const top = i * ROW_H;
-                    const now = driftValue(r, effective);
-                    const before = driftValueBefore(r, effective);
+                    const now = r.tasks;
+                    const before = r.tasksBefore;
                     const grew = now >= before;
                     const isActive = active.has(r.name);
                     const dim = cursor != null && cursor !== i;
@@ -241,7 +216,7 @@ export function TagDrift({
                           className="text-[11.5px] font-medium tnum"
                           fill={now === before ? "var(--ink-4)" : grew ? "var(--tint-ink)" : "var(--ink-3)"}
                         >
-                          {deltaText(now, before, effective)}
+                          {deltaText(now, before)}
                         </text>
 
                         <rect

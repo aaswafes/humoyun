@@ -3,6 +3,7 @@
 import * as React from "react";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { useStoredBool } from "@/lib/use-stored";
 
 /**
  * Today's resting state. Every panel on this page keeps its own open/closed
@@ -11,39 +12,19 @@ import { cn } from "@/lib/cn";
  */
 const PREFIX = "humoyun.today.";
 
-function readFold(key: string): boolean | null {
-  try {
-    const raw = localStorage.getItem(PREFIX + key);
-    return raw === "1" ? true : raw === "0" ? false : null;
-  } catch {
-    return null; // private mode
-  }
-}
-
-function writeFold(key: string, open: boolean) {
-  try { localStorage.setItem(PREFIX + key, open ? "1" : "0"); } catch { /* private mode */ }
-}
-
 /**
- * Read after mount, never in the initialiser: the server render has no
- * localStorage, and disagreeing with it costs a hydration error.
+ * Stored as "1"/"0" under PREFIX + key, read hydration-safely through
+ * useStoredBool (the server render and first client render use the default).
  */
 export function useFold(key: string, defaultOpen = false) {
-  const [open, setOpen] = React.useState(defaultOpen);
+  const [open, set] = useStoredBool(PREFIX + key, defaultOpen);
 
-  React.useEffect(() => {
-    const saved = readFold(key);
-    if (saved !== null) setOpen(saved);
-  }, [key]);
-
-  const toggle = React.useCallback(() => {
-    setOpen((v) => { writeFold(key, !v); return !v; });
-  }, [key]);
+  const toggle = React.useCallback(() => set(!open), [open, set]);
 
   /** Anything that targets folded content unfolds it first — never a dead end. */
   const reveal = React.useCallback(() => {
-    setOpen((v) => { if (!v) writeFold(key, true); return true; });
-  }, [key]);
+    if (!open) set(true);
+  }, [open, set]);
 
   return { open, toggle, reveal };
 }

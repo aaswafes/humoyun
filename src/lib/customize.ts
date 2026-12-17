@@ -20,7 +20,7 @@ export type DisplayFont = "instrument" | "playfair" | "fraunces" | "lora" | "bod
 export type MonoFont = "jetbrains" | "plex-mono" | "system";
 export type MotionPref = "full" | "calm" | "none";
 export type TintSet = "notion" | "vivid" | "muted";
-export type Lang = "en" | "uz";
+export type Lang = "en";
 
 /** The six tuned accents. Anything else is a hex the user picked. */
 export const ACCENT_PRESETS = ["blue", "violet", "emerald", "amber", "rose", "graphite"] as const;
@@ -164,7 +164,7 @@ export function readAppearance(
     tints: ONE_OF(ui.tints, ["notion", "vivid", "muted"] as const, d.tints),
     serifNumerals: typeof ui.serifNumerals === "boolean" ? ui.serifNumerals : d.serifNumerals,
     sidebarWidth: NUM(ui.sidebarWidth, 200, 380, d.sidebarWidth),
-    lang: ONE_OF(ui.lang, ["en", "uz"] as const, d.lang),
+    lang: ONE_OF(ui.lang, ["en"] as const, d.lang),
   };
 }
 

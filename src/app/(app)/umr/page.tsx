@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { BarChart3, ChevronLeft, ChevronRight, Hourglass, Settings2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Hourglass, Settings2 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import { addDays, formatDate, friendlyDate, startOfWeek, todayISO } from "@/lib/date";
@@ -17,7 +17,6 @@ import { QuickLog } from "@/components/umr/quick-log";
 import { UmrTriage } from "@/components/umr/triage";
 import { UmrEntryList } from "@/components/umr/entry-list";
 import { useUmrLedger } from "@/components/umr/use-umr";
-import { SessionEditor } from "@/components/focus/session-editor";
 import { fmtMin, pct } from "@/components/umr/derive";
 import { PageTour } from "@/components/tour/tour";
 import { UMR_TOUR } from "@/components/tour/tours/umr";
@@ -37,9 +36,6 @@ export default function UmrPage() {
 
   const today = todayISO();
   const [date, setDate] = React.useState(today);
-  // A runaway timer is noticed here, so it is corrected here — the same editor
-  // the Focus page opens, hosted on whichever day you are reading.
-  const [editingSession, setEditingSession] = React.useState<string | null>(null);
 
   // The window the Dam budget settles over — one day, or the week so far.
   const { prefs } = useUmrLedger(React.useMemo(() => [date], [date]));
@@ -85,12 +81,6 @@ export default function UmrPage() {
         subtitle={subtitle}
         actions={
           <div className="flex items-center gap-1.5" data-tour="umr.links">
-            <Link href="/umr/stats">
-              <Button size="sm" variant="secondary">
-                <BarChart3 className="size-3.5" />
-                Stats
-              </Button>
-            </Link>
             <Link href="/settings?tab=umr">
               <IconButton label="Umr settings" size="sm">
                 <Settings2 />
@@ -184,15 +174,14 @@ export default function UmrPage() {
               <div className="flex items-baseline gap-2">
                 <h2 className="text-[12.5px] font-medium text-ink">Where it went</h2>
                 <p className="min-w-0 flex-1 truncate text-[11.5px] text-ink-4">
-                  timed sittings, minutes written on tasks, prayers, habits and what you logged
+                  prayers, habits, sleep and what you logged
                 </p>
               </div>
               <UmrEntryList
                 entries={dayEntries}
                 hour12={hour12}
-                onEditSession={setEditingSession}
                 className="mt-2"
-                emptyLabel="Nothing recorded on this day. Run a timer, or log it above."
+                emptyLabel="Nothing recorded on this day. Log it above."
               />
             </section>
 
@@ -200,8 +189,8 @@ export default function UmrPage() {
               <Hourglass className="mt-0.5 size-3.5 shrink-0" aria-hidden />
               <span>
                 {ratioPhrase(prefs)}, settled {prefs.damWindow === "day" ? "each day" : "across the week"}.
-                Nothing here is estimated — a minute appears only because a timer measured it, a row
-                records it, or you said so. Prayers are the one declared figure, at{" "}
+                Nothing here is estimated — a minute appears only because a row
+                records it or you said so. Prayers are the one declared figure, at{" "}
                 <span className="tnum">{prefs.prayerMinutes}</span> minutes each, which you can change
                 in Settings.
               </span>
@@ -210,7 +199,6 @@ export default function UmrPage() {
         )}
       </PageBody>
 
-      <SessionEditor sessionId={editingSession} onClose={() => setEditingSession(null)} />
       <PageTour id="umr" steps={UMR_TOUR} />
     </>
   );

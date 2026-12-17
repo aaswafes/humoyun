@@ -3,33 +3,16 @@
 import * as React from "react";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { useStoredBool } from "@/lib/use-stored";
 
 /**
  * Disclosure state that survives a reload.
  *
- * The saved value is read after mount, not in a lazy initialiser: the server
- * has no localStorage, so reading it during the first render would hydrate to
- * a different tree than the one the server sent.
+ * Stored as "1"/"0" under `key`, read through useStoredBool so the server
+ * render (default) and the first client render agree.
  */
 export function useFold(key: string, defaultOpen = false) {
-  const [open, setOpen] = React.useState(defaultOpen);
-
-  React.useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(key);
-      if (saved === "1" || saved === "0") setOpen(saved === "1");
-    } catch {
-      // Storage can be denied outright — the fold simply keeps its default.
-    }
-  }, [key]);
-
-  const set = React.useCallback(
-    (next: boolean) => {
-      setOpen(next);
-      try { window.localStorage.setItem(key, next ? "1" : "0"); } catch { /* see above */ }
-    },
-    [key],
-  );
+  const [open, set] = useStoredBool(key, defaultOpen);
 
   const toggle = React.useCallback(() => set(!open), [open, set]);
 
