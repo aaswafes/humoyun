@@ -12,20 +12,20 @@ import { Flame, GripVertical, Plus } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { DRAG_BODY_CLASS, useAppSensors, useDragBody } from "@/components/ui/drag";
 import { useStore } from "@/lib/store";
-import { todayISO } from "@/lib/date";
+import { formatDate, todayISO } from "@/lib/date";
 import type { Habit, HabitLog } from "@/lib/types";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
-import { Button, EmptyState, SectionLabel, Skeleton } from "@/components/ui/primitives";
+import { Button, EmptyState, Skeleton } from "@/components/ui/primitives";
 import { ConfirmDialog } from "@/components/ui/overlays";
-import { buildLogIndex, NO_COUNTS } from "@/components/habits/habit-utils";
+import { buildLogIndex, isComplete, NO_COUNTS, scheduledOn } from "@/components/habits/habit-utils";
 import {
-  normaliseOrder, slotOf, SLOT_HINT, SLOT_ICON, SLOT_LABEL, stackOrder,
+  normaliseOrder, slotOf, SLOT_HINT, SLOT_LABEL, stackOrder,
   useHabitMeta, type HabitMeta, type Slot,
 } from "@/components/habits/habit-meta";
 import { Fold, useFold } from "@/components/habits/fold";
 import { HabitsSummary } from "@/components/habits/habits-summary";
 import { TodayStrip } from "@/components/habits/today-strip";
-import { HabitCard } from "@/components/habits/habit-card";
+import { HabitCard, LedgerHeader } from "@/components/habits/habit-card";
 import { HabitModal } from "@/components/habits/habit-modal";
 import { HabitSheet } from "@/components/habits/habit-sheet";
 import { ArchivedList } from "@/components/habits/archived-list";
@@ -180,6 +180,11 @@ export default function HabitsPage() {
     toast({ title: `${habit.name} deleted`, description: "Its history went with it.", tone: "danger" });
   }
 
+  // Today's progress, stated once, in the subtitle. Rested habits leave the
+  // count: a rest day is not a miss waiting to happen.
+  const dueToday = scheduledOn(active, index, today, weekStart).filter((h) => !skipsOf(h.id).has(today));
+  const doneToday = dueToday.filter((h) => isComplete(h, (index.get(h.id) ?? NO_COUNTS).get(today))).length;
+
   // The archive used to be a second tab in the header; it is a fold now, so it
   // sits at the foot of whichever state the page is in.
   const archivedFold = archived.length > 0 && (
@@ -188,10 +193,10 @@ export default function HabitsPage() {
       summary={`${archived.length} kept, with every log`}
       open={archive.open}
       onToggle={archive.toggle}
-      className="hairline-t pt-3"
       tour="habits.archived"
+      variant="card"
     >
-      <p className="mb-1 max-w-[64ch] text-[13.5px] leading-relaxed text-ink-4">
+      <p className="mb-1 max-w-[64ch] text-[14px] leading-relaxed text-ink-3">
         Archived habits stop appearing on your day but keep every log, every note and the reason you
         put them down. Restore one and the streak picks up exactly where it left off.
       </p>
@@ -209,43 +214,63 @@ export default function HabitsPage() {
   return (
     <>
       <PageTour id="habits" steps={HABITS_TOUR} />
-      {/* No subtitle: today's progress is stated once, by the Today block below. */}
       <PageHeader
         title="Habits"
+        subtitle={
+          <>
+            {formatDate(today, { weekday: true })}
+            {dueToday.length > 0 && (
+              <>
+                {" · "}
+                <span className="font-medium text-ink tnum">{doneToday} of {dueToday.length}</span> done today
+              </>
+            )}
+          </>
+        }
         actions={
-          <Button data-tour="habits.new" variant="primary" size="sm" onClick={() => setEditor({ habit: null })}>
-            <Plus className="size-3.5" />
-            New habit
+          // Beside a 20px title on a phone there is room for the + alone.
+          <Button
+            data-tour="habits.new"
+            variant="secondary"
+            aria-label="New habit"
+            onClick={() => setEditor({ habit: null })}
+            className="max-md:w-9 max-md:px-0"
+          >
+            <Plus className="size-4" />
+            <span className="max-md:hidden">New habit</span>
           </Button>
         }
       />
 
       <PageBody wide>
         {!ready ? (
-          <div className="space-y-8">
-            <Skeleton className="h-[92px] rounded-lg" />
-            <div className="space-y-2">
-              {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-14 rounded-lg" />)}
-            </div>
+          <div className={GRID}>
+            <Skeleton className={cn(SIDE_TOP, "h-[240px] rounded-lg")} />
+            <Skeleton className={cn(LEDGER, "h-[420px] rounded-lg")} />
           </div>
         ) : !active.length ? (
-          <div className="space-y-8">
-            <EmptyState
-              icon={Flame}
-              title="No habits yet"
-              description="Habits are the things you want to do on a rhythm — every day, on set weekdays, or a few times a week. Add one and the streak starts tonight."
-              action={
-                <Button variant="primary" onClick={() => setEditor({ habit: null })}>
-                  <Plus className="size-4" />
-                  New habit
-                </Button>
-              }
-              className="py-16"
-            />
+          <div className="space-y-3">
+            <section className="rounded-lg border border-line bg-raised">
+              <EmptyState
+                icon={Flame}
+                title="No habits yet"
+                description="Habits are the things you want to do on a rhythm — every day, on set weekdays, or a few times a week. Add one and the streak starts tonight."
+                action={
+                  <Button variant="primary" onClick={() => setEditor({ habit: null })}>
+                    <Plus className="size-4" />
+                    New habit
+                  </Button>
+                }
+                className="py-16"
+              />
+            </section>
             {archivedFold}
           </div>
         ) : (
-          <div className="space-y-8">
+          <div className={GRID}>
+            {/* Today first in the source: stacked, on a phone or a narrow
+                window, it is what the page opens on. From 1180px it moves to
+                the side column, beside the ledger. */}
             <TodayStrip
               habits={active}
               index={index}
@@ -256,17 +281,20 @@ export default function HabitsPage() {
               onCreate={() => setEditor({ habit: null })}
               onOpenDetail={setDetailId}
               onSkip={(habitId, date, reason) => setSkip(habitId, date, reason)}
+              className={SIDE_TOP}
             />
 
-            <section data-tour="habits.list">
-              <div className="mb-2 flex flex-wrap items-baseline gap-2">
-                <SectionLabel>All habits</SectionLabel>
-                <span className="text-[12px] text-ink-4 tnum">{active.length}</span>
+            <section data-tour="habits.list" className={cn(LEDGER, "overflow-hidden rounded-lg border border-line bg-raised")}>
+              <header className="flex items-baseline gap-2 px-4 pb-3 pt-4 md:px-5">
+                <h2 className="text-[16px] font-medium tracking-[-0.01em] text-ink">All habits</h2>
+                <span className="text-[14px] text-ink-3 tnum">{active.length}</span>
                 <div className="flex-1" />
-                <span className="hidden text-[12.5px] text-ink-4 xl:block">
+                <span className="hidden text-[12px] text-ink-3 lg:block">
                   Drag to reorder · click a square to log that day
                 </span>
-              </div>
+              </header>
+
+              <LedgerHeader weekStart={weekStart} today={today} />
 
               <DndContext
                 sensors={sensors}
@@ -275,7 +303,8 @@ export default function HabitsPage() {
                 onDragEnd={onDragEnd}
               >
                 <SortableContext items={active.map((h) => h.id)} strategy={verticalListSortingStrategy}>
-                  <div className="-mx-2">
+                  {/* The card clips: the last row's hover stays inside its rounded foot. */}
+                  <div>
                     {active.map((habit, i) => {
                       const row = metaOf(habit.id);
                       const slot = slotFor(habit);
@@ -295,6 +324,7 @@ export default function HabitsPage() {
                                 skips={skipsOf(habit.id)}
                                 meta={row}
                                 stackedAfter={anchor}
+                                showSlot={!grouped}
                                 weekStart={weekStart}
                                 today={today}
                                 expanded={expandedId === habit.id}
@@ -325,10 +355,10 @@ export default function HabitsPage() {
               index={index}
               skipsOf={skipsOf}
               weekStart={weekStart}
-              className="hairline-t pt-3"
+              className={SIDE_BOTTOM}
             />
 
-            {archivedFold}
+            {archived.length > 0 && <div className={FOOT}>{archivedFold}</div>}
           </div>
         )}
       </PageBody>
@@ -374,18 +404,35 @@ export default function HabitsPage() {
 const EMPTY_LOGS: HabitLog[] = [];
 
 /**
- * Which part of the day the rows below belong to. Quiet by design — the list is
- * the content, this is only where one part of the day ends and the next begins.
+ * B's 12-column grid with a 12px gap. From 1180px the ledger takes 8 columns
+ * and Today with the month's progress the other 4; below that everything
+ * stacks at full width, Today first.
+ *
+ * The ledger spans three rows and the last is `1fr`, so the side cards size
+ * to themselves: without that slack row, a tall ledger would stretch the
+ * first row and open a gap under Today.
+ */
+const GRID = "grid grid-cols-12 items-start gap-3 min-[1180px]:grid-rows-[auto_auto_1fr]";
+const LEDGER = "col-span-12 min-[1180px]:col-span-8 min-[1180px]:col-start-1 min-[1180px]:row-span-3 min-[1180px]:row-start-1";
+const SIDE_TOP = "col-span-12 min-[1180px]:col-span-4 min-[1180px]:col-start-9 min-[1180px]:row-start-1";
+const SIDE_BOTTOM = "col-span-12 min-[1180px]:col-span-4 min-[1180px]:col-start-9 min-[1180px]:row-start-2";
+const FOOT = "col-span-12 min-[1180px]:col-span-8 min-[1180px]:col-start-1 min-[1180px]:row-start-4";
+
+/**
+ * Which part of the day the rows below belong to: a ledger group label, 12px
+ * ink-3 in sentence case. Quiet by design — the rows are the content, this is
+ * only where one part of the day ends and the next begins.
  */
 function SlotHeader({ slot, first }: { slot: Slot; first: boolean }) {
-  const Icon = SLOT_ICON[slot];
   return (
     <div
       title={SLOT_HINT[slot]}
-      className={cn("flex items-center gap-1.5 px-2", first ? "pb-2" : "pb-2 pt-6")}
+      className={cn(
+        "px-4 pb-1.5 text-[12px] text-ink-3 md:px-5",
+        first ? "pt-3" : "border-t border-line-soft pt-4",
+      )}
     >
-      <Icon className="size-3 shrink-0 text-ink-4" aria-hidden />
-      <span className="text-[12.5px] font-medium text-ink-3">{SLOT_LABEL[slot]}</span>
+      {SLOT_LABEL[slot]}
     </div>
   );
 }
@@ -410,8 +457,9 @@ function SortableHabit({
       {...body}
       className={cn(
         DRAG_BODY_CLASS,
-        divided && "border-t border-line",
-        isDragging && "relative z-10 opacity-90",
+        // The rule belongs to the row, so it travels with it while dragging.
+        divided && "border-t border-line-soft",
+        isDragging && "relative z-10 bg-raised opacity-90",
       )}
     >
       {children(
@@ -421,7 +469,7 @@ function SortableHabit({
           data-no-drag
           aria-label="Reorder habit — hold space, then use the arrow keys"
           title="Drag to reorder"
-          className="grid size-7 cursor-grab place-items-center rounded-md text-ink-4 hover:bg-hover hover:text-ink-2 active:cursor-grabbing touch:relative touch-hit"
+          className="grid size-7 cursor-grab place-items-center rounded-md text-ink-3 hover:bg-hover hover:text-ink active:cursor-grabbing touch:relative touch-hit"
         >
           <GripVertical className="size-3.5" />
         </button>,

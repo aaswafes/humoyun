@@ -14,8 +14,8 @@ import {
 /**
  * How it is going, folded.
  *
- * Today is the page; this is the month behind it, so it rests as one line and
- * opens into the four numbers and the fortnight underneath them.
+ * Today is the page; this is the month behind it, so it rests as one card
+ * header and opens into the four numbers and the fortnight underneath them.
  */
 export function HabitsSummary({
   habits, index, skipsOf, weekStart, className,
@@ -67,8 +67,11 @@ export function HabitsSummary({
       onToggle={toggle}
       className={className}
       tour="habits.progress"
+      variant="card"
     >
-      <div className="grid grid-cols-2 gap-x-8 gap-y-5 sm:grid-cols-4">
+      {/* Four across while the card spans a tablet-wide page; two by two on a
+          phone and once it sits in the side column from 1180px. */}
+      <div className="grid grid-cols-2 gap-x-6 gap-y-5 pt-1 md:max-[1179px]:grid-cols-4">
         <Stat
           label="Active habits"
           value={habits.length}
@@ -96,8 +99,8 @@ export function HabitsSummary({
 
       {/* `relative` anchors the VisuallyHidden summary; loose, it escapes the
           page's scroller and makes the whole document scrollable on iOS. */}
-      <div className="relative mt-6 flex items-center gap-2.5">
-        <span className="shrink-0 text-[12px] text-ink-4">Last 14 days</span>
+      <div className="relative mt-6 flex items-center gap-3">
+        <span className="shrink-0 text-[12px] text-ink-3">Last 14 days</span>
         <div
           role="img"
           aria-describedby="habits-trail-summary"
@@ -109,14 +112,14 @@ export function HabitsSummary({
               <span
                 key={day.date}
                 title={`${day.date} · ${day.done} of ${day.scheduled} done`}
-                className="flex min-w-0 flex-1 items-end rounded-[2px] bg-hover"
-                style={{ height: 16 }}
+                className="flex min-w-0 flex-1 items-end rounded-[2px] bg-active"
+                style={{ height: 20 }}
               >
                 <span
-                  className="block w-full rounded-[2px] bg-ink-3 transition-[height] duration-500 ease-[var(--ease-out-apple)]"
+                  className="block w-full rounded-[2px] bg-ink transition-[height] duration-500 ease-[var(--ease-out-apple)]"
                   style={{
-                    height: day.scheduled ? Math.max(3, ratio * 16) : 2,
-                    opacity: day.scheduled ? 0.3 + 0.7 * ratio : 0.2,
+                    height: day.scheduled ? Math.max(3, ratio * 20) : 2,
+                    opacity: day.scheduled ? 0.25 + 0.75 * ratio : 0.15,
                   }}
                 />
               </span>
@@ -157,18 +160,22 @@ function Stat({
   value: number;
   suffix?: string;
   caption: string;
+  /** The habit the caption names — shown as its dot, the only colour here. */
   tint?: Tint;
 }) {
   return (
     <div className="min-w-0">
-      <p className="text-[12.5px] text-ink-3">{label}</p>
-      <p className="mt-1 flex items-baseline gap-1.5">
-        <span className={cn("display-serif text-[22px] leading-none tnum", tint && `tint-${tint} text-[var(--tint)]`)}>
-          {value}
-        </span>
-        {suffix && <span className="text-[13px] text-ink-4 tnum">{suffix}</span>}
+      <p className="text-[12px] text-ink-3">{label}</p>
+      <p className="mt-1.5 flex items-baseline gap-1.5">
+        <span className="display-serif text-[22px] leading-none text-ink tnum">{value}</span>
+        {suffix && <span className="text-[13px] text-ink-3 tnum">{suffix}</span>}
       </p>
-      <p className="mt-1 truncate text-[13px] text-ink-4">{caption}</p>
+      <p className="mt-1.5 flex items-baseline gap-1.5 text-[13px] leading-snug text-ink-3">
+        {tint && (
+          <span aria-hidden className={cn(`tint-${tint}`, "size-2 shrink-0 translate-y-[-1px] rounded-full")} style={{ background: "var(--tint)" }} />
+        )}
+        <span className="min-w-0 line-clamp-2">{caption}</span>
+      </p>
     </div>
   );
 }

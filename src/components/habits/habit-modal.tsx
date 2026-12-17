@@ -4,21 +4,33 @@ import * as React from "react";
 import { Archive, Minus, Plus } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
-import { dayNameOf } from "@/lib/date";
+import { addDays, dayNameOf, startOfWeek, todayISO } from "@/lib/date";
 import type { Habit, Tint } from "@/lib/types";
 import { Button, Input, Segmented } from "@/components/ui/primitives";
+import { SlotPicker } from "./slot-picker";
 import { Modal, TintPicker } from "@/components/ui/overlays";
 import { Field, Select } from "@/components/ui/form";
 import { HABIT_ICONS, HabitIcon } from "./habit-icons";
-import {
-  normaliseOrder, SLOT_HINT, SLOT_ICON, SLOT_LABEL, SLOTS, useHabitMeta, type Slot,
-} from "./habit-meta";
-import { cadenceLabel, orderedWeekdays, weeklyTarget } from "./habit-utils";
+import { normaliseOrder, useHabitMeta, type Slot } from "./habit-meta";
+import { cadenceLabel, isScheduled, orderedWeekdays, weeklyTarget } from "./habit-utils";
 
 type CadenceChoice = "daily" | "weekly" | "custom";
 
 const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
 const NO_LINK = "";
+
+/**
+ * The weekdays a set-days habit runs on, asked of @/lib/habits rather than
+ * read off `habit.weekdays`, so the editor seeds from the same rule every
+ * other surface schedules by. Sunday-first dates make index i weekday i.
+ * Archived is cleared for the question: an archived habit is never "due",
+ * but its days are still its days.
+ */
+function scheduledWeekdays(habit: Habit): number[] {
+  const sunday = startOfWeek(todayISO(), 0);
+  const live = { ...habit, archived: false };
+  return ALL_DAYS.filter((d) => isScheduled(live, addDays(sunday, d)));
+}
 
 /**
  * Create / edit. Mount with a `key` per habit so the fields seed themselves
@@ -44,7 +56,7 @@ export function HabitModal({
   const [color, setColor] = React.useState<Tint>(habit?.color ?? "emerald");
   const [cadence, setCadence] = React.useState<CadenceChoice>(habit?.cadence ?? "daily");
   const [days, setDays] = React.useState<number[]>(
-    habit?.cadence === "weekly" && habit.weekdays.length ? habit.weekdays : [1, 2, 3, 4, 5],
+    habit?.cadence === "weekly" ? scheduledWeekdays(habit) : [1, 2, 3, 4, 5],
   );
   const [perWeek, setPerWeek] = React.useState(habit?.cadence === "custom" ? weeklyTarget(habit) : 3);
   const [target, setTarget] = React.useState(habit?.target_count ?? 1);
@@ -97,7 +109,7 @@ export function HabitModal({
     normaliseOrder();
 
     if (!habit) {
-      toast({ title: `${fields.name} added`, description: "Tap its pill to log today.", tone: "success" });
+      toast({ title: `${fields.name} added`, description: "Tap it under Today to log it.", tone: "success" });
     }
     onClose();
   }
@@ -110,13 +122,18 @@ export function HabitModal({
       <div className="max-h-[62dvh] overflow-y-auto overscroll-contain px-4 py-4 max-md:max-h-[calc(var(--vvh-app)-var(--safe-top)-120px)]">
         <Field label="Name" required error={submitted ? nameError : null}>
           {(props) => (
-            <div className={cn(`tint-${color}`, "flex items-center gap-3")}>
+            <div className="flex items-center gap-2.5">
+              {/* A preview of both choices below: the icon in ink, the colour
+                  as the habit's dot — never a tinted square behind the icon. */}
               <span
-                className="grid size-8 shrink-0 place-items-center rounded-md"
-                style={{ background: "var(--tint-soft)" }}
+                className="relative grid size-9 shrink-0 place-items-center rounded-md border border-line touch:size-10"
                 aria-hidden
               >
-                <HabitIcon name={icon} className="size-4 text-[var(--tint)]" />
+                <HabitIcon name={icon} className="size-4 text-ink-2" />
+                <span
+                  className={cn(`tint-${color}`, "absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full ring-2 ring-raised")}
+                  style={{ background: "var(--tint)" }}
+                />
               </span>
               <Input
                 {...props}
@@ -149,7 +166,8 @@ export function HabitModal({
                 title={label}
                 className={cn(
                   "grid size-8 place-items-center rounded-md cursor-pointer transition-colors duration-150 touch:h-11 touch:w-full",
-                  icon === key ? "bg-accent-soft text-accent" : "text-ink-3 hover:bg-hover hover:text-ink",
+                  // Chosen is grey, like every selection: blue means now and next.
+                  icon === key ? "bg-active text-ink" : "text-ink-3 hover:bg-hover hover:text-ink",
                 )}
               >
                 <Icon className="size-4" />
@@ -188,7 +206,8 @@ export function HabitModal({
                       onClick={() => setDays((prev) => (on ? prev.filter((d) => d !== day) : [...prev, day]))}
                       className={cn(
                         "h-8 flex-1 rounded-md text-[13px] font-medium cursor-pointer transition-colors duration-150 touch:h-10",
-                        on ? "bg-accent text-accent-ink" : "bg-hover text-ink-2 hover:bg-active",
+                        // A day that is on reads like a ticked box: ink.
+                        on ? "bg-ink text-canvas" : "bg-control text-ink-2 hover:bg-control-hover hover:text-ink",
                         submitted && daysError && "ring-1 ring-danger",
                       )}
                     >
@@ -198,7 +217,7 @@ export function HabitModal({
                 })}
               </div>
               {submitted && daysError && (
-                <p className="mt-1 text-[12.5px] text-danger">{daysError}</p>
+                <p className="mt-1 text-[13px] text-danger">{daysError}</p>
               )}
             </>
           )}
@@ -206,7 +225,7 @@ export function HabitModal({
           {cadence === "custom" && (
             <div className="mt-2.5 flex items-center gap-2.5">
               <Stepper value={perWeek} min={1} max={7} onChange={setPerWeek} label="Times a week" />
-              <span className="text-[14px] text-ink-2">times a week, any day you like</span>
+              <span className="text-[14px] text-ink-3">times a week, any day you like</span>
             </div>
           )}
         </Group>
@@ -228,30 +247,7 @@ export function HabitModal({
         </Group>
 
         <Group label="Stacking" hint="Where it lands in the day">
-          {/* Four across needs ~72px each; the narrowest phones get two rows. */}
-          <div className="grid grid-cols-4 gap-1 max-[360px]:grid-cols-2">
-            {SLOTS.map((choice) => {
-              const Icon = SLOT_ICON[choice];
-              const on = slot === choice;
-              return (
-                <button
-                  key={choice}
-                  type="button"
-                  aria-pressed={on}
-                  title={SLOT_HINT[choice]}
-                  onClick={() => setSlot(choice)}
-                  className={cn(
-                    "flex h-8 items-center justify-center gap-1.5 rounded-md text-[13px] font-medium touch:h-10",
-                    "cursor-pointer transition-colors duration-150",
-                    on ? "bg-accent text-accent-ink" : "bg-hover text-ink-2 hover:bg-active",
-                  )}
-                >
-                  <Icon className="size-3.5" />
-                  {SLOT_LABEL[choice]}
-                </button>
-              );
-            })}
-          </div>
+          <SlotPicker value={slot} onChange={setSlot} />
 
           <Field
             label="Straight after"
@@ -288,7 +284,7 @@ export function HabitModal({
         )}
         <div className="flex-1" />
         {submitted && blocker && (
-          <p id={problemId} role="alert" className="text-[12.5px] text-danger max-md:order-first max-md:basis-full">{blocker}</p>
+          <p id={problemId} role="alert" className="text-[13px] text-danger max-md:order-first max-md:basis-full">{blocker}</p>
         )}
         <Button size="sm" onClick={onClose}>Cancel</Button>
         <Button
@@ -320,11 +316,12 @@ function Group({
   return (
     <div className="mt-5" role="group" aria-labelledby={id}>
       <div className="mb-2 flex items-baseline gap-2">
-        {/* The label never wraps on a narrow phone; its hint does instead. */}
-        <span id={id} className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3 max-md:shrink-0">
+        {/* Sentence case, like Field's labels. The label never wraps on a
+            narrow phone; its hint does instead. */}
+        <span id={id} className="text-[13px] font-medium text-ink-2 max-md:shrink-0">
           {label}
         </span>
-        {hint && <span className="text-[12.5px] text-ink-4">{hint}</span>}
+        {hint && <span className="text-[12px] text-ink-3">{hint}</span>}
       </div>
       {children}
     </div>
@@ -343,13 +340,13 @@ function Stepper({
   const step = (delta: number) => onChange(Math.max(min, Math.min(max, value + delta)));
   return (
     // On touch it matches the 40px text field beside it, and so do its ends.
-    <div className="inline-flex h-8 shrink-0 items-center rounded-md border border-line touch:h-10">
+    <div className="inline-flex h-9 shrink-0 items-center rounded-md border border-line-strong bg-raised touch:h-10">
       <button
         type="button"
         aria-label={`Decrease ${label.toLowerCase()}`}
         disabled={value <= min}
         onClick={() => step(-1)}
-        className="grid h-full w-8 place-items-center rounded-l-md text-ink-3 hover:bg-hover hover:text-ink cursor-pointer transition-colors disabled:pointer-events-none disabled:opacity-40 touch:relative touch:w-10 touch-hit [--touch-hit:-4px_0px]"
+        className="grid h-full w-8 place-items-center rounded-l-[5px] text-ink-3 hover:bg-hover hover:text-ink cursor-pointer transition-colors disabled:pointer-events-none disabled:opacity-40 touch:relative touch:w-10 touch-hit [--touch-hit:-4px_0px]"
       >
         <Minus className="size-3.5" />
       </button>
@@ -359,7 +356,7 @@ function Stepper({
         aria-label={`Increase ${label.toLowerCase()}`}
         disabled={value >= max}
         onClick={() => step(1)}
-        className="grid h-full w-8 place-items-center rounded-r-md text-ink-3 hover:bg-hover hover:text-ink cursor-pointer transition-colors disabled:pointer-events-none disabled:opacity-40 touch:relative touch:w-10 touch-hit [--touch-hit:-4px_0px]"
+        className="grid h-full w-8 place-items-center rounded-r-[5px] text-ink-3 hover:bg-hover hover:text-ink cursor-pointer transition-colors disabled:pointer-events-none disabled:opacity-40 touch:relative touch:w-10 touch-hit [--touch-hit:-4px_0px]"
       >
         <Plus className="size-3.5" />
       </button>

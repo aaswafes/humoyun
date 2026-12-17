@@ -1,28 +1,26 @@
 "use client";
 
-import { Check, CornerDownRight, Minus, Moon, MoreHorizontal, PanelRight, Plus } from "lucide-react";
+import { CornerDownRight, Minus, Moon, MoreHorizontal, PanelRight, Plus } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { formatDate } from "@/lib/date";
 import type { Habit } from "@/lib/types";
-import { SectionLabel } from "@/components/ui/primitives";
+import { IconButton } from "@/components/ui/primitives";
 import { MenuItem, Popover } from "@/components/ui/overlays";
-import { HabitIcon } from "./habit-icons";
+import { DayMark } from "./day-control";
 import { useHabitLogging } from "./habit-logging";
-import {
-  metaFor, slotOf, SLOT_ICON, SLOT_LABEL, SLOTS, type HabitMetaMap, type Slot,
-} from "./habit-meta";
-import { isComplete, scheduledOn, type Counts, type Skips, NO_COUNTS } from "./habit-utils";
+import { metaFor, slotOf, SLOT_HINT, SLOT_LABEL, SLOTS, type HabitMetaMap, type Slot } from "./habit-meta";
+import { currentStreak, isComplete, scheduledOn, type Counts, type Skips, NO_COUNTS } from "./habit-utils";
 
 /**
- * The page hero: everything due today, in the order the day actually happens —
- * morning first, and a stacked habit directly under the one it follows.
+ * Everything due today, in the order the day actually happens — morning first,
+ * and a stacked habit directly under the one it follows. The card the page
+ * opens on: one press on a row logs it.
  *
- * Today's progress is stated exactly once, here, by the big numeral. Each row
- * is a pill split in two — the body logs, the trailing button opens the rest of
- * the actions — because an interactive row may not swallow buttons.
+ * Each row is a key and a value, as on Today: the mark and the name log the
+ * next unit, the value says where it stands, and the trailing button holds the
+ * rest of the actions — an interactive row may not swallow buttons.
  */
 export function TodayStrip({
-  habits, index, meta, skipsOf, date, weekStart, onCreate, onOpenDetail, onSkip,
+  habits, index, meta, skipsOf, date, weekStart, onCreate, onOpenDetail, onSkip, className,
 }: {
   /** Already in stack order. */
   habits: Habit[];
@@ -34,6 +32,7 @@ export function TodayStrip({
   onCreate: () => void;
   onOpenDetail: (id: string) => void;
   onSkip: (habitId: string, date: string, reason: string | null) => void;
+  className?: string;
 }) {
   const scheduled = scheduledOn(habits, index, date, weekStart);
   // A rested habit is not a miss waiting to happen, so it leaves the queue.
@@ -49,158 +48,109 @@ export function TodayStrip({
   const usedSlots = SLOTS.filter((s) => seen.has(s));
   const grouped = usedSlots.length > 1;
 
+  const row = (habit: Habit) => {
+    const after = metaFor(meta, habit.id).after;
+    return (
+    <HabitLine
+      key={habit.id}
+      habit={habit}
+      counts={index.get(habit.id) ?? NO_COUNTS}
+      skips={skipsOf(habit.id)}
+      date={date}
+      weekStart={weekStart}
+      stacked={!!after && present.has(after)}
+      onOpenDetail={() => onOpenDetail(habit.id)}
+      onSkip={(reason) => onSkip(habit.id, date, reason)}
+    />
+    );
+  };
+
   return (
-    <section data-tour="habits.today">
-      <div className="flex items-baseline gap-2">
-        <SectionLabel>Today</SectionLabel>
-        <span className="text-[12.5px] text-ink-4">{formatDate(date)}</span>
-      </div>
+    <section data-tour="habits.today" className={cn("rounded-lg border border-line bg-raised", className)}>
+      <header className="flex items-baseline gap-2 px-4 pt-4 md:px-5">
+        <h2 className="text-[16px] font-medium tracking-[-0.01em] text-ink">Today</h2>
+        {due.length > 0 && (
+          <span className="text-[14px] text-ink-3 tnum">
+            {done === due.length ? "All done" : `${due.length - done} to go`}
+          </span>
+        )}
+      </header>
 
       {due.length === 0 ? (
-        <button
-          onClick={onCreate}
-          className="mt-2 -ml-2 flex items-center gap-2 rounded-lg px-2 py-2 text-[14px] max-md:text-left text-ink-3 hover:bg-hover hover:text-ink-2 cursor-pointer transition-colors touch:min-h-11"
-        >
-          <Plus className="size-4" />
-          {habits.length
-            ? "Nothing is scheduled today — add a habit that runs daily."
-            : "Add your first habit."}
-        </button>
+        <div className="px-4 pb-3 pt-2 md:px-5">
+          <button
+            onClick={onCreate}
+            className="-mx-2 flex items-center gap-2 rounded-md px-2 py-2 text-left text-[14px] text-ink-3 hover:bg-hover hover:text-ink cursor-pointer transition-colors touch:min-h-11"
+          >
+            <Plus className="size-4 shrink-0" />
+            {habits.length
+              ? "Nothing is scheduled today — add a habit that runs daily."
+              : "Add your first habit."}
+          </button>
+        </div>
       ) : (
-        <>
-          <p className="mt-1.5 flex items-baseline gap-2">
-            <span className="display-serif text-[44px] leading-none text-ink tnum">{done}</span>
-            <span className="text-[14px] text-ink-3 tnum">of {due.length} done</span>
-          </p>
-
-          <div className="mt-4">
-            {grouped ? (
-              <div className="space-y-3.5">
-                {usedSlots.map((slot) => {
-                  const SlotIcon = SLOT_ICON[slot];
-                  const inSlot = due.filter((h) => slotFor(h) === slot);
-                  return (
-                    <div key={slot}>
-                      <p className="mb-1.5 flex items-center gap-1.5 text-[12px] font-medium text-ink-4">
-                        <SlotIcon className="size-3" aria-hidden />
-                        {SLOT_LABEL[slot]}
-                      </p>
-                      <PillRow
-                        habits={inSlot}
-                        index={index}
-                        meta={meta}
-                        skipsOf={skipsOf}
-                        date={date}
-                        onOpenDetail={onOpenDetail}
-                        onSkip={onSkip}
-                      />
-                    </div>
-                  );
-                })}
+        <div className="pb-1.5 pt-2">
+          {grouped
+            ? usedSlots.map((slot) => (
+              <div key={slot}>
+                <p title={SLOT_HINT[slot]} className="px-4 pb-1 pt-3 text-[12px] text-ink-3 md:px-5">
+                  {SLOT_LABEL[slot]}
+                </p>
+                <div className="divide-y divide-line-soft">{due.filter((h) => slotFor(h) === slot).map(row)}</div>
               </div>
-            ) : (
-              <PillRow
-                habits={due}
-                index={index}
-                meta={meta}
-                skipsOf={skipsOf}
-                date={date}
-                onOpenDetail={onOpenDetail}
-                onSkip={onSkip}
-              />
-            )}
-          </div>
-        </>
+            ))
+            : <div className="divide-y divide-line-soft">{due.map(row)}</div>}
+        </div>
       )}
 
       {rested.length > 0 && (
-        <p className="mt-3 flex flex-wrap items-center gap-1.5 text-[12.5px] text-ink-4">
-          <Moon className="size-3" aria-hidden />
-          Resting today:
+        <footer className="flex flex-wrap items-center gap-x-2 gap-y-1.5 border-t border-line-soft px-4 py-3 text-[13px] text-ink-3 md:px-5">
+          <Moon className="size-3.5" aria-hidden />
+          Resting today
           {rested.map((habit) => (
             <button
               key={habit.id}
               onClick={() => onSkip(habit.id, date, null)}
-              className="rounded-full border border-dashed border-line px-2 py-0.5 text-ink-3 hover:border-line-strong hover:text-ink-2 cursor-pointer transition-colors touch:min-h-10 touch:px-3 touch:text-[14px]"
+              aria-label={`${habit.name} is resting today. Undo.`}
+              className="inline-flex h-6 items-center gap-1 rounded-sm bg-hover px-1.5 text-[12px] text-ink-2 hover:bg-active hover:text-ink cursor-pointer transition-colors touch:relative touch-hit [--touch-hit:-10px_-2px]"
             >
-              {habit.name} · undo
+              {habit.name}
+              <span className="text-ink-3">· Undo</span>
             </button>
           ))}
-        </p>
+        </footer>
       )}
     </section>
   );
 }
 
-function PillRow({
-  habits, index, meta, skipsOf, date, onOpenDetail, onSkip,
-}: {
-  habits: Habit[];
-  index: Map<string, Counts>;
-  meta: HabitMetaMap;
-  skipsOf: (habitId: string) => Skips;
-  date: string;
-  onOpenDetail: (id: string) => void;
-  onSkip: (habitId: string, date: string, reason: string | null) => void;
-}) {
-  const ids = new Set(habits.map((h) => h.id));
-  return (
-    <div className="flex flex-wrap gap-2">
-      {habits.map((habit) => {
-        const after = metaFor(meta, habit.id).after;
-        return (
-        <HabitPill
-          key={habit.id}
-          habit={habit}
-          count={(index.get(habit.id) ?? NO_COUNTS).get(date) ?? 0}
-          date={date}
-          stacked={!!after && ids.has(after)}
-          skipped={skipsOf(habit.id).has(date)}
-          onOpenDetail={() => onOpenDetail(habit.id)}
-          onSkip={(reason) => onSkip(habit.id, date, reason)}
-        />
-        );
-      })}
-    </div>
-  );
-}
-
-function HabitPill({
-  habit, count, date, stacked, skipped, onOpenDetail, onSkip,
+function HabitLine({
+  habit, counts, skips, date, weekStart, stacked, onOpenDetail, onSkip,
 }: {
   habit: Habit;
-  count: number;
+  counts: Counts;
+  skips: Skips;
   date: string;
+  weekStart: number;
   stacked: boolean;
-  skipped: boolean;
   onOpenDetail: () => void;
   onSkip: (reason: string | null) => void;
 }) {
   const { setCount } = useHabitLogging();
+  const count = counts.get(date) ?? 0;
   const target = Math.max(1, habit.target_count);
   const complete = count >= target;
-  const pct = Math.min(100, (count / target) * 100);
+  const skipped = skips.has(date);
+  // A tick shows the run it just extended; a count shows how far it has got.
+  const streak = complete && target === 1 ? currentStreak(habit, counts, skips, date, weekStart) : 0;
+  const value = target > 1
+    ? `${count}/${target}`
+    : complete
+      ? streak === 1 ? "1 day" : `${streak} days`
+      : "Not yet";
 
   return (
-    <div
-      className={cn(
-        `tint-${habit.color}`,
-        // max-w-full: a long name truncates inside the pill instead of
-        // pushing it past the edge of the screen.
-        "group relative flex h-9 max-w-full items-stretch overflow-hidden rounded-full border transition-colors duration-200",
-        // The most-pressed control on the page: on touch both halves are a
-        // full fingertip tall. It grows for real — overflow-hidden would clip
-        // an invisible touch-hit, and the clip is what keeps the fill round.
-        "touch:h-11",
-        complete ? "border-[var(--tint)]" : "border-line hover:border-[var(--tint)]",
-      )}
-    >
-      <span
-        aria-hidden
-        className="absolute inset-y-0 left-0 transition-[width] duration-[260ms] ease-[var(--ease-out-apple)]"
-        style={{ width: `${pct}%`, background: "var(--tint-soft)" }}
-      />
-
+    <div className="flex min-h-11 items-center gap-1 px-4 md:px-5 md:pr-3">
       {/* Body: one press logs the next unit, and the last press clears the day. */}
       <button
         onClick={() => setCount(habit.id, date, complete ? 0 : count + 1)}
@@ -210,36 +160,24 @@ function HabitPill({
             : `${habit.name}, ${count} of ${target} today. Log one.`
         }
         className={cn(
-          "relative flex min-w-0 items-center gap-1.5 pl-2.5 pr-2 cursor-pointer touch:pl-3.5 touch:pr-2.5",
-          "transition-transform duration-200 ease-[var(--ease-out-apple)] active:scale-[0.97]",
+          "-ml-2 flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md pl-2 pr-2 text-left cursor-pointer",
+          "transition-colors duration-150 hover:bg-hover active:translate-y-px",
         )}
       >
-        {stacked && <CornerDownRight className="size-3 shrink-0 text-ink-4" aria-hidden />}
-        <HabitIcon
-          name={habit.icon}
-          className={cn("size-4 shrink-0 transition-colors duration-150", count > 0 ? "text-[var(--tint)]" : "text-ink-3")}
-        />
-        {/* Clipped only where it can run out of room — the clip also shaves
-            a glyph's overhang, which the desktop has no reason to pay. */}
-        <span className={cn("text-[14px] font-medium max-md:min-w-0 max-md:truncate", complete ? "text-[var(--tint-ink)]" : "text-ink")}>
+        <DayMark state={complete ? "done" : count > 0 ? "partial" : "due"} ratio={count / target} size={18} />
+        {stacked && <CornerDownRight className="-mx-1 size-3.5 shrink-0 text-ink-4" aria-hidden />}
+        <span className={cn("min-w-0 flex-1 truncate text-[14px]", complete ? "text-ink-3" : "text-ink")}>
           {habit.name}
         </span>
-        {target > 1 && <span className="shrink-0 text-[12.5px] text-ink-4 tnum">{count}/{target}</span>}
-        {complete && <Check className="size-3.5 shrink-0 stroke-[2.5] text-[var(--tint)] anim-pop" />}
+        <span className={cn("shrink-0 text-[14px] tnum", complete || count > 0 ? "text-ink" : "text-ink-3")}>
+          {value}
+        </span>
       </button>
 
       <Popover
         align="end"
-        className="w-[186px]"
-        trigger={
-          <button
-            aria-label={`${habit.name} options`}
-            title={`${habit.name} options`}
-            className="relative grid w-7 shrink-0 place-items-center border-l border-line text-ink-4 hover:bg-hover hover:text-ink-2 cursor-pointer transition-colors touch:w-11"
-          >
-            <MoreHorizontal className="size-3.5" />
-          </button>
-        }
+        className="w-[190px]"
+        trigger={<IconButton label={`${habit.name} options`}><MoreHorizontal /></IconButton>}
       >
         {(close) => (
           <>

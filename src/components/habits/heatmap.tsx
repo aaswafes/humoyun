@@ -26,12 +26,16 @@ interface HeatmapProps {
   className?: string;
 }
 
-/** Fill and shape for one cell. Shape carries the state as well as colour. */
+/**
+ * Fill and shape for one cell. Ink on the grey scale, the same as the week
+ * squares: one habit's history is not a reason for colour, and a page of
+ * tinted grids is a rainbow. Shape carries the state as well as tone.
+ */
 function paint(state: DayState, ratio: number): React.CSSProperties {
   switch (state) {
     case "done":
     case "partial":
-      return { background: "var(--tint)", opacity: 0.32 + 0.68 * ratio };
+      return { background: "var(--ink)", opacity: 0.25 + 0.75 * ratio };
     case "skipped":
       // Hollow ring — a rest day is a decision, not an empty square.
       return { background: "transparent", boxShadow: "inset 0 0 0 1.5px var(--line-strong)" };
@@ -40,7 +44,8 @@ function paint(state: DayState, ratio: number): React.CSSProperties {
     case "rest":
       return { background: "var(--active)", opacity: 0.4 };
     case "due":
-      return { background: "var(--active)", boxShadow: "inset 0 0 0 1px var(--accent-line)" };
+      // Today, still open: an ink-3 edge. The accent is kept for now and next.
+      return { background: "var(--active)", boxShadow: "inset 0 0 0 1.5px var(--ink-3)" };
     default:
       return { background: "var(--active)" };
   }
@@ -135,7 +140,7 @@ export function Heatmap({
   const tipIndex = hover ?? (focused ? safeCursor : null);
 
   return (
-    <div className={cn(`tint-${habit.color}`, "relative inline-block", className)}>
+    <div className={cn("relative inline-block", className)}>
       <VisuallyHidden id={summaryId}>
         {`${tally.done} days done, ${tally.missed} missed and ${tally.rested} rested between `}
         {`${formatDate(dateAt(0), { year: true })} and ${formatDate(dateAt(total - 1), { year: true })}. `}
@@ -147,7 +152,7 @@ export function Heatmap({
           {months.map((m) => (
             <span
               key={m.col}
-              className="absolute top-0 text-[11px] font-medium leading-none text-ink-3"
+              className="absolute top-0 text-[11px] leading-none text-ink-3"
               style={{ left: m.col * pitch }}
             >
               {m.text}
@@ -163,7 +168,7 @@ export function Heatmap({
               <span
                 key={row}
                 aria-hidden
-                className="text-[11px] leading-none text-ink-4"
+                className="text-[11px] leading-none text-ink-3"
                 style={{ lineHeight: `${cellSize}px` }}
               >
                 {row % 2 === 1 ? dayNameOf((weekStart + row) % 7, "min") : ""}
@@ -218,8 +223,8 @@ export function Heatmap({
                       onPointerEnter={(e) => { if (e.pointerType === "mouse") setHover(i); }}
                       onClick={() => { if (clickable) { setCursor(i); onToggle(date); } }}
                       className={cn(
-                        "rounded-[3px] transition-[opacity,transform] duration-150 ease-[var(--ease-out-apple)]",
-                        clickable && "cursor-pointer hover:scale-125",
+                        "rounded-[2px] transition-[opacity,box-shadow] duration-150 ease-[var(--ease-out-apple)]",
+                        clickable && "cursor-pointer hover:ring-1 hover:ring-ink-3",
                         date === today && "ring-1 ring-ink-3",
                         isCursor && "ring-2 ring-accent",
                       )}
@@ -234,7 +239,7 @@ export function Heatmap({
           {tipIndex != null && (
             <div
               role="tooltip"
-              className="pointer-events-none absolute z-20 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink px-2 py-1 text-[12px] font-medium leading-none text-canvas shadow-md anim-fade"
+              className="pointer-events-none absolute z-20 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink px-2 py-1 text-[12px] font-medium leading-none text-canvas anim-fade"
               style={{
                 left: Math.max(30, Math.min(gridW - 30, Math.floor(tipIndex / 7) * pitch + cellSize / 2)),
                 bottom: gridH - (tipIndex % 7) * pitch + 5,
@@ -249,20 +254,20 @@ export function Heatmap({
   );
 }
 
-/** Less → More key, plus the two shapes that are not a shade of the tint. */
-export function HeatmapLegend({ habit, className }: { habit: Habit; className?: string }) {
+/** Less → More key, plus the shape that is not a shade of ink. */
+export function HeatmapLegend({ className }: { className?: string }) {
   return (
-    <div className={cn(`tint-${habit.color}`, "flex items-center gap-2 text-[12px] text-ink-3", className)}>
+    <div className={cn("flex items-center gap-3 text-[12px] text-ink-3", className)}>
       <span className="flex items-center gap-1">
         <span>Less</span>
         {[0, 0.25, 0.5, 0.75, 1].map((step) => (
           <span
             key={step}
             aria-hidden
-            className="size-[10px] rounded-[3px]"
+            className="size-[10px] rounded-[2px]"
             style={{
-              background: step === 0 ? "var(--active)" : "var(--tint)",
-              opacity: step === 0 ? 1 : 0.32 + 0.68 * step,
+              background: step === 0 ? "var(--active)" : "var(--ink)",
+              opacity: step === 0 ? 1 : 0.25 + 0.75 * step,
             }}
           />
         ))}
@@ -271,7 +276,7 @@ export function HeatmapLegend({ habit, className }: { habit: Habit; className?: 
       <span className="flex items-center gap-1">
         <span
           aria-hidden
-          className="size-[10px] rounded-[3px]"
+          className="size-[10px] rounded-[2px]"
           style={{ boxShadow: "inset 0 0 0 1.5px var(--line-strong)" }}
         />
         <span>Rest</span>

@@ -37,7 +37,7 @@ export function ArchiveDialog({
   return (
     <Modal open onClose={onClose} title={`Archive ${habit.name}?`} width={440}>
       <div className="px-4 py-4">
-        <p className="text-[14px] leading-relaxed text-ink-2">
+        <p className="text-[14px] leading-relaxed text-ink-2 tnum">
           It stops appearing on your day. All {daysLogged} logged {daysLogged === 1 ? "day" : "days"},
           every note and the streak stay exactly as they are — restore it and the history is still there.
         </p>
@@ -67,12 +67,13 @@ export function ArchiveDialog({
                 aria-pressed={reason === preset}
                 onClick={() => setReason(reason === preset ? "" : preset)}
                 className={cn(
-                  "rounded-full border px-2.5 py-1 text-[12.5px] cursor-pointer transition-colors duration-150",
+                  "rounded-md border px-2.5 py-1 text-left text-[13px] cursor-pointer transition-colors duration-150",
                   // One tap fills the box, so on touch each reason is a real target.
-                  "touch:min-h-10 touch:px-3.5 touch:py-2 touch:text-left touch:text-[14px]",
+                  "touch:min-h-10 touch:px-3.5 touch:py-2 touch:text-[14px]",
+                  // Chosen is grey, like every selection: blue means now and next.
                   reason === preset
-                    ? "border-accent-line bg-accent-soft text-accent"
-                    : "border-line text-ink-3 hover:border-line-strong hover:text-ink-2",
+                    ? "border-line-strong bg-active text-ink"
+                    : "border-line text-ink-2 hover:border-line-strong hover:text-ink",
                 )}
               >
                 {preset}

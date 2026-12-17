@@ -6,7 +6,6 @@ import { useStore } from "@/lib/store";
 import { formatDate, todayISO } from "@/lib/date";
 import type { Habit } from "@/lib/types";
 import { Button, IconButton } from "@/components/ui/primitives";
-import { HabitIcon } from "./habit-icons";
 import { normaliseOrder, useHabitMeta } from "./habit-meta";
 import { bestStreak, cadenceLabel, type Counts, type Skips, NO_COUNTS } from "./habit-utils";
 
@@ -54,26 +53,24 @@ export function ArchivedList({
           <div
             key={habit.id}
             className={cn(
-              `tint-${habit.color}`,
-              // Its text can run to four lines on a phone; the icon and the
+              // Its text can run to four lines on a phone; the dot and the
               // buttons stay with the name instead of floating mid-block.
-              "group/arch flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors duration-150 hover:bg-hover max-md:items-start max-md:gap-2",
-              i > 0 && "hairline-t",
+              "group/arch flex items-center gap-3 py-3 max-md:items-start max-md:gap-2",
+              i > 0 && "border-t border-line-soft",
             )}
           >
+            {/* Put down, so its colour is quieter than a live habit's. */}
             <span
-              className="grid size-7 shrink-0 place-items-center rounded-md opacity-60"
-              style={{ background: "var(--tint-soft)" }}
               aria-hidden
-            >
-              <HabitIcon name={habit.icon} className="size-[15px] text-[var(--tint)]" />
-            </span>
+              className={cn(`tint-${habit.color}`, "size-2 shrink-0 rounded-full opacity-50 max-md:mt-1.5")}
+              style={{ background: "var(--tint)" }}
+            />
 
             <div className="min-w-0 flex-1">
               <button
                 onClick={() => onOpenDetail(habit.id)}
                 className={cn(
-                  "block max-w-full text-left text-[14px] font-medium text-ink-2 hover:text-accent cursor-pointer transition-colors",
+                  "block max-w-full text-left text-[14px] font-medium text-ink-2 cursor-pointer decoration-line-strong underline-offset-[3px] hover:text-ink hover:underline",
                   // The span clips, not the button, so the touch-hit ::after survives.
                   "touch:relative touch-hit [--touch-hit:-10px_-4px]",
                 )}
@@ -82,16 +79,16 @@ export function ArchivedList({
               </button>
               {/* A phone gives the record and the reason two lines each rather
                   than cutting off the part that decides whether it comes back. */}
-              <p className="mt-0.5 truncate text-[12.5px] text-ink-4 tnum max-md:line-clamp-2 max-md:whitespace-normal">
+              <p className="mt-0.5 truncate text-[13px] text-ink-3 tnum max-md:line-clamp-2 max-md:whitespace-normal">
                 {cadenceLabel(habit, weekStart)} · {counts.size} days logged
                 {best > 1 && <> · best run {best}</>}
                 {last && <> · last on {formatDate(last, { weekday: false, year: true })}</>}
               </p>
               {meta.archivedReason && (
-                <p className="mt-1 max-w-[52ch] truncate text-[13px] italic text-ink-4 max-md:line-clamp-2 max-md:whitespace-normal">
+                <p className="mt-1 max-w-[52ch] truncate text-[13px] text-ink-2 max-md:line-clamp-2 max-md:whitespace-normal">
                   “{meta.archivedReason}”
                   {meta.archivedAt && (
-                    <span className="not-italic text-ink-4"> — {formatDate(meta.archivedAt, { weekday: false, year: true })}</span>
+                    <span className="text-ink-3"> — {formatDate(meta.archivedAt, { weekday: false, year: true })}</span>
                   )}
                 </p>
               )}
