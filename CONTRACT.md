@@ -23,44 +23,79 @@ Next 16 notes: `params`/`searchParams` are async; `middleware.ts` is `proxy.ts`;
 
 ## Design language — non-negotiable
 
+The app is **design B, the timetable ledger**, chosen by the owner on 2026-12-17.
+**`docs/design/B.md` is the authority on every visual decision**; where anything
+in this file disagrees with it about looks, B.md wins. The reference screen is
+`docs/design/b/today.html` (with `today-desktop.png` and `today-phone.png`).
+The summary: calm and exact, like Linear or Vercel. A light grey ground, white
+cards on 1px borders, black type, clock times in Geist Mono like a mosque
+timetable, and one Samarkand blue that means *now* and *next* and nothing else.
+
 **Colour.** Never write a raw hex or a Tailwind palette colour (`bg-slate-100`,
 `text-gray-500`) in a component. Only semantic tokens:
 
-| Token | Use |
-|---|---|
-| `bg-canvas` | page background |
-| `bg-sunken` | sidebar / app chrome |
-| `bg-raised` | cards, popovers, anything above the page |
-| `bg-hover` / `bg-active` | interaction layers |
-| `bg-selected` | selected row |
-| `text-ink` | primary text |
-| `text-ink-2` | secondary text |
-| `text-ink-3` | tertiary / icons |
-| `text-ink-4` | placeholders, disabled |
-| `border-line` / `border-line-strong` | hairlines |
-| `bg-accent` `text-accent` `bg-accent-soft` `text-accent-ink` | the one accent |
-| `text-success` `text-warn` `text-danger` + `-soft` variants | semantics |
-| `material` | translucent blurred surface (headers, floating bars) |
-| `surface` | raised + hairline + radius, in one utility |
-| `hairline-b` / `-t` / `-l` / `-r` | 1px inset separators |
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `bg-canvas` | `#f8f8f8` | `#0b0b0b` | page ground |
+| `bg-sunken` | `#f8f8f8` | `#0b0b0b` | sidebar / app chrome — the same as the ground, no divider |
+| `bg-raised` | `#ffffff` | `#141414` | cards, popovers, inputs |
+| `bg-hover` / `bg-active` | black / white at 4% / 6.5% (dark 5% / 9%) | | hover; pressed, current nav item, progress track |
+| `bg-selected` | accent at 8% | accent at 16% | a selected row |
+| `bg-control` / `hover:bg-control-hover` | black at 7.5% / 11% | white at 9% / 13% | fill of a secondary button |
+| `text-ink` | `#0a0a0a` | `#ededed` | primary text |
+| `text-ink-2` | `#474747` | `#c7c7c7` | secondary text, nav items |
+| `text-ink-3` | `#6b6b6b` | `#a1a1a1` | meta, captions, column headers, icons (passes 4.5:1) |
+| `text-ink-4` | `#a3a3a3` | `#5e5e5e` | placeholders, disabled, decoration — never text someone must read |
+| `border-line` | black at 10% | white at 10% | card borders, dividers |
+| `border-line-soft` | black at 6% | white at 6.5% | row rules *inside* a card |
+| `border-line-strong` | black at 17% | white at 18% | input and control borders |
+| `bg-accent` `text-accent` `bg-accent-soft` `text-accent-ink` | `#1d5fbf` | `#5b9bf5` | Samarkand blue: now, next, focus |
+| `text-success` `text-warn` `text-danger` + `-soft` variants | | | real states that need action |
+| `material` | | | a solid ground-coloured surface (B has no glass; the name is kept for callers) |
+| `surface` | | | raised + 1px border + radius, in one utility |
+| `hairline-b` / `-t` / `-l` / `-r` | | | 1px inset separators |
+
+The accent preset is still called `"blue"`; it now *is* Samarkand blue. Nothing at
+rest has a shadow: `--shadow-sm` is a 1px ring in `line`, `--shadow-md` the same
+ring with a hint of drop. Only what floats (menus, popovers, dialogs, sheets,
+toasts) uses `--shadow-lg` / `--shadow-pop`.
+
+**Accent means now and next, and nothing else:** the current task or time block,
+the next prayer, today's date in a calendar, the now-line in a time grid, focus
+rings and a focused input's border. No more than two accent elements on a screen.
+**The primary button is an `ink` fill**, never the accent; secondary buttons use
+`bg-control`; ghost buttons have none. The current nav item and selected segment
+are grey (`bg-active`), not blue. Done is ink: a ticked checkbox is an ink square.
+No gradients, no glass, no glows, no emoji in the interface.
 
 Entity colours (tasks, books, habits, tags) use the ten **tints**. Put `tint-${color}`
 on an element then read `var(--tint)`, `var(--tint-soft)`, `var(--tint-ink)`. Tints
-are already tuned for both themes — never hand-pick a dark-mode value.
+are already tuned for both themes — never hand-pick a dark-mode value. In B they stay
+small: an 8px dot or a soft chip, never a large tinted fill or a tinted square behind
+an icon.
 
-**Type.** Body 13–13.5px. Section labels 11px uppercase, `tracking-[0.06em]`,
-`text-ink-3`. Page titles 15px semibold `tracking-[-0.01em]`. Big numerals and dates
-use `display-serif` (Instrument Serif italic) — this is the app's one flourish, use it
-for calendar day numbers, big stats, and empty-state accents, not for body copy.
-Every number that changes (timers, counts, prices, stats) gets `tnum`.
+**Type.** **Geist** for the interface, **Geist Mono** for clock times; both are
+loaded by next/font and preloaded. **Sentence case everywhere** — no uppercase,
+letter-spaced micro-labels. Page titles 24px bold `tracking-[-0.02em]` (20px on the
+phone); card titles 16px medium; body and row titles 14px; meta 13px `text-ink-3`;
+column headers and captions 12px `text-ink-3`. Every clock time is `font-mono tnum`.
+`display-serif` keeps its name for compatibility but now means **display
+numerals**: Geist Mono, upright, weight 400, tracking −0.04em, for the timetable, a
+stat's headline and a day number — never for words. Every number that changes
+(timers, counts, prices, stats) gets `tnum`. The full scale is under "Type scale".
 
-**Space.** 4px rhythm. Rows are 28–32px tall. Cards use `rounded-lg` (13px), pills
-`rounded-full`, small controls `rounded-md` (9px). Gaps 1.5/2/3.
+**Shape and space.** Radii: `rounded-xs` 3px, `rounded-sm` 4px (chips, checkboxes),
+`rounded-md` 6px (buttons, inputs, nav and menu items), `rounded-lg` 8px (cards,
+popovers), `rounded-xl` 12px (dialogs, sheets), `rounded-2xl` 16px. `rounded-full`
+only for counts, avatars and the phone's + button, never for buttons. Cards are
+`bg-raised border border-line rounded-lg`, no shadow, `px-5`; rows are 44px (one line)
+or 56px (two), split by `border-line-soft`. Cards sit on a 12-column grid with a 12px
+gap. Page padding 32px on the desktop, 16px sides / 20px top on the phone.
 
-**Motion.** 120–260ms, `ease-[var(--ease-out-apple)]`. Press feedback is
-`active:scale-[0.97]`. Animate transform and opacity only. Entrance classes exist:
-`anim-fade`, `anim-pop`, `anim-slide`, `anim-check`. Respect reduced-motion (already
-handled globally).
+**Motion.** 120–260ms, `ease-[var(--ease-out-apple)]`. A button's press feedback is a
+1px drop. Animate transform and opacity only. Entrance classes exist: `anim-fade`,
+`anim-pop`, `anim-slide`, `anim-check`. Respect reduced-motion (already handled
+globally).
 
 **Interaction rules.** `cursor-pointer` on everything clickable. Icon-only buttons get
 `aria-label`. Hit areas ≥28px. Focus rings are global — never remove them. Destructive
@@ -221,19 +256,23 @@ They are pinned now.
 
 ## Type scale
 
-Body and UI text: **10.5, 11, 11.5, 12, 12.5, 13, 13.5, 15, 17, 19px**. Nothing
-below 10.5px, nothing between these steps.
+Text, in px: **11, 12, 12.5, 13, 13.5, 14, 15, 16, 18, 20, 24**. Nothing below 11px,
+nothing between these steps. The display numerals add **22, 30, 32 and 44**, and
+those four sizes belong to `display-serif` alone.
 
-`display-serif` has exactly four sizes and no others:
+`display-serif` (display numerals: Geist Mono by default) has exactly four sizes
+and no others:
 
 | Size | Role |
 |---|---|
-| `text-[64px]` | page hero numeral — the Today day number, and nothing else on that page |
+| `text-[30px]` | timetable numerals — the prayer times on Today (22px on the phone) |
 | `text-[44px]` | section hero — focus dial clock, Day-view date |
-| `text-[32px]` | stat tile headline |
+| `text-[32px]` | stat headline |
 | `text-[22px]` | card stat |
 
-Editable sheet and panel titles are `text-[17px] font-semibold tracking-[-0.01em]`.
+64px is retired: nothing in the app is set that large any more.
+
+Editable sheet and panel titles are `text-[18px] font-semibold tracking-[-0.01em]`.
 
 ## Hit areas
 
@@ -448,8 +487,9 @@ yourself removing a capability, you have misread the brief — collapse it inste
 
 ## The nine rules
 
-1. **One hero per screen.** Exactly one element may use `display-serif` at 44px or 64px.
-   Everything else steps down to 32/22. Two big serif numbers on one screen fight.
+1. **One hero per screen.** Exactly one element may use `display-serif` at 44px — or,
+   on Today, the 30px timetable row. Everything else steps down to 32/22. Two big
+   display numbers on one screen fight.
 
 2. **Card budget: four.** At most four bordered surfaces visible without scrolling.
    Prefer whitespace and a hairline over a border. **A bordered card inside a bordered
@@ -460,8 +500,9 @@ yourself removing a capability, you have misread the brief — collapse it inste
    Planning tools, analysis strips, secondary rails, option rows. Expansion state persists
    in localStorage per surface. The feature stays; only its resting state changes.
 
-4. **Label diet.** Uppercase micro-labels are for true section headers only — **three per
-   screen, maximum**. If the content explains itself, the label is noise. Delete it.
+4. **Label diet.** **No uppercase micro-labels at all.** Labels are sentence case at
+   12–13px (`text-ink-3`, or 13px medium `text-ink-2` for `SectionLabel`). If the
+   content explains itself, the label is noise. Delete it.
 
 5. **One number per idea.** "1 of 6 done · 5 still open" states the same fact twice, next
    to a ring that states it a third time. Choose the single clearest expression and drop
@@ -508,13 +549,13 @@ Then check your work against the nine rules literally, one by one.
 
 ## The one rule that is easy to break
 
-`@theme inline` **inlines values into utilities**. `--radius-lg: 13px` there
-compiles `rounded-lg` to `border-radius:13px` — a literal, which no runtime
+`@theme inline` **inlines values into utilities**. `--radius-lg: 8px` there
+compiles `rounded-lg` to `border-radius:8px` — a literal, which no runtime
 override can reach. So every customisable token goes through a second
 variable:
 
 ```css
-:root      { --r-lg: 13px; --ui-font-sans: …; }
+:root      { --r-lg: 8px; --ui-font-sans: …; }
 @theme inline { --radius-lg: var(--r-lg); --font-sans: var(--ui-font-sans); }
 ```
 
@@ -541,9 +582,14 @@ jsonb column that already existed, so a new knob never needs a migration.
 - `zoom` on `<html>` is the interface-size control. Anything sized against the
   viewport must divide it back out: use `h-dvh-app`, never `h-dvh`.
 
+The defaults, which an account with nothing saved gets, are **Geist** for
+the interface, **Geist Mono numerals** for `display-serif`, Geist Mono for
+clock times, **Samarkand blue** (the `"blue"` preset) and the B radii. Each
+display face carries its own tracking, written to `--display-tracking`.
+
 Fonts are loaded by `next/font` in `layout.tsx` with `preload: false` on
-everything but the two defaults, so eleven alternatives cost a first-time
-visitor nothing. next/font is a compile-time transform — **every option must
+everything but the two defaults (Geist and Geist Mono), so the twelve
+alternatives cost a first-time visitor nothing. next/font is a compile-time transform — **every option must
 be a literal**, so the subset arrays are repeated rather than shared.
 
 ## Language
@@ -709,7 +755,7 @@ never delete a capability because the screen is small.
 - `PageHeader` on a phone is two rows: title + `actions` on the first,
   `children` (switchers, filters, steppers) on a second row that scrolls
   sideways. The default **New** button is hidden there; the tab bar's + is it.
-  Custom `actions` must fit beside a 17px title in ~360px — two compact
+  Custom `actions` must fit beside a 20px title in ~360px — two compact
   controls at most. Anything more goes into `children` or a `Popover` menu.
 - `PageBody` is `px-4` on a phone. Wide two-column layouts stack below md; a
   secondary rail goes under the main column or behind a fold, never beside it.

@@ -10,39 +10,47 @@
 
 /* =========================================================
    Qalamchi — design tokens
-   Notion's structure, Apple's manners.
-   Warm-neutral surfaces, hairline separation, one accent.
+   Design B, the timetable ledger (docs/design/B.md is the authority).
+   A light grey ground, white cards on 1px borders, black type, and one
+   Samarkand blue that means "now" and "next" and nothing else.
    ========================================================= */
 
 :root {
-  /* surfaces */
-  --canvas:        #ffffff;
-  --sunken:        #f7f7f5;
+  /* surfaces — the chrome is the ground itself, so sunken equals canvas and
+     the sidebar needs no divider */
+  --canvas:        #f8f8f8;
+  --sunken:        #f8f8f8;
   --raised:        #ffffff;
-  --overlay:       rgba(255, 255, 255, 0.72);
-  --scrim:         rgba(15, 15, 14, 0.32);
+  --overlay:       rgba(248, 248, 248, 0.96);
+  --scrim:         rgba(10, 10, 10, 0.32);
 
   /* interaction layers */
-  --hover:         rgba(15, 15, 14, 0.038);
-  --active:        rgba(15, 15, 14, 0.07);
-  --selected:      rgba(0, 113, 227, 0.09);
+  --hover:         rgba(0, 0, 0, 0.04);
+  --active:        rgba(0, 0, 0, 0.065);
+  --selected:      rgba(29, 95, 191, 0.08);
+  /* the fill of a secondary button: a button is a grey slab, not an outline */
+  --control:       rgba(0, 0, 0, 0.075);
+  --control-hover: rgba(0, 0, 0, 0.11);
 
-  /* ink */
-  --ink:           #1b1a19;
-  --ink-2:         #6b6a67;
-  --ink-3:         #9c9b97;
-  --ink-4:         #c3c2be;
+  /* ink — ink-3 is the lightest grey that still passes 4.5:1 on both
+     grounds; ink-4 is decoration and must never carry text someone reads */
+  --ink:           #0a0a0a;
+  --ink-2:         #474747;
+  --ink-3:         #6b6b6b;
+  --ink-4:         #a3a3a3;
 
-  /* lines */
-  --line:          rgba(15, 15, 14, 0.09);
-  --line-strong:   rgba(15, 15, 14, 0.16);
+  /* lines — line-soft is for rules between rows inside a card, so the card's
+     own border stays the strongest edge on it */
+  --line:          rgba(0, 0, 0, 0.1);
+  --line-soft:     rgba(0, 0, 0, 0.06);
+  --line-strong:   rgba(0, 0, 0, 0.17);
 
-  /* accent (swappable via [data-accent]) */
-  --accent:        #0071e3;
-  --accent-hover:  #0063c8;
+  /* accent (swappable via [data-accent]) — the "blue" preset is Samarkand blue */
+  --accent:        #1d5fbf;
+  --accent-hover:  #174c99;
   --accent-ink:    #ffffff;
-  --accent-soft:   rgba(0, 113, 227, 0.11);
-  --accent-line:   rgba(0, 113, 227, 0.34);
+  --accent-soft:   rgba(29, 95, 191, 0.1);
+  --accent-line:   rgba(29, 95, 191, 0.36);
 
   /* semantic */
   --success:       #15803d;
@@ -52,13 +60,16 @@
   --danger:        #dc2626;
   --danger-soft:   rgba(220, 38, 38, 0.1);
 
-  /* elevation — Apple keeps shadows tight and low-contrast */
-  --shadow-sm: 0 1px 2px rgba(15, 15, 14, 0.05), 0 0 0 1px rgba(15, 15, 14, 0.05);
-  --shadow-md: 0 4px 14px rgba(15, 15, 14, 0.07), 0 0 0 1px rgba(15, 15, 14, 0.055);
-  --shadow-lg: 0 14px 40px rgba(15, 15, 14, 0.11), 0 3px 8px rgba(15, 15, 14, 0.05), 0 0 0 1px rgba(15, 15, 14, 0.055);
-  --shadow-pop: 0 28px 70px rgba(15, 15, 14, 0.18), 0 8px 20px rgba(15, 15, 14, 0.08);
+  /* elevation — nothing at rest casts a shadow. sm and md are an edge drawn
+     as a ring, so a component that asks for one gets a border, not a lift.
+     Only what floats over the page (menus, popovers, dialogs, sheets,
+     toasts) gets a real shadow, kept short so it reads as crisp. */
+  --elev-sm:  0 0 0 1px var(--line);
+  --elev-md:  0 0 0 1px var(--line), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --elev-lg:  0 0 0 1px var(--line), 0 8px 24px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+  --elev-pop: 0 0 0 1px var(--line), 0 16px 40px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.06);
 
-  --sidebar-w: 264px;
+  --sidebar-w: 256px;
   --topbar-h: 52px;
 
   /* ---- the phone ----
@@ -86,16 +97,19 @@
      is that @theme must never see a literal it can inline: a utility built
      from a literal cannot be re-pointed later, so every customisable token
      goes through one of these. */
-  --ui-font-sans:  var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --ui-font-sans:  var(--font-geist), -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --ui-font-serif: var(--font-instrument), "Iowan Old Style", Georgia, serif;
-  --ui-font-mono:  var(--font-jetbrains), ui-monospace, "SF Mono", Menlo, monospace;
+  --ui-font-mono:  var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
 
-  /* what .display-serif actually renders in, and whether it leans */
-  --display-family: var(--ui-font-serif);
-  --display-style:  italic;
+  /* what .display-serif actually renders in, whether it leans, and how
+     tight it sits. The default is the timetable face: Geist Mono, upright,
+     drawn in at -0.04em the way a board of clock times is. */
+  --display-family:   var(--ui-font-mono);
+  --display-style:    normal;
+  --display-tracking: -0.04em;
 
-  --r-xs: 4px; --r-sm: 6px; --r-md: 9px;
-  --r-lg: 13px; --r-xl: 18px; --r-2xl: 24px;
+  --r-xs: 3px; --r-sm: 4px; --r-md: 6px;
+  --r-lg: 8px; --r-xl: 12px; --r-2xl: 16px;
 
   --ui-scale: 1;
   --icon-stroke: 2;
@@ -108,29 +122,33 @@
 }
 
 .dark {
-  --canvas:        #191919;
-  --sunken:        #151515;
-  --raised:        #212121;
-  --overlay:       rgba(30, 30, 30, 0.74);
-  --scrim:         rgba(0, 0, 0, 0.55);
+  --canvas:        #0b0b0b;
+  --sunken:        #0b0b0b;
+  --raised:        #141414;
+  --overlay:       rgba(11, 11, 11, 0.96);
+  --scrim:         rgba(0, 0, 0, 0.6);
 
-  --hover:         rgba(255, 255, 255, 0.055);
-  --active:        rgba(255, 255, 255, 0.1);
-  --selected:      rgba(10, 132, 255, 0.16);
+  --hover:         rgba(255, 255, 255, 0.05);
+  --active:        rgba(255, 255, 255, 0.09);
+  --selected:      rgba(91, 155, 245, 0.16);
+  --control:       rgba(255, 255, 255, 0.09);
+  --control-hover: rgba(255, 255, 255, 0.13);
 
-  --ink:           #ededeb;
-  --ink-2:         #a0a09c;
-  --ink-3:         #777672;
-  --ink-4:         #575753;
+  --ink:           #ededed;
+  --ink-2:         #c7c7c7;
+  --ink-3:         #a1a1a1;
+  --ink-4:         #5e5e5e;
 
-  --line:          rgba(255, 255, 255, 0.09);
-  --line-strong:   rgba(255, 255, 255, 0.17);
+  --line:          rgba(255, 255, 255, 0.1);
+  --line-soft:     rgba(255, 255, 255, 0.065);
+  --line-strong:   rgba(255, 255, 255, 0.18);
 
-  --accent:        #0a84ff;
-  --accent-hover:  #339bff;
-  --accent-ink:    #ffffff;
-  --accent-soft:   rgba(10, 132, 255, 0.17);
-  --accent-line:   rgba(10, 132, 255, 0.42);
+  /* dark text on the lighter blue: white on #5b9bf5 is under 3:1 */
+  --accent:        #5b9bf5;
+  --accent-hover:  #7aaef7;
+  --accent-ink:    #0b0b0b;
+  --accent-soft:   rgba(91, 155, 245, 0.16);
+  --accent-line:   rgba(91, 155, 245, 0.45);
 
   --success:       #4ade80;
   --success-soft:  rgba(74, 222, 128, 0.14);
@@ -139,10 +157,13 @@
   --danger:        #ff6b6b;
   --danger-soft:   rgba(255, 107, 107, 0.14);
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.06);
-  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.07);
-  --shadow-lg: 0 14px 40px rgba(0, 0, 0, 0.55), 0 3px 8px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.08);
-  --shadow-pop: 0 28px 70px rgba(0, 0, 0, 0.62), 0 8px 20px rgba(0, 0, 0, 0.4);
+  /* On near-black a shadow barely shows, so the ring does the work and the
+     shadow only has to separate a float from the page under it. Redeclared
+     here, not inherited, so the ring picks up the dark --line. */
+  --elev-sm:  0 0 0 1px var(--line);
+  --elev-md:  0 0 0 1px var(--line), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --elev-lg:  0 0 0 1px var(--line), 0 8px 24px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --elev-pop: 0 0 0 1px var(--line), 0 16px 40px rgba(0, 0, 0, 0.6), 0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
 /* ---- accent variants ---- */
@@ -166,11 +187,14 @@
   --color-hover:       var(--hover);
   --color-active:      var(--active);
   --color-selected:    var(--selected);
+  --color-control:     var(--control);
+  --color-control-hover: var(--control-hover);
   --color-ink:         var(--ink);
   --color-ink-2:       var(--ink-2);
   --color-ink-3:       var(--ink-3);
   --color-ink-4:       var(--ink-4);
   --color-line:        var(--line);
+  --color-line-soft:   var(--line-soft);
   --color-line-strong: var(--line-strong);
   --color-accent:      var(--accent);
   --color-accent-hover:var(--accent-hover);
@@ -197,6 +221,15 @@
   --radius-lg:  var(--r-lg);
   --radius-xl:  var(--r-xl);
   --radius-2xl: var(--r-2xl);
+
+  /* Shadows go through --elev-*: a theme key and the raw token cannot share a
+     name (a self-reference resolves to nothing), and before this the stock
+     shadow-sm/md/lg utilities ignored the tokens while shadow-pop produced no
+     CSS at all. */
+  --shadow-sm:  var(--elev-sm);
+  --shadow-md:  var(--elev-md);
+  --shadow-lg:  var(--elev-lg);
+  --shadow-pop: var(--elev-pop);
 
   --ease-out-apple: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out-apple: cubic-bezier(0.65, 0, 0.35, 1);
@@ -258,7 +291,6 @@ body {
   background: var(--canvas);
   color: var(--ink);
   font-family: var(--ui-font-sans);
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -270,9 +302,12 @@ body {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-  border-radius: 4px;
 }
 button:focus:not(:focus-visible) { outline: none; }
+/* A borderless field that is the whole of its dialog (the command palette,
+   quick add): the caret and the open dialog already say where focus is, and
+   a 2px box drawn inside the dialog's header only reads as a glitch. */
+[data-bare-field]:focus-visible { outline: none; }
 
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }
@@ -297,10 +332,10 @@ button:focus:not(:focus-visible) { outline: none; }
   border-radius: var(--radius-lg);
 }
 
+/* Design B has no glass: what used to blur the page behind it is now a solid
+   piece of the ground. The name stays so every caller keeps working. */
 @utility material {
-  background: var(--overlay);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  background: var(--canvas);
 }
 
 @utility hairline-b { box-shadow: inset 0 -1px 0 0 var(--line); }
@@ -332,12 +367,15 @@ button:focus:not(:focus-visible) { outline: none; }
   }
 }
 
-/* Notion-ish serif display for big numerals & dates */
+/* Display numerals: the timetable figures, a stat's headline, a day number.
+   The name predates design B and is kept for compatibility; by default it is
+   Geist Mono now, not a serif. It is for numbers, not words. Family, lean and
+   tracking all come from Settings → Appearance through the variables. */
 @utility display-serif {
   font-family: var(--display-family);
   font-style: var(--display-style);
   font-weight: 400;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--display-tracking);
 }
 
 /* =========================================================
@@ -557,7 +595,7 @@ button:focus:not(:focus-visible) { outline: none; }
   border-radius: 999px;
   background: var(--raised);
   border: 1px solid var(--line-strong);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--elev-sm);
   transition: transform 120ms var(--ease-out-apple);
 }
 .hm-range::-moz-range-thumb {
@@ -565,7 +603,7 @@ button:focus:not(:focus-visible) { outline: none; }
   border-radius: 999px;
   background: var(--raised);
   border: 1px solid var(--line-strong);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--elev-sm);
 }
 .hm-range:active::-webkit-slider-thumb { transform: scale(0.92); }
 .hm-range:focus-visible { outline: none; }

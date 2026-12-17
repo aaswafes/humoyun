@@ -15,9 +15,9 @@ import { accentVars, isHex } from "./color";
 
 export type ThemeMode = "light" | "dark" | "system";
 export type Palette = "default" | "warm" | "cool" | "contrast" | "midnight";
-export type SansFont = "inter" | "manrope" | "figtree" | "plex" | "rubik" | "source";
-export type DisplayFont = "instrument" | "playfair" | "fraunces" | "lora" | "body";
-export type MonoFont = "jetbrains" | "plex-mono" | "system";
+export type SansFont = "geist" | "inter" | "manrope" | "figtree" | "plex" | "rubik" | "source";
+export type DisplayFont = "mono" | "instrument" | "playfair" | "fraunces" | "lora" | "body";
+export type MonoFont = "geist-mono" | "jetbrains" | "plex-mono" | "system";
 export type MotionPref = "full" | "calm" | "none";
 export type TintSet = "notion" | "vivid" | "muted";
 export type Lang = "en";
@@ -42,7 +42,11 @@ export interface Appearance {
   iconStroke: number;
   motion: MotionPref;
   tints: TintSet;
-  /** the Instrument Serif flourish on big numerals — off makes it all sans */
+  /**
+   * Whether the big numerals (timetable, stat headlines, day numbers) use the
+   * display face. Off sets them in the body face. The name predates design B,
+   * when the display face was a serif; it is a stored key, so it stays.
+   */
   serifNumerals: boolean;
   sidebarWidth: number;
   lang: Lang;
@@ -52,16 +56,16 @@ export const DEFAULT_APPEARANCE: Appearance = {
   theme: "system",
   palette: "default",
   accent: "blue",
-  sans: "inter",
-  display: "instrument",
-  mono: "jetbrains",
+  sans: "geist",
+  display: "mono",
+  mono: "geist-mono",
   scale: 1,
   radius: 1,
   iconStroke: 2,
   motion: "full",
   tints: "notion",
   serifNumerals: true,
-  sidebarWidth: 264,
+  sidebarWidth: 256,
   lang: "en",
 };
 
@@ -69,9 +73,9 @@ export const DEFAULT_APPEARANCE: Appearance = {
 // Fonts
 //
 // The CSS variables are declared by next/font in layout.tsx. Only the two
-// defaults are preloaded; the rest download the first time someone picks
-// them, which is why offering eleven families costs a first-time visitor
-// nothing.
+// defaults, Geist and Geist Mono, are preloaded; the rest download the first
+// time someone picks them, which is why offering fourteen families costs a
+// first-time visitor nothing.
 // ---------------------------------------------------------
 
 const SYSTEM_SANS = `-apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif`;
@@ -79,6 +83,7 @@ const SYSTEM_SERIF = `"Iowan Old Style", Georgia, serif`;
 const SYSTEM_MONO = `ui-monospace, "SF Mono", Menlo, monospace`;
 
 export const SANS_FONTS: Record<SansFont, { label: string; stack: string }> = {
+  geist:   { label: "Geist",         stack: `var(--font-geist), ${SYSTEM_SANS}` },
   inter:   { label: "Inter",         stack: `var(--font-inter), ${SYSTEM_SANS}` },
   manrope: { label: "Manrope",       stack: `var(--font-manrope), ${SYSTEM_SANS}` },
   figtree: { label: "Figtree",       stack: `var(--font-figtree), ${SYSTEM_SANS}` },
@@ -87,16 +92,30 @@ export const SANS_FONTS: Record<SansFont, { label: string; stack: string }> = {
   source:  { label: "Source Sans 3", stack: `var(--font-source-sans), ${SYSTEM_SANS}` },
 };
 
-export const DISPLAY_FONTS: Record<DisplayFont, { label: string; stack: string; italic: boolean }> = {
-  instrument: { label: "Instrument Serif", stack: `var(--font-instrument), ${SYSTEM_SERIF}`, italic: true },
-  playfair:   { label: "Playfair Display", stack: `var(--font-playfair), ${SYSTEM_SERIF}`,   italic: true },
-  fraunces:   { label: "Fraunces",         stack: `var(--font-fraunces), ${SYSTEM_SERIF}`,   italic: false },
-  lora:       { label: "Lora",             stack: `var(--font-lora), ${SYSTEM_SERIF}`,       italic: true },
-  // "Match the body font" — for anyone who does not want the flourish at all.
-  body:       { label: "Same as body",     stack: `var(--ui-font-sans)`,                    italic: false },
+/**
+ * What `.display-serif` renders in. `serif` marks a real serif face: only
+ * those are written into --ui-font-serif, so picking mono or body numerals
+ * never turns the `font-serif` utility into something that is not a serif.
+ * `tracking` is per face because a mono needs pulling in far more than a
+ * serif does before its figures read as one number.
+ */
+export const DISPLAY_FONTS: Record<
+  DisplayFont,
+  { label: string; stack: string; italic: boolean; serif: boolean; tracking: string }
+> = {
+  // The timetable face: follows whichever mono is chosen, so the big clock
+  // times and the small ones in rows are always the same letterforms.
+  mono:       { label: "Geist Mono numerals", stack: `var(--ui-font-mono)`, italic: false, serif: false, tracking: "-0.04em" },
+  instrument: { label: "Instrument Serif", stack: `var(--font-instrument), ${SYSTEM_SERIF}`, italic: true,  serif: true, tracking: "-0.01em" },
+  playfair:   { label: "Playfair Display", stack: `var(--font-playfair), ${SYSTEM_SERIF}`,   italic: true,  serif: true, tracking: "-0.01em" },
+  fraunces:   { label: "Fraunces",         stack: `var(--font-fraunces), ${SYSTEM_SERIF}`,   italic: false, serif: true, tracking: "-0.01em" },
+  lora:       { label: "Lora",             stack: `var(--font-lora), ${SYSTEM_SERIF}`,       italic: true,  serif: true, tracking: "-0.01em" },
+  // "Match the body font" — for anyone who wants one typeface throughout.
+  body:       { label: "Same as body",     stack: `var(--ui-font-sans)`, italic: false, serif: false, tracking: "-0.02em" },
 };
 
 export const MONO_FONTS: Record<MonoFont, { label: string; stack: string }> = {
+  "geist-mono": { label: "Geist Mono", stack: `var(--font-geist-mono), ${SYSTEM_MONO}` },
   jetbrains:  { label: "JetBrains Mono", stack: `var(--font-jetbrains), ${SYSTEM_MONO}` },
   "plex-mono":{ label: "IBM Plex Mono",  stack: `var(--font-plex-mono), ${SYSTEM_MONO}` },
   system:     { label: "System",         stack: SYSTEM_MONO },
@@ -174,8 +193,8 @@ export function readAppearance(
  * into utilities and therefore cannot be re-pointed at runtime.
  */
 const RADII: [string, number][] = [
-  ["--r-xs", 4], ["--r-sm", 6], ["--r-md", 9],
-  ["--r-lg", 13], ["--r-xl", 18], ["--r-2xl", 24],
+  ["--r-xs", 3], ["--r-sm", 4], ["--r-md", 6],
+  ["--r-lg", 8], ["--r-xl", 12], ["--r-2xl", 16],
 ];
 
 export function resolveDark(theme: ThemeMode): boolean {
@@ -222,15 +241,22 @@ export function applyAppearance(a: Appearance) {
   }
 
   root.style.setProperty("--ui-font-sans", SANS_FONTS[a.sans].stack);
-  root.style.setProperty("--ui-font-serif", DISPLAY_FONTS[a.display].stack);
   root.style.setProperty("--ui-font-mono", MONO_FONTS[a.mono].stack);
-  // Only some display faces are meant to be italic; Fraunces set in italic
-  // looks like a mistake rather than a flourish.
-  root.style.setProperty("--display-style", DISPLAY_FONTS[a.display].italic ? "italic" : "normal");
+
+  const display = DISPLAY_FONTS[a.display];
+  if (display.serif) root.style.setProperty("--ui-font-serif", display.stack);
+  else root.style.removeProperty("--ui-font-serif");
+  // With display numerals off, the big figures are set like body text:
+  // upright, in the body face, at the body face's tracking.
+  const numerals = a.serifNumerals;
   root.style.setProperty(
     "--display-family",
-    a.serifNumerals ? "var(--ui-font-serif)" : "var(--ui-font-sans)",
+    !numerals ? "var(--ui-font-sans)" : display.serif ? "var(--ui-font-serif)" : display.stack,
   );
+  // Only some display faces are meant to be italic; Fraunces set in italic
+  // looks like a mistake rather than a flourish.
+  root.style.setProperty("--display-style", numerals && display.italic ? "italic" : "normal");
+  root.style.setProperty("--display-tracking", numerals ? display.tracking : DISPLAY_FONTS.body.tracking);
 
   root.style.setProperty("--ui-scale", String(a.scale));
   root.style.setProperty("--icon-stroke", String(a.iconStroke));

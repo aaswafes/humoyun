@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import {
+  Geist, Geist_Mono,
   Inter, Manrope, Figtree, IBM_Plex_Sans, Rubik, Source_Sans_3,
   Instrument_Serif, Playfair_Display, Fraunces, Lora,
   JetBrains_Mono, IBM_Plex_Mono,
@@ -8,10 +9,11 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 
 // =========================================================
-// Twelve faces, two of them preloaded.
+// Fourteen faces, two of them preloaded: Geist for the interface and Geist
+// Mono for clock times and the display numerals, which is design B.
 //
 // next/font emits an @font-face per family but the browser only downloads a
-// face something on the page actually renders in — so the ten alternatives
+// face something on the page actually renders in — so the twelve alternatives
 // cost a first-time visitor nothing until they pick one. `preload: false`
 // keeps them out of the <head> preload list, which is the part that would
 // have cost something.
@@ -24,10 +26,13 @@ import { Toaster } from "@/components/ui/toaster";
 // next/font is a compile-time transform: every option has to be a literal it
 // can read without executing anything, so the subset list is repeated rather
 // than shared through a constant.
-const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter", display: "swap" });
+const geist = Geist({ subsets: ["latin", "latin-ext"], variable: "--font-geist", display: "swap", preload: true });
+const geistMono = Geist_Mono({ subsets: ["latin", "latin-ext"], variable: "--font-geist-mono", display: "swap", preload: true });
+
+const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter", display: "swap", preload: false });
 const instrument = Instrument_Serif({
   subsets: ["latin", "latin-ext"], weight: "400", style: ["italic", "normal"],
-  variable: "--font-instrument", display: "swap",
+  variable: "--font-instrument", display: "swap", preload: false,
 });
 
 const manrope = Manrope({ subsets: ["latin", "latin-ext"], variable: "--font-manrope", display: "swap", preload: false });
@@ -50,7 +55,7 @@ const plexMono = IBM_Plex_Mono({
 });
 
 const FONT_VARS = [
-  inter, instrument, manrope, figtree, plexSans, rubik, sourceSans,
+  geist, geistMono, inter, instrument, manrope, figtree, plexSans, rubik, sourceSans,
   playfair, fraunces, lora, jetbrains, plexMono,
 ].map((f) => f.variable).join(" ");
 
@@ -70,8 +75,8 @@ export const viewport: Viewport = {
   // letterboxes the page in landscape and reports every inset as zero.
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#191919" },
+    { media: "(prefers-color-scheme: light)", color: "#f8f8f8" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0b0b" },
   ],
 };
 
@@ -120,28 +125,39 @@ const BOOT_SCRIPT = `
     if (a.lang) d.setAttribute("lang", a.lang);
 
     var SYS = ', -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif';
-    var sans = { inter:"--font-inter", manrope:"--font-manrope", figtree:"--font-figtree",
+    var sans = { geist:"--font-geist", inter:"--font-inter", manrope:"--font-manrope", figtree:"--font-figtree",
                  plex:"--font-plex-sans", rubik:"--font-rubik", source:"--font-source-sans" };
     var serif = { instrument:"--font-instrument", playfair:"--font-playfair",
                   fraunces:"--font-fraunces", lora:"--font-lora" };
-    var mono = { jetbrains:"--font-jetbrains", "plex-mono":"--font-plex-mono" };
+    var mono = { "geist-mono":"--font-geist-mono", jetbrains:"--font-jetbrains", "plex-mono":"--font-plex-mono" };
+    var MONO_SYS = ', ui-monospace, "SF Mono", Menlo, monospace';
 
     if (a.sans && sans[a.sans]) S.setProperty("--ui-font-sans", "var(" + sans[a.sans] + ")" + SYS);
-    if (a.display === "body") {
-      S.setProperty("--display-family", "var(--ui-font-sans)");
-      S.setProperty("--display-style", "normal");
-    } else if (a.display && serif[a.display]) {
+    if (a.mono === "system") S.setProperty("--ui-font-mono", MONO_SYS.slice(2));
+    else if (a.mono && mono[a.mono]) S.setProperty("--ui-font-mono", "var(" + mono[a.mono] + ")" + MONO_SYS);
+
+    // Display numerals. The stylesheet's default is already "mono", so an
+    // account that never chose one needs nothing written here.
+    var fam = null, sty = "normal", trk = null;
+    if (a.display === "mono") { fam = "var(--ui-font-mono)"; trk = "-0.04em"; }
+    else if (a.display === "body") { fam = "var(--ui-font-sans)"; trk = "-0.02em"; }
+    else if (a.display && serif[a.display]) {
       S.setProperty("--ui-font-serif", "var(" + serif[a.display] + '), "Iowan Old Style", Georgia, serif');
-      S.setProperty("--display-style", a.display === "fraunces" ? "normal" : "italic");
+      fam = "var(--ui-font-serif)"; trk = "-0.01em";
+      sty = a.display === "fraunces" ? "normal" : "italic";
     }
-    if (a.serifNumerals === false) S.setProperty("--display-family", "var(--ui-font-sans)");
-    if (a.mono && mono[a.mono]) S.setProperty("--ui-font-mono", "var(" + mono[a.mono] + '), ui-monospace, Menlo, monospace');
+    if (a.serifNumerals === false) { fam = "var(--ui-font-sans)"; sty = "normal"; trk = "-0.02em"; }
+    if (fam) {
+      S.setProperty("--display-family", fam);
+      S.setProperty("--display-style", sty);
+      S.setProperty("--display-tracking", trk);
+    }
 
     if (a.scale) S.setProperty("--ui-scale", String(a.scale));
     if (a.iconStroke) S.setProperty("--icon-stroke", String(a.iconStroke));
     if (a.sidebarWidth) S.setProperty("--sidebar-w", Math.round(a.sidebarWidth) + "px");
     if (typeof a.radius === "number") {
-      var radii = { "--r-xs":4, "--r-sm":6, "--r-md":9, "--r-lg":13, "--r-xl":18, "--r-2xl":24 };
+      var radii = { "--r-xs":3, "--r-sm":4, "--r-md":6, "--r-lg":8, "--r-xl":12, "--r-2xl":16 };
       for (var k in radii) S.setProperty(k, (Math.round(radii[k] * a.radius * 10) / 10) + "px");
     }
   } catch (e) {}

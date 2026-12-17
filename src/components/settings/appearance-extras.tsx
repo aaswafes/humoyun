@@ -105,7 +105,7 @@ export function AppearanceExtras() {
             <input
               type="color"
               aria-label={t("appearance.accentCustom")}
-              value={customAccent ? a.accent : "#0071e3"}
+              value={customAccent ? a.accent : "#1d5fbf"}
               onChange={(e) => set({ accent: e.target.value })}
               className="size-8 shrink-0 cursor-pointer rounded-md border border-line bg-raised p-0.5 touch:size-10"
             />
@@ -153,28 +153,41 @@ export function AppearanceExtras() {
               }))}
               className="max-w-[280px]"
             />
+            {/* Figures, not words: the display face is only ever used for
+                the timetable, stat headlines and day numbers, so that is
+                what the specimen shows. */}
             <p
-              className="text-[32px] leading-none text-ink"
+              className="text-[30px] leading-none text-ink tnum"
               style={{
                 fontFamily: DISPLAY_FONTS[a.display].stack,
                 fontStyle: DISPLAY_FONTS[a.display].italic ? "italic" : "normal",
+                letterSpacing: DISPLAY_FONTS[a.display].tracking,
               }}
             >
-              27 September
+              06:03&ensp;18:29
             </p>
           </div>
         </Row>
 
-        <Row label={t("appearance.fontMono")}>
-          <Select<MonoFont>
-            value={a.mono}
-            onChange={(mono) => set({ mono })}
-            label={t("appearance.fontMono")}
-            options={(Object.keys(MONO_FONTS) as MonoFont[]).map((k) => ({
-              value: k, label: MONO_FONTS[k].label,
-            }))}
-            className="w-[200px]"
-          />
+        <Row label={t("appearance.fontMono")} stacked>
+          <div className="flex flex-col gap-2">
+            <Select<MonoFont>
+              value={a.mono}
+              onChange={(mono) => set({ mono })}
+              label={t("appearance.fontMono")}
+              options={(Object.keys(MONO_FONTS) as MonoFont[]).map((k) => ({
+                value: k, label: MONO_FONTS[k].label,
+              }))}
+              className="max-w-[280px]"
+            />
+            {/* Clock times are set in this face everywhere, so show one. */}
+            <p
+              className="text-[16px] leading-snug text-ink-2 tnum"
+              style={{ fontFamily: MONO_FONTS[a.mono].stack }}
+            >
+              Fajr 06:03 · 17:05–18:20
+            </p>
+          </div>
         </Row>
 
         <Row
@@ -214,7 +227,9 @@ export function AppearanceExtras() {
             onChange={(radius) => set({ radius })}
             minLabel={t("appearance.sharp")}
             maxLabel={t("appearance.round")}
-            format={(v) => `${Math.round(13 * v)}px`}
+            // Read out as a card's corner (--r-lg, 8px at 1×), the radius
+            // people actually see most.
+            format={(v) => `${Math.round(8 * v)}px`}
             className="max-w-[340px]"
           />
         </Row>
