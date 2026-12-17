@@ -127,7 +127,7 @@ export function TriageRow({
               // The grip only ever appears on hover. A finger lifts the row by
               // holding it (useAppSensors), so on touch there is no grip at all
               // rather than an invisible one in the page gutter.
-              className="grid size-4 cursor-grab place-items-center rounded text-ink-4 hover:text-ink-2 active:cursor-grabbing touch:hidden"
+              className="grid size-4 cursor-grab place-items-center rounded-xs text-ink-4 hover:text-ink-2 active:cursor-grabbing touch:hidden"
             >
               <GripVertical className="size-3.5" />
             </button>
@@ -230,10 +230,12 @@ export function TriageDnd({ children }: { children: React.ReactNode }) {
 
       <DragOverlay dropAnimation={{ duration: 180, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }}>
         {dragged.length > 0 && (
-          <div className="pointer-events-none w-[min(360px,80vw)] rotate-[-1deg] rounded-lg border border-line bg-raised px-2 py-1 shadow-pop">
+          // It floats, so it is one of the few things with a shadow (whose
+          // ring is its edge); no tilt, B lays things flat.
+          <div className="pointer-events-none w-[min(360px,80vw)] rounded-lg bg-raised px-3 py-1.5 shadow-pop">
             <TaskGlance task={dragged[0]} showDate dense />
             {dragged.length > 1 && (
-              <p className="px-1 pb-1 text-[12.5px] text-ink-3 tnum">
+              <p className="pb-1 text-[13px] text-ink-3 tnum">
                 + {dragged.length - 1} more
               </p>
             )}

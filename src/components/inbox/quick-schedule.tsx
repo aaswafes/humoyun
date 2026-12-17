@@ -58,9 +58,9 @@ function PresetButton({
       title={title}
       onClick={onClick}
       className={cn(
-        "h-7 shrink-0 rounded-md px-2 text-[12.5px] font-medium text-ink-3 cursor-pointer",
+        "h-7 shrink-0 rounded-md px-2 text-[12px] font-medium text-ink-3 cursor-pointer",
         "transition-[background-color,color,transform] duration-150 ease-[var(--ease-out-apple)]",
-        "hover:bg-active hover:text-ink active:scale-[0.97]",
+        "hover:bg-active hover:text-ink active:translate-y-px",
         // Hover-revealed, yet always taking ~200px of the row: on a phone that
         // left a title ten letters wide. The calendar menu beside them carries
         // every one of these, so the narrow screen and the finger use that.
@@ -76,8 +76,20 @@ function PresetButton({
  * Row-level triage: three one-tap dates plus a menu for everything else.
  * Every move is undoable from the toast, because a mis-tap here loses a task
  * from view.
+ *
+ * `presets={false}` keeps only the menu. The three words need ~200px of the
+ * row whether they show or not, and in the dated lists — Upcoming, All —
+ * that squeezed the title and pushed the length and date columns off to the
+ * middle of the card. There the same three dates are the menu's first three
+ * items, the rail's first three doors and the T, M and W keys.
  */
-export function QuickSchedule({ task, className }: { task: Task; className?: string }) {
+export function QuickSchedule({
+  task, className, presets = true,
+}: {
+  task: Task;
+  className?: string;
+  presets?: boolean;
+}) {
   const moveTask = useStore((s) => s.moveTask);
   const patch = useStore((s) => s.patch);
   const toast = useStore((s) => s.toast);
@@ -115,7 +127,7 @@ export function QuickSchedule({ task, className }: { task: Task; className?: str
 
   return (
     <div className={cn("flex items-center gap-0.5", className)}>
-      {inline.map((p) => (
+      {presets && inline.map((p) => (
         <PresetButton key={p.key} title={formatDate(p.iso as string)} onClick={() => schedule(p.iso)}>
           {p.label === "This weekend" ? "Weekend" : p.label}
         </PresetButton>
@@ -125,7 +137,7 @@ export function QuickSchedule({ task, className }: { task: Task; className?: str
         align="end"
         className="w-[262px]"
         trigger={
-          <IconButton label={`Schedule ${task.title || "Untitled"}`} size="sm">
+          <IconButton label={`Schedule ${task.title || "Untitled"}`}>
             <CalendarPlus />
           </IconButton>
         }

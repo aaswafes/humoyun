@@ -46,7 +46,7 @@ export function SomedayView({ onSeeInbox }: { onSeeInbox: () => void }) {
   }
 
   return (
-    <div role="group" aria-label={`${items.length} someday tasks`}>
+    <div role="group" aria-label={`${items.length} someday tasks`} className="divide-y divide-line-soft">
       {items.map((task) => (
         <TriageRow
           key={task.id}

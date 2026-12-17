@@ -34,9 +34,9 @@ function weekLabel(key: string, weekStart: number, today: string): string {
 function Stat({ label, value, sub }: { label: string; value: React.ReactNode; sub?: React.ReactNode }) {
   return (
     <div className="min-w-0 flex-1">
-      <p className="display-serif text-[22px] leading-none text-ink tnum">{value}</p>
-      <p className="mt-1.5 text-[13px] text-ink-2">{label}</p>
-      {sub && <p className="mt-0.5 text-[12.5px] leading-snug text-ink-4">{sub}</p>}
+      <p className="text-[13px] text-ink-3">{label}</p>
+      <p className="display-serif mt-1 text-[22px] leading-7 text-ink tnum">{value}</p>
+      {sub && <p className="mt-0.5 text-[13px] leading-snug text-ink-3">{sub}</p>}
     </div>
   );
 }
@@ -176,9 +176,10 @@ export function DoneView({ onSeeUpcoming }: { onSeeUpcoming: () => void }) {
     .join("; ");
 
   return (
-    <div className="space-y-8">
+    <div>
       <Fold
         storageKey="doneStatsOpen"
+        className="border-t border-line-soft"
         label="Progress"
         summary={`${stats.current} this week · ${stats.streak}-day streak · ${all.length} all time`}
       >
@@ -213,12 +214,12 @@ export function DoneView({ onSeeUpcoming }: { onSeeUpcoming: () => void }) {
 
         <div className="mt-6">
           <div className="mb-1.5 flex items-baseline gap-2">
-            <p className="text-[13px] text-ink-2">Last {SPARK_WEEKS} weeks</p>
-            <span className="text-[12px] text-ink-4 tnum">peak {peak}</span>
+            <p className="text-[13px] text-ink-3">Last {SPARK_WEEKS} weeks</p>
+            <span className="text-[12px] text-ink-3 tnum">peak {peak}</span>
           </div>
           <svg
             viewBox={`0 0 ${SPARK_WEEKS * 16} 44`}
-            className="h-[44px] w-full"
+            className="h-[44px] w-full max-w-[560px]"
             role="img"
             aria-label={`Tasks completed per week for the last ${SPARK_WEEKS} weeks`}
             aria-describedby="done-spark-summary"
@@ -234,8 +235,11 @@ export function DoneView({ onSeeUpcoming }: { onSeeUpcoming: () => void }) {
                   y={44 - h}
                   width={10}
                   height={h}
-                  rx={3}
-                  style={{ fill: isNow ? "var(--accent)" : "var(--line-strong)" }}
+                  // Square: the chart is stretched to its box, and a
+                  // stretched rounded corner smears into a blob.
+                  // Ink for the week you are in, grey for the finished ones:
+                  // a chart speaks in ink and greys.
+                  style={{ fill: isNow ? "var(--ink)" : "var(--line-strong)" }}
                 >
                   <title>{`Week ${weekNumber(w.start)} — ${w.count} completed`}</title>
                 </rect>
@@ -248,6 +252,7 @@ export function DoneView({ onSeeUpcoming }: { onSeeUpcoming: () => void }) {
 
       {matched.length === 0 ? (
         <EmptyState
+          className="border-t border-line-soft"
           icon={Search}
           title="Nothing in the archive matches"
           description="Try a shorter word, or clear the search to see every finished task."
@@ -258,12 +263,12 @@ export function DoneView({ onSeeUpcoming }: { onSeeUpcoming: () => void }) {
           }
         />
       ) : (
-        <div>
+        <div className="divide-y divide-line border-t border-line">
           {groups.map((group) => {
             const open = openState(group.key);
             const weekDone = group.items.length;
             return (
-              <section key={group.key} aria-label={`${group.label}, ${weekDone} completed`} className="mb-6">
+              <section key={group.key} aria-label={`${group.label}, ${weekDone} completed`}>
                 <CollapsibleHeader
                   title={group.label}
                   count={weekDone}
@@ -281,37 +286,40 @@ export function DoneView({ onSeeUpcoming }: { onSeeUpcoming: () => void }) {
                     </Button>
                   }
                 />
-                {open &&
-                  group.items.map((task) => (
-                    <TriageRow
-                      key={task.id}
-                      task={task}
-                      order={order}
-                      showDate
-                      disabled
-                      trailing={
-                        // Shown on every row on touch (nothing hovers there),
-                        // so it shrinks to its icon: a column of "Restore"
-                        // words down the archive would outshout the tasks.
-                        <Button
-                          variant="ghost"
-                          size="xs"
-                          onClick={() => actions.setDone([task.id], false)}
-                          title={`Reopen ${task.title || "Untitled"}`}
-                          className="touch:size-7 touch:px-0 touch:[--touch-hit:-8px]"
-                        >
-                          <RotateCcw aria-hidden className="size-3.5" />
-                          <span className="max-md:sr-only touch:sr-only">Restore</span>
-                        </Button>
-                      }
-                    />
-                  ))}
+                {open && (
+                  <div className="divide-y divide-line-soft">
+                    {group.items.map((task) => (
+                      <TriageRow
+                        key={task.id}
+                        task={task}
+                        order={order}
+                        showDate
+                        disabled
+                        trailing={
+                          // Shown on every row on touch (nothing hovers there),
+                          // so it shrinks to its icon: a column of "Restore"
+                          // words down the archive would outshout the tasks.
+                          <Button
+                            variant="ghost"
+                            size="xs"
+                            onClick={() => actions.setDone([task.id], false)}
+                            title={`Reopen ${task.title || "Untitled"}`}
+                            className="touch:size-7 touch:px-0 touch:[--touch-hit:-8px]"
+                          >
+                            <RotateCcw aria-hidden className="size-3.5" />
+                            <span className="max-md:sr-only touch:sr-only">Restore</span>
+                          </Button>
+                        }
+                      />
+                    ))}
+                  </div>
+                )}
               </section>
             );
           })}
 
           {remaining > 0 && (
-            <div className="mt-4 flex justify-center">
+            <div className="flex justify-center px-[var(--row-px,6px)] py-3">
               <Button variant="secondary" size="sm" onClick={() => setLimit((l) => l + PAGE)}>
                 Show {Math.min(PAGE, remaining)} more
               </Button>

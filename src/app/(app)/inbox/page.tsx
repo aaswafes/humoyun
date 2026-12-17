@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { CircleHelp, ListChecks, Plus } from "lucide-react";
+import { Keyboard, ListChecks, Plus } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n";
 import { useStore, inboxTasks, overdueTasks, somedayTasks } from "@/lib/store";
@@ -17,7 +17,8 @@ import { useTriageKeys } from "@/components/inbox/triage-keys";
 import { TriageDnd } from "@/components/inbox/triage-dnd";
 import { DateRail } from "@/components/inbox/date-rail";
 import { LegendList } from "@/components/inbox/legend";
-import { ControlRow } from "@/components/inbox/control-row";
+import { ListCard } from "@/components/inbox/control-row";
+import { ViewsMenu } from "@/components/inbox/views-bar";
 import { InboxView } from "@/components/inbox/inbox-view";
 import { SomedayView } from "@/components/inbox/someday-view";
 import { UpcomingView } from "@/components/inbox/upcoming-view";
@@ -38,11 +39,32 @@ function TabLabel({
     <span className="inline-flex items-center gap-1.5">
       {text}
       {count > 0 && (
-        <span className={cn("text-[12px] tnum", tone === "danger" ? "text-danger" : "text-ink-4")}>
+        <span className={cn("text-[12px] tnum", tone === "danger" ? "text-danger" : "text-ink-3")}>
           {count}
         </span>
       )}
     </span>
+  );
+}
+
+/** A subtitle's key number: ink and medium, the rest of the line stays grey. */
+function Num({ n }: { n: number }) {
+  return <span className="font-medium text-ink tnum">{n}</span>;
+}
+
+/**
+ * Sets the first appearance of `n` in a translated line as the key number.
+ * A language that spells the number some other way simply gets the plain line.
+ */
+function emphasise(text: string, n: number): React.ReactNode {
+  const at = text.indexOf(String(n));
+  if (at < 0) return text;
+  return (
+    <>
+      {text.slice(0, at)}
+      <Num n={n} />
+      {text.slice(at + String(n).length)}
+    </>
   );
 }
 
@@ -91,15 +113,18 @@ function InboxSurface() {
 
   useTriageKeys({ onRequestDelete: requestDelete, onFocusSearch: focusSearch });
 
+  // The key number of each tab is set in ink, the words around it in the
+  // subtitle's grey — B's "4 open, 5 done". The words come from the catalogue,
+  // so the number is found inside whatever the language made of them.
   const subtitle =
-    tab === "inbox" ? (inboxCount ? t("inbox.unscheduled", { n: inboxCount }) : t("inbox.nothingWaiting"))
-    : tab === "someday" ? (somedayCount ? t("inbox.somedayCount", { n: somedayCount }) : t("inbox.nothingHeldBack"))
+    tab === "inbox" ? (inboxCount ? emphasise(t("inbox.unscheduled", { n: inboxCount }), inboxCount) : t("inbox.nothingWaiting"))
+    : tab === "someday" ? (somedayCount ? emphasise(t("inbox.somedayCount", { n: somedayCount }), somedayCount) : t("inbox.nothingHeldBack"))
     : tab === "upcoming" ? "Next 14 days"
     : tab === "all"
       ? (shown === topLevel.length
-          ? `${topLevel.length} ${topLevel.length === 1 ? "task" : "tasks"}`
-          : `${shown} of ${topLevel.length}`)
-      : `${doneCount} completed`;
+          ? emphasise(`${topLevel.length} ${topLevel.length === 1 ? "task" : "tasks"}`, topLevel.length)
+          : <><Num n={shown} /> of {topLevel.length}</>)
+      : emphasise(`${doneCount} completed`, doneCount);
 
   // Someday has no dates in it, so a date rail would have nothing to act on.
   const withRail = tab !== "done" && tab !== "someday";
@@ -118,7 +143,8 @@ function InboxSurface() {
         actions={
           <>
             {/* A legend of keys is nothing to a finger, the same reason Kbd
-                hides itself on touch. The "?" key still opens it. */}
+                hides itself on touch. The "?" key still opens it. A keyboard,
+                not a second question mark: the tour's "?" sits right beside it. */}
             <IconButton
               label="Keyboard shortcuts"
               title="Keyboard shortcuts — press ?"
@@ -127,7 +153,7 @@ function InboxSurface() {
               className="shrink-0 touch:hidden"
               data-tour="inbox.keys"
             >
-              <CircleHelp />
+              <Keyboard />
             </IconButton>
             <IconButton
               label={selecting ? "Leave select mode" : "Select tasks"}
@@ -138,16 +164,18 @@ function InboxSurface() {
             >
               <ListChecks />
             </IconButton>
-            {/* The tab bar's + is the phone's New, as on every other page. */}
-            <Button variant="primary" size="sm" onClick={openQuickAdd} className="shrink-0 max-md:hidden" data-tour="inbox.new">
-              <Plus className="size-3.5" />
+            {/* The tab bar's + is the phone's New, as on every other page —
+                and, as on every other page, a secondary button: the ink fill
+                is kept for the one thing a card asks you to do. */}
+            <Button variant="secondary" onClick={openQuickAdd} className="shrink-0 max-md:hidden" data-tour="inbox.new">
+              <Plus className="size-4" />
               New
             </Button>
           </>
         }
       >
         {/* Segmented takes no extra props, so the tour's anchor is a plain flex box around it. */}
-        <div data-tour="inbox.tabs" className="flex">
+        <div data-tour="inbox.tabs" className="flex shrink-0">
           <Segmented<TriageTab>
             value={tab}
             onChange={setTab}
@@ -166,34 +194,39 @@ function InboxSurface() {
             ]}
           />
         </div>
+        {/* A saved view is a tab plus its filters, so it lives beside the tabs. */}
+        <ViewsMenu />
       </PageHeader>
 
-      <PageBody wide>
+      {/* 1120px of content, the width this surface has always had; the
+          header reads the same max width, so the title lines up with the cards. */}
+      <PageBody wide className="max-w-[1184px]">
         {/* On a phone the bulk panel docks over the bottom of the list, so
             the list gets that much room to scroll its last rows clear of it. */}
-        <div
-          className={cn(
-            "mx-auto w-full max-w-[1120px]",
-            selecting && "max-md:pb-28",
-          )}
-        >
+        <div className={cn(selecting && "max-md:pb-28")}>
           <TriageDnd>
-            <ControlRow searchRef={searchRef} />
-
-            <div className={cn(withRail && "lg:grid lg:grid-cols-[minmax(0,1fr)_256px] lg:gap-10")}>
-              <div data-tour="inbox.list" className="min-w-0">
+            {/* B's grid: the list takes 8 of 12 columns and the rail 4 from
+                1180px; below that the rail stacks under the list. */}
+            <div className="grid grid-cols-12 items-start gap-3">
+              <ListCard
+                searchRef={searchRef}
+                data-tour="inbox.list"
+                className={cn("col-span-12", withRail && "min-[1180px]:col-span-8")}
+              >
                 {tab === "inbox" && <InboxView />}
                 {tab === "someday" && <SomedayView onSeeInbox={() => setTab("inbox")} />}
                 {tab === "upcoming" && <UpcomingView onSeeAll={() => setTab("all")} />}
                 {tab === "all" && <AllView />}
                 {tab === "done" && <DoneView onSeeUpcoming={() => setTab("upcoming")} />}
-              </div>
+              </ListCard>
 
               {withRail && (
-                <aside data-tour="inbox.rail" aria-label="Triage rail" className="mt-10 lg:mt-0">
-                  <div className="lg:sticky lg:top-4">
-                    <DateRail />
-                  </div>
+                <aside
+                  data-tour="inbox.rail"
+                  aria-label="Triage rail"
+                  className="col-span-12 min-[1180px]:sticky min-[1180px]:top-0 min-[1180px]:col-span-4"
+                >
+                  <DateRail />
                 </aside>
               )}
             </div>

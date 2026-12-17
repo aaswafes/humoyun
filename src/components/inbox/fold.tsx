@@ -30,35 +30,37 @@ export function Fold({
   const [open, setOpen] = useDisclosure(storageKey, defaultOpen);
   const shown = open || !!forceOpen;
 
+  // A fold is one row of the card it sits in: the card's inset, 44px tall,
+  // its rule drawn by whoever places it.
   return (
     <section className={className}>
-      <div className="flex items-center gap-1">
+      <div className={cn("flex items-center gap-1", action && "pr-[calc(var(--row-px,6px)-8px)]")}>
         <button
           type="button"
           onClick={() => setOpen(!open)}
           aria-expanded={shown}
           className={cn(
-            "-mx-1.5 flex min-h-7 min-w-0 flex-1 items-center gap-1.5 rounded-md px-1.5 py-1 text-left",
-            "cursor-pointer transition-colors duration-150 hover:bg-hover touch:min-h-11",
+            "flex min-h-11 min-w-0 flex-1 items-center gap-2 px-[var(--row-px,6px)] text-left",
+            "cursor-pointer transition-colors duration-150 hover:bg-hover",
           )}
         >
           <ChevronRight
             aria-hidden
             className={cn(
-              "size-3.5 shrink-0 text-ink-4 transition-transform duration-200 ease-[var(--ease-out-apple)]",
+              "size-4 shrink-0 text-ink-3 transition-transform duration-200 ease-[var(--ease-out-apple)]",
               shown && "rotate-90",
             )}
           />
-          <span className="shrink-0 text-[13.5px] font-medium text-ink-2">{label}</span>
+          <span className="shrink-0 text-[14px] font-medium text-ink">{label}</span>
           {summary && (
-            <span className="min-w-0 flex-1 truncate text-[13px] text-ink-4 tnum">{summary}</span>
+            <span className="min-w-0 flex-1 truncate text-[13px] text-ink-3 tnum">{summary}</span>
           )}
         </button>
         {action}
       </div>
 
       {/* 200ms, transform and opacity only — nothing reflows on the way open. */}
-      {shown && <div className="anim-pop pt-2">{children}</div>}
+      {shown && <div className="anim-pop px-[var(--row-px,6px)] pb-4 pt-1">{children}</div>}
     </section>
   );
 }

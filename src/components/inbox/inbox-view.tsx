@@ -99,9 +99,11 @@ export function InboxView() {
     );
   }
 
+  // Ledger rows: the list draws the rules, so the last row never leaves one
+  // hanging. The composer is one more line of the ledger, under a rule of its own.
   return (
     <div>
-      <div role="group" aria-label={`${items.length} unscheduled tasks`}>
+      <div role="group" aria-label={`${items.length} unscheduled tasks`} className="divide-y divide-line-soft">
         {items.map((task) => (
           <TriageRow
             key={task.id}
@@ -113,7 +115,7 @@ export function InboxView() {
       </div>
 
       {!selecting && (
-        <div className="mt-4 pt-3 hairline-t">
+        <div className="border-t border-line-soft">
           <InlineComposer
             autoFocus={composerFocus}
             date={null}

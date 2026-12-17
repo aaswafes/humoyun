@@ -34,14 +34,18 @@ export interface QuadrantSpec {
   /** Looked up at render, so the grid follows the chosen language. */
   titleKey: MsgKey;
   hintKey: MsgKey;
-  /** The stripe colour. Semantic, not the accent — these mean urgency. */
-  tone: "danger" | "accent" | "warn" | "muted";
+  /**
+   * The mark beside the title. Only "do first" is red — it is the one that
+   * needs acting on now; the rest step down through the greys, and none of
+   * them is the accent, which means now and next.
+   */
+  tone: "danger" | "ink" | "grey" | "muted";
 }
 
 export const QUADRANTS: QuadrantSpec[] = [
   { key: "do", titleKey: "matrix.do", hintKey: "matrix.do.hint", tone: "danger" },
-  { key: "plan", titleKey: "matrix.plan", hintKey: "matrix.plan.hint", tone: "accent" },
-  { key: "quick", titleKey: "matrix.quick", hintKey: "matrix.quick.hint", tone: "warn" },
+  { key: "plan", titleKey: "matrix.plan", hintKey: "matrix.plan.hint", tone: "ink" },
+  { key: "quick", titleKey: "matrix.quick", hintKey: "matrix.quick.hint", tone: "grey" },
   { key: "let-go", titleKey: "matrix.letGo", hintKey: "matrix.letGo.hint", tone: "muted" },
 ];
 
@@ -63,9 +67,9 @@ export function splitByQuadrant(tasks: Task[], today: string): Record<Quadrant, 
 
 const STRIPE: Record<QuadrantSpec["tone"], string> = {
   danger: "bg-danger",
-  accent: "bg-accent",
-  warn: "bg-warn",
-  muted: "bg-line-strong",
+  ink: "bg-ink-2",
+  grey: "bg-ink-3",
+  muted: "bg-ink-4",
 };
 
 export function MatrixView({ tasks, order }: { tasks: Task[]; order: string[] }) {
@@ -74,7 +78,9 @@ export function MatrixView({ tasks, order }: { tasks: Task[]; order: string[] })
   const groups = React.useMemo(() => splitByQuadrant(tasks, today), [tasks, today]);
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    // Four quadrants inside the list card, split by rules rather than drawn
+    // as cards of their own: a card inside a card is banned.
+    <div className="grid border-t border-line sm:grid-cols-2 sm:[&>section:nth-child(odd)]:border-r sm:[&>section:nth-child(n+3)]:border-t max-sm:divide-y max-sm:divide-line">
       {QUADRANTS.map((q) => (
         <QuadrantCard
           key={q.key}
@@ -112,17 +118,17 @@ function QuadrantCard({
   return (
     <section
       aria-label={`${title} — ${hint}, ${items.length}`}
-      className="surface min-w-0 overflow-hidden"
+      className="min-w-0 border-line"
     >
-      <header className={cn("relative flex items-baseline gap-2 px-3 py-2.5 hairline-b max-md:py-3", !open && "max-md:shadow-none")}>
-        <span className={cn("h-3.5 w-[3px] shrink-0 rounded-full", STRIPE[spec.tone])} aria-hidden />
-        <h3 className="text-[14px] font-semibold tracking-[-0.008em] text-ink">{title}</h3>
-        <span className="text-[12.5px] text-ink-3 max-md:min-w-0 max-md:truncate">{hint}</span>
-        <span className="ml-auto text-[12.5px] tnum text-ink-3">{items.length}</span>
+      <header className={cn("relative flex min-h-11 items-center gap-2 border-b border-line-soft px-[var(--row-px,6px)]", !open && "max-md:border-b-0")}>
+        <span className={cn("size-2 shrink-0 rounded-sm", STRIPE[spec.tone])} aria-hidden />
+        <h3 className="shrink-0 text-[14px] font-medium text-ink">{title}</h3>
+        <span className="min-w-0 truncate text-[13px] text-ink-3">{hint}</span>
+        <span className="ml-auto shrink-0 text-[13px] tnum text-ink-3">{items.length}</span>
         <ChevronRight
           aria-hidden
           className={cn(
-            "hidden size-3.5 shrink-0 self-center text-ink-4 transition-transform duration-200 ease-[var(--ease-out-apple)] max-md:block",
+            "hidden size-4 shrink-0 text-ink-3 transition-transform duration-200 ease-[var(--ease-out-apple)] max-md:block",
             open && "rotate-90",
           )}
         />
@@ -133,13 +139,13 @@ function QuadrantCard({
           onClick={() => setOpen(!open)}
           aria-expanded={open}
           aria-label={`${title}, ${items.length} ${items.length === 1 ? "task" : "tasks"}`}
-          className="absolute inset-0 hidden cursor-pointer rounded-t-lg transition-colors duration-150 active:bg-hover max-md:block"
+          className="absolute inset-0 hidden cursor-pointer transition-colors duration-150 active:bg-hover max-md:block"
         />
       </header>
 
-      <div className={cn("px-1 py-1", !open && "max-md:hidden")}>
+      <div className={cn("divide-y divide-line-soft", !open && "max-md:hidden")}>
         {items.length === 0
-          ? <MiniEmpty>{empty}</MiniEmpty>
+          ? <MiniEmpty className="px-[var(--row-px,6px)]">{empty}</MiniEmpty>
           : items.map((task) => <TriageRow key={task.id} task={task} order={order} />)}
       </div>
     </section>

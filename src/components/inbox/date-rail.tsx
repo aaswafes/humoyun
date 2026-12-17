@@ -19,9 +19,9 @@ import { Fold } from "./fold";
  * paths run the same action, so both undo the same way.
  *
  * It used to be three bordered cards — targets, a month, and a permanent
- * keyboard cheatsheet. Now it is one quiet column: the five doors on spacing
- * alone, the month folded behind a line that says what it is, and the
- * cheatsheet moved to the "?" in the header where a reference belongs.
+ * keyboard cheatsheet. Now it is one card: the five doors as its rows, the
+ * month folded behind a last row that says what it is, and the cheatsheet
+ * moved to the keyboard button in the header where a reference belongs.
  */
 export function DateRail() {
   const tasks = useStore((s) => s.tasks);
@@ -68,66 +68,72 @@ export function DateRail() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <section aria-label="Send to">
-        <h2 className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">
+    <section
+      aria-labelledby="send-to-title"
+      className="rounded-lg border border-line bg-raised [--row-px:16px] md:[--row-px:20px]"
+    >
+      <header className="flex min-w-0 items-baseline gap-2 px-[var(--row-px)] pb-2 pt-4">
+        <h2 id="send-to-title" className="shrink-0 text-[16px] font-medium tracking-[-0.01em] text-ink">
           {dragging ? "Drop to schedule" : "Send to"}
         </h2>
-
-        <p className={cn("mt-1 mb-2 truncate text-[13px]", armed || dragging ? "text-ink-3" : "text-ink-4")}>
+        <p className="min-w-0 truncate text-[14px] text-ink-3">
           {dragging
             ? `Moving ${dragIds.length} ${dragIds.length === 1 ? "task" : "tasks"}`
             : label}
         </p>
+      </header>
 
-        <div className="flex flex-col">
-          {presets.map((p) => {
-            const n = p.iso ? counts.get(p.iso) ?? 0 : inboxCount;
-            return (
-              <DateDropZone key={p.key} iso={p.iso} slot={p.key} className="rounded-md">
-                {({ isOver, active }) => (
-                  <button
-                    type="button"
-                    onClick={() => send(p.iso)}
-                    title={
-                      armed
-                        ? `Move ${label} to ${p.label}`
-                        : "Pick a task first — click a row or press J"
-                    }
-                    className={cn(
-                      "flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-[13.5px] cursor-pointer touch:h-11 touch:text-[14px]",
-                      "transition-[background-color,color,box-shadow,transform] duration-150 ease-[var(--ease-out-apple)]",
-                      "active:scale-[0.985]",
-                      isOver
-                        ? "bg-accent text-accent-ink shadow-sm"
-                        : active
-                          ? "bg-hover text-ink"
-                          : armed
-                            ? "text-ink-2 hover:bg-hover hover:text-ink"
-                            : "text-ink-3 hover:bg-hover hover:text-ink",
-                    )}
+      {/* Five doors as ledger rows: the day, its date, how many are already
+          on it, and its key. A door under a dragged task fills with ink —
+          the one unmistakable "here" a drop needs, and still not the accent. */}
+      <div className="divide-y divide-line-soft">
+        {presets.map((p) => {
+          const n = p.iso ? counts.get(p.iso) ?? 0 : inboxCount;
+          return (
+            <DateDropZone key={p.key} iso={p.iso} slot={p.key}>
+              {({ isOver, active }) => (
+                <button
+                  type="button"
+                  onClick={() => send(p.iso)}
+                  title={
+                    armed
+                      ? `Move ${label} to ${p.label}`
+                      : "Pick a task first — click a row or press J"
+                  }
+                  className={cn(
+                    "flex h-11 w-full items-center gap-3 px-[var(--row-px)] text-left text-[14px] cursor-pointer",
+                    "transition-[background-color,color] duration-150 ease-[var(--ease-out-apple)]",
+                    isOver
+                      ? "bg-ink text-canvas"
+                      : active
+                        ? "bg-hover text-ink"
+                        : armed
+                          ? "text-ink hover:bg-hover"
+                          : "text-ink-2 hover:bg-hover hover:text-ink",
+                  )}
+                >
+                  <p.icon className={cn("size-4 shrink-0", isOver ? "" : "text-ink-3")} />
+                  <span className="min-w-0 flex-1 truncate">{p.label}</span>
+                  <span className={cn("shrink-0 text-[13px] tnum", isOver ? "" : "text-ink-3")}>
+                    {p.iso ? formatDate(p.iso, { weekday: false }) : "Inbox"}
+                  </span>
+                  <span
+                    className={cn("w-5 shrink-0 text-right text-[13px] tnum", isOver ? "" : "text-ink-3")}
+                    title={n > 0 ? `${n} open` : undefined}
                   >
-                    <p.icon className={cn("size-3.5 shrink-0", isOver ? "" : "text-ink-4")} />
-                    <span className="min-w-0 flex-1 truncate">{p.label}</span>
-                    <span className={cn("shrink-0 text-[12px] tnum", isOver ? "opacity-70" : "text-ink-4")}>
-                      {p.iso ? formatDate(p.iso, { weekday: false }) : "Inbox"}
-                    </span>
-                    <span
-                      className={cn("w-4 shrink-0 text-right text-[12px] tnum", isOver ? "opacity-80" : "text-ink-4")}
-                      title={n > 0 ? `${n} open` : undefined}
-                    >
-                      {n > 0 ? n : ""}
-                    </span>
-                    <span className={cn("shrink-0", isOver && "opacity-80")}>
-                      <Kbd>{p.hint}</Kbd>
-                    </span>
-                  </button>
-                )}
-              </DateDropZone>
-            );
-          })}
-        </div>
-      </section>
+                    {n > 0 ? n : ""}
+                  </span>
+                  {/* A fixed column, so "T" and "⇧W" line up down the doors
+                      and never crowd the count beside them. */}
+                  <span className="w-6 shrink-0 text-right touch:hidden">
+                    <Kbd className={isOver ? "text-canvas" : undefined}>{p.hint}</Kbd>
+                  </span>
+                </button>
+              )}
+            </DateDropZone>
+          );
+        })}
+      </div>
 
       {/* A drag needs every drop target on screen, so it opens the month itself. */}
       <Fold
@@ -135,6 +141,7 @@ export function DateRail() {
         forceOpen={dragging}
         label="Any day"
         summary="pick from the month"
+        className="border-t border-line-soft"
       >
         <RailCalendar
           value={today}
@@ -143,6 +150,6 @@ export function DateRail() {
           onPick={(iso) => send(iso)}
         />
       </Fold>
-    </div>
+    </section>
   );
 }

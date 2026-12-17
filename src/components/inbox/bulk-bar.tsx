@@ -66,18 +66,19 @@ function BarButton({
       data-roving
       onClick={onClick}
       className={cn(
-        "inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[13.5px] font-medium text-ink-2 cursor-pointer",
+        // A ghost button: square-cornered like every button in B.
+        "inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[13px] font-medium text-ink-2 cursor-pointer",
         "transition-[background-color,color,transform] duration-150 ease-[var(--ease-out-apple)]",
-        "hover:bg-hover hover:text-ink active:scale-[0.97]",
+        "hover:bg-hover hover:text-ink active:translate-y-px",
         // A phone toolbar: icon over word, one fifth of the bar each, the
         // whole cell the target. The chevron is a desktop nicety with no room.
-        "max-md:row-start-2 max-md:h-auto max-md:min-w-0 max-md:flex-col max-md:gap-1 max-md:rounded-xl",
+        "max-md:row-start-2 max-md:h-auto max-md:min-w-0 max-md:flex-col max-md:gap-1 max-md:rounded-md",
         "max-md:px-0.5 max-md:py-1.5 max-md:text-[12px] max-md:active:bg-hover",
       )}
     >
       <Icon aria-hidden className="size-3.5 max-md:size-[18px]" />
       {children}
-      <ChevronDown aria-hidden className="size-3 opacity-50 max-md:hidden" />
+      <ChevronDown aria-hidden className="size-3.5 text-ink-3 max-md:hidden" />
     </button>
   );
 }
@@ -93,9 +94,9 @@ function SelectAllButton({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       className={cn(
-        "relative hidden h-7 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[13.5px] font-medium text-ink-2 cursor-pointer",
+        "relative hidden h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-[13px] font-medium text-ink-2 cursor-pointer",
         "transition-[background-color,color,transform] duration-150 ease-[var(--ease-out-apple)]",
-        "hover:bg-hover hover:text-ink active:scale-[0.97] active:bg-hover",
+        "hover:bg-hover hover:text-ink active:translate-y-px active:bg-hover",
         "touch:inline-flex touch-hit [--touch-hit:-8px_0px] max-md:h-9 max-md:px-2 max-md:text-[14px]",
       )}
     >
@@ -109,9 +110,11 @@ function SelectAllButton({ onClick }: { onClick: () => void }) {
 /**
  * Floating bar that appears while rows are selected.
  *
- * On a phone it is a docked panel above the tab bar rather than a pill: seven
- * controls never fit across 390px, so the count and the two quick verbs take
- * the top row and the five menus share the bottom one as a toolbar.
+ * It floats, so it is a raised panel with the floating shadow (whose 1px ring
+ * is its edge) — square-cornered like a menu, not a pill. On a phone it docks
+ * above the tab bar: seven controls never fit across 390px, so the count and
+ * the two quick verbs take the top row and the five menus share the bottom
+ * one as a toolbar.
  */
 export function BulkBar() {
   const { ids, count, clear, selecting, setSelecting, rows, isSelected, setSelected, announce } = useTriage();
@@ -173,32 +176,32 @@ export function BulkBar() {
   }
 
   const shell = cn(
-    "fixed left-1/2 z-[60] flex max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-1 rounded-full border border-line px-1.5 py-1.5 pl-3",
-    "material shadow-lg anim-slide",
+    "fixed left-1/2 z-[60] flex max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-1 rounded-lg px-1.5 py-1.5 pl-3",
+    "bg-raised shadow-pop anim-slide",
     // --bottom-inset is 0 on a desktop, so the pill sits where it always has;
     // on a phone it clears the tab bar and the home indicator instead of
     // landing on top of them.
     "bottom-[calc(var(--bottom-inset)+20px)] max-md:bottom-[calc(var(--bottom-inset)+12px)]",
-    "max-md:left-3 max-md:right-3 max-md:max-w-none max-md:translate-x-0 max-md:rounded-2xl max-md:p-2",
+    "max-md:left-3 max-md:right-3 max-md:max-w-none max-md:translate-x-0 max-md:rounded-xl max-md:p-2",
   );
 
-  // The panel's icon buttons grow with it: 36px on a phone, 24px in the pill.
+  // The panel's icon buttons grow with it: 36px on a phone, 28px in the bar.
   const phoneIcon = "max-md:size-9 max-md:[&_svg]:size-[18px]";
 
   // Select mode with nothing picked yet still needs to announce itself and offer a way out.
   if (!count) {
     return (
       <div className={shell}>
-        <span aria-live="polite" aria-atomic="true" className="whitespace-nowrap text-[13.5px] text-ink-2 max-md:min-w-0 max-md:flex-1 max-md:truncate max-md:pl-1.5 max-md:text-[14px]">
+        <span aria-live="polite" aria-atomic="true" className="whitespace-nowrap text-[14px] font-medium text-ink max-md:min-w-0 max-md:flex-1 max-md:truncate max-md:pl-1.5">
           Select tasks
           {/* Mouse and keyboard words, so no phone and no finger gets them. */}
-          <span className="ml-1 text-ink-4 max-sm:hidden touch:hidden">
+          <span className="ml-1 font-normal text-ink-3 max-sm:hidden touch:hidden">
             — shift-click for a range, or <Kbd>X</Kbd> on the cursor row
           </span>
         </span>
         {canSelectMore && <SelectAllButton onClick={selectAll} />}
         <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-line" />
-        <IconButton label="Leave select mode" size="sm" className={phoneIcon} onClick={() => setSelecting(false)}>
+        <IconButton label="Leave select mode" className={phoneIcon} onClick={() => setSelecting(false)}>
           <X />
         </IconButton>
       </div>
@@ -222,7 +225,7 @@ export function BulkBar() {
           <span
             aria-live="polite"
             aria-atomic="true"
-            className="mr-1 whitespace-nowrap text-[13.5px] font-medium text-ink max-md:mr-0 max-md:pl-1.5 max-md:text-[14px]"
+            className="mr-1 whitespace-nowrap text-[14px] font-medium text-ink max-md:mr-0 max-md:pl-1.5"
           >
             <span className="tnum">{count}</span> selected
           </span>
@@ -319,7 +322,7 @@ export function BulkBar() {
                 }}
                 placeholder="New tag, then ↵"
                 aria-label="Add a new tag to the selection"
-                className="h-7 text-[13.5px]"
+                className="h-8 text-[14px]"
               />
               {/* Return is the keyboard's way to add it; a finger gets a button. */}
               <Button
@@ -395,11 +398,11 @@ export function BulkBar() {
                   onChange={(e) => setParentQuery(e.target.value)}
                   placeholder="Find a parent task"
                   aria-label="Search for a parent task"
-                  className="h-7 text-[13.5px]"
+                  className="h-8 text-[14px]"
                 />
               </div>
               {parentCandidates.length === 0 ? (
-                <p className="px-2 pb-2 pt-1 text-[13px] leading-snug text-ink-4">
+                <p className="px-2 pb-2 pt-1 text-[13px] leading-snug text-ink-3">
                   No open task matches. Subtasks can only hang off a top-level task.
                 </p>
               ) : (
@@ -422,7 +425,6 @@ export function BulkBar() {
         <IconButton
           data-roving
           label={`Delete ${count} ${noun}`}
-          size="sm"
           tone="danger"
           onClick={() => setConfirming(true)}
           className={cn(phoneIcon, "max-md:col-start-4 max-md:row-start-1 max-md:justify-self-center")}
@@ -432,7 +434,6 @@ export function BulkBar() {
         <IconButton
           data-roving
           label="Clear selection"
-          size="sm"
           onClick={clear}
           className={cn(phoneIcon, "max-md:col-start-5 max-md:row-start-1 max-md:justify-self-center")}
         >

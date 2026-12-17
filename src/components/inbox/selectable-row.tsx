@@ -11,6 +11,15 @@ import { TaskGlance } from "./task-glance";
 import { EditorRow } from "./editor-row";
 
 /**
+ * The keyboard cursor: a 2px bar on the card's left edge. It is the
+ * keyboard's focus, so it takes the focus colour — the one accent a list
+ * of tasks is allowed.
+ */
+function CursorMark() {
+  return <span aria-hidden className="absolute inset-y-0 left-0 z-[1] w-[2px] bg-accent" />;
+}
+
+/**
  * One row, in whichever of the three states triage puts it in.
  *
  *  - renaming  → an inline editor owns the row
@@ -66,7 +75,7 @@ export function SelectableRow({
 
   if (editingId === task.id) {
     return (
-      <div ref={ref} className="px-0.5 py-1">
+      <div ref={ref} className="px-[calc(var(--row-px,6px)-6px)] py-1.5">
         <EditorRow task={task} showDate={showDate} />
       </div>
     );
@@ -83,28 +92,34 @@ export function SelectableRow({
         data-triage-row={task.id}
         aria-current={isCursor ? "true" : undefined}
         className={cn(
-          // Triage is scanning, and scanning needs air between rows.
-          "group/inbox relative flex items-center gap-1 rounded-md py-0.5",
-          isCursor && "bg-hover",
+          // TaskRow gives the ledger height (44 or 56px); the list draws the
+          // rules. The trailing controls sit inside the card's right inset.
+          "group/inbox relative flex items-center transition-colors duration-120",
+          trailing && "pr-[calc(var(--row-px,6px)-8px)]",
+          // The hover is the whole row's, trailing actions included, so the
+          // grey band runs to the card's edge rather than stopping short of
+          // the date buttons. TaskRow's own hover ground is switched off
+          // below so the two never stack.
+          isCursor ? "bg-hover" : "hover:bg-hover",
         )}
       >
-        {isCursor && (
-          <span
-            aria-hidden
-            className="absolute -left-2 top-1.5 bottom-1.5 w-[3px] rounded-full bg-accent"
-          />
-        )}
+        {isCursor && <CursorMark />}
         <div className="min-w-0 flex-1">
-          <TaskRow task={task} showDate={showDate} dragHandle={handle} dragProps={dragProps} />
+          <TaskRow
+            task={task}
+            showDate={showDate}
+            dragHandle={handle}
+            dragProps={dragProps}
+            className="[&>div:first-child]:bg-transparent"
+          />
         </div>
         {trailing && (
           <div
             className={cn(
               "shrink-0 opacity-0 transition-opacity duration-150 ease-[var(--ease-out-apple)] focus-within:opacity-100 group-hover/inbox:opacity-100",
               // Revealed by hover, so a touch screen — which has none — shows it
-              // always, on the title's line (TaskRow's touch padding is 10px,
-              // its line 20px) beside the row's own "…", not adrift mid-row.
-              "touch:mt-2.5 touch:flex touch:h-5 touch:items-center touch:self-start touch:opacity-100",
+              // always, centred on the row like the row's own "…" beside it.
+              "touch:flex touch:items-center touch:opacity-100",
             )}
           >
             {trailing}
@@ -118,17 +133,12 @@ export function SelectableRow({
   const tabbable = cursorId ? isCursor : order[0] === task.id;
 
   return (
-    <div ref={ref} className="group/row relative flex items-center gap-1 py-0.5">
-      {isCursor && (
-        <span
-          aria-hidden
-          className="absolute -left-2 top-1.5 bottom-1.5 w-[3px] rounded-full bg-accent"
-        />
-      )}
+    <div ref={ref} className="group/row relative flex items-center">
+      {isCursor && <CursorMark />}
 
       {dragHandle && (
-        // A phone's gutter is 16px, so the grip moves in to stay on screen.
-        <div className="absolute -left-6 top-1/2 -translate-y-1/2 opacity-0 transition-opacity focus-within:opacity-100 group-hover/row:opacity-100 max-md:-left-4">
+        // In the row's left inset, where TaskRow keeps its grip too.
+        <div className="absolute left-[calc(var(--row-px,6px)-18px)] top-1/2 z-[1] -translate-y-1/2 opacity-0 transition-opacity focus-within:opacity-100 group-hover/row:opacity-100">
           {dragHandle}
         </div>
       )}
@@ -156,19 +166,22 @@ export function SelectableRow({
           );
         }}
         className={cn(
-          "flex min-w-0 flex-1 select-none items-start gap-2 rounded-md px-1.5 text-left cursor-pointer",
+          // A ledger row like TaskRow's: 44px on one line, 56 on two, the
+          // card's inset on both sides. The whole row is the target, and
+          // holding it lifts it, so no iOS callout.
+          "flex min-h-11 min-w-0 flex-1 select-none items-start gap-3 px-[var(--row-px,6px)] py-2 text-left cursor-pointer",
           "transition-colors duration-150 ease-[var(--ease-out-apple)]",
-          // The whole row is the target, so on touch the row itself grows to
-          // a fingertip; holding it lifts it, so no iOS callout either.
-          "touch:py-[7px] touch:[-webkit-touch-callout:none]",
+          "touch:[-webkit-touch-callout:none]",
           selected ? "bg-selected" : isCursor ? "bg-hover" : "hover:bg-hover",
         )}
       >
+        {/* The kit Checkbox's look, drawn: the row itself is the button, and
+            a button cannot hold another. Ticked is ink, as everywhere. */}
         <span
           aria-hidden
           className={cn(
-            "mt-[7px] grid size-[15px] shrink-0 place-items-center rounded-[5px] border",
-            selected ? "border-transparent bg-accent text-accent-ink" : "border-line-strong bg-canvas",
+            "mt-0.5 grid size-4 shrink-0 place-items-center rounded-sm border-[1.5px]",
+            selected ? "border-ink bg-ink text-canvas" : "border-ink-3",
           )}
         >
           {selected && <Check className="size-2.5 stroke-[3.5]" />}

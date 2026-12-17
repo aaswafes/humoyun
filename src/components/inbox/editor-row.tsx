@@ -7,10 +7,11 @@ import { useStore } from "@/lib/store";
 import { parseTask } from "@/lib/parse";
 import { formatDuration, formatTime, friendlyDate } from "@/lib/date";
 import type { Task } from "@/lib/types";
-import { Kbd } from "@/components/ui/primitives";
+import { Input, Kbd } from "@/components/ui/primitives";
 import { useTriage } from "./triage-context";
 
-const PRIORITY_TINT = ["", "text-ink-2", "text-warn", "text-danger"];
+/** As the rows draw it: only urgent is red. */
+const PRIORITY_TINT = ["", "text-ink-3", "text-ink-2", "text-danger"];
 
 /**
  * Inline rename, opened with E. It runs the same natural-language parser the
@@ -91,9 +92,10 @@ export function EditorRow({ task, showDate }: { task: Task; showDate?: boolean }
   }
 
   return (
-    <div className="rounded-md bg-hover px-1.5 py-1 ring-1 ring-accent-line">
+    // The kit's field, so it focuses as every field does: one accent edge.
+    <div>
       <div className="flex items-center gap-2">
-        <input
+        <Input
           ref={inputRef}
           value={value}
           onChange={(e) => setValue(e.target.value)}
@@ -119,29 +121,30 @@ export function EditorRow({ task, showDate }: { task: Task; showDate?: boolean }
               if (commit()) close(e.shiftKey ? -1 : 1);
             }
           }}
-          className="min-w-0 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-ink-4"
+          className="h-8 min-w-0 flex-1 px-2 placeholder:text-ink-4"
           placeholder="Task name — try “friday 9am #deep !high”"
         />
         {/* Kbd hides itself on touch; the words between the keys go with it. */}
-        <span className="inline-flex shrink-0 items-center gap-1 text-[12px] text-ink-4 max-sm:hidden touch:hidden">
+        <span className="inline-flex shrink-0 items-center gap-1 text-[12px] text-ink-3 max-sm:hidden touch:hidden">
           <Kbd>↵</Kbd> save
-          <Kbd>⇥</Kbd> next
-          <Kbd>esc</Kbd>
+          <Kbd className="ml-1.5">⇥</Kbd> next
+          <Kbd className="ml-1.5">Esc</Kbd>
         </span>
-        <CornerDownLeft aria-hidden className="size-3.5 shrink-0 text-ink-4 sm:hidden" />
+        <CornerDownLeft aria-hidden className="size-3.5 shrink-0 text-ink-3 sm:hidden" />
       </div>
 
       {(parsed.date || parsed.start_min != null || parsed.duration_min != null ||
         newTags.length > 0 || parsed.priority > 0) && (
-        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 pl-0.5">
+        // What the commit will do, in ink: a preview, not a state.
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 pl-2">
           {parsed.date && parsed.date !== task.date && (
-            <span className="inline-flex items-center gap-1 text-[12.5px] text-accent">
+            <span className="inline-flex items-center gap-1 text-[13px] font-medium text-ink">
               <CalendarDays aria-hidden className="size-3" />
               {friendlyDate(parsed.date)}
             </span>
           )}
           {parsed.start_min != null && (
-            <span className="inline-flex items-center gap-1 text-[12.5px] text-accent tnum">
+            <span className="inline-flex items-center gap-1 font-mono text-[13px] font-medium text-ink tnum">
               <Clock aria-hidden className="size-3" />
               {parsed.end_min != null
                 ? `${formatTime(parsed.start_min, hour12)} – ${formatTime(parsed.end_min, hour12)}`
@@ -149,25 +152,25 @@ export function EditorRow({ task, showDate }: { task: Task; showDate?: boolean }
             </span>
           )}
           {parsed.duration_min != null && (
-            <span className="inline-flex items-center gap-1 text-[12.5px] text-ink-3 tnum">
+            <span className="inline-flex items-center gap-1 text-[13px] text-ink-3 tnum">
               <TimerIcon aria-hidden className="size-3" />
               {formatDuration(parsed.duration_min)}
             </span>
           )}
           {parsed.priority > 0 && (
-            <span className={cn("inline-flex items-center gap-1 text-[12.5px]", PRIORITY_TINT[parsed.priority])}>
-              <Flag aria-hidden className="size-3" fill="currentColor" />
+            <span className={cn("inline-flex items-center gap-1 text-[13px]", PRIORITY_TINT[parsed.priority])}>
+              <Flag aria-hidden className="size-3" fill={parsed.priority >= 2 ? "currentColor" : "none"} />
               {["", "Low", "Medium", "High"][parsed.priority]}
             </span>
           )}
           {newTags.map((tag) => (
-            <span key={tag} className="inline-flex items-center gap-0.5 text-[12.5px] text-ink-3">
+            <span key={tag} className="inline-flex items-center gap-0.5 text-[13px] text-ink-3">
               <Hash aria-hidden className="size-3" />
               {tag}
             </span>
           ))}
           {showDate && !parsed.date && task.date && (
-            <span className="text-[12.5px] text-ink-4">stays on {friendlyDate(task.date)}</span>
+            <span className="text-[13px] text-ink-3">stays on {friendlyDate(task.date)}</span>
           )}
         </div>
       )}

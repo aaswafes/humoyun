@@ -96,7 +96,7 @@ export function ViewsMenu() {
               if (e.key === "Escape") { e.stopPropagation(); setRenaming(null); }
             }}
             aria-label={`Rename ${view.name}`}
-            className="h-7 text-[13.5px]"
+            className="h-8 text-[14px]"
           />
         </div>
       );
@@ -118,7 +118,7 @@ export function ViewsMenu() {
               // The name keeps its summary line close; the press area reaches
               // down over that line instead, so name and summary are one target.
               "touch:relative touch:pb-0.5 touch:pt-2.5 touch:text-[16px] touch-hit [--touch-hit:0px_0px_-16px_0px]",
-              isActive ? "text-accent" : "text-ink hover:text-ink",
+              isActive ? "font-medium text-ink" : "text-ink-2 hover:text-ink",
             )}
           >
             {isActive
@@ -136,7 +136,7 @@ export function ViewsMenu() {
               className={cn(
                 "grid size-7 place-items-center rounded-md cursor-pointer transition-colors",
                 ACTION_TOUCH,
-                view.pinned ? "text-ink-2 hover:bg-active" : "text-ink-4 hover:bg-active hover:text-ink-2",
+                view.pinned ? "text-ink-2 hover:bg-active" : "text-ink-3 hover:bg-active hover:text-ink",
               )}
             >
               {view.pinned ? <Pin className="size-3.5" /> : <PinOff className="size-3.5" />}
@@ -145,7 +145,7 @@ export function ViewsMenu() {
               type="button"
               onClick={() => startRename(view)}
               aria-label={`Rename ${view.name}`}
-              className={cn("grid size-7 place-items-center rounded-md text-ink-4 hover:bg-active hover:text-ink-2 cursor-pointer transition-colors", ACTION_TOUCH)}
+              className={cn("grid size-7 place-items-center rounded-md text-ink-3 hover:bg-active hover:text-ink cursor-pointer transition-colors", ACTION_TOUCH)}
             >
               <Pencil className="size-3.5" />
             </button>
@@ -154,7 +154,7 @@ export function ViewsMenu() {
               disabled={index === 0}
               onClick={() => reorderView(view.id, -1)}
               aria-label={`Move ${view.name} up`}
-              className={cn("grid size-7 place-items-center rounded-md text-ink-4 hover:bg-active hover:text-ink-2 cursor-pointer transition-colors disabled:pointer-events-none disabled:opacity-30", ACTION_TOUCH)}
+              className={cn("grid size-7 place-items-center rounded-md text-ink-3 hover:bg-active hover:text-ink cursor-pointer transition-colors disabled:pointer-events-none disabled:opacity-30", ACTION_TOUCH)}
             >
               <ArrowUp className="size-3.5" />
             </button>
@@ -163,7 +163,7 @@ export function ViewsMenu() {
               disabled={index === views.length - 1}
               onClick={() => reorderView(view.id, 1)}
               aria-label={`Move ${view.name} down`}
-              className={cn("grid size-7 place-items-center rounded-md text-ink-4 hover:bg-active hover:text-ink-2 cursor-pointer transition-colors disabled:pointer-events-none disabled:opacity-30", ACTION_TOUCH)}
+              className={cn("grid size-7 place-items-center rounded-md text-ink-3 hover:bg-active hover:text-ink cursor-pointer transition-colors disabled:pointer-events-none disabled:opacity-30", ACTION_TOUCH)}
             >
               <ArrowDown className="size-3.5" />
             </button>
@@ -179,13 +179,13 @@ export function ViewsMenu() {
                 });
               }}
               aria-label={`Delete ${view.name}`}
-              className={cn("grid size-7 place-items-center rounded-md text-ink-4 hover:bg-danger-soft hover:text-danger cursor-pointer transition-colors", ACTION_TOUCH)}
+              className={cn("grid size-7 place-items-center rounded-md text-ink-3 hover:bg-danger-soft hover:text-danger cursor-pointer transition-colors", ACTION_TOUCH)}
             >
               <Trash2 className="size-3.5" />
             </button>
           </span>
 
-          <p className="basis-full truncate px-1 pb-1 pl-[22px] text-[12px] text-ink-4">
+          <p className="basis-full truncate px-1 pb-1 pl-[22px] text-[12px] text-ink-3">
             {view.tab === "all" ? "" : `${view.tab} · `}
             {describeFilters(view.filters, LABELS)}
           </p>
@@ -199,26 +199,27 @@ export function ViewsMenu() {
       align="start"
       className="max-h-[420px] w-[300px] overflow-y-auto"
       trigger={
-        <button
-          type="button"
+        // A ghost button beside the tabs, at the tabs' height: it changes
+        // what the card shows, the way a tab does.
+        <Button
+          variant="ghost"
+          size="sm"
           aria-label={active ? `Saved views — ${active.name} applied` : "Saved views"}
           className={cn(
-            "relative inline-flex h-7 max-w-[180px] shrink-0 items-center gap-1.5 rounded-md px-2 text-[13.5px] cursor-pointer",
-            "touch-hit [--touch-hit:-8px_0px]",
-            "transition-colors duration-150 ease-[var(--ease-out-apple)]",
-            active ? "text-ink font-medium hover:bg-hover" : "text-ink-3 hover:bg-hover hover:text-ink",
+            "relative max-w-[200px] shrink-0 touch-hit [--touch-hit:-6px_0px]",
+            active ? "text-ink" : "text-ink-3",
           )}
         >
-          <Bookmark aria-hidden className="size-3.5 shrink-0 text-ink-4" />
+          <Bookmark aria-hidden className="size-3.5 shrink-0" />
           <span className="truncate">{active?.name ?? "Views"}</span>
-          <ChevronDown aria-hidden className="size-3 shrink-0 opacity-50" />
-        </button>
+          <ChevronDown aria-hidden className="size-3.5 shrink-0 text-ink-3" />
+        </Button>
       }
     >
       {(close) => (
         <>
           {views.length === 0 ? (
-            <p className="px-2 py-2 text-[13px] leading-snug text-ink-4">
+            <p className="px-2 py-2 text-[13px] leading-snug text-ink-3">
               A view remembers a tab and its filters. Name the one you are looking at below.
             </p>
           ) : (
@@ -253,20 +254,20 @@ export function ViewsMenu() {
                 }}
                 placeholder="Save this view — “Deep work”"
                 aria-label="Name for a new saved view"
-                className="h-7 text-[13.5px]"
+                className="h-8 text-[14px]"
               />
               <Button
                 variant="primary"
                 size="xs"
                 disabled={!newName.trim()}
                 onClick={() => persist(close)}
-                // Level with the field, which is 40px tall on touch.
-                className="touch:h-10 touch:px-3 touch:text-[14px]"
+                // Level with the field: 32px under a mouse, 40 on touch.
+                className="h-8 touch:h-10 touch:px-3 touch:text-[14px]"
               >
                 Save
               </Button>
             </div>
-            <p className="mt-1 px-0.5 text-[12px] text-ink-4 tnum">
+            <p className="mt-1 px-0.5 text-[12px] text-ink-3 tnum">
               {rows.length} {rows.length === 1 ? "row" : "rows"} on screen
             </p>
           </div>

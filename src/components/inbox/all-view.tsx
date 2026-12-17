@@ -150,12 +150,10 @@ export function AllView() {
   const virtual = listRows.length > VIRTUAL_AFTER;
 
   // The header already says how many rows there are; this line only speaks when
-  // it has something the header cannot say.
+  // it has something the header cannot say. (It used to add "windowed" for a
+  // long list: true, but a fact about the code, not about the tasks.)
   useRegisterSummary(
-    [
-      f.group !== "none" ? `${buckets.length} ${buckets.length === 1 ? "group" : "groups"}` : "",
-      virtual ? "windowed" : "",
-    ].filter(Boolean).join(" · "),
+    f.group !== "none" ? `${buckets.length} ${buckets.length === 1 ? "group" : "groups"}` : "",
   );
 
   const renderRow = React.useCallback(
@@ -168,7 +166,7 @@ export function AllView() {
           task={row.task}
           order={order}
           showDate
-          trailing={<QuickSchedule task={row.task} />}
+          trailing={<QuickSchedule task={row.task} presets={false} />}
         />
       ),
     [order, virtual],
@@ -197,17 +195,20 @@ export function AllView() {
   if (layout === "matrix") return <MatrixView tasks={filtered} order={order} />;
 
   return (
+    // The list draws the ledger's rules between its rows, so none hangs
+    // under the last one; group headers add their own heavier rule below.
     <div role="group" aria-label={`${filtered.length} matching tasks`}>
       {virtual ? (
         <VirtualRows
           items={listRows}
           getKey={rowKey}
-          estimate={38}
+          estimate={50}
           focusKey={cursorId}
           render={renderRow}
+          innerClassName="divide-y divide-line-soft"
         />
       ) : (
-        listRows.map((row) => renderRow(row))
+        <div className="divide-y divide-line-soft">{listRows.map((row) => renderRow(row))}</div>
       )}
     </div>
   );

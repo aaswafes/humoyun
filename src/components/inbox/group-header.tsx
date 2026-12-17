@@ -6,9 +6,11 @@ import { cn } from "@/lib/cn";
 import { dayName, dayNumber, isToday, monthName } from "@/lib/date";
 
 /**
- * Group header. Bleeds past the page gutter so the blurred material covers the
- * rows sliding under it. Inside a virtualised list the sticky trick cannot
- * work — the rows are absolutely positioned — so it can be turned off.
+ * A group header inside the list card: a ledger header row, the card's inset,
+ * a `line` rule under it. It sticks to the top of the page while its rows
+ * scroll under it, on the card's own white so nothing shows through. Inside a
+ * virtualised list the sticky trick cannot work — the rows are absolutely
+ * positioned — so it can be turned off.
  */
 export function StickyHeader({
   children, className, sticky = true,
@@ -20,8 +22,8 @@ export function StickyHeader({
   return (
     <div
       className={cn(
-        "-mx-3 mb-1.5 flex items-center gap-2.5 px-3 py-2",
-        sticky ? "sticky top-0 z-10 material hairline-b" : "bg-canvas",
+        "flex min-h-9 items-center gap-2.5 border-b border-line bg-raised px-[var(--row-px,6px)]",
+        sticky && "sticky top-0 z-10",
         className,
       )}
     >
@@ -30,7 +32,10 @@ export function StickyHeader({
   );
 }
 
-/** Big serif day numeral + weekday — the calendar's voice, reused in a list. */
+/**
+ * A day in Upcoming: the day number in mono, then the weekday and month.
+ * Today's number takes the accent — today's date is one of its few jobs.
+ */
 export function DayHeader({
   iso, done, total, action, collapsed, onToggle, dropActive,
 }: {
@@ -46,32 +51,33 @@ export function DayHeader({
   const label = today ? "Today" : dayName(iso, "long");
 
   return (
-    <StickyHeader className={cn(dropActive && "ring-2 ring-accent-line rounded-md")}>
+    // Under a dragged task the whole header greys, as a tray target does.
+    <StickyHeader className={cn("min-h-10", dropActive && "bg-active")}>
       {onToggle ? (
         <button
           onClick={onToggle}
           aria-expanded={!collapsed}
-          // 30px of header; a fingertip reaches 8px past it, up and down.
-          className="relative -my-1 flex min-w-0 items-center gap-2.5 rounded-md py-1 pr-1 text-left cursor-pointer hover:bg-hover transition-colors touch-hit [--touch-hit:-8px_0px]"
+          // 40px of header; a fingertip reaches a little past it, up and down.
+          className="relative -ml-1 flex min-w-0 items-center gap-2 rounded-md py-1 pl-1 pr-1.5 text-left cursor-pointer hover:bg-hover transition-colors touch-hit [--touch-hit:-4px_0px]"
         >
           <ChevronRight
             aria-hidden
             className={cn(
-              "size-3.5 shrink-0 text-ink-4 transition-transform duration-200",
+              "size-4 shrink-0 text-ink-3 transition-transform duration-200",
               !collapsed && "rotate-90",
             )}
           />
           <DayLabel iso={iso} label={label} today={today} />
         </button>
       ) : (
-        <div className="flex min-w-0 items-center gap-2.5">
+        <div className="flex min-w-0 items-center gap-2">
           <DayLabel iso={iso} label={label} today={today} />
         </div>
       )}
 
       <div className="flex-1" />
       {total > 0 && (
-        <span className="shrink-0 text-[12px] text-ink-4 tnum">
+        <span className="shrink-0 text-[13px] text-ink-3 tnum">
           {done}/{total}
         </span>
       )}
@@ -82,31 +88,26 @@ export function DayHeader({
 
 function DayLabel({ iso, label, today }: { iso: string; label: string; today: boolean }) {
   return (
-    <>
+    <span className="flex min-w-0 items-baseline gap-2">
       <span
         className={cn(
-          "display-serif w-[26px] shrink-0 text-right text-[22px] leading-none tnum",
+          "w-[18px] shrink-0 text-right font-mono text-[14px] font-medium tnum",
           today ? "text-accent" : "text-ink",
         )}
       >
         {dayNumber(iso)}
       </span>
-      <span className="flex min-w-0 items-baseline gap-2">
-        <span className={cn("text-[14px] font-semibold", today ? "text-accent" : "text-ink")}>
-          {label}
-        </span>
-        <span className="truncate text-[12.5px] text-ink-3">{monthName(iso, true)}</span>
-      </span>
-    </>
+      <span className="text-[14px] font-medium text-ink">{label}</span>
+      <span className="truncate text-[13px] text-ink-3">{monthName(iso, true)}</span>
+    </span>
   );
 }
 
 /**
- * Plain label header — the overdue pin and the grouped lists.
- *
- * It used to shout in uppercase. A list grouped by date can carry ten of these
- * at once, and ten shouts is a wall; sentence case at 12px reads as structure
- * without competing with the rows underneath it.
+ * Plain label header — the overdue pin and the grouped lists. A ledger
+ * column header's voice: 12px, sentence case, ink-3. A list grouped by date
+ * can carry ten of these at once; they read as structure, not as content.
+ * The danger tone colours the count only.
  */
 export function LabelHeader({
   title, count, tone = "default", action, sticky = true, meta,
@@ -120,15 +121,12 @@ export function LabelHeader({
 }) {
   return (
     <StickyHeader sticky={sticky}>
-      <span
-        className={cn(
-          "truncate text-[13px] font-semibold",
-          tone === "danger" ? "text-danger" : "text-ink-2",
-        )}
-      >
-        {title}
-      </span>
-      {count !== undefined && <span className="shrink-0 text-[12px] text-ink-4 tnum">{count}</span>}
+      <span className="truncate text-[12px] text-ink-3">{title}</span>
+      {count !== undefined && (
+        <span className={cn("shrink-0 text-[12px] tnum", tone === "danger" ? "text-danger" : "text-ink-3")}>
+          {count}
+        </span>
+      )}
       {meta}
       <div className="flex-1" />
       {action}
@@ -136,7 +134,7 @@ export function LabelHeader({
   );
 }
 
-/** Collapsible section header — the archive's weeks and the upcoming days. */
+/** Collapsible section header — the archive's weeks. */
 export function CollapsibleHeader({
   title, count, open, onToggle, meta, action, tone = "default", sticky = true,
 }: {
@@ -150,28 +148,25 @@ export function CollapsibleHeader({
   sticky?: boolean;
 }) {
   return (
-    <StickyHeader sticky={sticky}>
+    <StickyHeader sticky={sticky} className="min-h-10">
       <button
         onClick={onToggle}
         aria-expanded={open}
-        className="relative -my-1 -ml-1 flex min-w-0 items-center gap-1.5 rounded-md py-1 pl-1 pr-1.5 text-left cursor-pointer hover:bg-hover transition-colors touch-hit [--touch-hit:-8px_0px]"
+        className="relative -ml-1 flex min-w-0 items-center gap-2 rounded-md py-1 pl-1 pr-1.5 text-left cursor-pointer hover:bg-hover transition-colors touch-hit [--touch-hit:-4px_0px]"
       >
         <ChevronRight
           aria-hidden
           className={cn(
-            "size-3.5 shrink-0 text-ink-4 transition-transform duration-200",
+            "size-4 shrink-0 text-ink-3 transition-transform duration-200",
             open && "rotate-90",
           )}
         />
-        <span
-          className={cn(
-            "truncate text-[13px] font-semibold",
-            tone === "danger" ? "text-danger" : "text-ink-2",
-          )}
-        >
-          {title}
-        </span>
-        {count !== undefined && <span className="shrink-0 text-[12px] text-ink-4 tnum">{count}</span>}
+        <span className="truncate text-[14px] font-medium text-ink">{title}</span>
+        {count !== undefined && (
+          <span className={cn("shrink-0 text-[13px] tnum", tone === "danger" ? "text-danger" : "text-ink-3")}>
+            {count}
+          </span>
+        )}
       </button>
       {meta}
       <div className="flex-1" />

@@ -61,7 +61,7 @@ function MeasuredRow({
 interface Viewport { top: number; height: number }
 
 export function VirtualRows<T>({
-  items, getKey, render, estimate = 44, overscan = 600, focusKey, className,
+  items, getKey, render, estimate = 44, overscan = 600, focusKey, className, innerClassName,
 }: {
   items: T[];
   getKey: (item: T, index: number) => string;
@@ -73,6 +73,8 @@ export function VirtualRows<T>({
   /** keep this row rendered and on screen — the keyboard cursor */
   focusKey?: string | null;
   className?: string;
+  /** on the box that holds the rendered rows — where a list draws its rules */
+  innerClassName?: string;
 }) {
   const containerRef = React.useRef<HTMLDivElement>(null);
   const scrollerRef = React.useRef<HTMLElement | null>(null);
@@ -203,7 +205,7 @@ export function VirtualRows<T>({
 
   return (
     <div ref={containerRef} className={className} style={{ height: total, position: "relative" }}>
-      <div style={{ position: "absolute", top: offsets[start], left: 0, right: 0 }}>
+      <div className={innerClassName} style={{ position: "absolute", top: offsets[start], left: 0, right: 0 }}>
         {rendered}
       </div>
     </div>
