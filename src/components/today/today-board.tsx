@@ -6,8 +6,9 @@ import { useStore } from "@/lib/store";
 import { formatTime } from "@/lib/date";
 import { prayerLabel } from "@/lib/prayer";
 import { PRAYER_NAMES, type PrayerName, type PrayerStatus } from "@/lib/types";
-import { Timetable, inMinutes, type TimetableSlot } from "@/components/salah/timetable";
+import { Timetable, type TimetableSlot } from "@/components/salah/timetable";
 import { PRAYER_STATE, SLOT_WORD } from "@/components/salah/prayer-state";
+import { beforeItsTime } from "@/components/salah/before-its-time";
 import { nextPrayer, type TimesTriple } from "@/components/salah/windows";
 
 /**
@@ -58,29 +59,26 @@ export function TodayBoard({
 
       // A prayer whose time has not come cannot be prayed yet, so a tap must
       // not log it (and "qadha" means nothing before the time). Unmarked, it
-      // is a plain slot. Marked early (by mistake, or sample data), the tap
+      // is a locked slot. Marked early (by mistake, or sample data), the tap
       // clears it, and the slot says so beside the countdown, so no tap
-      // changes the record without the slot showing it.
-      if (at > nowMin) {
-        const countdown = isNext ? inMinutes(next.minutesUntil) : "Not yet";
-        if (status === "none") {
-          return {
-            key: name, name: label, min: at, next: isNext,
-            label: `${label} at ${time}, ${isNext ? countdown.toLowerCase() : "not yet"}.`,
-            note: countdown,
-          };
-        }
+      // changes the record without the slot showing it. The board is always
+      // today's, so its own date is the day the clock is held against.
+      const early = beforeItsTime({
+        date, today: date, nowMin, at, status, name: `${label} at ${time}`, next: isNext,
+      });
+      if (early) {
         return {
           key: name, name: label, min: at, next: isNext,
-          onPress: () => setPrayer(date, name, "none"),
-          label: `${label} at ${time}, marked ${PRAYER_STATE[status].label} before its time. Activate to clear it.`,
+          onPress: early.clears ? () => setPrayer(date, name, "none") : undefined,
+          locked: !early.clears,
+          label: early.label,
           // Two short lines, so a narrow slot never breaks a phrase.
-          note: (
+          note: early.clears ? (
             <span className="flex flex-col gap-1">
-              <span>{countdown}</span>
+              <span>{early.note}</span>
               {stateWord}
             </span>
-          ),
+          ) : early.note,
         };
       }
 
@@ -90,7 +88,8 @@ export function TodayBoard({
         min: at,
         next: isNext,
         onPress: () => cyclePrayer(date, name),
-        label: `${label} at ${time}, ${PRAYER_STATE[status].label}. Activate to cycle the status.`,
+        // The slot's own word, as Salah's board says it: "In jamaah".
+        label: `${label} at ${time}, ${SLOT_WORD[status]}. Activate to cycle the status.`,
         note: status === "none" ? "Not marked" : stateWord,
       };
     }),

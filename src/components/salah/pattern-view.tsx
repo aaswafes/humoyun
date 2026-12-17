@@ -8,7 +8,7 @@ import {
   addDays, addMonths, daysBetween, dayNameOf, dayNumber, endOfMonth, formatDate,
   monthName, startOfMonth, weekday, weekDates, yearOf,
 } from "@/lib/date";
-import { PRAYER_LABELS, PRAYER_NAMES, type PrayerName, type PrayerStatus } from "@/lib/types";
+import { PRAYER_LABELS, PRAYER_NAMES, type PrayerStatus } from "@/lib/types";
 import { Button, IconButton, Segmented } from "@/components/ui/primitives";
 import { MiniEmpty, VisuallyHidden } from "@/components/ui/form";
 import {
@@ -19,6 +19,8 @@ import {
   COMPOSITION, countsFor, countsTotal, dailyHandled, handledOf,
   perPrayerCounts, statusAt, statusIndex,
 } from "./salah-stats";
+import { beforeItsTime } from "./before-its-time";
+import type { TimesTriple } from "./windows";
 
 type Range = "week" | "month";
 
@@ -27,9 +29,16 @@ type Range = "week" | "month";
  * how much was made up afterwards. No target, no grade — just the pattern,
  * drawn in ink and greys.
  */
-export function PatternView({ today, className }: { today: string; className?: string }) {
+export function PatternView({
+  today, t, nowMin, className,
+}: {
+  today: string;
+  /** The page's clock, so a day picked out of the strip keeps to the board's rule. */
+  t: TimesTriple;
+  nowMin: number;
+  className?: string;
+}) {
   const prayers = useStore((s) => s.prayers);
-  const cyclePrayer = useStore((s) => s.cyclePrayer);
   const weekStart = useStore((s) => s.profile?.week_start ?? 1);
 
   const [range, setRange] = React.useState<Range>("week");
@@ -182,7 +191,7 @@ export function PatternView({ today, className }: { today: string; className?: s
             </div>
           </div>
 
-          {selected && <DayDetail date={selected} index={index} onCycle={cyclePrayer} />}
+          {selected && <DayDetail date={selected} today={today} t={t} nowMin={nowMin} index={index} />}
 
           {/* Per prayer — the ledger that shows which one carries the qadha. */}
           <div className="mt-6 border-t border-line-soft pt-4">
@@ -238,14 +247,27 @@ export function PatternView({ today, className }: { today: string; className?: s
   );
 }
 
-/** A day pulled out of the strip, still editable — backfilling is the point. */
+/**
+ * A day pulled out of the strip, still editable — backfilling is the point.
+ * Only what has happened can be backfilled, though: a prayer whose time has
+ * not come, on a later day or later today, keeps to the board's rule.
+ */
 function DayDetail({
-  date, index, onCycle,
+  date, today, t, nowMin, index,
 }: {
   date: string;
+  today: string;
+  t: TimesTriple;
+  nowMin: number;
   index: Map<string, PrayerStatus>;
-  onCycle: (date: string, name: PrayerName) => void;
 }) {
+  const cyclePrayer = useStore((s) => s.cyclePrayer);
+  const setPrayer = useStore((s) => s.setPrayer);
+  // Each day is held against its own times. Today's and yesterday's are the
+  // page's (an Isha after midnight is still to come in the small hours); any
+  // other day is wholly past or wholly to come, whatever start it is given.
+  const own = date === addDays(today, -1) ? t.prev : t.today;
+
   return (
     // Set apart by a rule, not a box: a card holds rows, never another surface.
     <div className="anim-fade mt-4 border-t border-line-soft pt-3">
@@ -253,27 +275,59 @@ function DayDetail({
       <div className="mt-2 flex flex-wrap gap-1.5 touch:gap-2">
         {PRAYER_NAMES.map((name) => {
           const status = statusAt(index, date, name);
+          const named = `${PRAYER_LABELS[name]} on ${formatDate(date)}`;
+          const early = beforeItsTime({ date, today, nowMin, at: own[name], status, name: named });
+          const locked = !!early && !early.clears;
+          const chip = cn(
+            "inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-[13px]",
+            "touch:h-10 touch:px-3 touch:text-[14px]",
+          );
+          const face = (
+            <>
+              <StateMark status={status} size={16} />
+              <span className="font-medium text-ink">{PRAYER_LABELS[name]}</span>
+              <span className={status === "missed" ? "text-danger" : "text-ink-3"}>
+                {locked ? (
+                  early.note
+                ) : (
+                  <>
+                    {PRAYER_STATE[status].label}
+                    {early && <> · {early.note}</>}
+                  </>
+                )}
+              </span>
+            </>
+          );
+
+          // Nothing to press until its time comes: the same chip, with no
+          // border to read as a button and nothing behind it. Still the same
+          // button, disabled, so clearing an early mark from the keyboard
+          // leaves focus on it (see `beforeItsTime`).
           return (
             <button
               key={name}
               type="button"
-              onClick={() => onCycle(date, name)}
-              aria-label={`${PRAYER_LABELS[name]} on ${formatDate(date)}, ${PRAYER_STATE[status].label}. Activate to cycle.`}
+              onClick={locked ? undefined : () => (early ? setPrayer(date, name, "none") : cyclePrayer(date, name))}
+              aria-label={early?.label ?? `${named}, ${PRAYER_STATE[status].label}. Activate to cycle.`}
+              aria-disabled={locked || undefined}
+              tabIndex={locked ? -1 : undefined}
               className={cn(
-                "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-line px-2.5 text-[13px]",
-                "touch:h-10 touch:px-3 touch:text-[14px]",
-                "transition-[background-color,transform] duration-150 ease-[var(--ease-out-apple)]",
-                "hover:bg-hover active:translate-y-px",
+                chip,
+                locked
+                  ? "border-transparent"
+                  : cn(
+                      "cursor-pointer border-line",
+                      "transition-[background-color,transform] duration-150 ease-[var(--ease-out-apple)]",
+                      "hover:bg-hover active:translate-y-px",
+                    ),
               )}
             >
-              <StateMark status={status} size={16} />
-              <span className="font-medium text-ink">{PRAYER_LABELS[name]}</span>
-              <span className={status === "missed" ? "text-danger" : "text-ink-3"}>{PRAYER_STATE[status].label}</span>
+              {face}
             </button>
           );
         })}
       </div>
-      <p className="mt-2 text-[13px] text-ink-3">Tap to cycle. Qadha counts as handled.</p>
+      <p className="mt-2 text-[13px] text-ink-3">Tap to cycle once its time has come. Qadha counts as handled.</p>
     </div>
   );
 }

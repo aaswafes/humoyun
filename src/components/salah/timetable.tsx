@@ -27,6 +27,12 @@ export interface TimetableSlot {
   quiet?: boolean;
   /** Makes the slot a button. */
   onPress?: () => void;
+  /**
+   * A prayer that cannot be logged yet: still a button, so focus stays put
+   * when an early mark is cleared from it, but disabled, out of the tab
+   * order and with nothing that looks pressable (see `beforeItsTime`).
+   */
+  locked?: boolean;
   label?: string;
 }
 
@@ -138,7 +144,11 @@ export function Timetable({
               {slot.next && (
                 <span aria-hidden className="absolute inset-x-0 top-0 z-[1] h-0.5 bg-accent" />
               )}
-              {slot.onPress ? (
+              {slot.locked ? (
+                <button type="button" aria-label={slot.label} aria-disabled tabIndex={-1} className={pad}>
+                  {body}
+                </button>
+              ) : slot.onPress ? (
                 <button
                   type="button"
                   onClick={slot.onPress}

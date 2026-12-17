@@ -8,8 +8,9 @@ import {
 import { cn } from "@/lib/cn";
 import {
   addDays, dayName, dayNumber, formatDuration, formatRange, formatTime,
-  monthName, nowMinutes, todayISO, yearOf,
+  monthName, nowMinutes, toISO, todayISO, yearOf,
 } from "@/lib/date";
+import { useNow } from "@/hooks/use-hotkeys";
 import { completionOn, tasksOn, useStore } from "@/lib/store";
 import { buildLogIndex, habitScheduledOn, habitStreakOn, isHabitComplete } from "@/lib/habits";
 import { prayerTimesFor } from "@/lib/prayer";
@@ -19,6 +20,8 @@ import { useMounted } from "@/components/ui/overlays";
 import { MiniEmpty } from "@/components/ui/form";
 import { TaskList } from "@/components/tasks/task-list";
 import { PRAYER_STATE, StateMark } from "@/components/salah/prayer-state";
+import { beforeItsTime } from "@/components/salah/before-its-time";
+import { anchorIsha } from "@/components/salah/windows";
 import { Fold, useStickyFlag } from "./view-prefs";
 import { isTimed, spanOf } from "./calendar-utils";
 
@@ -150,15 +153,25 @@ function SalahRow({ date, hour12 }: { date: string; hour12: boolean }) {
   const profile = useStore((s) => s.profile);
   const prayers = useStore((s) => s.prayers);
   const cyclePrayer = useStore((s) => s.cyclePrayer);
+  const setPrayer = useStore((s) => s.setPrayer);
+
+  // A slow clock of its own, so a prayer whose time comes while the day is
+  // open turns markable without the day having to be opened again.
+  const now = useNow(30_000);
+  const clock = new Date(now);
+  const today = toISO(clock);
+  const nowMin = clock.getHours() * 60 + clock.getMinutes();
 
   const times = React.useMemo(() => {
     if (!profile) return null;
-    return prayerTimesFor(date, {
+    // An Isha after midnight stays on this day (`anchorIsha`): its time
+    // comes in the next day's small hours, never on this day's clock.
+    return anchorIsha(prayerTimesFor(date, {
       latitude: profile.latitude,
       longitude: profile.longitude,
       method: profile.calc_method,
       madhab: profile.madhab,
-    });
+    }));
   }, [date, profile]);
 
   if (!times) return null;
@@ -168,16 +181,29 @@ function SalahRow({ date, hour12 }: { date: string; hour12: boolean }) {
       {PRAYER_NAMES.map((name) => {
         const status = prayers.find((p) => p.date === date && p.name === name)?.status ?? "none";
         const state = PRAYER_STATE[status];
+        const named = `${PRAYER_LABELS[name]} at ${formatTime(times[name], hour12)}`;
+        // Salah's rule, here too: a prayer whose time has not come, later
+        // today or on a later day, cannot be logged, and one logged early
+        // can only be cleared.
+        const early = beforeItsTime({ date, today, nowMin, at: times[name], status, name: named });
+        const locked = !!early && !early.clears;
+
+        // Nothing to press until its time comes, so nothing that looks
+        // pressable; still the same button, disabled, so clearing an early
+        // mark from the keyboard leaves focus on it (see `beforeItsTime`).
         return (
           <button
             key={name}
             type="button"
-            onClick={() => cyclePrayer(date, name)}
-            aria-label={`${PRAYER_LABELS[name]} at ${formatTime(times[name], hour12)} — ${state.label}. Activate to change.`}
-            title={`${PRAYER_LABELS[name]} — ${state.meaning}`}
+            onClick={locked ? undefined : () => (early ? setPrayer(date, name, "none") : cyclePrayer(date, name))}
+            aria-label={early?.label ?? `${named} — ${state.label}. Activate to change.`}
+            aria-disabled={locked || undefined}
+            tabIndex={locked ? -1 : undefined}
+            title={locked ? undefined : `${PRAYER_LABELS[name]} — ${early ? "marked before its time" : state.meaning}`}
             className={cn(
-              "flex cursor-pointer flex-col items-center gap-1 rounded-md py-1.5",
-              "transition-[background-color,transform] duration-150 hover:bg-hover active:translate-y-px",
+              "flex flex-col items-center gap-1 rounded-md py-1.5",
+              !locked &&
+                "cursor-pointer transition-[background-color,transform] duration-150 hover:bg-hover active:translate-y-px",
             )}
           >
             <StateMark status={status} />

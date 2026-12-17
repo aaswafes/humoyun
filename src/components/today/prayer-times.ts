@@ -4,13 +4,14 @@ import * as React from "react";
 import { useStore } from "@/lib/store";
 import { addDays } from "@/lib/date";
 import { prayerTimesFor } from "@/lib/prayer";
-import type { TimesTriple } from "@/components/salah/windows";
+import { anchorIsha, type TimesTriple } from "@/components/salah/windows";
 
 /**
  * Yesterday's, today's and tomorrow's prayer times, as the Salah page reads
- * them: Isha runs past midnight, so the windows need all three. Before the
- * profile loads the old rail's fallback (Tashkent) holds the board, so the
- * page never opens on an empty timetable.
+ * them: Isha runs past midnight, so the windows need all three, and an Isha
+ * that starts after midnight is anchored to its own day (`anchorIsha`).
+ * Before the profile loads the old rail's fallback (Tashkent) holds the
+ * board, so the page never opens on an empty timetable.
  */
 export function useTodayTimes(date: string): TimesTriple {
   const profile = useStore((s) => s.profile);
@@ -22,9 +23,9 @@ export function useTodayTimes(date: string): TimesTriple {
   return React.useMemo(() => {
     const config = { latitude, longitude, method, madhab };
     return {
-      prev: prayerTimesFor(addDays(date, -1), config),
-      today: prayerTimesFor(date, config),
-      next: prayerTimesFor(addDays(date, 1), config),
+      prev: anchorIsha(prayerTimesFor(addDays(date, -1), config)),
+      today: anchorIsha(prayerTimesFor(date, config)),
+      next: anchorIsha(prayerTimesFor(addDays(date, 1), config)),
     };
   }, [date, latitude, longitude, method, madhab]);
 }

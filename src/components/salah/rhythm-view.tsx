@@ -43,7 +43,7 @@ export function RhythmView({
 
   return (
     <div className={GRID}>
-      <PatternView className={FULL} today={today} />
+      <PatternView className={FULL} today={today} t={t} nowMin={nowMin} />
       <PrayerInsights className={FULL} today={today} t={t} />
 
       <Fold

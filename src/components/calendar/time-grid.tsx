@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import {
-  dayName, dayNumber, formatDate, formatDuration, formatRange, formatTime, todayISO,
+  dayName, dayNumber, formatDate, formatDuration, formatRange, formatTime, toISO,
 } from "@/lib/date";
 import { useNow } from "@/hooks/use-hotkeys";
 import { parseTask } from "@/lib/parse";
@@ -22,6 +22,8 @@ import { IconButton } from "@/components/ui/primitives";
 import { ConfirmDialog } from "@/components/ui/overlays";
 import { VisuallyHidden } from "@/components/ui/form";
 import { PRAYER_STATE } from "@/components/salah/prayer-state";
+import { beforeItsTime } from "@/components/salah/before-its-time";
+import { anchorIsha } from "@/components/salah/windows";
 import {
   DAY_MIN, FINE_SNAP_MIN, MIN_EVENT_MIN, SNAP_MIN, clampMin, clampToOpen, isTimed,
   layoutTimed, makeScale, openWindowFor, snapMin, spanOf, workHoursOf,
@@ -105,15 +107,19 @@ function consume(e: React.KeyboardEvent) {
 interface PrayerWindow { name: PrayerName; start: number; end: number }
 
 function SalahBands({
-  date, hour12, windows, scale,
+  date, today, nowMin, hour12, windows, scale,
 }: {
   date: string;
+  /** The grid's clock: a prayer still to come keeps its marker but cannot be logged. */
+  today: string;
+  nowMin: number;
   hour12: boolean;
   windows: PrayerWindow[];
   scale: GridScale;
 }) {
   const prayers = useStore((s) => s.prayers);
   const cyclePrayer = useStore((s) => s.cyclePrayer);
+  const setPrayer = useStore((s) => s.setPrayer);
 
   const statusOf = (name: PrayerName): PrayerStatus =>
     prayers.find((p) => p.date === date && p.name === name)?.status ?? "none";
@@ -140,22 +146,35 @@ function SalahBands({
           const status = statusOf(w.name);
           const state = PRAYER_STATE[status];
           const Icon = state.icon;
+          const named = `${PRAYER_LABELS[w.name]} at ${formatTime(w.start, hour12)}`;
+          // Salah's rule: a prayer whose time has not come cannot be logged,
+          // and one logged early can only be cleared.
+          const early = beforeItsTime({ date, today, nowMin, at: w.start, status, name: named });
+          const locked = !!early && !early.clears;
+
+          // Not yet: the marker still says where the prayer starts, but there
+          // is nothing to press, so nothing that looks pressable. It stays
+          // the same button, disabled, so clearing an early mark from the
+          // keyboard leaves focus on it (see `beforeItsTime`), and it still
+          // keeps a press on it from starting a new event.
           return (
             <button
               key={w.name}
               type="button"
               data-no-create
-              onClick={() => cyclePrayer(date, w.name)}
-              aria-label={
-                `${PRAYER_LABELS[w.name]} at ${formatTime(w.start, hour12)} — ${state.label}. ` +
-                "Activate to change."
-              }
+              onClick={locked ? undefined : () => (early ? setPrayer(date, w.name, "none") : cyclePrayer(date, w.name))}
+              aria-label={early?.label ?? `${named} — ${state.label}. Activate to change.`}
+              aria-disabled={locked || undefined}
+              tabIndex={locked ? -1 : undefined}
               style={{ top: scale.yFor(w.start) + 2 }}
               className={cn(
-                "pointer-events-auto absolute right-1.5 flex h-7 cursor-pointer items-center gap-1.5 rounded-md",
-                "border border-line bg-raised px-2 text-[12px] font-medium hover:bg-hover",
-                "transition-[color,background-color,transform] duration-150 active:translate-y-px",
-                "touch-hit [--touch-hit:-8px_0px]",
+                "pointer-events-auto absolute right-1.5 flex h-7 items-center gap-1.5 rounded-md",
+                "border border-line bg-raised px-2 text-[12px] font-medium",
+                !locked && cn(
+                  "cursor-pointer hover:bg-hover",
+                  "transition-[color,background-color,transform] duration-150 active:translate-y-px",
+                  "touch-hit [--touch-hit:-8px_0px]",
+                ),
                 state.text,
               )}
             >
@@ -428,7 +447,10 @@ export function TimeGrid({
     const d = new Date(now);
     return d.getHours() * 60 + d.getMinutes();
   }, [now]);
-  const today = todayISO();
+  // The date from the same tick as the minute. Read fresh, a render between
+  // ticks just after midnight paired the new day with the old day's 23:59,
+  // and every prayer of the new day read as already come.
+  const today = React.useMemo(() => toISO(new Date(now)), [now]);
   const todayIdx = dates.indexOf(today);
   const previewSet = React.useMemo(() => new Set(preview?.dates ?? []), [preview]);
 
@@ -473,19 +495,22 @@ export function TimeGrid({
   // ---- salah windows (day view only) ----
   const prayerWindows = React.useMemo<PrayerWindow[]>(() => {
     if (!salah || dates.length !== 1 || !profile) return [];
-    const t = prayerTimesFor(dates[0], {
+    const t = anchorIsha(prayerTimesFor(dates[0], {
       latitude: profile.latitude,
       longitude: profile.longitude,
       method: profile.calc_method,
       madhab: profile.madhab,
-    });
-    return [
+    }));
+    const windows: PrayerWindow[] = [
       { name: "fajr", start: t.fajr, end: t.sunrise },
       { name: "dhuhr", start: t.dhuhr, end: t.asr },
       { name: "asr", start: t.asr, end: t.maghrib },
-      { name: "maghrib", start: t.maghrib, end: t.isha },
+      { name: "maghrib", start: t.maghrib, end: Math.min(t.isha, DAY_MIN) },
       { name: "isha", start: t.isha, end: DAY_MIN },
     ];
+    // An Isha after midnight (`anchorIsha`) starts on the next day's
+    // column, past the end of this one, so this day has no marker for it.
+    return windows.filter((w) => w.start < DAY_MIN);
   }, [salah, dates, profile]);
 
   // ---- the vertical scale ----
@@ -1382,7 +1407,10 @@ export function TimeGrid({
             className="relative flex flex-1"
           >
             {openWindows.length > 0 && (
-              <SalahBands date={dates[0]} hour12={hour12} windows={openWindows} scale={scale} />
+              <SalahBands
+                date={dates[0]} today={today} nowMin={nowMin}
+                hour12={hour12} windows={openWindows} scale={scale}
+              />
             )}
 
             {/* Working hours read as the lit part of the day. */}

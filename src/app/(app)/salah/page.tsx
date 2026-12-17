@@ -18,7 +18,7 @@ import { UpcomingReadings } from "@/components/salah/upcoming-readings";
 import { TahajjudView } from "@/components/tahajjud/tahajjud-view";
 import { QazoView } from "@/components/qazo/qazo-view";
 import { useSalahPrefs } from "@/components/salah/prefs";
-import { nextPrayer, openWindow, type TimesTriple } from "@/components/salah/windows";
+import { anchorIsha, nextPrayer, openWindow, type TimesTriple } from "@/components/salah/windows";
 import { GRID, MAIN, SIDE } from "@/components/ui/card";
 
 type View = "today" | "tahajjud" | "qazo" | "rhythm" | "quran" | "zikr";
@@ -81,7 +81,8 @@ function SalahScreen() {
   }, [nowTs]);
 
   // Three days, because Isha's window runs past midnight into tomorrow's Fajr
-  // and this morning still belongs to last night's.
+  // and this morning still belongs to last night's. An Isha that itself
+  // starts after midnight stays on its own day (`anchorIsha`).
   const times = React.useMemo<TimesTriple | null>(() => {
     if (!profile) return null;
     const config = {
@@ -91,9 +92,9 @@ function SalahScreen() {
       madhab: profile.madhab,
     };
     return {
-      prev: prayerTimesFor(addDays(today, -1), config),
-      today: prayerTimesFor(today, config),
-      next: prayerTimesFor(addDays(today, 1), config),
+      prev: anchorIsha(prayerTimesFor(addDays(today, -1), config)),
+      today: anchorIsha(prayerTimesFor(today, config)),
+      next: anchorIsha(prayerTimesFor(addDays(today, 1), config)),
     };
   }, [today, profile]);
 
@@ -134,7 +135,7 @@ function SalahScreen() {
               onToggleSunnah={() => setPrefs({ sunnah: !prefs.sunnah })}
               hijriOffset={prefs.hijriOffset}
             />
-            <MonthGrid today={today} className={SIDE} />
+            <MonthGrid today={today} t={times} nowMin={nowMin} className={SIDE} />
           </div>
         ) : view === "tahajjud" ? (
           <TahajjudView today={today} t={times} nowMin={nowMin} />

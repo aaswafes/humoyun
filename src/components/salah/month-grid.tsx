@@ -5,7 +5,7 @@ import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { prayerStreak, useStore } from "@/lib/store";
 import {
-  addMonths, dayNumber, daysBetween, endOfMonth, formatDate,
+  addDays, addMonths, dayNumber, daysBetween, endOfMonth, formatDate,
   monthName, startOfMonth, weekday, yearOf,
 } from "@/lib/date";
 import { PRAYER_LABELS, PRAYER_NAMES, type PrayerStatus } from "@/lib/types";
@@ -13,6 +13,8 @@ import { Button, IconButton } from "@/components/ui/primitives";
 import { ALL_STATUSES, HANDLED_STATUSES, PRAYER_STATE, StateDot, StateLegend } from "./prayer-state";
 import { Card, CardFooter, CardHeader } from "@/components/ui/card";
 import { useFold } from "./fold";
+import { beforeItsTime } from "./before-its-time";
+import type { TimesTriple } from "./windows";
 
 const COLUMNS = "grid-cols-[32px_repeat(5,minmax(0,1fr))]";
 
@@ -20,13 +22,25 @@ const COLUMNS = "grid-cols-[32px_repeat(5,minmax(0,1fr))]";
  * The month as a grid of marks, each one a button that cycles that prayer —
  * the way to fill in a day that went unrecorded. A card of its own in the
  * page's side column; on a phone it stacks under the day.
+ *
+ * `t` and `nowMin` are the page's own clock: today's row keeps to the board's
+ * rule, so a prayer still to come there cannot be marked from here either.
  */
-export function MonthGrid({ today, className }: { today: string; className?: string }) {
+export function MonthGrid({
+  today, t, nowMin, className,
+}: {
+  today: string;
+  t: TimesTriple;
+  nowMin: number;
+  className?: string;
+}) {
   const prayers = useStore((s) => s.prayers);
   const cyclePrayer = useStore((s) => s.cyclePrayer);
+  const setPrayer = useStore((s) => s.setPrayer);
   const [month, setMonth] = React.useState(() => startOfMonth(today));
 
   const days = React.useMemo(() => daysBetween(month, endOfMonth(month)), [month]);
+  const yesterday = addDays(today, -1);
 
   const statuses = React.useMemo(() => {
     const map = new Map<string, PrayerStatus>();
@@ -134,22 +148,37 @@ export function MonthGrid({ today, className }: { today: string; className?: str
 
                 {PRAYER_NAMES.map((name) => {
                   const status = statuses.get(`${day}|${name}`) ?? "none";
+                  const named = `${PRAYER_LABELS[name]} on ${formatDate(day)}`;
+                  // Each day is held against its own times. Today's and
+                  // yesterday's are the page's (an Isha after midnight is
+                  // still to come in the small hours); any other day is
+                  // wholly past or wholly to come, whatever start it is given.
+                  const at = (day === yesterday ? t.prev : t.today)[name];
+                  const early = beforeItsTime({ date: day, today, nowMin, at, status, name: named });
+                  const locked = !!early && !early.clears;
                   return (
                     <button
                       key={name}
-                      disabled={future}
-                      onClick={() => cyclePrayer(day, name)}
-                      title={`${PRAYER_LABELS[name]} · ${formatDate(day)} · ${PRAYER_STATE[status].label}`}
-                      aria-label={`${PRAYER_LABELS[name]} on ${formatDate(day)}, ${PRAYER_STATE[status].label}`}
+                      // Disabled by aria, not `disabled`: a mark cleared from
+                      // the keyboard keeps focus instead of dropping it to
+                      // the page, and is out of the tab order like one.
+                      aria-disabled={locked || undefined}
+                      tabIndex={locked ? -1 : undefined}
+                      onClick={locked ? undefined : () => (early ? setPrayer(day, name, "none") : cyclePrayer(day, name))}
+                      title={
+                        `${PRAYER_LABELS[name]} · ${formatDate(day)} · ${PRAYER_STATE[status].label}` +
+                        (early?.clears ? ", marked before its time" : "")
+                      }
+                      aria-label={early?.label ?? `${named}, ${PRAYER_STATE[status].label}`}
                       className={cn(
                         // Rows sit flush, so a borrowed touch-hit would land
                         // on the next day — the mark itself grows instead.
-                        "grid h-7 cursor-pointer place-items-center rounded-md touch:h-10",
+                        "grid h-7 place-items-center rounded-md touch:h-10",
                         "transition-[background-color,transform] duration-150 ease-[var(--ease-out-apple)]",
-                        "hover:bg-hover active:scale-90 disabled:pointer-events-none",
+                        locked ? "pointer-events-none" : "cursor-pointer hover:bg-hover active:scale-90",
                       )}
                     >
-                      <StateDot status={status} dim={future} />
+                      <StateDot status={status} dim={future || locked} />
                     </button>
                   );
                 })}

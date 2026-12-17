@@ -13,7 +13,8 @@ import { SALAH_TOUR } from "@/components/tour/tours/salah";
 import { HANDLED_STATUSES, PRAYER_STATE, SLOT_WORD } from "./prayer-state";
 import { WindowCountdown, useWindowUrgent } from "./countdown";
 import { Card, CardFooter, CardHeader, FULL, MAIN } from "@/components/ui/card";
-import { Timetable, inMinutes, type TimetableSlot } from "./timetable";
+import { Timetable, type TimetableSlot } from "./timetable";
+import { beforeItsTime } from "./before-its-time";
 import { LocationLine } from "./location-line";
 import { PrayerPanel, TickBox } from "./prayer-panel";
 import { formatHijri, hijriFor, hijriNote } from "./hijri";
@@ -52,6 +53,10 @@ const TIME_COL = "w-[88px] shrink-0 max-md:hidden";
  * The ledger below holds everything the board has no room for: the open
  * window and what is left of it, each prayer's details (late, missed, the
  * rawatib, the adhkar after it), duha and witr, and where the times come from.
+ *
+ * `date` is always today, the day `nowMin` is read from, so a prayer still
+ * ahead of the clock cannot be logged yet: not from the board, the ledger or
+ * a row's panel (see `beforeItsTime`).
  *
  * Renders two cells of the page's 12-column grid; the month sits in the third.
  */
@@ -139,29 +144,25 @@ export function TodayCard({
 
       // The same rule as Today's board, so the two boards never disagree: a
       // prayer whose time has not come cannot be prayed yet, so a tap must
-      // not log it. Unmarked, it is a plain slot. Marked early (by mistake,
+      // not log it. Unmarked, it is a locked slot. Marked early (by mistake,
       // or sample data), the tap clears it, and the slot shows the mark
       // beside the countdown, as the ledger below does.
-      if (at > nowMin) {
-        const countdown = isNext ? inMinutes(next.minutesUntil) : "Not yet";
-        if (status === "none") {
-          return {
-            key: name, name: label, min: at, next: isNext,
-            label: `${label} at ${time}, ${isNext ? countdown.toLowerCase() : "not yet"}.`,
-            note: countdown,
-          };
-        }
+      const early = beforeItsTime({
+        date, today: date, nowMin, at, status, name: `${label} at ${time}`, next: isNext,
+      });
+      if (early) {
         return {
           key: name, name: label, min: at, next: isNext,
-          onPress: () => setPrayer(date, name, "none"),
-          label: `${label} at ${time}, marked ${PRAYER_STATE[status].label} before its time. Activate to clear it.`,
+          onPress: early.clears ? () => setPrayer(date, name, "none") : undefined,
+          locked: !early.clears,
+          label: early.label,
           // Two short lines, so a narrow slot never breaks a phrase.
-          note: (
+          note: early.clears ? (
             <span className="flex flex-col gap-1">
-              <span>{countdown}</span>
+              <span>{early.note}</span>
               {stateWord}
             </span>
-          ),
+          ) : early.note,
         };
       }
 
@@ -327,51 +328,89 @@ export function TodayCard({
             const adhkarDone = (data.adhkar[row.name] ?? []).length;
             const slots = [rawatib[row.name].before, rawatib[row.name].after].filter(Boolean) as SunnahDef[];
             const slotsDone = slots.filter((s) => data.sunnah.includes(s.id)).length;
+            const label = prayerLabel(row.name, date);
+            const time = formatTime(row.min, hour12);
+
+            // The board's rule, row by row, so the slot and its row never
+            // disagree: before its time a prayer cannot be logged, so the row
+            // says when it comes and only a mark made too early can be pressed,
+            // to clear it. Once the time has come the row cycles as it always
+            // did, and late and missed are still recorded from its panel.
+            const early = beforeItsTime({
+              date, today: date, nowMin, at: row.min, status,
+              name: `${label} at ${time}`, next: !next.tomorrow && next.name === row.name,
+            });
+            const locked = !!early && !early.clears;
+
+            const face = (
+              <>
+                <span className={cn(TIME_COL, "font-mono tnum text-[14px] text-ink")}>{time}</span>
+                {/* The board's mark, bare: a 14px icon beside the word, the
+                    same pair the slot above shows. A fixed box, so a row
+                    with no mark yet still lines its name up. */}
+                <span aria-hidden className="grid size-4 shrink-0 place-items-center">
+                  {StateIcon && (
+                    <StateIcon
+                      className={cn("size-3.5 stroke-[2.5]", status === "missed" ? "text-danger" : "text-ink-2")}
+                    />
+                  )}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[14px] font-medium text-ink">{label}</span>
+                  <span className="block truncate text-[13px] text-ink-3 max-md:whitespace-normal">
+                    <span className="md:hidden"><span className="font-mono tnum">{time}</span> · </span>
+                    {/* Before its time the row counts down in the slot's own
+                        words; a mark made early follows, as it does there. */}
+                    {early && (
+                      <>
+                        <span className="tnum">{early.note}</span>
+                        {early.clears && " · "}
+                      </>
+                    )}
+                    {!locked && (
+                      <span className={status === "missed" ? "text-danger" : undefined}>{SLOT_WORD[status]}</span>
+                    )}
+                    {adhkarDone > 0 && (
+                      <>
+                        {" · "}
+                        <span className="tnum">{adhkarDone}</span> adhkar
+                      </>
+                    )}
+                    {showSunnah && slots.length > 0 && (
+                      <>
+                        {" · sunnah "}
+                        <span className="tnum">{slotsDone}/{slots.length}</span>
+                      </>
+                    )}
+                  </span>
+                </span>
+              </>
+            );
+            const rowBox = "flex min-h-14 min-w-0 flex-1 items-center gap-x-3 py-2 pl-4 pr-2 text-left md:pl-5";
 
             return (
               <li key={row.key}>
                 <div className="flex items-center pr-2 md:pr-3">
+                  {/* Nothing to press until its time comes, so nothing that
+                      looks pressable: no hover, no pointer. It stays the same
+                      button, disabled, so clearing an early mark from the
+                      keyboard leaves focus on the row (see `beforeItsTime`). */}
                   <button
                     type="button"
-                    onClick={() => cyclePrayer(date, row.name)}
-                    aria-label={`${prayerLabel(row.name, date)} at ${formatTime(row.min, hour12)}, ${SLOT_WORD[status]}. Activate to cycle the status.`}
+                    onClick={
+                      locked ? undefined
+                      : () => (early ? setPrayer(date, row.name, "none") : cyclePrayer(date, row.name))
+                    }
+                    aria-label={early?.label ?? `${label} at ${time}, ${SLOT_WORD[status]}. Activate to cycle the status.`}
+                    aria-disabled={locked || undefined}
+                    tabIndex={locked ? -1 : undefined}
                     className={cn(
-                      "flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-x-3 py-2 pl-4 pr-2 text-left md:pl-5",
-                      "transition-[background-color] duration-150 ease-[var(--ease-out-apple)] hover:bg-hover",
+                      rowBox,
+                      !locked &&
+                        "cursor-pointer transition-[background-color] duration-150 ease-[var(--ease-out-apple)] hover:bg-hover",
                     )}
                   >
-                    <span className={cn(TIME_COL, "font-mono tnum text-[14px] text-ink")}>
-                      {formatTime(row.min, hour12)}
-                    </span>
-                    {/* The board's mark, bare: a 14px icon beside the word, the
-                        same pair the slot above shows. A fixed box, so a row
-                        with no mark yet still lines its name up. */}
-                    <span aria-hidden className="grid size-4 shrink-0 place-items-center">
-                      {StateIcon && (
-                        <StateIcon
-                          className={cn("size-3.5 stroke-[2.5]", status === "missed" ? "text-danger" : "text-ink-2")}
-                        />
-                      )}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[14px] font-medium text-ink">{prayerLabel(row.name, date)}</span>
-                      <span className="block truncate text-[13px] text-ink-3 max-md:whitespace-normal">
-                        <span className="md:hidden"><span className="font-mono tnum">{formatTime(row.min, hour12)}</span> · </span>
-                        <span className={status === "missed" ? "text-danger" : undefined}>{SLOT_WORD[status]}</span>
-                        {adhkarDone > 0 && (
-                          <>
-                            {" · "}
-                            <span className="tnum">{adhkarDone}</span> adhkar
-                          </>
-                        )}
-                        {showSunnah && slots.length > 0 && (
-                          <>
-                            {" · sunnah "}
-                            <span className="tnum">{slotsDone}/{slots.length}</span>
-                          </>
-                        )}
-                      </span>
-                    </span>
+                    {face}
                   </button>
 
                   <IconButton
@@ -396,6 +435,7 @@ export function TodayCard({
                     date={date}
                     name={row.name}
                     status={status}
+                    early={early}
                     showSunnah={showSunnah}
                     madhab={madhab}
                   />
@@ -406,9 +446,9 @@ export function TodayCard({
         </ul>
 
         <CardFooter>
-          <span className="tnum font-medium text-ink">{recorded} of 5</span> recorded. Tap a prayer to cycle it:
-          not marked, prayed, jamaah, qadha. Open a row for late, missed, the rawatib around it and the adhkar
-          after it.
+          <span className="tnum font-medium text-ink">{recorded} of 5</span> recorded. Once a prayer&rsquo;s time has
+          come, tap it to cycle: not marked, prayed, jamaah, qadha. Open a row for late, missed, the rawatib around it
+          and the adhkar after it.
         </CardFooter>
         <CardFooter>
           <div data-tour="salah.location">

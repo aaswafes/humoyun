@@ -18,6 +18,20 @@ export interface TimesTriple {
   next: DayPrayerTimes;
 }
 
+/**
+ * A day's times with its Isha kept after its Maghrib. Far enough north in
+ * summer Isha starts after midnight, and prayerTimesFor keeps only the clock:
+ * London's Isha of 21 June, at 01:02 on the 22nd, comes back as 62, as if it
+ * fell that same morning, before the day's own Fajr. Anchored to its own
+ * day's midnight it is 1502: it sorts after Maghrib, Maghrib's window closes
+ * where it really does, and it can never come on its own date's clock (see
+ * `beforeItsTime`). Every reader here takes minutes past 1440 already, and
+ * `formatTime` wraps them, so it still reads 01:02.
+ */
+export function anchorIsha(day: DayPrayerTimes): DayPrayerTimes {
+  return day.isha < day.maghrib ? { ...day, isha: day.isha + 1440 } : day;
+}
+
 export interface Window {
   start: number;
   end: number;

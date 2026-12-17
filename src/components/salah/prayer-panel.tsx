@@ -1,12 +1,15 @@
 "use client";
 
 import * as React from "react";
+import { flushSync } from "react-dom";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
-import { PRAYER_LABELS, type PrayerName, type PrayerStatus } from "@/lib/types";
+import { prayerLabel } from "@/lib/prayer";
+import type { PrayerName, PrayerStatus } from "@/lib/types";
 import { Button } from "@/components/ui/primitives";
-import { StatusPicker } from "./prayer-state";
+import { SLOT_WORD, StatusPicker } from "./prayer-state";
+import type { BeforeItsTime } from "./before-its-time";
 import {
   ADHKAR, ADHKAR_IDS, adhkarFor, rawatibFor, salahDataOf, setAdhkar,
   toggleInList, withSalahData, type SunnahDef,
@@ -69,12 +72,14 @@ export function TickRow({
  * status, the rawatib around it, and the adhkar that follow it.
  */
 export function PrayerPanel({
-  id, date, name, status, showSunnah, madhab,
+  id, date, name, status, early, showSunnah, madhab,
 }: {
   id: string;
   date: string;
   name: PrayerName;
   status: PrayerStatus;
+  /** Set while its time has not come: the status can then only be cleared, never chosen. */
+  early: BeforeItsTime | null;
   showSunnah: boolean;
   madhab: string;
 }) {
@@ -85,7 +90,10 @@ export function PrayerPanel({
   const log = React.useMemo(() => dayLogs.find((d) => d.date === date), [dayLogs, date]);
   const data = React.useMemo(() => salahDataOf(log), [log]);
   const done = adhkarFor(data, name);
-  const label = PRAYER_LABELS[name];
+  // The panel's day is one dated day, so a Friday's Dhuhr is Jumu'ah here
+  // too, as on the row, the slot and the details button above it.
+  const label = prayerLabel(name, date);
+  const sentence = React.useRef<HTMLParagraphElement>(null);
 
   const rawatib = rawatibFor(madhab)[name];
   const sunnahDefs = [rawatib.before, rawatib.after].filter((d): d is SunnahDef => !!d);
@@ -98,6 +106,14 @@ export function PrayerPanel({
     setDayLog(date, { data: withSalahData(log, { ...data, sunnah: toggleInList(data.sunnah, sunnahId) }) });
   }
 
+  // Clear goes with the mark it clears, and focus would go with it, to the
+  // page. It moves to the sentence beside it instead, which is the press's
+  // result: rendered first (flushSync), so it is read in its new words.
+  function clearEarly() {
+    flushSync(() => setPrayer(date, name, "none"));
+    sentence.current?.focus();
+  }
+
   const allDone = done.length === ADHKAR.length;
 
   return (
@@ -106,12 +122,34 @@ export function PrayerPanel({
     // up with the prayer column, past the ledger's time column.
     <div id={id} className="anim-fade border-t border-line-soft px-4 pb-4 pt-3 md:pl-[120px] md:pr-5">
       <p className="text-[12px] text-ink-3">How it went</p>
-      <StatusPicker
-        className="mt-2"
-        status={status}
-        label={label}
-        onPick={(next) => setPrayer(date, name, next)}
-      />
+      {early ? (
+        // Before its time there is nothing to choose between: it cannot have
+        // been prayed yet, late or otherwise. The picker comes back once the
+        // time has; until then a mark made early can only be cleared.
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+          <p ref={sentence} tabIndex={-1} className="min-w-0 flex-1 text-[13px] text-ink-3">
+            {early.clears ? (
+              <>Marked {SLOT_WORD[status].toLowerCase()} before its time.</>
+            ) : (
+              <>
+                <span className="tnum">{early.note}</span>. {label} can be marked once its time comes.
+              </>
+            )}
+          </p>
+          {early.clears && (
+            <Button size="sm" variant="secondary" aria-label={early.label} onClick={clearEarly}>
+              Clear
+            </Button>
+          )}
+        </div>
+      ) : (
+        <StatusPicker
+          className="mt-2"
+          status={status}
+          label={label}
+          onPick={(next) => setPrayer(date, name, next)}
+        />
+      )}
 
       {showSunnah && sunnahDefs.length > 0 && (
         <div className="mt-4 border-t border-line-soft pt-3">

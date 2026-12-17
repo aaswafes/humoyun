@@ -26,7 +26,7 @@ export const SALAH_TOUR: TourStep[] = [
     title: "Tap to record",
     body: (
       <>
-        <b>Tap</b> a prayer to cycle it: not marked, prayed, jamaah, qadha. The arrow on the right opens it for late, missed, its sunnah and the adhkar after it.
+        Once a prayer&rsquo;s time has come, <b>tap</b> it to cycle it: not marked, prayed, jamaah, qadha. The arrow on the right opens it for late, missed, its sunnah and the adhkar after it.
       </>
     ),
   },
