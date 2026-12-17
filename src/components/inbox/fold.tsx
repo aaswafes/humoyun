@@ -47,7 +47,7 @@ export function Fold({
           <ChevronRight
             aria-hidden
             className={cn(
-              "size-4 shrink-0 text-ink-3 transition-transform duration-200 ease-[var(--ease-out-apple)]",
+              "size-3.5 shrink-0 text-ink-3 transition-transform duration-200 ease-[var(--ease-out-apple)]",
               shown && "rotate-90",
             )}
           />

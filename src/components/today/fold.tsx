@@ -30,21 +30,21 @@ export function useFold(key: string, defaultOpen = false) {
 }
 
 /**
- * A folded section is one ledger row: an icon, a 14px title, a summary in
- * ink-3 that states what is inside, and a chevron. It sits among a card's
+ * A folded section is one ledger row: a chevron that turns when open, a 14px
+ * title and a summary in ink-3 that states what is inside. No icon: the app
+ * draws every fold row the same way (B's fold row), and only some had one. It sits among a card's
  * rows and reads `--row-px` for its inset like they do, so its hover runs
  * edge to edge and its words line up with the card's title. Open is 200ms.
  * Nothing here is a card: a card inside a card is banned.
  */
 export function Fold({
-  title, summary, open, onToggle, icon: Icon, accessory, children, className, bodyClassName, tour,
+  title, summary, open, onToggle, accessory, children, className, bodyClassName, tour,
 }: {
   title: string;
   /** Reads in place of the content while folded. Keep it factual: "5h 20m planned · 1 unscheduled". */
   summary?: React.ReactNode;
   open: boolean;
   onToggle: () => void;
-  icon?: React.ComponentType<{ className?: string }>;
   /** Controls that belong to the header. Rendered beside the toggle, never inside it. */
   accessory?: React.ReactNode;
   children: React.ReactNode;
@@ -79,7 +79,6 @@ export function Fold({
               open && "rotate-90",
             )}
           />
-          {Icon && <Icon className="size-4 shrink-0 text-ink-3" />}
           {/* On a phone a summary that does not fit beside the title drops
               under it rather than losing its end — "over by 3h" is the part of
               Plan the day's line that matters, and it is the part cut first. */}

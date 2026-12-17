@@ -281,15 +281,10 @@ function MediaCard({ item, date }: { item: Media; date: string }) {
       onAction={() => scheduleMediaOnDay(item.id, date)}
       cover={
         // The poster is the shelf's own component, so a cover change over there
-        // lands here too; the rail only decides how much room it gets. At 34px
-        // the drawn title can only smudge, so the thumbnail keeps what actually
-        // reads at this size — the tint, the spine bar and the kind glyph.
-        // Real artwork is untouched: there is no drawn title to hide.
+        // lands here too; the rail only decides how much room it gets. Below
+        // 88px MediaCover draws only its glyph, so at 34px it needs no help.
         <div className="h-[46px] w-[34px] shrink-0 overflow-hidden rounded-sm">
-          <MediaCover
-            item={item}
-            className="size-full rounded-sm shadow-none [&_.display-serif]:hidden"
-          />
+          <MediaCover item={item} className="size-full rounded-sm shadow-none" />
         </div>
       }
       title={item.title}

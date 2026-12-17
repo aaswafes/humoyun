@@ -54,10 +54,14 @@ export default function TodayPage() {
       <PageHeader
         title="Today"
         subtitle={
-          // The header truncates its subtitle to one line; on a phone, beside Close
-          // the day, the open count is the part that would be cut, so it wraps.
+          // On a phone the header gives the subtitle two lines; the short day
+          // and month ("Thu 17 Dec") keep the open count from being the part cut.
           <span data-tour="today.masthead" className="block whitespace-normal">
-            {dayName(today)} <span className="tnum">{dayNumber(today)}</span> {monthName(today)}
+            <span className="max-md:hidden">{dayName(today)}</span>
+            <span className="md:hidden">{dayName(today, "short")}</span>{" "}
+            <span className="tnum">{dayNumber(today)}</span>{" "}
+            <span className="max-md:hidden">{monthName(today)}</span>
+            <span className="md:hidden">{monthName(today, true)}</span>
             {" · "}
             <span className="tnum">{formatHijri(hijri)}</span>
             {note && <> · {note}</>}
@@ -74,8 +78,8 @@ export default function TodayPage() {
         actions={
           <>
             <CloseDay date={today} now={now} />
-            {/* The tab bar's + is the phone's New task. */}
-            <Button variant="secondary" onClick={openQuickAdd} className="max-md:hidden">
+            {/* Below lg the tab bar's + is New task, so this one hides there. */}
+            <Button variant="secondary" onClick={openQuickAdd} className="max-lg:hidden">
               <Plus className="size-4" />
               New task
             </Button>

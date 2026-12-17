@@ -3,14 +3,14 @@
 import * as React from "react";
 import { Sun } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { useStore, overdueTasks, tasksOn } from "@/lib/store";
+import { useStore, overdueTasks, prayerStreak, tasksOn } from "@/lib/store";
 import { formatTime } from "@/lib/date";
 import { prayerLabel } from "@/lib/prayer";
 import type { Task } from "@/lib/types";
 import { Button, EmptyState } from "@/components/ui/primitives";
 import { Card, CardFooter, CardHeader, CARD_ROW_PX, EndLink } from "@/components/ui/card";
 import { InlineComposer, TaskList, type ListRowProps } from "@/components/tasks/task-list";
-import { ledgerTimeCol } from "@/components/tasks/task-row";
+import { columnTime, ledgerTimeCol } from "@/components/tasks/task-row";
 import { openQuickAdd } from "@/components/shell/quick-add";
 import { nextPrayer, openWindow, type TimesTriple } from "@/components/salah/windows";
 import { HANDLED_STATUSES, SLOT_WORD } from "@/components/salah/prayer-state";
@@ -81,7 +81,10 @@ export function RestOfToday({
   const openWin = openWindow(times, nowMin);
   const prayerAt = next.tomorrow ? null : next.at;
   const nextLabel = prayerLabel(next.name, date);
-
+  // The old Salah rail's streak (days with all five prayed), from the same
+  // helper as the Salah page's month card, so both pages show one number.
+  const streak = React.useMemo(() => prayerStreak(prayers, date), [prayers, date]);
+  const streakNote = streak > 0 ? ` · ${streak}-day streak` : "";
 
   function nowNote(t: Task): string {
     const end = endOf(t)!;
@@ -111,7 +114,7 @@ export function RestOfToday({
       const sub = openWin && openWin.name !== next.name
         ? `Prayer · ${prayerLabel(openWin.name, date)} open, ${spanWords(openWin.remaining)} left`
         : "Prayer";
-      return { at: prayerAt, name: nextLabel, sub };
+      return { at: prayerAt, name: nextLabel, sub: sub + streakNote };
     }
     if (openWin) {
       const status = prayers.find((p) => p.date === date && p.name === openWin.name)?.status ?? "none";
@@ -119,7 +122,7 @@ export function RestOfToday({
       return {
         at: openWin.window.start,
         name: prayerLabel(openWin.name, date),
-        sub: `Prayer · open until ${formatTime(((openWin.window.end % 1440) + 1440) % 1440, hour12)}${logged}`,
+        sub: `Prayer · open until ${formatTime(((openWin.window.end % 1440) + 1440) % 1440, hour12)}${logged}${streakNote}`,
       };
     }
     return null;
@@ -208,7 +211,7 @@ export function RestOfToday({
           {prayerRow && (
             <div className="flex min-h-14 items-center gap-3 px-[var(--row-px)] py-2">
               <span className={cn(ledgerTimeCol(hour12), "shrink-0 font-mono text-[14px] tracking-[-0.01em] text-ink-3 tnum max-md:hidden")}>
-                {formatTime(prayerRow.at, hour12)}
+                {columnTime(prayerRow.at, hour12)}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[14px] font-medium text-ink">{prayerRow.name}</span>
@@ -257,17 +260,24 @@ export function RestOfToday({
       </div>
 
       {closed.length > 0 && (
-        <CardFooter className="flex items-center gap-3">
-          <span className="min-w-0 flex-1 truncate max-md:whitespace-normal">
+        // One truncating line on a desktop. On a phone it stacks, as in the
+        // reference: the count, the titles clamped to two lines, then Show on
+        // a line of its own, so the footer never runs to four lines.
+        <CardFooter className="flex items-center gap-3 max-md:block">
+          <span className="min-w-0 flex-1 truncate max-md:block max-md:whitespace-normal">
             <span className="mr-2 font-medium text-ink">{doneCount} done</span>
             {dropped > 0 && <span className="mr-2">{dropped} dropped</span>}
-            {!doneFold.open && closed.map((t) => t.title || "Untitled").join(" · ")}
+            {!doneFold.open && (
+              <span className="max-md:mt-0.5 max-md:line-clamp-2">
+                {closed.map((t) => t.title || "Untitled").join(" · ")}
+              </span>
+            )}
           </span>
           <EndLink
             onClick={doneFold.toggle}
             aria-expanded={doneFold.open}
             aria-controls="today-done-rows"
-            className="-mr-1.5"
+            className="-mr-1.5 max-md:-ml-1.5 max-md:mt-1.5"
           >
             {doneFold.open ? "Hide" : "Show"}
           </EndLink>

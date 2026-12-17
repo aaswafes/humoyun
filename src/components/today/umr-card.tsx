@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Hourglass } from "lucide-react";
 import { MINUTES_IN_DAY, UMR_CATEGORIES, UMR_META, damBalance, sumTotals, totalsOf } from "@/lib/umr";
-import { CategoryBar } from "@/components/umr/category-bar";
+import { CategoryBar, KindDot } from "@/components/umr/category-bar";
 import { useUmrLedger } from "@/components/umr/use-umr";
 import { fmtMin, pct } from "@/components/umr/derive";
 import { RailCard, RailEmpty, RailLink, RailMeta } from "./rail-card";
@@ -56,9 +56,8 @@ export function UmrCard({ date }: { date: string }) {
           <ul className="mt-2.5 flex flex-col gap-1">
             {UMR_CATEGORIES.filter((c) => totals[c] > 0).map((c) => (
               <li key={c} className="flex items-center gap-2 text-[14px]">
-                <span className={`tint-${UMR_META[c].tint} shrink-0`}>
-                  <span className="block size-2 rounded-full" style={{ background: "var(--tint)" }} aria-hidden />
-                </span>
+                {/* The Umr page's own dot, so the kinds look the same in both places. */}
+                <KindDot category={c} />
                 <span className="min-w-0 flex-1 truncate text-ink-2">{UMR_META[c].label}</span>
                 <span className="shrink-0 text-ink-3 tnum">{fmtMin(totals[c])}</span>
                 <span className="w-[34px] shrink-0 text-right text-[13px] text-ink-3 tnum">

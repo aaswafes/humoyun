@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Check, NotebookPen } from "lucide-react";
+import { Check } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import { addDays } from "@/lib/date";
@@ -90,7 +90,6 @@ export function DayLogPanel({ date, className }: { date: string; className?: str
 
   return (
     <Fold
-      icon={NotebookPen}
       title="How today felt"
       summary={summary}
       open={open}

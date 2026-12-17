@@ -120,6 +120,11 @@ export function SelectableRow({
               // Revealed by hover, so a touch screen — which has none — shows it
               // always, centred on the row like the row's own "…" beside it.
               "touch:flex touch:items-center touch:opacity-100",
+              // Except on a phone, where a second button cut every title to
+              // about 20 characters. Each of these actions is already in the
+              // row's own "…" (Today, Tomorrow, Next week, Pick a date…, Move
+              // to Inbox) or its done box (reopen), so nothing is lost.
+              "max-md:hidden max-md:touch:hidden",
             )}
           >
             {trailing}

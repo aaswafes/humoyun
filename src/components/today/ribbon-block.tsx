@@ -282,7 +282,6 @@ export function RibbonBlock({
         // Holding an edge is exactly the press iOS would spend on the loupe.
         "touch:select-none touch:[-webkit-touch-callout:none]",
         task.color ? `tint-${task.color}` : "tint-slate",
-        done && "opacity-55",
         grabbing && "z-20",
       )}
       style={{
@@ -290,8 +289,11 @@ export function RibbonBlock({
         width: `calc(${width}% - 2px)`,
         top: 2 + lane * (laneH + laneGap),
         height: laneH,
-        background: "var(--tint-soft)",
-        color: "var(--tint-ink)",
+        // A finished block steps back to grey with an ink-3 label, keeping
+        // only its tint spine. Dimming the whole block took the label under
+        // 3:1 in dark; the tint is for what is still to come.
+        background: done ? "var(--hover)" : "var(--tint-soft)",
+        color: done ? "var(--ink-3)" : "var(--tint-ink)",
         boxShadow: "inset 2px 0 0 0 var(--tint)",
       }}
     >

@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { Check } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import { dayName, weekDates } from "@/lib/date";
@@ -9,19 +8,26 @@ import {
   buildLogIndex, habitScheduledOn, habitStreakOn, isHabitComplete, weeklyTarget, NO_COUNTS,
 } from "@/lib/habits";
 import { Card, CardFooter, CardHeader, CARD_ROW_PX, EndLink } from "@/components/ui/card";
+import { DayMark } from "@/components/habits/day-control";
+import { weekHabitDays } from "@/components/habits/habit-utils";
 import { RailEmpty, RailLink } from "./rail-card";
 
 /**
- * Today's habits as a key–value card: a check or an empty box, the habit,
- * and its value on the right: the streak once it is kept ("21 days"), the
- * count for a counted habit ("10/20"), or "Not yet". The whole row logs one,
- * as the old rail's checkbox did. The week's dots stepped down to a number:
+ * Today's habits as a key–value card: the Habits page's own mark (an ink
+ * square with a canvas tick when done, filling as a count climbs, an empty
+ * box when not yet), the habit, and its value on the right: the streak once
+ * it is kept ("21 days"), the count for a counted habit ("10/20"), or "Not
+ * yet". A done habit's name steps back to ink-3, as on the Habits page. The
+ * whole row logs one, as the old rail's checkbox did; on a done habit it
+ * clears the day, and says so. The week's dots stepped down to a number:
  * each row's tooltip and label carry its week, and the footer the total.
  */
 export function HabitsCard({ date, className }: { date: string; className?: string }) {
   const habits = useStore((s) => s.habits);
   const habitLogs = useStore((s) => s.habitLogs);
   const toggleHabit = useStore((s) => s.toggleHabit);
+  const logHabit = useStore((s) => s.logHabit);
+  const toast = useStore((s) => s.toast);
   const weekStart = useStore((s) => s.profile?.week_start ?? 1);
 
   const logIndex = React.useMemo(() => buildLogIndex(habitLogs), [habitLogs]);
@@ -36,15 +42,8 @@ export function HabitsCard({ date, className }: { date: string; className?: stri
   const completed = due.filter((h) => isHabitComplete(h, countOf(h.id))).length;
 
   // The week behind the day: how many scheduled days have actually landed.
-  const weekTotals = live.reduce(
-    (acc, habit) => {
-      const counts = logIndex.get(habit.id) ?? NO_COUNTS;
-      acc.target += weeklyTarget(habit);
-      acc.hit += week.filter((iso) => isHabitComplete(habit, counts.get(iso))).length;
-      return acc;
-    },
-    { hit: 0, target: 0 },
-  );
+  // The Habits page counts its week through the same helper, so the two agree.
+  const weekTotals = weekHabitDays(live, logIndex, date, weekStart);
 
   return (
     <Card className={className} data-tour="today.habits">
@@ -84,13 +83,26 @@ export function HabitsCard({ date, className }: { date: string; className?: stri
                     type="button"
                     role="checkbox"
                     aria-checked={complete ? true : count > 0 ? "mixed" : false}
-                    onClick={() => toggleHabit(habit.id, date)}
+                    onClick={() => {
+                      toggleHabit(habit.id, date);
+                      // Clearing a finished count (8/8 to nothing) is one
+                      // stray tap away, so it can be taken back.
+                      if (complete && counted) {
+                        toast({
+                          title: `Cleared ${habit.name}`,
+                          description: `${count}/${habit.target_count} today`,
+                          action: { label: "Undo", run: () => logHabit(habit.id, date, count) },
+                        });
+                      }
+                    }}
                     title={`${hitThisWeek} of ${target} this week${streak > 0 ? ` · ${streak} day streak` : ""}`}
                     aria-label={
-                      `${habit.name} — ${count} of ${habit.target_count} today, ` +
-                      `${hitThisWeek} of ${target} this week` +
+                      (complete
+                        ? `${habit.name}, done`
+                        : `${habit.name}, ${count} of ${habit.target_count} today`) +
+                      `, ${hitThisWeek} of ${target} this week` +
                       (streak > 0 ? `, ${streak} day streak` : "") +
-                      ". Log one."
+                      (complete ? ". Clear today." : ". Log one.")
                     }
                     className={cn(
                       // The rules sit inside the row's inset, as in the
@@ -106,19 +118,19 @@ export function HabitsCard({ date, className }: { date: string; className?: stri
                         i > 0 && "border-t border-line-soft",
                       )}
                     >
-                      <span aria-hidden className="grid size-[18px] shrink-0 place-items-center">
-                        {complete ? (
-                          <Check className="size-4 text-ink" strokeWidth={2} />
-                        ) : (
-                          <span className="block size-[18px] rounded-sm border-[1.5px] border-ink-3" />
-                        )}
+                      <DayMark
+                        state={complete ? "done" : count > 0 ? "partial" : "due"}
+                        ratio={count / Math.max(1, habit.target_count)}
+                        size={18}
+                      />
+                      <span className={cn("min-w-0 flex-1 truncate text-[14px]", complete ? "text-ink-3" : "text-ink")}>
+                        {habit.name}
                       </span>
-                      <span className="min-w-0 flex-1 truncate text-[14px] text-ink">{habit.name}</span>
                       <span
                         className={cn(
                           "shrink-0 text-[14px] tnum",
                           counted && "font-mono tracking-[-0.01em]",
-                          !complete && !counted ? "text-ink-3" : "text-ink",
+                          complete || count > 0 ? "text-ink" : "text-ink-3",
                         )}
                       >
                         {value}

@@ -31,6 +31,16 @@ export function WeekCard({ date, className }: { date: string; className?: string
     });
   }, [tasks, prayers, date, weekStart]);
 
+  const scroller = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    const box = scroller.current;
+    const cell = box?.querySelector<HTMLElement>('[aria-current="date"]');
+    if (!box || !cell || box.scrollWidth <= box.clientWidth) return;
+    // Scroll the box only (scrollIntoView would move the page too).
+    const right = cell.offsetLeft + cell.offsetWidth - box.clientWidth;
+    if (right > box.scrollLeft) box.scrollLeft = right + 16;
+  }, [date]);
+
   const sum = days.reduce((acc, d) => ({ done: acc.done + d.done, total: acc.total + d.total }), { done: 0, total: 0 });
 
   return (
@@ -41,8 +51,11 @@ export function WeekCard({ date, className }: { date: string; className?: string
         end={<EndLink href="/review">Weekly review</EndLink>}
       />
 
-      <div className="mt-3 overflow-x-auto pb-5 [scrollbar-width:thin]">
-        <ol className={cn("grid min-w-[728px] grid-cols-7", CARD_PX)}>
+      {/* Seven columns of about 64px on a phone, as in the reference, so Mon
+          to Fri fit in view; the rest scroll inside the card, and the box is
+          scrolled on mount to keep today in view. From md up, 104px each. */}
+      <div ref={scroller} className="relative mt-3 overflow-x-auto pb-5 [scrollbar-width:thin]">
+        <ol className={cn("grid min-w-[490px] grid-cols-7 md:min-w-[728px]", CARD_PX)}>
           {days.map((day, i) => {
             const future = day.iso > date;
             const today = day.iso === date;
@@ -51,26 +64,26 @@ export function WeekCard({ date, className }: { date: string; className?: string
               <li
                 key={day.iso}
                 aria-current={today ? "date" : undefined}
-                className={cn("min-w-0 pr-3", i > 0 && "border-l border-line-soft pl-4 max-md:pl-3")}
+                className={cn("min-w-0 pr-3 max-md:pr-1.5", i > 0 && "border-l border-line-soft pl-4 max-md:pl-2")}
               >
                 <p className={cn("text-[14px]", today ? "font-medium text-ink" : "text-ink-3")}>
                   {dayName(day.iso, "short")} <span className="tnum">{dayNumber(day.iso)}</span>
                 </p>
                 <p className="mt-1.5 tnum" aria-label={`${day.done} of ${day.total} tasks done`}>
-                  <span className={cn("text-[20px] leading-7", future ? "text-ink-3" : "text-ink")}>{day.done}</span>
+                  <span className={cn("text-[20px] leading-7 max-md:text-[18px]", future ? "text-ink-3" : "text-ink")}>{day.done}</span>
                   <span className="text-[13px] text-ink-3">/{day.total}</span>
                 </p>
                 <div
                   role="img"
                   aria-label={`${prayedCount} of 5 prayers recorded`}
-                  className="mt-2.5 flex gap-1"
+                  className="mt-2.5 flex gap-1 max-md:gap-0.5"
                 >
                   {day.prayed.map((on, k) => (
                     <span
                       key={PRAYER_NAMES[k]}
                       title={PRAYER_LABELS[PRAYER_NAMES[k]]}
                       className={cn(
-                        "block size-3 shrink-0 rounded-[3px]",
+                        "block size-3 shrink-0 rounded-[3px] max-md:size-2 max-md:rounded-[2px]",
                         on ? "bg-ink" : "border-[1.5px] border-line-strong",
                       )}
                     />

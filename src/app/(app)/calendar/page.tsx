@@ -387,7 +387,7 @@ export default function CalendarPage() {
             {/* The tab bar's + is the phone's New. Secondary, as on every
                 other page header: the ink fill is kept for a screen's one
                 committing action, and a calendar's is not "new". */}
-            <Button size="sm" onClick={openQuickAdd} className="max-md:hidden" data-tour="calendar.new">
+            <Button size="sm" onClick={openQuickAdd} className="max-lg:hidden" data-tour="calendar.new">
               <Plus className="size-3.5" />
               New
             </Button>

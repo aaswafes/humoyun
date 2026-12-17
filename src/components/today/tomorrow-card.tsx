@@ -8,6 +8,7 @@ import { useStore, tasksOn } from "@/lib/store";
 import { addDays, dayName, dayNumber, formatDuration, formatTime, weekday } from "@/lib/date";
 import { isJumuah } from "@/lib/prayer";
 import { Card, CardFooter, CardHeader, CARD_ROW_PX, EndLink } from "@/components/ui/card";
+import { columnTime } from "@/components/tasks/task-row";
 import type { TimesTriple } from "@/components/salah/windows";
 import { useFold } from "./fold";
 
@@ -119,7 +120,7 @@ export function TomorrowCard({
                     line.at != null ? "font-mono tracking-[-0.01em] text-ink" : "text-ink-3",
                   )}
                 >
-                  {line.at != null ? formatTime(line.at, hour12) : "Anytime"}
+                  {line.at != null ? columnTime(line.at, hour12) : "Anytime"}
                 </span>
                 <span className="min-w-0 flex-1 truncate text-[14px] text-ink">{line.what}</span>
                 {line.value && <span className="shrink-0 text-[13px] text-ink-3 tnum">{line.value}</span>}

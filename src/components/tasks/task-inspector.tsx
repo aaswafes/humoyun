@@ -3,10 +3,10 @@
 import * as React from "react";
 import {
   X, Calendar, Clock, Flag, Hash, Palette, Trash2, Plus, Repeat,
-  Target, ListTree, Timer as TimerIcon, CheckSquare, Inbox, Shapes,
-  History, Copy, MoreHorizontal, Ban, Link2, ChevronUp,
+  Target, Timer as TimerIcon, CheckSquare, Inbox, Shapes,
+  Copy, MoreHorizontal, Ban, ChevronUp,
   ChevronDown, ChevronRight, CornerDownRight, Sparkles, Milestone, CalendarClock,
-  Check, CircleDot, Search, AlignLeft, BookOpen, SlidersHorizontal, Boxes, Hourglass, ArrowRight,
+  Check, CircleDot, Search, Boxes, Hourglass, ArrowRight,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore, subtasksOf, orderBetween, uid } from "@/lib/store";
@@ -118,10 +118,9 @@ function InspectorRow({
  * the panel remembers which sections they like open.
  */
 function Fold({
-  id, icon: Icon, title, summary, defaultOpen, children,
+  id, title, summary, defaultOpen, children,
 }: {
   id: string;
-  icon: React.ComponentType<{ className?: string }>;
   title: string;
   summary?: React.ReactNode;
   defaultOpen: boolean;
@@ -136,15 +135,19 @@ function Fold({
         aria-expanded={open}
         className="group flex min-h-11 w-full items-center gap-2.5 text-left cursor-pointer"
       >
-        <Icon className="size-4 shrink-0 text-ink-4" />
-        <span className="shrink-0 text-[14px] font-medium text-ink">{title}</span>
-        <span className="min-w-0 flex-1 truncate text-[13px] text-ink-3">{summary}</span>
+        {/* B's fold row, as on Today and in the sheets: the chevron leads and
+            turns when open, then the title and its summary on one baseline. */}
         <ChevronRight
+          aria-hidden
           className={cn(
-            "size-3.5 shrink-0 text-ink-4 transition-transform duration-200 group-hover:text-ink-3",
+            "size-3.5 shrink-0 text-ink-3 transition-transform duration-200 ease-[var(--ease-out-apple)] group-hover:text-ink",
             open && "rotate-90",
           )}
         />
+        <span className="flex min-w-0 flex-1 items-baseline gap-2">
+          <span className="shrink-0 text-[14px] font-medium text-ink">{title}</span>
+          <span className="min-w-0 truncate text-[13px] text-ink-3">{summary}</span>
+        </span>
       </button>
       {open && <div style={FOLD_ANIM} className="pb-4">{children}</div>}
     </div>
@@ -489,7 +492,7 @@ export function TaskInspector() {
 
   return (
     <>
-      <Sheet open onClose={close} width={420} resizeKey="task">
+      <Sheet open onClose={close} width={480} resizeKey="task">
         {/* header — on touch the four buttons stand a little apart, since each
             one's fingertip press area is wider than the button itself */}
         <div className="flex h-12 shrink-0 items-center gap-1 border-b border-line px-4 touch:gap-2">
@@ -554,13 +557,16 @@ export function TaskInspector() {
                 >
                   {current.status === "dropped" ? "Un-drop" : "Drop"}
                 </MenuItem>
+                {/* Destructive actions live at the end of the … menu, the
+                    same place in every sheet. */}
+                <MenuSeparator />
+                <MenuItem icon={Trash2} danger onClick={() => { setConfirmDelete(true); closeMenu(); }}>
+                  Delete task
+                </MenuItem>
               </>
             )}
           </Popover>
 
-          <IconButton label="Delete task" size="md" tone="danger" onClick={() => setConfirmDelete(true)}>
-            <Trash2 />
-          </IconButton>
           <SheetMaximize />
           <IconButton label="Close" size="md" onClick={close}><X /></IconButton>
         </div>
@@ -714,7 +720,6 @@ export function TaskInspector() {
           <div className="mt-5">
             <Fold
               id="details"
-              icon={SlidersHorizontal}
               title="Details"
               summary={detailBits.length ? detailBits.join(" · ") : "Estimate, type, Umr, colour, tags, repeat, project, goal"}
               defaultOpen={false}
@@ -1010,7 +1015,6 @@ export function TaskInspector() {
 
             <Fold
               id="notes"
-              icon={AlignLeft}
               title="Notes"
               summary={notesSummary || "Empty"}
               defaultOpen={!!notesSummary}
@@ -1027,7 +1031,6 @@ export function TaskInspector() {
 
             <Fold
               id="checklist"
-              icon={CheckSquare}
               title="Checklist"
               summary={current.checklist.length > 0 ? `${checklistDone}/${current.checklist.length} done` : "None yet"}
               defaultOpen={current.checklist.length > 0}
@@ -1154,7 +1157,6 @@ export function TaskInspector() {
 
             <Fold
               id="subtasks"
-              icon={ListTree}
               title="Subtasks"
               summary={subtasks.length > 0 ? `${subDone}/${subtasks.length} done` : "None yet"}
               defaultOpen={subtasks.length > 0}
@@ -1272,7 +1274,6 @@ export function TaskInspector() {
 
             <Fold
               id="dependencies"
-              icon={Link2}
               title="Dependencies"
               summary={
                 depCount === 0
@@ -1357,7 +1358,6 @@ export function TaskInspector() {
 
             <Fold
               id="activity"
-              icon={History}
               title="Activity"
               summary={`Last edited ${stamp(current.updated_at, hour12) || "—"}`}
               defaultOpen={false}
@@ -1384,7 +1384,6 @@ export function TaskInspector() {
             {book && (
               <Fold
                 id="reading"
-                icon={BookOpen}
                 title="Reading"
                 summary={`${book.title} · pages ${current.page_from}–${current.page_to}`}
                 defaultOpen={false}

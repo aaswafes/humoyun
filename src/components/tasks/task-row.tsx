@@ -139,9 +139,18 @@ const ASIDE =
   "cursor-pointer transition-colors duration-120 hover:bg-hover hover:text-ink " +
   "touch-hit [--touch-hit:-8px_-2px]";
 
-/** The quiet dot between two facts on the secondary line. */
+/**
+ * The quiet dot before a fact on the secondary line. Every fact carries one in
+ * a fixed 10px slot; the line is shifted left by that slot and clipped, so the
+ * dot of whichever fact starts a line (the first, or one that wrapped) falls
+ * outside and no line ever starts with a lone "·".
+ */
 function MetaDot({ className }: { className?: string }) {
-  return <span aria-hidden className={cn("select-none text-[13px] leading-[18px] text-ink-4", className)}>·</span>;
+  return (
+    <span aria-hidden className={cn("w-2.5 shrink-0 select-none text-center text-[13px] leading-[18px] text-ink-4", className)}>
+      ·
+    </span>
+  );
 }
 
 /**
@@ -163,6 +172,8 @@ interface MetaChip {
    * up, and says it again under the title where that column does not fit.
    */
   phoneOnly?: boolean;
+  /** Drawn only in a narrow row, where the right-hand column steps aside. */
+  narrowOnly?: boolean;
 }
 
 /**
@@ -172,6 +183,29 @@ interface MetaChip {
 export function ledgerTimeCol(hour12: boolean) {
   return hour12 ? "w-[156px]" : "w-[112px]";
 }
+
+/**
+ * A clock time for a timetable column: on the 12-hour clock "8 AM" becomes
+ * "8:00 AM", so it reads as the same kind of value as "10:15 AM" above it.
+ * Running prose keeps formatTime's short form.
+ */
+export function columnTime(min: number, hour12: boolean): string {
+  const t = formatTime(min, hour12);
+  return hour12 ? t.replace(/^(\d{1,2}) (AM|PM)$/, "$1:00 $2") : t;
+}
+
+/** A range for a timetable column, each end in columnTime's fixed form. */
+export function columnRange(start: number, end: number | null, hour12: boolean): string {
+  if (end == null) return columnTime(start, hour12);
+  return hour12
+    ? `${columnTime(start, hour12)} – ${columnTime(end, hour12)}`
+    : `${columnTime(start, hour12)}–${columnTime(end, hour12)}`;
+}
+
+// Narrow rows: below 420px of row width (the `@max-[420px]/row` classes) the
+// right-hand column (length, estimate, date) moves onto the secondary line:
+// a phone, the calendar's 300px side card, the 344px day peek. The title gets
+// the width; the facts stay one tap away.
 
 const TIME_PRESETS: { label: string; min: number }[] = [
   { label: "7:00", min: 420 },
@@ -724,19 +758,32 @@ function TaskRowBase({
 
   // A tag is a small soft chip, grey on any ground: the hover layer reads on
   // the page and inside a white card alike. The × takes no room until the
-  // pointer is on the chip, so a row of tags does not carry blank gaps; on
-  // touch it is always drawn, because that is how a tap says what it does.
-  const tagChip = (tag: string) => (
+  // pointer is on the chip, so a row of tags does not carry blank gaps. On
+  // touch there is no hover to reveal it, and an × on every chip crowded the
+  // row, so a tag there is just a label: a tap passes through to the row and
+  // opens the task, where its tags are edited.
+  // `inMenu`: drawn in a popover, where there is no row to fall through to
+  // and room for the ×, so it stays removable on touch.
+  const tagChip = (tag: string, inMenu = false) => (
     <button
       key={tag}
       onClick={() => removeTag(tag)}
       aria-label={`Remove tag ${tag}`}
-      className={cn("group/tag -my-[5px] flex h-7 max-w-[150px] items-center px-0.5 cursor-pointer", TAG_TOUCH)}
+      className={cn(
+        "group/tag -my-[5px] flex h-7 max-w-[150px] items-center px-0.5 cursor-pointer",
+        !inMenu && "touch:pointer-events-none",
+        TAG_TOUCH,
+      )}
     >
       <span className="inline-flex h-5 min-w-0 items-center gap-0.5 rounded-sm bg-hover px-1.5 text-[12px] leading-none text-ink-3 transition-colors duration-120 group-hover/tag:bg-active group-hover/tag:text-ink">
         <Hash className="size-2.5 shrink-0 text-ink-4" />
         <span className="truncate">{tag}</span>
-        <X className="hidden size-2.5 shrink-0 group-hover/tag:inline group-focus-visible/tag:inline touch:inline" />
+        <X
+          className={cn(
+            "hidden size-2.5 shrink-0 group-hover/tag:inline group-focus-visible/tag:inline",
+            inMenu ? "touch:inline" : "touch:hidden",
+          )}
+        />
       </span>
     </button>
   );
@@ -746,6 +793,8 @@ function TaskRowBase({
   // still the button it was as a chip: the length opens the time editor, the
   // date opens the date picker.
   const asides: React.ReactNode[] = [];
+  // The same facts for a narrow row's secondary line (see Narrow rows, above).
+  const narrowMetas: MetaChip[] = [];
   const dateISO = task.date;
   const span =
     task.start_min != null && task.end_min != null && task.end_min > task.start_min
@@ -771,6 +820,23 @@ function TaskRowBase({
       </Popover>,
     );
   } else if (task.start_min == null && task.duration_min != null) {
+    const estimate = task.duration_min;
+    narrowMetas.push({
+      key: "estimate",
+      label: `estimated ${formatDuration(estimate)}`,
+      node: (
+        <Popover
+          className="w-[236px]"
+          trigger={
+            <button className={cn(CHIP, "tnum")} aria-label={`Give this a start time — estimated ${formatDuration(estimate)}`}>
+              {formatDuration(estimate)}
+            </button>
+          }
+        >
+          {(close) => <TimeEditor task={task} onDone={close} />}
+        </Popover>
+      ),
+    });
     asides.push(
       <Popover
         key="estimate"
@@ -791,31 +857,41 @@ function TaskRowBase({
   }
 
   if (showDate) {
+    const dateBody = (close: () => void) =>
+      dateISO ? (
+        <TaskDatePicker
+          value={dateISO}
+          onPick={(iso) => { moveTo(iso); close(); }}
+          onClear={() => { moveTo(null); close(); }}
+        />
+      ) : (
+        <TaskDatePicker value={null} onPick={(iso) => { moveTo(iso); close(); }} />
+      );
+    const dateLabel = dateISO ? `Reschedule — currently ${friendlyDate(dateISO)}` : "Schedule this task";
+    narrowMetas.unshift({
+      key: "date",
+      label: dateISO ? friendlyDate(dateISO) : "no date",
+      node: (
+        <Popover
+          className="w-[256px]"
+          trigger={<button className={cn(CHIP, "tnum")} aria-label={dateLabel}>{dateISO ? friendlyDate(dateISO) : "No date"}</button>}
+        >
+          {dateBody}
+        </Popover>
+      ),
+    });
     asides.push(
       <Popover
         key="date"
         className="w-[256px]"
         align="end"
         trigger={
-          <button
-            className={cn(ASIDE, "min-w-[64px]")}
-            aria-label={dateISO ? `Reschedule — currently ${friendlyDate(dateISO)}` : "Schedule this task"}
-          >
+          <button className={cn(ASIDE, "min-w-[64px]")} aria-label={dateLabel}>
             {dateISO ? friendlyDate(dateISO) : "No date"}
           </button>
         }
       >
-        {(close) =>
-          dateISO ? (
-            <TaskDatePicker
-              value={dateISO}
-              onPick={(iso) => { moveTo(iso); close(); }}
-              onClear={() => { moveTo(null); close(); }}
-            />
-          ) : (
-            <TaskDatePicker value={null} onPick={(iso) => { moveTo(iso); close(); }} />
-          )
-        }
+        {dateBody}
       </Popover>,
     );
   }
@@ -959,13 +1035,13 @@ function TaskRowBase({
                 </button>
               }
             >
-              <div className="flex flex-wrap items-center gap-1 p-1">{restTags.map(tagChip)}</div>
+              <div className="flex flex-wrap items-center gap-1 p-1">{restTags.map((t) => tagChip(t, true))}</div>
             </Popover>
           )}
         </span>
       ),
       expandedNode: (
-        <span className="inline-flex flex-wrap items-center gap-0.5">{task.tags.map(tagChip)}</span>
+        <span className="inline-flex flex-wrap items-center gap-0.5">{task.tags.map((t) => tagChip(t, true))}</span>
       ),
     });
   }
@@ -1002,9 +1078,21 @@ function TaskRowBase({
   const visible = META_VISIBLE + (ledger && metas[0]?.phoneOnly ? 1 : 0);
   const metaShown = metas.slice(0, visible);
   const metaRest = metas.slice(visible);
-  // The first fact a wide screen draws: its leading dot would hang on the
-  // hidden time, so it goes too from md up.
-  const firstWide = metaShown.findIndex((m) => !m.phoneOnly);
+  // The line as drawn: a narrow row's date and estimate lead it (a ledger
+  // row hides its right-hand column on a phone, so there they are phone-only).
+  const lineItems: MetaChip[] = [
+    ...narrowMetas.map((m) => (ledger ? { ...m, phoneOnly: true } : { ...m, narrowOnly: true })),
+    ...metaShown,
+  ];
+  // A line holding only facts some widths skip is not drawn at those widths.
+  const lineAlways = metaRest.length > 0 || lineItems.some((m) => !m.phoneOnly && !m.narrowOnly);
+  const lineOnPhone = lineItems.some((m) => m.phoneOnly);
+  const lineWhenNarrow = lineItems.some((m) => m.narrowOnly);
+  const lineHide = lineAlways
+    ? undefined
+    : lineOnPhone && lineWhenNarrow
+      ? "md:@min-[420px]/row:hidden"
+      : lineOnPhone ? "md:hidden" : lineWhenNarrow ? "@min-[420px]/row:hidden" : undefined;
   // Any activator useDragBody produced — with useAppSensors that is
   // onMouseDown + onTouchStart, and no onPointerDown at all.
   const grabbable = !!(dragProps?.onPointerDown || dragProps?.onMouseDown || dragProps?.onTouchStart);
@@ -1124,14 +1212,18 @@ function TaskRowBase({
   }
 
   const twoLine = metas.length > 0;
+  // Only a narrow row draws a secondary line: two-line padding there alone.
+  const narrowTwoLine = !twoLine && narrowMetas.length > 0;
   const span0 =
     task.start_min != null && task.end_min != null && task.end_min > task.start_min
-      ? formatRange(task.start_min, task.end_min, hour12)
-      : task.start_min != null ? formatTime(task.start_min, hour12) : null;
+      ? columnRange(task.start_min, task.end_min, hour12)
+      : task.start_min != null ? columnTime(task.start_min, hour12) : null;
 
   return (
     <div
-      className={cn("group/task", className)}
+      // A size container, so the row can lay itself out by its own width
+      // (see Narrow rows) wherever it is placed, not by the screen's.
+      className={cn("group/task @container/row", className)}
       data-task-row={task.id}
       onKeyDown={onKeyDown}
     >
@@ -1150,8 +1242,9 @@ function TaskRowBase({
           // with the times beside and above it.
           ledger ? "items-center md:min-h-14" : "items-start",
           compact
-            ? twoLine ? "py-1.5" : "py-2"
-            : twoLine ? "py-2 touch:pb-2.5" : "py-3",
+            ? twoLine ? "py-1.5" : narrowTwoLine ? "py-2 @max-[420px]/row:py-1.5" : "py-2"
+            : twoLine ? "py-2 touch:pb-2.5"
+              : narrowTwoLine ? "py-3 @max-[420px]/row:py-2 @max-[420px]/row:touch:pb-2.5" : "py-3",
           grabbable && DRAG_BODY_CLASS,
           selected ? "bg-selected" : "hover:bg-hover",
         )}
@@ -1346,50 +1439,51 @@ function TaskRowBase({
             {task.kind === "milestone" && <Milestone className="size-3 shrink-0 text-ink-3" aria-label="Milestone" />}
           </div>
 
-          {/* meta line — three facts, the rest one click away */}
-          {twoLine && (
-            <div
-              className={cn(
-                "mt-0.5 -ml-1 flex min-h-[18px] flex-wrap items-center gap-x-0.5 gap-y-1.5 touch:mt-1",
-                firstWide === -1 && metaRest.length === 0 && "md:hidden",
-              )}
-            >
-              {/* Each dot travels with the fact after it, so a line that wraps
-                  never ends on a dangling dot. */}
-              {metaShown.map((m, i) => (
-                <span
-                  key={m.key}
-                  className={cn("inline-flex min-w-0 max-w-full items-center gap-x-0.5", m.phoneOnly && "md:hidden")}
-                >
-                  {i > 0 && <MetaDot className={i === firstWide ? "md:hidden" : undefined} />}
-                  {m.node}
-                </span>
-              ))}
+          {/* meta line — three facts, the rest one click away. The outer box
+              clips sideways only (touch reach still extends below), which is
+              what hides the dot of a fact that starts a line; see MetaDot. */}
+          {(twoLine || narrowTwoLine) && (
+            <div className={cn("mt-0.5 -ml-1.5 overflow-x-clip pl-0.5 touch:mt-1", lineHide)}>
+              <div className="-ml-2.5 flex min-h-[18px] flex-wrap items-center gap-y-1.5">
+                {lineItems.map((m) => (
+                  <span
+                    key={m.key}
+                    className={cn(
+                      "inline-flex min-w-0 max-w-full items-center",
+                      m.phoneOnly && "md:hidden",
+                      m.narrowOnly && "@min-[420px]/row:hidden",
+                    )}
+                  >
+                    <MetaDot />
+                    {m.node}
+                  </span>
+                ))}
 
-              {metaRest.length > 0 && (
-                <span className="inline-flex items-center gap-x-0.5">
-                <MetaDot />
-                <Popover
-                  className="w-[232px]"
-                  trigger={
-                    <button
-                      className={CHIP}
-                      aria-label={`${metaRest.length} more details — ${metaRest.map((m) => m.label).join(", ")}`}
+                {metaRest.length > 0 && (
+                  <span className="inline-flex items-center">
+                    <MetaDot />
+                    <Popover
+                      className="w-[232px]"
+                      trigger={
+                        <button
+                          className={CHIP}
+                          aria-label={`${metaRest.length} more details — ${metaRest.map((m) => m.label).join(", ")}`}
+                        >
+                          <MoreHorizontal className="size-3.5 shrink-0" />
+                        </button>
+                      }
                     >
-                      <MoreHorizontal className="size-3.5 shrink-0" />
-                    </button>
-                  }
-                >
-                  <div className="flex flex-col items-start gap-0.5 p-1 touch:gap-1">
-                    {metaRest.map((m) => (
-                      <div key={m.key} className="flex min-h-7 max-w-full items-center px-0.5 touch:min-h-10">
-                        {m.expandedNode ?? m.node}
+                      <div className="flex flex-col items-start gap-0.5 p-1 touch:gap-1">
+                        {metaRest.map((m) => (
+                          <div key={m.key} className="flex min-h-7 max-w-full items-center px-0.5 touch:min-h-10">
+                            {m.expandedNode ?? m.node}
+                          </div>
+                        ))}
                       </div>
-                    ))}
-                  </div>
-                </Popover>
-                </span>
-              )}
+                    </Popover>
+                  </span>
+                )}
+              </div>
             </div>
           )}
         </div>
@@ -1401,6 +1495,8 @@ function TaskRowBase({
               "flex shrink-0 items-center gap-2 self-center touch:relative touch:z-[1]",
               // only the length, which a phone does not draw: no empty column
               asides.length === 1 && span != null && "max-md:hidden",
+              // A narrow row moves these onto its secondary line instead.
+              "@max-[420px]/row:hidden",
               // A phone's ledger row is two lines and the title gets the
               // width; the length and date stay a tap away in the inspector.
               ledger && "max-md:hidden",

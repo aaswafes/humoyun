@@ -7,7 +7,7 @@ import {
   type CollisionDetection, type DragEndEvent, type DragOverEvent, type DragStartEvent,
 } from "@dnd-kit/core";
 import {
-  ArrowRight, CalendarRange, Clock, GripVertical, PanelRight, Sparkles, Wand2,
+  ArrowRight, Clock, GripVertical, PanelRight, Sparkles, Wand2,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore, tasksOn } from "@/lib/store";
@@ -445,7 +445,6 @@ export function PlanStrip({ date, minutesNow }: { date: string; minutesNow: numb
   return (
     <Fold
       tour="today.plan"
-      icon={CalendarRange}
       title="Plan the day"
       summary={summary}
       open={open}
@@ -571,7 +570,7 @@ export function PlanStrip({ date, minutesNow }: { date: string; minutesNow: numb
               {overMin != null && dragging && (
                 <span
                   aria-hidden
-                  className="absolute rounded-[4px] border border-dashed border-accent bg-accent-soft"
+                  className="absolute rounded-[4px] border border-dashed border-line-strong bg-active"
                   style={{
                     left: `${Math.max(0, pctOf(overMin))}%`,
                     width: `${Math.max(1.2, (ghostLength / span) * 100)}%`,
@@ -612,7 +611,7 @@ export function PlanStrip({ date, minutesNow }: { date: string; minutesNow: numb
                     {(roomy || phone) && (
                       <span
                         className={cn(
-                          "text-[11px] leading-none text-ink-4",
+                          "text-[11px] leading-none text-ink-3",
                           !roomy && "md:hidden",
                           !phone && "max-md:hidden",
                         )}

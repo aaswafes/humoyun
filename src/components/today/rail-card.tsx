@@ -39,27 +39,24 @@ export function RailCard({
 
   return (
     <Card className={className} data-tour={tour}>
-      <header className={cn("flex items-center gap-2", CARD_PX, open ? "pt-3" : "py-3")}>
+      {/* B's folding card: the whole header is the toggle, the chevron sits
+          at the far right and points down when open. The end link and any
+          accessory sit outside the toggle, since buttons never nest. */}
+      <header className={cn("flex items-center gap-2", CARD_PX, open ? "pt-4" : "py-4")}>
         <button
           type="button"
           onClick={toggle}
           aria-expanded={open}
           aria-controls={bodyId}
-          className="group relative flex min-h-8 min-w-0 flex-1 cursor-pointer items-baseline gap-x-2.5 text-left touch-hit [--touch-hit:-6px_0px] max-md:flex-col max-md:gap-y-0.5"
+          className="group relative flex min-h-8 min-w-0 flex-1 cursor-pointer items-center gap-2 text-left touch-hit [--touch-hit:-6px_0px]"
         >
-          <h2 className="flex shrink-0 items-center gap-1.5 text-[16px] font-medium tracking-[-0.01em] text-ink">
-            {title}
-            <ChevronDown
-              aria-hidden
-              className={cn(
-                "size-3.5 self-center text-ink-3 transition-transform duration-200 ease-[var(--ease-out-apple)] group-hover:text-ink",
-                !open && "-rotate-90",
-              )}
-            />
-          </h2>
-          {summary && (
-            <span className="min-w-0 truncate text-[14px] text-ink-3 tnum max-md:whitespace-normal">{summary}</span>
-          )}
+          <span className="flex min-w-0 flex-1 items-baseline gap-x-2.5 max-md:flex-col max-md:gap-y-0.5">
+            <h2 className="shrink-0 text-[16px] font-medium tracking-[-0.01em] text-ink">{title}</h2>
+            {summary && (
+              <span className="min-w-0 truncate text-[14px] text-ink-3 tnum max-md:whitespace-normal">{summary}</span>
+            )}
+          </span>
+          {!(open && (accessory || href)) && <FoldChevron open={open} />}
         </button>
         {open && (accessory || href) && (
           <div className="-my-1 flex shrink-0 items-center gap-1">
@@ -69,6 +66,16 @@ export function RailCard({
                 Open
               </EndLink>
             )}
+            <button
+              type="button"
+              onClick={toggle}
+              aria-expanded={open}
+              aria-controls={bodyId}
+              aria-label={`Fold ${title}`}
+              className="group relative grid size-7 cursor-pointer place-items-center rounded-md transition-colors duration-150 hover:bg-hover touch-hit"
+            >
+              <FoldChevron open={open} />
+            </button>
           </div>
         )}
       </header>
@@ -87,6 +94,19 @@ export function RailCard({
         </div>
       </div>
     </Card>
+  );
+}
+
+/** The folding card's chevron: 16px ink-3, turning over when open, as on Stats and Settings. */
+function FoldChevron({ open }: { open: boolean }) {
+  return (
+    <ChevronDown
+      aria-hidden
+      className={cn(
+        "size-4 shrink-0 text-ink-3 transition-transform duration-200 ease-[var(--ease-out-apple)] group-hover:text-ink",
+        open && "rotate-180",
+      )}
+    />
   );
 }
 
@@ -127,32 +147,6 @@ const ROW =
   "transition-colors duration-150 ease-[var(--ease-out-apple)] hover:bg-hover " +
   // The row is the target: a fingertip tall on touch.
   "min-h-11";
-
-/** A side-card row whose whole surface is one action. */
-export function RailRow({
-  onClick, ariaLabel, ariaPressed, title, children, className,
-}: {
-  onClick: () => void;
-  ariaLabel: string;
-  ariaPressed?: boolean;
-  /** Hover text. The row stays readable without it — never hide state here alone. */
-  title?: string;
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      title={title}
-      aria-label={ariaLabel}
-      aria-pressed={ariaPressed}
-      className={cn(ROW, "cursor-pointer active:bg-active", className)}
-    >
-      {children}
-    </button>
-  );
-}
 
 /**
  * A row that holds more than one control. Interactive elements never nest, so

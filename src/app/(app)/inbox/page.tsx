@@ -167,7 +167,7 @@ function InboxSurface() {
             {/* The tab bar's + is the phone's New, as on every other page —
                 and, as on every other page, a secondary button: the ink fill
                 is kept for the one thing a card asks you to do. */}
-            <Button variant="secondary" onClick={openQuickAdd} className="shrink-0 max-md:hidden" data-tour="inbox.new">
+            <Button variant="secondary" onClick={openQuickAdd} className="shrink-0 max-lg:hidden" data-tour="inbox.new">
               <Plus className="size-4" />
               New
             </Button>

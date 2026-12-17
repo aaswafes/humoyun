@@ -178,7 +178,7 @@ export function BulkBar() {
   const shell = cn(
     "fixed left-1/2 z-[60] flex max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-1 rounded-lg px-1.5 py-1.5 pl-3",
     "bg-raised shadow-pop anim-slide",
-    // --bottom-inset is 0 on a desktop, so the pill sits where it always has;
+    // --bottom-inset is 0 on a desktop, so the bar sits where it always has;
     // on a phone it clears the tab bar and the home indicator instead of
     // landing on top of them.
     "bottom-[calc(var(--bottom-inset)+20px)] max-md:bottom-[calc(var(--bottom-inset)+12px)]",
@@ -219,7 +219,7 @@ export function BulkBar() {
         onKeyDown={roving.onKeyDown}
         onFocus={roving.onFocus}
       >
-        {/* `contents` on a desktop, so the pill lays out exactly as it did; on a
+        {/* `contents` on a desktop, so the bar lays out exactly as it did; on a
             phone this is the top row's left half: the count and Select all. */}
         <div className="contents max-md:col-span-3 max-md:row-start-1 max-md:flex max-md:min-w-0 max-md:items-center max-md:gap-1">
           <span

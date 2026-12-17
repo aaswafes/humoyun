@@ -318,7 +318,7 @@ function DayCell({
           rule the timetable puts over the next prayer. A phone's cells have no
           side rules and a big number at the top, so there it is a short
           rounded bar under the dots instead, clear of the day above and of
-          the chosen day's ink fill. */}
+          the chosen day's grey chip. */}
       {isToday && (
         <span
           aria-hidden
@@ -347,17 +347,19 @@ function DayCell({
       {/* Content column — transparent to the pointer except its own controls. */}
       <div className="pointer-events-none relative flex min-h-0 flex-1 flex-col p-1 max-md:overflow-hidden max-md:px-0">
         <div className="flex items-center gap-1 max-md:justify-center" style={{ height: HEADER_H }}>
-          {/* Mono like every number on the timetable. The chosen day is an
-              ink fill; today is accent ink on top of its rule — on the chosen
-              day the fill wins, and the rule above still marks it. */}
+          {/* Mono like every number on the timetable. The chosen day is grey,
+              as B selects (bg-active and a line ring, never a fill), and
+              today keeps its accent numeral when it is also the chosen day:
+              an ink chip was the brightest mark on the grid in dark. */}
           <span
             className={cn(
               "grid h-6 min-w-6 place-items-center rounded-md px-1 font-mono text-[13px] leading-none tnum",
               "transition-colors duration-150 max-md:h-8 max-md:min-w-8 max-md:text-[16px]",
-              selected
-                ? "bg-ink font-medium text-canvas"
-                : isToday
-                  ? "font-semibold text-accent"
+              selected && "bg-active font-medium ring-1 ring-line",
+              isToday
+                ? "font-semibold text-accent"
+                : selected
+                  ? "text-ink"
                   : inMonth
                     ? weekend ? "text-ink-2" : "text-ink"
                     : "text-ink-3",
@@ -990,16 +992,24 @@ function InlineDayDetail({
         <DayDetail date={date} />
       </div>
 
-      <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-line-soft px-4 py-3">
+      {/* One footer row: the day's verb on the left, the shelves on the
+          right. "Shelves" is short enough that the two never wrap apart. */}
+      <div className="mt-2 flex items-center justify-between gap-2 border-t border-line-soft px-4 py-3">
         {unfinished.length > 0 && (
           <Button size="sm" onClick={push}>
             <ChevronsRight className="size-3.5" aria-hidden />
             Move <span className="tnum">{unfinished.length}</span> to tomorrow
           </Button>
         )}
-        <Button size="sm" variant="ghost" onClick={onOpenShelves} className="-mr-2 ml-auto">
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={onOpenShelves}
+          aria-label={`Books and shelves, ${onShelves} waiting`}
+          className="-mr-2 ml-auto shrink-0"
+        >
           <BookOpen className="size-3.5" aria-hidden />
-          Books &amp; shelves
+          Shelves
           <span className="text-ink-3 tnum">{onShelves}</span>
         </Button>
       </div>
