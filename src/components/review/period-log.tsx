@@ -14,7 +14,7 @@ import { Button, EmptyState, IconButton, Segmented } from "@/components/ui/primi
 import { ConfirmDialog, MenuItem, MenuLabel, MenuSeparator, Popover } from "@/components/ui/overlays";
 import { MiniCalendar } from "@/components/ui/mini-calendar";
 import { TaskRow } from "@/components/tasks/task-row";
-import { Fold } from "./section";
+import { CardFooter, FoldCard, MoreRow, PAD_X, ROW_PX, ROWS, Section } from "./section";
 import { plural } from "./metrics";
 import { dayEntries, type DayEntry } from "./derive";
 import { SCOPE_NOUN, shiftDateByScope, shiftPeriod, type Period } from "./period";
@@ -118,11 +118,11 @@ export function PeriodLog({ period, weekStartDay }: { period: Period; weekStartD
   const visibleSlipped = sortedSlipped.slice(0, slipLimit);
 
   return (
-    <>
-      <Fold
+    <Section id="review-log" label="The log" note="What closed, and what did not" className="space-y-3">
+      <FoldCard
         id="review-happened"
         storageKey="log"
-        label="What happened"
+        title="What happened"
         summary={
           done
             ? `${done} ${plural(done, "task")} closed across ${entries.length} ${plural(entries.length, "day")}`
@@ -141,35 +141,39 @@ export function PeriodLog({ period, weekStartDay }: { period: Period; weekStartD
             }
           />
         ) : (
-          <div>
-            {visibleDays.map((entry, i) => (
-              <DayGroup key={entry.date} entry={entry} divided={i > 0} defaultOpen={entries.length <= 3} />
-            ))}
-            {entries.length > visibleDays.length && (
-              <div className="mt-3 flex justify-center">
-                <Button variant="ghost" size="sm" onClick={() => setDayLimit((n) => n + DAY_PAGE * 2)}>
-                  Show {entries.length - visibleDays.length} more {plural(entries.length - visibleDays.length, "day")}
-                </Button>
-              </div>
-            )}
-            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] text-ink-4 tnum">
-              {entries.length > 1 && busiest && (
-                <span>
-                  Best day: {formatDate(busiest.date, { weekday: true })} · {busiest.done.length}
-                </span>
-              )}
-              {quietest && quietest.done.length === 0 && period.phase !== "future" && (
-                <span>{formatDate(quietest.date)} closed nothing at all.</span>
-              )}
+          <>
+            <div className={cn(ROWS, "border-t border-line-soft")}>
+              {visibleDays.map((entry) => (
+                <DayGroup key={entry.date} entry={entry} defaultOpen={entries.length <= 3} />
+              ))}
             </div>
-          </div>
+            {entries.length > visibleDays.length && (
+              <MoreRow onClick={() => setDayLimit((n) => n + DAY_PAGE * 2)}>
+                Show {entries.length - visibleDays.length} more {plural(entries.length - visibleDays.length, "day")}
+              </MoreRow>
+            )}
+            {((entries.length > 1 && busiest) || (quietest && quietest.done.length === 0 && period.phase !== "future")) && (
+              <CardFooter className="flex flex-wrap gap-x-4 gap-y-1">
+                {entries.length > 1 && busiest && (
+                  <span>
+                    Best day: <span className="font-medium text-ink">{formatDate(busiest.date, { weekday: true })}</span>
+                    {" · "}{busiest.done.length} closed
+                  </span>
+                )}
+                {quietest && quietest.done.length === 0 && period.phase !== "future" && (
+                  <span>{formatDate(quietest.date)} closed nothing at all.</span>
+                )}
+              </CardFooter>
+            )}
+          </>
         )}
-      </Fold>
+      </FoldCard>
 
-      <Fold
+      {/* Planning the next stretch starts here: every row can be carried, moved or dropped. */}
+      <FoldCard
         id="review-slipped"
         storageKey="slipped"
-        label={over ? "What slipped" : period.phase === "future" ? "Booked ahead" : "Still open"}
+        title={over ? "What slipped" : period.phase === "future" ? "Booked ahead" : "Still open"}
         summary={
           slipped.length
             ? `${slipped.length} ${plural(slipped.length, "task")} dated this ${noun}, ${period.phase === "future" ? "not started" : "unfinished"}`
@@ -179,8 +183,8 @@ export function PeriodLog({ period, weekStartDay }: { period: Period; weekStartD
         }
       >
         {slipped.length === 0 ? (
-          <div className="flex items-center gap-2 py-1 text-[14px] text-ink-3">
-            <Check className="size-3.5 shrink-0 text-success" strokeWidth={2.5} />
+          <div className={cn("flex min-h-11 items-center gap-2 border-t border-line-soft py-3 text-[14px] text-ink-2", PAD_X)}>
+            <Check className="size-4 shrink-0 text-ink-3" strokeWidth={2.5} />
             {over
               ? `Nothing slipped. Every task dated this ${noun} was closed.`
               : period.phase === "future"
@@ -188,9 +192,9 @@ export function PeriodLog({ period, weekStartDay }: { period: Period; weekStartD
                 : `Nothing outstanding so far this ${noun}.`}
           </div>
         ) : (
-          <div>
+          <>
             {/* The bulk tools live with the list they act on, not in the page chrome. */}
-            <div className="mb-3 flex flex-wrap items-center gap-2">
+            <div className={cn("flex flex-wrap items-center gap-2 pb-3", PAD_X)}>
               <Segmented
                 size="sm"
                 value={sort}
@@ -200,73 +204,75 @@ export function PeriodLog({ period, weekStartDay }: { period: Period; weekStartD
                   { value: "priority", label: "By priority", title: "Highest flag first" },
                 ]}
               />
-              <Button
-                size="sm"
-                variant="secondary"
-                title={`Every task keeps its weekday and moves one ${noun} forward`}
-                onClick={() => moveMany(sortedSlipped, (t) => shiftDateByScope(period.scope, t.date as string, 1), `to next ${noun}`)}
-              >
-                <ArrowRight className="size-3.5" />
-                Carry over
-              </Button>
-              <Popover
-                align="end"
-                className="w-[230px]"
-                trigger={<IconButton label="More actions for everything that slipped" size="md"><MoreHorizontal /></IconButton>}
-              >
-                {(close) => (
-                  <>
-                    <MenuLabel>All {slipped.length} tasks</MenuLabel>
-                    <MenuItem
-                      icon={Calendar}
-                      onClick={() => { moveMany(sortedSlipped, () => nextStart, `to ${formatDate(nextStart)}`); close(); }}
-                    >
-                      Stack on {formatDate(nextStart, { weekday: false })}
-                    </MenuItem>
-                    <MenuItem
-                      icon={ArrowRight}
-                      onClick={() => { moveMany(sortedSlipped, () => todayISO(), "to today"); close(); }}
-                    >
-                      Move to today
-                    </MenuItem>
-                    <MenuItem
-                      icon={Inbox}
-                      onClick={() => { moveMany(sortedSlipped, () => null, "to the Inbox"); close(); }}
-                    >
-                      Send to Inbox
-                    </MenuItem>
-                    <MenuSeparator />
-                    <MenuItem icon={Ban} danger onClick={() => { setConfirmDrop(true); close(); }}>
-                      Drop all
-                    </MenuItem>
-                  </>
-                )}
-              </Popover>
+              <div className="ml-auto flex items-center gap-1">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  title={`Every task keeps its weekday and moves one ${noun} forward`}
+                  onClick={() => moveMany(sortedSlipped, (t) => shiftDateByScope(period.scope, t.date as string, 1), `to next ${noun}`)}
+                >
+                  <ArrowRight className="size-3.5" />
+                  Carry over
+                </Button>
+                <Popover
+                  align="end"
+                  className="w-[230px]"
+                  trigger={<IconButton label="More actions for everything that slipped" size="md"><MoreHorizontal /></IconButton>}
+                >
+                  {(close) => (
+                    <>
+                      <MenuLabel>All {slipped.length} tasks</MenuLabel>
+                      <MenuItem
+                        icon={Calendar}
+                        onClick={() => { moveMany(sortedSlipped, () => nextStart, `to ${formatDate(nextStart)}`); close(); }}
+                      >
+                        Stack on {formatDate(nextStart, { weekday: false })}
+                      </MenuItem>
+                      <MenuItem
+                        icon={ArrowRight}
+                        onClick={() => { moveMany(sortedSlipped, () => todayISO(), "to today"); close(); }}
+                      >
+                        Move to today
+                      </MenuItem>
+                      <MenuItem
+                        icon={Inbox}
+                        onClick={() => { moveMany(sortedSlipped, () => null, "to the Inbox"); close(); }}
+                      >
+                        Send to Inbox
+                      </MenuItem>
+                      <MenuSeparator />
+                      <MenuItem icon={Ban} danger onClick={() => { setConfirmDrop(true); close(); }}>
+                        Drop all
+                      </MenuItem>
+                    </>
+                  )}
+                </Popover>
+              </div>
             </div>
 
-            {visibleSlipped.map((task) => (
-              <SlippedRow
-                key={task.id}
-                task={task}
-                scope={period.scope}
-                weekStartDay={weekStartDay}
-                onPush={() => moveMany([task], (t) => shiftDateByScope(period.scope, t.date as string, 1), `to next ${noun}`)}
-                onMoveTo={(iso) => moveMany([task], () => iso, `to ${formatDate(iso)}`)}
-                onInbox={() => moveMany([task], () => null, "to the Inbox")}
-                onDrop={() => dropMany([task])}
-                onPromote={() => promote(task)}
-              />
-            ))}
+            <div className={cn(ROWS, ROW_PX, "border-t border-line-soft")}>
+              {visibleSlipped.map((task) => (
+                <SlippedRow
+                  key={task.id}
+                  task={task}
+                  scope={period.scope}
+                  weekStartDay={weekStartDay}
+                  onPush={() => moveMany([task], (t) => shiftDateByScope(period.scope, t.date as string, 1), `to next ${noun}`)}
+                  onMoveTo={(iso) => moveMany([task], () => iso, `to ${formatDate(iso)}`)}
+                  onInbox={() => moveMany([task], () => null, "to the Inbox")}
+                  onDrop={() => dropMany([task])}
+                  onPromote={() => promote(task)}
+                />
+              ))}
+            </div>
             {sortedSlipped.length > visibleSlipped.length && (
-              <div className="mt-3 flex justify-center">
-                <Button variant="ghost" size="sm" onClick={() => setSlipLimit((n) => n + SLIPPED_PAGE * 2)}>
-                  Show {sortedSlipped.length - visibleSlipped.length} more
-                </Button>
-              </div>
+              <MoreRow onClick={() => setSlipLimit((n) => n + SLIPPED_PAGE * 2)}>
+                Show {sortedSlipped.length - visibleSlipped.length} more
+              </MoreRow>
             )}
-          </div>
+          </>
         )}
-      </Fold>
+      </FoldCard>
 
       <ConfirmDialog
         open={confirmDrop}
@@ -276,42 +282,50 @@ export function PeriodLog({ period, weekStartDay }: { period: Period; weekStartD
         description="They keep their date but stop counting towards anything. You can undo this straight after."
         confirmLabel="Drop them"
       />
-    </>
+    </Section>
   );
 }
 
 // ---------------------------------------------------------
-function DayGroup({ entry, divided, defaultOpen }: { entry: DayEntry; divided: boolean; defaultOpen: boolean }) {
+// One day of the log: a 44px row that opens onto the tasks it closed.
+// ---------------------------------------------------------
+function DayGroup({ entry, defaultOpen }: { entry: DayEntry; defaultOpen: boolean }) {
   const [open, setOpen] = React.useState(defaultOpen);
+  const panelId = React.useId();
 
   return (
-    <div className={cn(divided && "hairline-t")}>
+    <div>
       <button
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
+        aria-controls={panelId}
         className={cn(
-          "flex w-full items-center gap-2.5 rounded-md px-1.5 py-2 text-left cursor-pointer",
+          "flex min-h-11 w-full items-center gap-3 py-2.5 text-left cursor-pointer",
           "transition-colors duration-150 hover:bg-hover",
+          PAD_X,
         )}
       >
+        <span className="w-6 shrink-0 text-[14px] text-ink-3 tnum">{dayNumber(entry.date)}</span>
+        <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-ink">{dayName(entry.date, "long")}</span>
+        <span className="shrink-0 text-[13px] text-ink-3 tnum">
+          <span className="font-medium text-ink">{entry.done.length}</span> {plural(entry.done.length, "task")}
+          {entry.open.length > 0 && ` · ${entry.open.length} left`}
+        </span>
         <ChevronRight
+          aria-hidden
           className={cn(
-            "size-3.5 shrink-0 text-ink-4 transition-transform duration-200 ease-[var(--ease-out-apple)]",
+            "size-3.5 shrink-0 text-ink-3 transition-transform duration-200 ease-[var(--ease-out-apple)]",
             open && "rotate-90",
           )}
         />
-        <span className="w-5 shrink-0 text-[14px] font-medium text-ink-3 tnum">
-          {dayNumber(entry.date)}
-        </span>
-        <span className="text-[14px] font-medium text-ink-2">{dayName(entry.date, "long")}</span>
-        <span className="ml-auto text-[13px] text-ink-3 tnum">
-          {entry.done.length} {plural(entry.done.length, "task")}
-          {entry.open.length > 0 && ` · ${entry.open.length} left`}
-        </span>
       </button>
 
       {open && (
-        <div className="anim-fade pb-2 pl-7 pr-1">
+        <div
+          id={panelId}
+          // Indented to the day's name, so the rules show which day a task belongs to.
+          className="anim-fade divide-y divide-line-soft border-t border-line-soft pl-[52px] pr-4 [--row-px:0px] md:pl-14 md:pr-5"
+        >
           {entry.done.map((task) => (
             <TaskRow key={task.id} task={task} compact showSubtasks={false} dragHandle={<span />} />
           ))}
@@ -321,6 +335,9 @@ function DayGroup({ entry, divided, defaultOpen }: { entry: DayEntry; divided: b
   );
 }
 
+// ---------------------------------------------------------
+// A ledger row of the slipped list: the task as it is, then the one move that
+// is nearly always right (forward one period), then everything else.
 // ---------------------------------------------------------
 function SlippedRow({
   task, scope, weekStartDay, onPush, onMoveTo, onInbox, onDrop, onPromote,
@@ -338,64 +355,66 @@ function SlippedRow({
   const noun = SCOPE_NOUN[scope];
 
   return (
-    <div className="flex items-center gap-1 pl-4">
-      <div className="min-w-0 flex-1">
+    // On the phone the task takes the full width and its moves drop to a short
+    // second line; beside it, three controls left the title two letters wide.
+    <div className="flex items-center gap-1 pr-2 max-sm:flex-wrap max-sm:gap-0 max-sm:pr-0 md:pr-3">
+      <div className="min-w-0 flex-1 max-sm:basis-full">
         <TaskRow task={task} showDate compact showSubtasks={false} dragHandle={<span />} />
       </div>
 
-      <button
-        onClick={onPush}
-        aria-label={`Move ${task.title || "task"} to ${formatDate(target)}`}
-        title={`Move to ${formatDate(target)}`}
-        className={cn(
-          "inline-flex h-7 shrink-0 items-center gap-1 rounded-md px-2 text-[13px] font-medium cursor-pointer",
-          "text-ink-3 hover:bg-hover hover:text-ink active:scale-[0.97]",
-          "transition-[background-color,color,transform] duration-150 ease-[var(--ease-out-apple)]",
-        )}
-      >
-        <span className="hidden sm:inline">Next {noun}</span>
-        <ArrowRight className="size-3.5" />
-      </button>
+      <div className="flex shrink-0 items-center gap-1 max-sm:-mt-1.5 max-sm:w-full max-sm:justify-end max-sm:pb-1.5 max-sm:pr-2">
+        <Button
+          size="xs"
+          variant="ghost"
+          onClick={onPush}
+          aria-label={`Move ${task.title || "task"} to ${formatDate(target)}`}
+          title={`Move to ${formatDate(target)}`}
+          className="shrink-0 text-ink-3"
+        >
+          Next {noun}
+          <ArrowRight className="size-3.5" />
+        </Button>
 
-      <Popover
-        align="end"
-        className="w-[236px]"
-        trigger={
-          <IconButton label={`More options for ${task.title || "this task"}`} size="md">
-            <MoreHorizontal />
-          </IconButton>
-        }
-      >
-        {(close) => (
-          <>
-            <MenuItem icon={ArrowRight} onClick={() => { onMoveTo(todayISO()); close(); }}>
-              Move to today
-            </MenuItem>
-            <MenuItem icon={ArrowRight} onClick={() => { onMoveTo(addDays(todayISO(), 1)); close(); }}>
-              Move to tomorrow
-            </MenuItem>
-            <MenuItem icon={Inbox} onClick={() => { onInbox(); close(); }}>
-              Send to Inbox
-            </MenuItem>
-            <MenuSeparator />
-            <MenuItem icon={Flag} onClick={() => { onPromote(); close(); }}>
-              Make it a {HORIZON_OF[scope]} goal
-            </MenuItem>
-            <MenuItem icon={Ban} danger onClick={() => { onDrop(); close(); }}>
-              Drop it
-            </MenuItem>
-            <MenuSeparator />
-            <MenuLabel>Move to date</MenuLabel>
-            <div className="px-1 pb-1">
-              <MiniCalendar
-                value={task.date ?? todayISO()}
-                weekStart={weekStartDay}
-                onChange={(iso) => { onMoveTo(iso); close(); }}
-              />
-            </div>
-          </>
-        )}
-      </Popover>
+        <Popover
+          align="end"
+          className="w-[236px]"
+          trigger={
+            <IconButton label={`More options for ${task.title || "this task"}`} size="md">
+              <MoreHorizontal />
+            </IconButton>
+          }
+        >
+          {(close) => (
+            <>
+              <MenuItem icon={ArrowRight} onClick={() => { onMoveTo(todayISO()); close(); }}>
+                Move to today
+              </MenuItem>
+              <MenuItem icon={ArrowRight} onClick={() => { onMoveTo(addDays(todayISO(), 1)); close(); }}>
+                Move to tomorrow
+              </MenuItem>
+              <MenuItem icon={Inbox} onClick={() => { onInbox(); close(); }}>
+                Send to Inbox
+              </MenuItem>
+              <MenuSeparator />
+              <MenuItem icon={Flag} onClick={() => { onPromote(); close(); }}>
+                Make it a {HORIZON_OF[scope]} goal
+              </MenuItem>
+              <MenuItem icon={Ban} danger onClick={() => { onDrop(); close(); }}>
+                Drop it
+              </MenuItem>
+              <MenuSeparator />
+              <MenuLabel>Move to date</MenuLabel>
+              <div className="px-1 pb-1">
+                <MiniCalendar
+                  value={task.date ?? todayISO()}
+                  weekStart={weekStartDay}
+                  onChange={(iso) => { onMoveTo(iso); close(); }}
+                />
+              </div>
+            </>
+          )}
+        </Popover>
+      </div>
     </div>
   );
 }

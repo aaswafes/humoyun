@@ -18,9 +18,9 @@ export interface GuidedStep {
 
 /**
  * One step at a time, with the shape of the whole thing still visible. The
- * chips are the progress and the navigation at once — a bar and a "step 2 of
- * 5" beside them would be the same fact three times — and the same content is
- * rendered by the page when the user would rather see it all at once.
+ * step buttons are the progress and the navigation at once — a bar and a
+ * "step 2 of 5" beside them would be the same fact three times — and the same
+ * content is rendered by the page when the user would rather see it all at once.
  */
 export function Guided({
   steps, index, onIndex, onFinish,
@@ -39,46 +39,46 @@ export function Guided({
       <nav
         data-tour="review.steps"
         aria-label="Review steps"
-        className="flex flex-wrap items-center gap-1 hairline-b pb-3"
+        // Five labels outgrow a phone, so the row scrolls in its own box.
+        className="no-scrollbar -mx-1 flex items-center gap-1 overflow-x-auto overscroll-x-contain px-1"
       >
-        {steps.map((s, i) => (
-          <button
-            key={s.id}
-            onClick={() => onIndex(i)}
-            aria-current={i === clamped ? "step" : undefined}
-            aria-label={`Step ${i + 1} of ${steps.length}: ${s.label}${s.done ? " — done" : ""}`}
-            className={cn(
-              "inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-medium touch:h-9 cursor-pointer",
-              "transition-[background-color,color] duration-150 ease-[var(--ease-out-apple)]",
-              // The accent is spent on the one action and the one selection
-              // further down the page, so the current step is marked by fill.
-              i === clamped
-                ? "bg-active text-ink"
-                : "text-ink-4 hover:bg-hover hover:text-ink-2",
-            )}
-          >
-            {s.done ? (
-              <Check className="size-3" strokeWidth={3} />
-            ) : (
-              <span className="size-1.5 rounded-full bg-line-strong" />
-            )}
-            <span className="hidden sm:inline">{s.label}</span>
-            <span className="sm:hidden tnum">{i + 1}</span>
-          </button>
-        ))}
+        {steps.map((s, i) => {
+          const current = i === clamped;
+          return (
+            <button
+              key={s.id}
+              onClick={() => onIndex(i)}
+              aria-current={current ? "step" : undefined}
+              aria-label={`Step ${i + 1} of ${steps.length}: ${s.label}${s.done ? " — done" : ""}`}
+              className={cn(
+                "inline-flex h-8 shrink-0 items-center gap-2 rounded-md px-2.5 text-[14px] touch:h-10 cursor-pointer",
+                "transition-[background-color,color] duration-150 ease-[var(--ease-out-apple)]",
+                // Grey, like the current nav item: the accent is kept for now and next.
+                current
+                  ? "bg-active font-medium text-ink"
+                  : "text-ink-3 hover:bg-hover hover:text-ink",
+              )}
+            >
+              <span className="text-[13px] text-ink-3 tnum">{i + 1}</span>
+              {/* On the phone only the current step spells its name out. */}
+              <span className={cn(!current && "max-sm:hidden")}>{s.label}</span>
+              {s.done && <Check aria-hidden className="size-3.5 text-ink-3" strokeWidth={2.5} />}
+            </button>
+          );
+        })}
       </nav>
 
-      <div key={step.id} className="anim-fade mt-7">
-        <h2 className="text-[16px] font-semibold tracking-[-0.01em] text-ink">{step.label}</h2>
-        <p className="mt-1 max-w-[70ch] text-[13.5px] leading-relaxed text-ink-4">{step.hint}</p>
+      <div key={step.id} className="anim-fade">
+        {/* The stepper already shows the name; the heading is for the page outline. */}
+        <h2 className="sr-only">{step.label}</h2>
+        <p className="mt-3 max-w-[72ch] px-1 text-[14px] leading-relaxed text-ink-3">{step.hint}</p>
 
-        {/* The step heading has already named this part, so the section inside drops its label. */}
-        <div className="mt-6">
+        <div className="mt-5">
           <SectionChrome headless>{step.content}</SectionChrome>
         </div>
       </div>
 
-      <div className="mt-10 flex items-center gap-2 hairline-t pt-4">
+      <div className="mt-6 flex items-center gap-2">
         <Button
           size="sm"
           variant="ghost"
@@ -88,7 +88,7 @@ export function Guided({
           <ArrowLeft className="size-3.5" />
           Back
         </Button>
-        <span className="hidden items-center gap-1 text-[12px] text-ink-4 sm:inline-flex">
+        <span className="hidden items-center gap-1 text-[12px] text-ink-3 sm:inline-flex touch:hidden">
           <Kbd>K</Kbd> back · <Kbd>J</Kbd> next
         </span>
         <div className="flex-1" />
@@ -99,7 +99,7 @@ export function Guided({
           </Button>
         ) : (
           <Button size="sm" variant="primary" onClick={() => onIndex(clamped + 1)}>
-            Next
+            Next: {steps[clamped + 1].label}
             <ArrowRight className="size-3.5" />
           </Button>
         )}

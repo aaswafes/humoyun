@@ -4,8 +4,9 @@ import * as React from "react";
 import { Check, CornerDownLeft, Quote } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
-import { AutoTextarea, Button } from "@/components/ui/primitives";
-import { Section } from "./section";
+import { Button, Textarea } from "@/components/ui/primitives";
+import { Field } from "@/components/ui/form";
+import { Card, PAD_X, Section } from "./section";
 import { SCOPE_NOUN, shiftPeriod, type Period, type ReviewScope } from "./period";
 import {
   answeredCount, draftOf, findReview, hasContent, useSaveReview,
@@ -18,7 +19,6 @@ type FieldKey = keyof Omit<ReviewDraft, "rating">;
 
 interface FieldDef {
   key: FieldKey;
-  id: string;
   label: string;
   hint: string;
 }
@@ -32,19 +32,16 @@ function fieldsFor(scope: ReviewScope): FieldDef[] {
   return [
     {
       key: "went_well",
-      id: "review-went-well",
       label: "What went well",
       hint: "The wins, however small. What would you happily repeat?",
     },
     {
       key: "went_bad",
-      id: "review-went-bad",
       label: "What didn't",
       hint: `Where did the ${noun} leak? Be specific rather than harsh.`,
     },
     {
       key: "learned",
-      id: "review-learned",
       label: "What I learned",
       hint: scope === "week"
         ? "One thing you know now that you didn't on Monday."
@@ -52,19 +49,16 @@ function fieldsFor(scope: ReviewScope): FieldDef[] {
     },
     {
       key: "stop",
-      id: "review-stop",
       label: "What to stop",
       hint: "One thing you will not carry into the next stretch.",
     },
     {
       key: "grateful",
-      id: "review-grateful",
       label: "Grateful for",
       hint: "Name it plainly — this is the line you will reread in a year.",
     },
     {
       key: "next_week",
-      id: "review-next-week",
       label: `${nextNoun[0].toUpperCase()}${nextNoun.slice(1)}'s focus`,
       hint: `The single thing that has to be true ${horizon}.`,
     },
@@ -130,97 +124,120 @@ export function Reflection({ period }: { period: Period }) {
   const carried = previous?.next_week?.trim();
 
   return (
-    <Section
-      id="review-reflection"
-      label="Reflection"
-      action={
-        <>
-          <span className="text-[12.5px] text-ink-4 tnum">
-            {answered}/{fields.length} answered
+    <Section id="review-reflection">
+      <Card
+        title="Reflection"
+        meta={`${answered} of ${fields.length} answered`}
+        action={
+          // A live region, so a screen reader hears the save land without moving focus.
+          <span aria-live="polite" className="text-[13px] text-ink-3">
+            {status === "pending" ? (
+              "Saving…"
+            ) : status === "saved" ? (
+              <span className="anim-fade inline-flex items-center gap-1">
+                <Check className="size-3.5" strokeWidth={2.5} />
+                Saved
+              </span>
+            ) : null}
           </span>
-          {status === "pending" ? (
-            <span className="inline-flex items-center gap-1.5 text-[12.5px] text-ink-4">
-              <span className="size-1.5 rounded-full bg-ink-4" />
-              Saving…
-            </span>
-          ) : status === "saved" ? (
-            <span className="anim-fade inline-flex items-center gap-1 text-[12.5px] text-ink-4">
-              <Check className="size-3" strokeWidth={2.5} />
-              Saved
-            </span>
-          ) : null}
-        </>
-      }
-    >
-      {carried && (
-        <div className="mb-6 flex items-start gap-2.5 rounded-lg bg-hover px-3 py-2.5">
-          <Quote className="mt-0.5 size-3.5 shrink-0 text-ink-4" />
-          <div className="min-w-0 flex-1">
-            <p className="text-[12.5px] text-ink-4">
-              Last {SCOPE_NOUN[period.scope]} you promised
-            </p>
-            <p className="mt-1 whitespace-pre-wrap text-[14px] leading-relaxed text-ink-2">{carried}</p>
-          </div>
-          <Button
-            size="xs"
-            variant="ghost"
-            className="shrink-0"
-            title="Append it to what went well, so you can answer it directly"
-            onClick={() =>
-              apply({
-                ...draft,
-                went_well: draft.went_well ? `${draft.went_well}\n\n“${carried}” — ` : `“${carried}” — `,
-              }, true)
-            }
-          >
-            <CornerDownLeft className="size-3" />
-            Answer it
-          </Button>
+        }
+      >
+        <div className={cn("border-t border-line-soft py-3", PAD_X)}>
+          <RatingRow
+            value={draft.rating}
+            scope={period.scope}
+            onChange={(n) => apply({ ...draft, rating: n }, true)}
+          />
         </div>
-      )}
 
-      <RatingRow
-        value={draft.rating}
-        scope={period.scope}
-        onChange={(n) => apply({ ...draft, rating: n }, true)}
-      />
-
-      {/* Space instead of rules: six prompts, nothing between them but room. */}
-      <div className="mt-2 space-y-7">
-        {fields.map((field) => {
-          const words = wordCount(draft[field.key]);
-          return (
-            <div key={field.key}>
-              <div className="flex items-baseline gap-2">
-                <label
-                  htmlFor={field.id}
-                  className="cursor-pointer text-[13.5px] font-medium text-ink-2"
-                >
-                  {field.label}
-                </label>
-                {words > 0 && (
-                  <span className="ml-auto text-[12px] text-ink-4 tnum">
-                    {words} {words === 1 ? "word" : "words"}
-                  </span>
-                )}
-              </div>
-              <AutoTextarea
-                id={field.id}
-                minRows={3}
-                value={draft[field.key]}
-                onChange={(v) => apply(withField(draft, field.key, v))}
-                onBlur={() => { if (pending.current) { commit(); setStatus("saved"); } }}
-                placeholder={field.hint}
-                className={cn(
-                  "mt-2 -mx-2 rounded-md px-2 py-1.5 text-[14px] leading-relaxed text-ink",
-                  "placeholder:text-ink-4 hover:bg-hover focus:bg-hover transition-colors duration-150",
-                )}
-              />
+        {carried && (
+          <div className={cn("flex flex-wrap items-start gap-x-3 gap-y-2 border-t border-line-soft py-3.5", PAD_X)}>
+            <Quote className="mt-0.5 size-4 shrink-0 text-ink-3" aria-hidden />
+            <div className="min-w-0 flex-1 basis-[200px]">
+              <p className="text-[13px] text-ink-3">Last {SCOPE_NOUN[period.scope]} you promised</p>
+              <p className="mt-0.5 whitespace-pre-wrap text-[14px] leading-relaxed text-ink">{carried}</p>
             </div>
-          );
-        })}
-      </div>
+            <Button
+              size="xs"
+              variant="secondary"
+              className="shrink-0 max-sm:ml-7"
+              title="Append it to what went well, so you can answer it directly"
+              onClick={() =>
+                apply({
+                  ...draft,
+                  went_well: draft.went_well ? `${draft.went_well}\n\n“${carried}” — ` : `“${carried}” — `,
+                }, true)
+              }
+            >
+              <CornerDownLeft className="size-3" />
+              Answer it
+            </Button>
+          </div>
+        )}
+
+        {/* Two prompts to a row on a wide screen, so a line of writing stays a
+            readable length; the 1px gaps over a soft fill are the rules. */}
+        <div className="grid gap-px overflow-hidden rounded-b-[7px] border-t border-line-soft bg-line-soft md:grid-cols-2">
+          {fields.map((field) => {
+            const words = wordCount(draft[field.key]);
+            return (
+              <Field
+                key={field.key}
+                label={field.label}
+                hint={words > 0 ? `${words} ${words === 1 ? "word" : "words"}` : undefined}
+                className={cn("bg-raised py-4", PAD_X)}
+              >
+                {(wiring) => (
+                  <PromptBox
+                    {...wiring}
+                    prompt={field.key}
+                    value={draft[field.key]}
+                    onChange={(v) => apply(withField(draft, field.key, v))}
+                    onBlur={() => { if (pending.current) { commit(); setStatus("saved"); } }}
+                    placeholder={field.hint}
+                  />
+                )}
+              </Field>
+            );
+          })}
+        </div>
+      </Card>
     </Section>
+  );
+}
+
+/**
+ * The kit's Textarea, grown to fit what is written, so a long answer never
+ * hides inside a scroll box. `data-review-prompt` is how the "Start this
+ * review" button finds the first one.
+ */
+function PromptBox({
+  prompt, value, onChange, ...props
+}: {
+  prompt: FieldKey;
+  value: string;
+  onChange: (v: string) => void;
+} & Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "value" | "onChange">) {
+  const ref = React.useRef<HTMLTextAreaElement>(null);
+
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    // scrollHeight leaves out the border; border-box sizing needs it back.
+    el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
+  }, [value]);
+
+  return (
+    <Textarea
+      ref={ref}
+      data-review-prompt={prompt}
+      rows={3}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      className="overflow-hidden"
+      {...props}
+    />
   );
 }
 
@@ -246,7 +263,7 @@ function RatingRow({
 
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <span className="text-[14px] text-ink-2">How was the {SCOPE_NOUN[scope]}?</span>
+      <span className="text-[14px] font-medium text-ink">How was the {SCOPE_NOUN[scope]}?</span>
       <div
         role="radiogroup"
         aria-label={`${SCOPE_NOUN[scope]} rating`}
@@ -272,9 +289,11 @@ function RatingRow({
               onFocus={() => setFocused(i)}
               onClick={() => { setFocused(i); onChange(active ? null : n); }}
               className={cn(
-                "size-8 rounded-full text-[14px] font-medium tnum cursor-pointer",
-                "transition-[background-color,color,transform] duration-150 ease-[var(--ease-out-apple)] active:scale-[0.94]",
-                active ? "bg-accent text-accent-ink" : "bg-hover text-ink-2 hover:bg-active hover:text-ink",
+                "relative size-8 rounded-md text-[14px] font-medium tnum cursor-pointer touch-hit touch:size-10",
+                "transition-[background-color,color,transform] duration-150 ease-[var(--ease-out-apple)] active:translate-y-px",
+                // The chosen number is ink, like a ticked box: the accent is
+                // kept for now and next.
+                active ? "bg-ink text-canvas" : "bg-control text-ink-2 hover:bg-control-hover hover:text-ink",
               )}
             >
               {n}
@@ -282,7 +301,7 @@ function RatingRow({
           );
         })}
       </div>
-      <span className="text-[13.5px] text-ink-4">
+      <span className="text-[13px] text-ink-3">
         {value ? RATING_LABELS[value - 1] : "Pick a number, then write."}
       </span>
     </div>

@@ -20,7 +20,7 @@ import { PageTour } from "@/components/tour/tour";
 import { REVIEW_TOUR } from "@/components/tour/tours/review";
 import { answeredCount, draftOf, findReview, isWritten } from "@/components/review/review-doc";
 import {
-  buildPeriod, measurementNote, periodStart, SCOPES, SCOPE_LABEL, SCOPE_NOUN, shiftPeriod,
+  buildPeriod, periodStart, SCOPES, SCOPE_LABEL, SCOPE_NOUN, shiftPeriod,
   type ReviewScope,
 } from "@/components/review/period";
 
@@ -79,8 +79,8 @@ export default function ReviewPage() {
     {
       id: "recap",
       label: "Recap",
-      // The step hint carries what the section header used to repeat.
-      hint: measurementNote(period),
+      // The card's own meta says how the numbers are measured; the hint says why look.
+      hint: `The numbers first: what this ${SCOPE_NOUN[scope]} added up to, against the ones before it.`,
       done: period.phase !== "future",
       content: <Recap period={period} weekStartDay={weekStartDay} onGoToCurrent={() => goto(currentStart)} />,
     },
@@ -149,7 +149,23 @@ export default function ReviewPage() {
     <>
       <PageTour id="review" steps={REVIEW_TOUR} />
       <PageHeader
-        title="Review"
+        // The period is what this page is about, so it is the title; the
+        // subtitle says where it stands and whether its review exists yet.
+        title={<span data-tour="review.title">{period.title}</span>}
+        subtitle={
+          // The status leads: on a phone the line is cut short, and this is the part that matters.
+          <>
+            {written ? (
+              <>
+                <Check aria-hidden className="mb-0.5 inline size-3.5 text-ink" strokeWidth={2.5} />{" "}
+                <span className="font-medium text-ink">Reviewed</span>{answered > 0 && `, ${answered} of 6 prompts`}
+              </>
+            ) : (
+              <span className="font-medium text-ink">Not written yet</span>
+            )}
+            {" "}· {period.relative} · {period.days.length} days
+          </>
+        }
         actions={
           <>
             <div data-tour="review.layout" className="flex">
@@ -159,20 +175,22 @@ export default function ReviewPage() {
                 onChange={(layout) => setPrefs({ layout })}
                 options={[
                   { value: "guided", label: "Guided", title: "Step through it one part at a time (V)" },
-                  { value: "full", label: "Everything", title: "See everything at once (V)" },
+                  {
+                    value: "full",
+                    // Beside a 20px title on a phone, the long word does not fit.
+                    label: <><span className="max-sm:hidden">Everything</span><span className="sm:hidden">All</span></>,
+                    title: "See everything at once (V)",
+                  },
                 ]}
               />
             </div>
             <IconButton data-tour="review.copy" label="Copy or print this review as plain text (P)" onClick={() => setSummaryOpen(true)}>
               <FileText />
             </IconButton>
-            <Button size="sm" variant="secondary" disabled={atCurrent} onClick={() => goto(currentStart)}>
-              This {SCOPE_NOUN[scope]}
-            </Button>
           </>
         }
       >
-        <div data-tour="review.periods" className="flex items-center gap-2">
+        <div data-tour="review.periods" className="flex shrink-0 items-center gap-3">
           <Segmented
             size="sm"
             value={scope}
@@ -192,54 +210,35 @@ export default function ReviewPage() {
             onJump={goto}
           />
         </div>
+        {/* Stepping back to now belongs with the stepping, not with the page's tools. */}
+        <Button size="sm" variant="secondary" className="shrink-0" disabled={atCurrent} onClick={() => goto(currentStart)}>
+          This {SCOPE_NOUN[scope]}
+        </Button>
       </PageHeader>
 
-      <PageBody>
-        {/* The one hero on this screen. Everything under it is grey until you
-            reach the prompts, which are the only thing here you actually write. */}
-        <div data-tour="review.title" className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-          <div>
-            <h2 className="display-serif text-[44px] leading-none text-ink tnum">
-              {period.title}
-            </h2>
-            <p className="mt-2.5 text-[13.5px] text-ink-4 tnum">
-              {period.rangeLabel} · {period.relative}
-            </p>
+      <PageBody wide>
+        {prefs.layout === "guided" ? (
+          <Guided
+            steps={steps}
+            index={step}
+            onIndex={setStep}
+            onFinish={() =>
+              toast({
+                title: `${period.title} reviewed`,
+                description: `${answered} of 6 prompts written.`,
+                tone: "success",
+                action: { label: "Copy it", run: () => setSummaryOpen(true) },
+              })
+            }
+          />
+        ) : (
+          // Parts are 32px apart; the cards inside a part, 12px.
+          <div className="space-y-8">
+            {steps.map((s) => (
+              <React.Fragment key={s.id}>{s.content}</React.Fragment>
+            ))}
           </div>
-
-          {written ? (
-            <span className="inline-flex items-center gap-1.5 text-[13px] text-ink-3">
-              <Check className="size-3.5 text-ink-4" strokeWidth={2.5} />
-              Reviewed
-            </span>
-          ) : (
-            <span className="text-[13px] text-ink-4">Not written yet</span>
-          )}
-        </div>
-
-        <div className="mt-10">
-          {prefs.layout === "guided" ? (
-            <Guided
-              steps={steps}
-              index={step}
-              onIndex={setStep}
-              onFinish={() =>
-                toast({
-                  title: `${period.title} reviewed`,
-                  description: `${answered} of 6 prompts written.`,
-                  tone: "success",
-                  action: { label: "Copy it", run: () => setSummaryOpen(true) },
-                })
-              }
-            />
-          ) : (
-            <div>
-              {steps.map((s) => (
-                <React.Fragment key={s.id}>{s.content}</React.Fragment>
-              ))}
-            </div>
-          )}
-        </div>
+        )}
       </PageBody>
 
       <SummaryDialog

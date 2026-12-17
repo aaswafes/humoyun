@@ -1,13 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { Sparkles } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import { formatDate } from "@/lib/date";
 import { Button } from "@/components/ui/primitives";
 import { useLibraryPrefs } from "@/components/books/library-prefs";
-import { Fold, Section } from "./section";
+import { Card, CardFooter, FooterToggle, PAD_X, ROWS, Section, useFold } from "./section";
 import { Delta, Sparkline } from "./sparkline";
 import { habitTally, formatHours, metricsFor, pct, plural, type MetricSource, type Metrics } from "./metrics";
 import { plannedMinutes } from "./derive";
@@ -160,11 +159,15 @@ export function useRecap(period: Period, weekStartDay: number) {
 }
 
 // ---------------------------------------------------------
-// One number, its trend, and the sentence that puts it in context. The
-// ratio is stated in words rather than drawn as a meter as well — the same
-// fact twice is what made this page loud.
+// One measure per ledger row: what it is and the sentence that puts it in
+// context, its trend, the change, then the number itself at the right edge,
+// where a timetable keeps its figures. The ratio is stated in words rather
+// than drawn as a meter as well — the same fact twice is what made this page
+// loud.
 // ---------------------------------------------------------
-function StatTile({
+const CELL_X = "first:pl-4 last:pr-4 md:first:pl-5 md:last:pr-5";
+
+function StatRow({
   stat, current, previous, history, labels,
 }: {
   stat: StatDef;
@@ -177,31 +180,31 @@ function StatTile({
   const before = stat.read(previous);
 
   return (
-    <div className="min-w-0">
-      <div className="text-[13px] text-ink-3">{stat.label}</div>
-      <div className="mt-1.5 flex items-end justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex items-baseline gap-2">
-            <span className={cn("display-serif text-[32px] leading-none tnum", value ? "text-ink" : "text-ink-4")}>
-              {stat.format(value)}
-            </span>
-            <Delta value={value - before} previous={before} format={stat.format} />
-          </div>
-          <p className="mt-1.5 truncate text-[13px] text-ink-4 tnum">{stat.detail(current)}</p>
-        </div>
+    <tr className="border-t border-line-soft first:border-t-0">
+      <th scope="row" className={cn("py-2.5 pr-3 text-left align-middle font-normal", CELL_X)}>
+        <div className="text-[14px] font-medium leading-5 text-ink">{stat.label}</div>
+        <div className="text-[13px] leading-[18px] text-ink-3 tnum">{stat.detail(current)}</div>
+      </th>
+      <td className={cn("px-2 py-2.5 align-middle", CELL_X)}>
         <Sparkline
           values={history.map(stat.read)}
           labels={labels}
           format={stat.format}
-          width={62}
-          className="mb-1"
+          width={72}
+          className="ml-auto max-sm:w-12"
         />
-      </div>
-    </div>
+      </td>
+      <td className={cn("whitespace-nowrap px-2 py-2.5 text-right align-middle", CELL_X)}>
+        <Delta value={value - before} previous={before} format={stat.format} />
+      </td>
+      <td className={cn("whitespace-nowrap py-2.5 pl-2 text-right align-middle", CELL_X)}>
+        <span className={cn("display-serif text-[22px] leading-none tnum", value ? "text-ink" : "text-ink-3")}>
+          {stat.format(value)}
+        </span>
+      </td>
+    </tr>
   );
 }
-
-const STAT_GRID = "grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4";
 
 export function Recap({
   period, weekStartDay, onGoToCurrent,
@@ -212,6 +215,8 @@ export function Recap({
 }) {
   const src = useMetricSource();
   const { current, previous, history, labels } = useRecap(period, weekStartDay);
+  const [more, setMore] = useFold("recapMore");
+  const moreId = React.useId();
 
   if (period.phase === "future") {
     return <BookedPreview period={period} src={src} weekStartDay={weekStartDay} onGoToCurrent={onGoToCurrent} />;
@@ -219,8 +224,8 @@ export function Recap({
 
   const lead = STATS.slice(0, LEAD_COUNT);
   const rest = STATS.slice(LEAD_COUNT);
-  const tile = (stat: StatDef) => (
-    <StatTile
+  const row = (stat: StatDef) => (
+    <StatRow
       key={stat.key}
       stat={stat}
       current={current}
@@ -229,25 +234,46 @@ export function Recap({
       labels={labels}
     />
   );
+  const head = "h-9 border-b border-line text-[12px] font-normal text-ink-3";
 
   return (
-    <Section
-      id="review-recap"
-      label="Recap"
-      note={measurementNote(period)}
-      action={<span className="text-[12px] text-ink-4 tnum">vs {labels[labels.length - 2] ?? "before"}</span>}
-    >
-      <div className={STAT_GRID}>{lead.map(tile)}</div>
-
-      <Fold
-        tone="inline"
-        storageKey="recapMore"
-        label="More numbers"
-        // Naming all six would run past the row it has to fit on.
-        summary={`${rest.slice(0, 3).map((s) => s.label.toLowerCase()).join(", ")} and ${rest.length - 3} more`}
-      >
-        <div className={STAT_GRID}>{rest.map(tile)}</div>
-      </Fold>
+    <Section id="review-recap">
+      <Card title="Recap" meta={measurementNote(period)}>
+        <table className="w-full border-collapse">
+          <thead>
+            <tr>
+              <th scope="col" className={cn(head, "pr-3 text-left", CELL_X)}>Measure</th>
+              <th scope="col" className={cn(head, "px-2 text-right", CELL_X)}>
+                <span className="max-sm:hidden">Last {history.length} {SCOPE_NOUN[period.scope]}s</span>
+                <span className="sm:hidden">Trend</span>
+              </th>
+              <th scope="col" className={cn(head, "whitespace-nowrap px-2 text-right", CELL_X)}>
+                <span className="max-sm:hidden">vs {labels[labels.length - 2] ?? "before"}</span>
+                <span className="sm:hidden">Change</span>
+              </th>
+              <th scope="col" className={cn(head, "whitespace-nowrap pl-2 text-right", CELL_X)}>
+                {period.title}
+              </th>
+            </tr>
+          </thead>
+          <tbody>{lead.map(row)}</tbody>
+          {/* The rest are one click away, not gone. */}
+          <tbody id={moreId} hidden={!more} className="border-t border-line-soft">
+            {more && rest.map(row)}
+          </tbody>
+        </table>
+        <FooterToggle open={more} onToggle={() => setMore(!more)} controls={moreId}>
+          {more ? (
+            "Fewer numbers"
+          ) : (
+            <>
+              <span className="font-medium text-ink">{rest.length} more</span>
+              {/* Naming all of them would run past the row it has to fit on. */}
+              {" "}· {rest.slice(0, 3).map((s) => s.label.toLowerCase()).join(", ")} and others
+            </>
+          )}
+        </FooterToggle>
+      </Card>
     </Section>
   );
 }
@@ -284,47 +310,52 @@ function BookedPreview({
   }, [period.days, src, weekStartDay]);
 
   return (
-    <Section
-      id="review-recap"
-      label="Not started yet"
-      note={measurementNote(period)}
-      action={
-        <Button size="sm" variant="secondary" onClick={onGoToCurrent}>
-          Back to this {SCOPE_NOUN[period.scope]}
-        </Button>
-      }
-    >
-      <p className="max-w-[62ch] text-[14px] leading-relaxed text-ink-2">
-        {period.title} {period.relative.toLowerCase().startsWith("starts") ? period.relative.toLowerCase() : "has not started"}.
-        {" "}
-        {booked.tasks
-          ? `${booked.tasks} ${plural(booked.tasks, "task")} already booked.`
-          : "Nothing is booked yet."}
-        {" "}
-        A review measures what happened — until then this is a plan, not a record.
-      </p>
-
-      <div className="mt-6 grid grid-cols-2 gap-x-8 gap-y-5 sm:grid-cols-4">
-        {[
-          { label: "Booked", value: String(booked.tasks), sub: `${booked.timed} timed` },
-          { label: "Planned time", value: formatHours(booked.minutes), sub: "from durations" },
-          { label: "Habits due", value: String(booked.habitsDue), sub: `across ${period.days.length} days` },
-          { label: "Reading blocks", value: String(booked.reading), sub: booked.reading ? "scheduled" : "none yet" },
-        ].map((cell) => (
-          <div key={cell.label} className="min-w-0">
-            <div className="text-[13px] text-ink-3">{cell.label}</div>
-            <div className="display-serif mt-1 text-[22px] leading-none text-ink tnum">{cell.value}</div>
-            <p className="mt-1 truncate text-[12.5px] text-ink-4 tnum">{cell.sub}</p>
-          </div>
-        ))}
-      </div>
-
-      {booked.busiest && booked.busiest.n > 0 && (
-        <p className="mt-5 inline-flex items-center gap-1.5 text-[13px] text-ink-4">
-          <Sparkles className="size-3.5" />
-          Heaviest day so far: {formatDate(booked.busiest.date)} with {booked.busiest.n} {plural(booked.busiest.n, "task")}.
+    <Section id="review-recap">
+      <Card
+        title="Not started yet"
+        meta={measurementNote(period)}
+        action={
+          <Button size="sm" variant="secondary" onClick={onGoToCurrent}>
+            Back to this {SCOPE_NOUN[period.scope]}
+          </Button>
+        }
+        footer={
+          booked.busiest && booked.busiest.n > 0 ? (
+            <CardFooter>
+              Heaviest day so far:{" "}
+              <span className="font-medium text-ink">{formatDate(booked.busiest.date)}</span>, with{" "}
+              <span className="font-medium text-ink">{booked.busiest.n}</span> {plural(booked.busiest.n, "task")}.
+            </CardFooter>
+          ) : undefined
+        }
+      >
+        <p className={cn("max-w-[62ch] pb-3 text-[14px] leading-relaxed text-ink-2", PAD_X)}>
+          {period.title} {period.relative.toLowerCase().startsWith("starts") ? period.relative.toLowerCase() : "has not started"}.
+          {" "}
+          {booked.tasks
+            ? `${booked.tasks} ${plural(booked.tasks, "task")} already booked.`
+            : "Nothing is booked yet."}
+          {" "}
+          A review measures what happened — until then this is a plan, not a record.
         </p>
-      )}
+
+        <dl className={cn(ROWS, "border-t border-line-soft")}>
+          {[
+            { label: "Booked", value: String(booked.tasks), sub: `${booked.timed} timed` },
+            { label: "Planned time", value: formatHours(booked.minutes), sub: "from durations" },
+            { label: "Habits due", value: String(booked.habitsDue), sub: `across ${period.days.length} days` },
+            { label: "Reading blocks", value: String(booked.reading), sub: booked.reading ? "scheduled" : "none yet" },
+          ].map((cell) => (
+            <div key={cell.label} className={cn("flex min-h-14 items-center gap-3 py-2", PAD_X)}>
+              <dt className="min-w-0 flex-1">
+                <div className="text-[14px] font-medium leading-5 text-ink">{cell.label}</div>
+                <div className="text-[13px] leading-[18px] text-ink-3 tnum">{cell.sub}</div>
+              </dt>
+              <dd className="display-serif shrink-0 text-[22px] leading-none text-ink tnum">{cell.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </Card>
     </Section>
   );
 }

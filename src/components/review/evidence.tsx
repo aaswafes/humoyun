@@ -2,14 +2,13 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { BookOpen, Flag } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { dayName, dayNameOf, dayNumber, formatDate, startOfWeek, weekNumber } from "@/lib/date";
 import { cadenceLabel } from "@/lib/habits";
 import { PRAYER_LABELS, PRAYER_NAMES, type PrayerStatus } from "@/lib/types";
 import { Badge, Button, Progress } from "@/components/ui/primitives";
 import { MiniEmpty, VisuallyHidden } from "@/components/ui/form";
-import { Panel, Section } from "./section";
+import { Card, CardFooter, EndLink, PAD_X, ROWS, Section, TintDot } from "./section";
 import { ShareBar } from "./sparkline";
 import { formatHours, pct, plural, type MetricSource } from "./metrics";
 import {
@@ -49,27 +48,56 @@ function buildColumns(days: string[], weekStartDay: number): Column[] {
   }));
 }
 
+/** Cell size for the day grids: roomy for a week, tighter once a month fills it. */
+function gridSize(count: number) {
+  return count <= 10
+    ? { cell: "size-4", gap: "gap-1", mark: "size-3.5", pip: "size-1.5" }
+    : { cell: "size-[13px]", gap: "gap-[3px]", mark: "size-[11px]", pip: "size-[4px]" };
+}
+
+// The name column takes whatever the card has left, so a week's short grid
+// does not cut "Fajr in jamaah" to "Fajr in ja…" beside empty space.
+const NAME_COL = "min-w-[148px] flex-1 pr-3";
+
 /** Header row that only labels every nth column, so the numbers stay legible. */
-function ColumnHeader({ columns, perDay }: { columns: Column[]; perDay: boolean }) {
+function ColumnHeader({ columns }: { columns: Column[] }) {
   const step = columns.length <= 10 ? 1 : columns.length <= 31 ? 2 : 4;
+  const size = gridSize(columns.length);
   return (
-    <div className="flex gap-[3px] pl-[127px]" aria-hidden>
+    <div className={cn("flex h-7 items-end pb-1.5", size.gap)} aria-hidden>
+      <span className={NAME_COL} />
       {columns.map((col, i) => (
         <span
           key={col.key}
-          className="w-[13px] shrink-0 text-center text-[11px] leading-none text-ink-4 tnum"
+          className={cn(size.cell, "h-auto text-center text-[11px] leading-none text-ink-3 tnum")}
         >
-          {i % step === 0 ? (perDay ? col.label : `${col.label}`) : ""}
+          {i % step === 0 ? col.label : ""}
         </span>
       ))}
     </div>
   );
 }
 
+/** The row label of a day grid: the name, then its count, ledger-style. */
+function GridName({ name, count, tint }: { name: string; count: string; tint?: string }) {
+  return (
+    <span className={cn(NAME_COL, "flex items-center gap-2")}>
+      {tint && <TintDot />}
+      <span className="min-w-0 flex-1 truncate text-[14px] text-ink" title={name}>{name}</span>
+      <span className="shrink-0 text-[13px] text-ink-3 tnum">{count}</span>
+    </span>
+  );
+}
+
 // =========================================================
 // Habits, day by day
+//
+// The marks are ink, as on Today's week strip. A habit's colour names the
+// habit, not its state, so it rides on the dot beside the name instead of
+// filling every square.
 // =========================================================
-function HabitCell({ row, column }: { row: HabitRow; column: Column }) {
+function HabitCell({ row, column, count }: { row: HabitRow; column: Column; count: number }) {
+  const size = gridSize(count);
   const cells = row.cells.filter((c) => column.days.includes(c.date));
   const hit = cells.filter((c) => c.state === "hit").length;
   const scheduled = cells.filter((c) => c.state !== "off").length;
@@ -80,20 +108,18 @@ function HabitCell({ row, column }: { row: HabitRow; column: Column }) {
       state === "hit" ? "done" : state === "partial" ? "part done" : state === "missed" ? "missed" : "not due"
     }`;
     return (
-      <span title={title} className="grid size-[13px] shrink-0 place-items-center">
+      <span title={title} className={cn(size.cell, "grid shrink-0 place-items-center")}>
         {state === "off" ? (
           <span className="size-[3px] rounded-full bg-line-strong" />
         ) : state === "hit" ? (
-          <span className="size-[11px] rounded-[3px]" style={{ background: "var(--tint)" }} />
+          <span className={cn(size.mark, "rounded-[3px] bg-ink")} />
         ) : state === "partial" ? (
-          <span
-            className="grid size-[11px] place-items-center rounded-[3px] border"
-            style={{ borderColor: "var(--tint)" }}
-          >
-            <span className="size-[4px] rounded-[1px]" style={{ background: "var(--tint)" }} />
+          // Part done is a different shape, not a lighter ink.
+          <span className={cn(size.mark, "grid place-items-center rounded-[3px] border border-ink-3")}>
+            <span className={cn(size.pip, "rounded-[1px] bg-ink")} />
           </span>
         ) : (
-          <span className="size-[11px] rounded-[3px] border border-line-strong" />
+          <span className={cn(size.mark, "rounded-[3px] border border-line-strong")} />
         )}
       </span>
     );
@@ -103,47 +129,38 @@ function HabitCell({ row, column }: { row: HabitRow; column: Column }) {
   return (
     <span
       title={`${row.habit.name} · ${column.title} · ${hit} of ${scheduled} done`}
-      className="grid size-[13px] shrink-0 place-items-center"
+      className={cn(size.cell, "grid shrink-0 place-items-center")}
     >
       {scheduled === 0 ? (
         <span className="size-[3px] rounded-full bg-line-strong" />
       ) : (
         <span
-          className="size-[11px] rounded-[3px] border"
-          style={{
-            background: ratio > 0 ? "var(--tint)" : "transparent",
-            opacity: ratio > 0 ? 0.28 + ratio * 0.72 : 1,
-            borderColor: ratio > 0 ? "transparent" : "var(--line-strong)",
-          }}
+          className={cn(size.mark, "rounded-[3px] border", ratio > 0 ? "border-transparent bg-ink" : "border-line-strong")}
+          style={ratio > 0 ? { opacity: 0.25 + ratio * 0.75 } : undefined}
         />
       )}
     </span>
   );
 }
 
-function HabitMatrix({ rows, columns, perDay }: { rows: HabitRow[]; columns: Column[]; perDay: boolean }) {
+function HabitMatrix({ rows, columns }: { rows: HabitRow[]; columns: Column[] }) {
   const summaryId = React.useId();
+  const size = gridSize(columns.length);
   const summary = rows
     .map((r) => `${r.habit.name}: ${r.hit} of ${r.due} due`)
     .join(". ");
 
   return (
-    <div className="overflow-x-auto">
-      <div className="min-w-max" aria-describedby={summaryId}>
-        <ColumnHeader columns={columns} perDay={perDay} />
+    // A month is wider than a phone: the grid scrolls in its own box, the page never does.
+    <div className={cn("overflow-x-auto overscroll-x-contain pb-3", PAD_X)}>
+      <div className="w-full min-w-max" aria-describedby={summaryId}>
+        <ColumnHeader columns={columns} />
         <VisuallyHidden id={summaryId}>{summary || "No habits were due."}</VisuallyHidden>
         {rows.map((row) => (
-          <div key={row.habit.id} className={cn(`tint-${row.habit.color}`, "flex items-center gap-[3px] py-[3px]")}>
-            <span className="flex w-[124px] shrink-0 items-baseline gap-1.5 pr-2">
-              <span className="min-w-0 flex-1 truncate text-[13.5px] text-ink-2" title={row.habit.name}>
-                {row.habit.name}
-              </span>
-              <span className="shrink-0 text-[12px] text-ink-4 tnum">
-                {row.hit}/{row.due}
-              </span>
-            </span>
+          <div key={row.habit.id} className={cn(`tint-${row.habit.color}`, "flex h-8 items-center", size.gap)}>
+            <GridName name={row.habit.name} count={`${row.hit}/${row.due}`} tint={row.habit.color} />
             {columns.map((col) => (
-              <HabitCell key={col.key} row={row} column={col} />
+              <HabitCell key={col.key} row={row} column={col} count={columns.length} />
             ))}
           </div>
         ))}
@@ -154,18 +171,53 @@ function HabitMatrix({ rows, columns, perDay }: { rows: HabitRow[]; columns: Col
 
 // =========================================================
 // Salah, day by day
+//
+// Achromatic, told apart by shape: in jamaah is a solid square, alone a
+// hollow one with a solid centre, late a half-filled one, made up a hollow
+// one with a small mark. Missed keeps the danger edge — it is the one state
+// that still asks for something (a qadha).
 // =========================================================
-const PRAYER_TONE: Record<PrayerStatus, { fill: string; border: string; label: string }> = {
-  none: { fill: "transparent", border: "var(--line-strong)", label: "not logged" },
-  prayed: { fill: "var(--success)", border: "transparent", label: "prayed" },
-  jamaah: { fill: "var(--success)", border: "var(--success)", label: "in jamaah" },
-  late: { fill: "var(--warn)", border: "transparent", label: "late" },
-  qadha: { fill: "transparent", border: "var(--warn)", label: "made up" },
-  missed: { fill: "transparent", border: "var(--danger)", label: "missed" },
+const PRAYER_LABEL: Record<PrayerStatus, string> = {
+  none: "not logged",
+  prayed: "prayed",
+  jamaah: "in jamaah",
+  late: "late",
+  qadha: "made up",
+  missed: "missed",
 };
+
+function PrayerMark({ status, className }: { status: PrayerStatus; className: string }) {
+  switch (status) {
+    case "jamaah":
+      return <span className={cn(className, "rounded-[3px] bg-ink")} />;
+    case "prayed":
+      return (
+        <span className={cn(className, "grid place-items-center rounded-[3px] border-[1.5px] border-ink")}>
+          <span className="size-[3px] rounded-[1px] bg-ink" />
+        </span>
+      );
+    case "late":
+      return (
+        <span className={cn(className, "flex flex-col justify-end overflow-hidden rounded-[3px] border border-ink-3")}>
+          <span className="h-1/2 w-full bg-ink-3" />
+        </span>
+      );
+    case "qadha":
+      return (
+        <span className={cn(className, "grid place-items-center rounded-[3px] border border-ink-3")}>
+          <span className="h-px w-1/2 bg-ink-3" />
+        </span>
+      );
+    case "missed":
+      return <span className={cn(className, "rounded-[3px] border-[1.5px] border-danger")} />;
+    default:
+      return <span className={cn(className, "rounded-[3px] border border-line-strong")} />;
+  }
+}
 
 function SalahGrid({ rows, columns }: { rows: SalahDay[]; columns: Column[] }) {
   const summaryId = React.useId();
+  const size = gridSize(columns.length);
   const byPrayer = salahByPrayer(rows);
   const summary = byPrayer
     .map((p) => `${PRAYER_LABELS[p.name]}: ${p.done} of ${rows.length}${p.jamaah ? `, ${p.jamaah} in jamaah` : ""}`)
@@ -173,40 +225,25 @@ function SalahGrid({ rows, columns }: { rows: SalahDay[]; columns: Column[] }) {
   const byDate = new Map(rows.map((r) => [r.date, r]));
 
   return (
-    <div className="overflow-x-auto">
-      <div className="min-w-max" aria-describedby={summaryId}>
-        <ColumnHeader columns={columns} perDay={columns[0]?.days.length === 1} />
+    <div className={cn("overflow-x-auto overscroll-x-contain pb-3", PAD_X)}>
+      <div className="w-full min-w-max" aria-describedby={summaryId}>
+        <ColumnHeader columns={columns} />
         <VisuallyHidden id={summaryId}>{summary}</VisuallyHidden>
         {PRAYER_NAMES.map((name) => {
           const stat = byPrayer.find((p) => p.name === name);
           return (
-            <div key={name} className="flex items-center gap-[3px] py-[3px]">
-              <span className="flex w-[124px] shrink-0 items-baseline gap-1.5 pr-2">
-                <span className="min-w-0 flex-1 truncate text-[13.5px] text-ink-2">{PRAYER_LABELS[name]}</span>
-                <span className="shrink-0 text-[12px] text-ink-4 tnum">
-                  {stat?.done ?? 0}/{rows.length}
-                </span>
-              </span>
+            <div key={name} className={cn("flex h-8 items-center", size.gap)}>
+              <GridName name={PRAYER_LABELS[name]} count={`${stat?.done ?? 0}/${rows.length}`} />
               {columns.map((col) => {
                 if (col.days.length === 1) {
                   const status = byDate.get(col.days[0])?.statuses[name] ?? "none";
-                  const tone = PRAYER_TONE[status];
                   return (
                     <span
                       key={col.key}
-                      title={`${PRAYER_LABELS[name]} · ${col.title} · ${tone.label}`}
-                      className="grid size-[13px] shrink-0 place-items-center"
+                      title={`${PRAYER_LABELS[name]} · ${col.title} · ${PRAYER_LABEL[status]}`}
+                      className={cn(size.cell, "grid shrink-0 place-items-center")}
                     >
-                      <span
-                        className={cn("size-[11px] rounded-[3px] border", status === "jamaah" && "ring-1 ring-inset")}
-                        style={{
-                          background: tone.fill,
-                          borderColor: tone.border,
-                          // Jamaah is a filled square with a hollow centre — a
-                          // different shape, not just a different green.
-                          boxShadow: status === "jamaah" ? "inset 0 0 0 2px var(--raised)" : undefined,
-                        }}
-                      />
+                      <PrayerMark status={status} className={size.mark} />
                     </span>
                   );
                 }
@@ -219,15 +256,11 @@ function SalahGrid({ rows, columns }: { rows: SalahDay[]; columns: Column[] }) {
                   <span
                     key={col.key}
                     title={`${PRAYER_LABELS[name]} · ${col.title} · ${done} of ${col.days.length}`}
-                    className="grid size-[13px] shrink-0 place-items-center"
+                    className={cn(size.cell, "grid shrink-0 place-items-center")}
                   >
                     <span
-                      className="size-[11px] rounded-[3px] border"
-                      style={{
-                        background: ratio > 0 ? "var(--success)" : "transparent",
-                        opacity: ratio > 0 ? 0.28 + ratio * 0.72 : 1,
-                        borderColor: ratio > 0 ? "transparent" : "var(--line-strong)",
-                      }}
+                      className={cn(size.mark, "rounded-[3px] border", ratio > 0 ? "border-transparent bg-ink" : "border-line-strong")}
+                      style={ratio > 0 ? { opacity: 0.25 + ratio * 0.75 } : undefined}
                     />
                   </span>
                 );
@@ -241,20 +274,13 @@ function SalahGrid({ rows, columns }: { rows: SalahDay[]; columns: Column[] }) {
 }
 
 function SalahLegend() {
-  const items: PrayerStatus[] = ["jamaah", "prayed", "late", "qadha", "none"];
+  const items: PrayerStatus[] = ["jamaah", "prayed", "late", "qadha", "missed", "none"];
   return (
-    <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+    <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1">
       {items.map((s) => (
-        <span key={s} className="inline-flex items-center gap-1 text-[12px] text-ink-4">
-          <span
-            className="size-[9px] rounded-[2px] border"
-            style={{
-              background: PRAYER_TONE[s].fill,
-              borderColor: PRAYER_TONE[s].border,
-              boxShadow: s === "jamaah" ? "inset 0 0 0 2px var(--raised)" : undefined,
-            }}
-          />
-          {PRAYER_TONE[s].label}
+        <span key={s} className="inline-flex items-center gap-1.5 text-[12px] text-ink-3">
+          <PrayerMark status={s} className="size-[11px]" />
+          {PRAYER_LABEL[s]}
         </span>
       ))}
     </div>
@@ -264,137 +290,170 @@ function SalahLegend() {
 // =========================================================
 // Goals + books
 // =========================================================
-function GoalsPanel({ advanced, untouched }: { advanced: GoalEvidence[]; untouched: number }) {
-  const router = useRouter();
+/** A two-line ledger row: dot, title over its detail, then a meter and its figure. */
+function ProgressRow({
+  tint, title, badge, detail, progress,
+}: {
+  tint: string;
+  title: string;
+  badge?: React.ReactNode;
+  detail: React.ReactNode;
+  progress: number | null;
+}) {
   return (
-    <Panel
-      title="Goals advanced"
-      meta={advanced.length ? `${advanced.length} of ${advanced.length + untouched} active` : undefined}
-    >
-      {advanced.length === 0 ? (
-        <MiniEmpty action={<Button size="xs" variant="secondary" onClick={() => router.push("/goals")}>Open goals</Button>}>
-          No completed task pointed at a goal. Link a task to a goal and it shows up here.
-        </MiniEmpty>
-      ) : (
-        <div className="flex flex-col gap-2.5">
-          {advanced.slice(0, 5).map(({ goal, closed, titles, progress }) => (
-            <div key={goal.id} className={cn(`tint-${goal.color}`, "min-w-0")}>
-              <div className="flex items-baseline gap-2">
-                <Flag className="size-3 shrink-0 translate-y-px" style={{ color: "var(--tint)" }} />
-                <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-ink">{goal.title}</span>
-                <span className="shrink-0 text-[12.5px] text-ink-3 tnum">
-                  {closed} {plural(closed, "task")}
-                </span>
-              </div>
-              <p className="mt-0.5 truncate pl-5 text-[12.5px] text-ink-4">{titles.join(" · ")}</p>
-              {progress != null && (
-                <div className="mt-1.5 flex items-center gap-2 pl-5">
-                  <Progress value={progress} tint={goal.color} height={3} className="flex-1" />
-                  <span className="shrink-0 text-[12px] text-ink-4 tnum">{progress}%</span>
-                </div>
-              )}
-            </div>
-          ))}
-          {untouched > 0 && (
-            <p className="pt-0.5 text-[12.5px] text-ink-4">
-              {untouched} active {plural(untouched, "goal")} got nothing this period.
-            </p>
-          )}
+    <div className={cn(`tint-${tint}`, "flex min-h-14 items-center gap-3 py-2", PAD_X)}>
+      <TintDot />
+      <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="min-w-0 truncate text-[14px] font-medium leading-5 text-ink">{title}</span>
+          {badge}
         </div>
+        <div className="truncate text-[13px] leading-[18px] text-ink-3 tnum">{detail}</div>
+      </div>
+      {progress != null && (
+        <>
+          <Progress value={progress} height={3} className="w-16 shrink-0 max-sm:hidden" />
+          <span className="w-10 shrink-0 text-right text-[13px] text-ink-2 tnum">{progress}%</span>
+        </>
       )}
-    </Panel>
+    </div>
   );
 }
 
-function BooksPanel({ books }: { books: BookEvidence[] }) {
+function GoalsCard({ advanced, untouched, className }: { advanced: GoalEvidence[]; untouched: number; className?: string }) {
   const router = useRouter();
   return (
-    <Panel title="Books progressed" meta={books.length ? `${books.length} ${plural(books.length, "book")}` : undefined}>
-      {books.length === 0 ? (
-        <MiniEmpty action={<Button size="xs" variant="secondary" onClick={() => router.push("/consumption/books")}>Open books</Button>}>
-          Nothing was read, logged or finished. Move a bookmark or log a sitting and it lands here.
+    <Card
+      className={className}
+      title="Goals advanced"
+      meta={advanced.length ? `${advanced.length} of ${advanced.length + untouched} active` : undefined}
+      action={<EndLink href="/goals">Goals</EndLink>}
+      footer={
+        advanced.length > 0 && untouched > 0 ? (
+          <CardFooter>
+            <span className="font-medium text-ink">{untouched}</span> active {plural(untouched, "goal")} got nothing this period.
+          </CardFooter>
+        ) : undefined
+      }
+    >
+      {advanced.length === 0 ? (
+        <MiniEmpty
+          className="pb-5"
+          action={<Button size="xs" variant="secondary" onClick={() => router.push("/goals")}>Open goals</Button>}
+        >
+          No completed task pointed at a goal. Link a task to a goal and it shows up here.
         </MiniEmpty>
       ) : (
-        <div className="flex flex-col gap-2.5">
-          {books.slice(0, 5).map(({ book, pages, minutes, progress, finishedOn, settled }) => (
-            <div key={book.id} className={cn(`tint-${book.color}`, "min-w-0")}>
-              <div className="flex items-baseline gap-2">
-                <BookOpen className="size-3 shrink-0 translate-y-px" style={{ color: "var(--tint)" }} />
-                <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-ink">{book.title}</span>
-                {finishedOn && <Badge tint={book.color}>Finished</Badge>}
-                <span className="shrink-0 text-[12.5px] text-ink-3 tnum">{pages} pp</span>
-              </div>
-              <div className="mt-1.5 flex items-center gap-2 pl-5">
-                <Progress value={progress} tint={book.color} height={3} className="flex-1" />
-                <span className="shrink-0 text-[12px] text-ink-4 tnum">
-                  {progress}%
-                  {minutes > 0 && ` · ${formatHours(minutes)}`}
-                  {settled > 0 && ` · ${settled} pp carried`}
-                </span>
-              </div>
-            </div>
+        <div className={cn(ROWS, "border-t border-line-soft")}>
+          {advanced.slice(0, 5).map(({ goal, closed, titles, progress }) => (
+            <ProgressRow
+              key={goal.id}
+              tint={goal.color}
+              title={goal.title}
+              detail={`${closed} ${plural(closed, "task")} · ${titles.join(" · ")}`}
+              progress={progress}
+            />
           ))}
         </div>
       )}
-    </Panel>
+    </Card>
+  );
+}
+
+function BooksCard({ books, className }: { books: BookEvidence[]; className?: string }) {
+  const router = useRouter();
+  return (
+    <Card
+      className={className}
+      title="Books progressed"
+      meta={books.length ? `${books.length} ${plural(books.length, "book")}` : undefined}
+      action={<EndLink href="/consumption/books">Books</EndLink>}
+    >
+      {books.length === 0 ? (
+        <MiniEmpty
+          className="pb-5"
+          action={<Button size="xs" variant="secondary" onClick={() => router.push("/consumption/books")}>Open books</Button>}
+        >
+          Nothing was read, logged or finished. Move a bookmark or log a sitting and it lands here.
+        </MiniEmpty>
+      ) : (
+        <div className={cn(ROWS, "border-t border-line-soft")}>
+          {books.slice(0, 5).map(({ book, pages, minutes, progress, finishedOn, settled }) => (
+            <ProgressRow
+              key={book.id}
+              tint={book.color}
+              title={book.title}
+              badge={finishedOn ? <Badge tint={book.color}>Finished</Badge> : undefined}
+              detail={[
+                `${pages} pp`,
+                minutes > 0 ? formatHours(minutes) : null,
+                settled > 0 ? `${settled} pp carried` : null,
+              ].filter(Boolean).join(" · ")}
+              progress={progress}
+            />
+          ))}
+        </div>
+      )}
+    </Card>
   );
 }
 
 // =========================================================
 // Time
 // =========================================================
-function SinksPanel({ sinks }: { sinks: ReturnType<typeof timeSinks> }) {
+function SinksCard({ sinks, className }: { sinks: ReturnType<typeof timeSinks>; className?: string }) {
   const top = sinks.slices.slice(0, 3);
   const rest = sinks.slices.slice(3, 8);
   const restMinutes = sinks.slices.slice(3).reduce((sum, s) => sum + s.minutes, 0);
 
   return (
-    <Panel
+    <Card
+      className={className}
       title="Biggest time sinks"
-      meta={
-        sinks.total
-          ? `${formatHours(sinks.total)} booked`
-          : undefined
+      meta={sinks.total ? `${formatHours(sinks.total)} booked` : undefined}
+      footer={
+        sinks.slices.length ? (
+          <CardFooter className="space-y-1">
+            {rest.length > 0 && (
+              <p>
+                Then {rest.map((s) => s.label).join(", ")} —{" "}
+                <span className="font-medium text-ink">{formatHours(restMinutes)}</span> between them.
+              </p>
+            )}
+            <p>What the calendar booked — durations and time slots, not tracked time.</p>
+          </CardFooter>
+        ) : undefined
       }
     >
       {!sinks.slices.length ? (
-        <MiniEmpty>Nothing had a duration or a time slot, so there is no time to account for.</MiniEmpty>
+        <MiniEmpty className="pb-5">Nothing had a duration or a time slot, so there is no time to account for.</MiniEmpty>
       ) : (
-        <>
-          <div className="flex flex-col gap-2.5">
-            {top.map((s, i) => (
-              <div key={s.key} className={cn(s.tint ? `tint-${s.tint}` : "", "min-w-0")}>
-                <div className="flex items-baseline gap-2">
-                  <span className="w-4 shrink-0 text-[13.5px] leading-none text-ink-4 tnum">{i + 1}</span>
-                  <span className="min-w-0 flex-1 truncate text-[14px] text-ink" title={s.label}>{s.label}</span>
-                  <span className="shrink-0 text-[13.5px] font-medium text-ink tnum">{formatHours(s.minutes)}</span>
-                  <span className="w-9 shrink-0 text-right text-[12px] text-ink-4 tnum">
-                    {Math.round(s.share * 100)}%
-                  </span>
-                </div>
-                <ShareBar share={s.share} className="mt-1 ml-6 w-[calc(100%-1.5rem)]" />
-              </div>
-            ))}
-          </div>
-          {rest.length > 0 && (
-            <div className="mt-3 hairline-t pt-2">
-              <p className="text-[12.5px] leading-relaxed text-ink-4">
-                Then {rest.map((s) => s.label).join(", ")} — {formatHours(restMinutes)} between them.
-              </p>
+        <div className={cn(ROWS, "border-t border-line-soft")}>
+          {top.map((s, i) => (
+            <div key={s.key} className={cn(s.tint ? `tint-${s.tint}` : "", "flex min-h-11 items-center gap-3 py-2", PAD_X)}>
+              <span className="w-4 shrink-0 text-[13px] text-ink-3 tnum">{i + 1}</span>
+              {s.tint && <TintDot />}
+              <span className="min-w-0 flex-1 truncate text-[14px] text-ink" title={s.label}>{s.label}</span>
+              {/* On the phone the label needs the room; the percentage says the same thing. */}
+              <ShareBar share={s.share} className="w-24 shrink-0 max-sm:hidden" />
+              <span className="w-14 shrink-0 text-right text-[14px] font-medium text-ink tnum">{formatHours(s.minutes)}</span>
+              <span className="w-10 shrink-0 text-right text-[13px] text-ink-3 tnum">
+                {Math.round(s.share * 100)}%
+              </span>
             </div>
-          )}
-          <p className="mt-2 text-[12px] text-ink-4">
-            What the calendar booked — durations and time slots, not tracked time.
-          </p>
-        </>
+          ))}
+        </div>
       )}
-    </Panel>
+    </Card>
   );
 }
 
 // =========================================================
 // The section
 // =========================================================
+/** Two cards to a row on the 12-column grid; one each on the phone. */
+const HALF = "md:col-span-6";
+
 export function Evidence({
   period, weekStartDay,
 }: {
@@ -419,63 +478,67 @@ export function Evidence({
     };
   }, [days, src, weekStartDay]);
 
+  const note = `What the ${SCOPE_NOUN[period.scope]} actually contained`;
+
   if (!days.length) {
     return (
-      <Section
-        id="review-evidence"
-        label="Evidence"
-        note={`What the ${SCOPE_NOUN[period.scope]} actually contained`}
-      >
-        <MiniEmpty>
-          Nothing has happened in this {SCOPE_NOUN[period.scope]} yet, so there is no evidence to show.
-          Come back once it has started.
-        </MiniEmpty>
+      <Section id="review-evidence" label="Evidence" note={note}>
+        <Card title="Nothing to show yet">
+          <MiniEmpty className="pb-5">
+            Nothing has happened in this {SCOPE_NOUN[period.scope]} yet, so there is no evidence to show.
+            Come back once it has started.
+          </MiniEmpty>
+        </Card>
       </Section>
     );
   }
 
   return (
-    <Section
-      id="review-evidence"
-      label="Evidence"
-      note={`What the ${SCOPE_NOUN[period.scope]} actually contained`}
-    >
-      {/* One grid, no cards — the panels are told apart by space, not by edges. */}
-      <div className="grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-2">
-        <GoalsPanel advanced={data.goals} untouched={data.untouched} />
-        <BooksPanel books={data.books} />
+    <Section id="review-evidence" label="Evidence" note={note}>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
+        <GoalsCard advanced={data.goals} untouched={data.untouched} className={HALF} />
+        <BooksCard books={data.books} className={HALF} />
 
-        <Panel
+        <Card
+          className={HALF}
           title="Habits by day"
           meta={
             data.habits.length
               ? `${data.habits.reduce((s, r) => s + r.hit, 0)} of ${data.habits.reduce((s, r) => s + r.due, 0)} due`
               : undefined
           }
+          action={<EndLink href="/habits">Habits</EndLink>}
+          footer={
+            data.habits.length ? (
+              <CardFooter>
+                {data.perDay
+                  // Weekday names stop meaning anything once the grid runs past a week.
+                  ? days.length <= 7
+                    ? `Columns are days, ${dayName(days[0], "short")} to ${dayName(days[days.length - 1], "short")}.`
+                    : `Columns are days, ${formatDate(days[0], { weekday: false })} to ${formatDate(days[days.length - 1], { weekday: false })}.`
+                  : "Columns are weeks — shade shows how much of each week landed."}
+              </CardFooter>
+            ) : undefined
+          }
         >
           {data.habits.length === 0 ? (
-            <MiniEmpty>No habit was due in this stretch.</MiniEmpty>
+            <MiniEmpty className="pb-5">No habit was due in this stretch.</MiniEmpty>
           ) : (
-            <>
-              <HabitMatrix rows={data.habits} columns={data.columns} perDay={data.perDay} />
-              <p className="mt-2 text-[12px] text-ink-4">
-                {data.perDay
-                  ? `Columns are days, ${dayName(days[0], "short")} to ${dayName(days[days.length - 1], "short")}.`
-                  : "Columns are weeks — shade shows how much of each week landed."}
-              </p>
-            </>
+            <HabitMatrix rows={data.habits} columns={data.columns} />
           )}
-        </Panel>
+        </Card>
 
-        <Panel
+        <Card
+          className={HALF}
           title="Salah by day"
           meta={`${data.salah.reduce((s, d) => s + d.done, 0)} of ${days.length * 5}`}
+          action={<EndLink href="/salah">Salah</EndLink>}
+          footer={<CardFooter><SalahLegend /></CardFooter>}
         >
           <SalahGrid rows={data.salah} columns={data.columns} />
-          <SalahLegend />
-        </Panel>
+        </Card>
 
-        <SinksPanel sinks={data.sinks} />
+        <SinksCard sinks={data.sinks} className="md:col-span-12" />
       </div>
     </Section>
   );

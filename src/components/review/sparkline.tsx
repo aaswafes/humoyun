@@ -5,8 +5,8 @@ import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 /**
- * Eight periods of a single metric, drawn as a hairline. Monochrome on purpose —
- * the chip beside it carries the only colour the stat needs. The line is a
+ * Eight periods of a single metric, drawn as a hairline in ink and greys: B
+ * keeps colour for now and next, and a trend is neither. The line is a
  * picture of a sentence that is also written out for screen readers.
  */
 export function Sparkline({
@@ -63,18 +63,18 @@ export function Sparkline({
       <polyline
         points={line}
         fill="none"
-        stroke="var(--ink-4)"
+        stroke="var(--ink-3)"
         strokeWidth={1.25}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       {points.length > 1 && max > min && (
-        <circle cx={points[peakIndex].x} cy={points[peakIndex].y} r={1.75} fill="var(--ink-4)">
+        <circle cx={points[peakIndex].x} cy={points[peakIndex].y} r={1.75} fill="var(--ink-3)">
           <title>{`Best: ${fmt(max)}${labels?.[peakIndex] ? ` · ${labels[peakIndex]}` : ""}`}</title>
         </circle>
       )}
       {last && (
-        <circle cx={last.x} cy={last.y} r={2.25} fill="var(--ink-2)">
+        <circle cx={last.x} cy={last.y} r={2.25} fill="var(--ink)">
           <title>{`Now: ${fmt(last.v)}${labels?.[points.length - 1] ? ` · ${labels[points.length - 1]}` : ""}`}</title>
         </circle>
       )}
@@ -104,7 +104,7 @@ export function Delta({
       <span
         title="No change from the period before"
         className={cn(
-          "inline-flex items-center gap-0.5 text-[12px] font-medium text-ink-4",
+          "inline-flex items-center gap-0.5 text-[13px] text-ink-3",
           className,
         )}
       >
@@ -125,7 +125,7 @@ export function Delta({
           : `${up ? "Up" : "Down"} ${fmt(Math.abs(value))} on the period before`
       }
       className={cn(
-        "inline-flex items-center gap-0.5 text-[12px] font-medium text-ink-3 tnum",
+        "inline-flex items-center gap-0.5 text-[13px] text-ink-2 tnum",
         className,
       )}
     >
@@ -135,11 +135,15 @@ export function Delta({
   );
 }
 
-/** A quiet horizontal bar for share-of-total lists. */
+/**
+ * A quiet horizontal bar for share-of-total lists. It takes the slice's tint
+ * when the slice is a category, because there the colour is the data; a slice
+ * with no colour of its own stays grey.
+ */
 export function ShareBar({ share, className }: { share: number; className?: string }) {
   const pct = Math.max(0, Math.min(1, share)) * 100;
   return (
-    <span className={cn("block h-1 w-full overflow-hidden rounded-full bg-hover", className)} aria-hidden>
+    <span className={cn("block h-1 w-full overflow-hidden rounded-full bg-active", className)} aria-hidden>
       <span
         className="block h-full rounded-full transition-[width] duration-500 ease-[var(--ease-out-apple)]"
         style={{ width: `${pct}%`, background: "var(--tint, var(--ink-3))" }}

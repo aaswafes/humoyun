@@ -1,15 +1,15 @@
 "use client";
 
 import * as React from "react";
-import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { IconButton } from "@/components/ui/primitives";
 import { Popover } from "@/components/ui/overlays";
 import { MiniCalendar } from "@/components/ui/mini-calendar";
 import type { Period } from "./period";
 
 /**
- * Step through periods, or land on one directly. The label doubles as the jump
- * trigger, because that is where the eye already is.
+ * Step through periods, or land on one directly. The 16px title between the
+ * arrows doubles as the jump trigger, because that is where the eye already is.
  */
 export function PeriodNav({
   period, weekStartDay, canGoForward, onPrev, onNext, onJump,
@@ -26,7 +26,7 @@ export function PeriodNav({
   const noun = period.scope;
 
   return (
-    <div className="flex items-center gap-0.5">
+    <div className="flex shrink-0 items-center gap-0.5">
       <IconButton label={`Previous ${noun}`} onClick={onPrev}>
         <ChevronLeft />
       </IconButton>
@@ -42,13 +42,13 @@ export function PeriodNav({
             aria-haspopup="dialog"
             aria-expanded={open}
             className={
-              "inline-flex h-7 min-w-[112px] items-center justify-center gap-1.5 rounded-md px-2 touch:h-9 " +
-              "text-[14px] font-medium text-ink tnum cursor-pointer hover:bg-hover " +
+              "inline-flex h-8 min-w-[120px] shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-md px-2 " +
+              "text-[16px] font-medium tracking-[-0.01em] text-ink tnum touch:h-10 cursor-pointer hover:bg-hover " +
               "transition-colors duration-150"
             }
           >
-            <CalendarDays className="size-3.5 shrink-0 text-ink-3" />
             {period.navLabel}
+            <ChevronDown aria-hidden className="size-3.5 shrink-0 text-ink-3" />
           </button>
         }
       >
