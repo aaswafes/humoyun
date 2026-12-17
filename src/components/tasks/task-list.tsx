@@ -235,15 +235,17 @@ interface RowChrome {
 }
 
 function SelectionShell({
-  task, chrome, children,
+  task, chrome, children, className,
 }: {
   task: Task;
   chrome: RowChrome;
   children: React.ReactNode;
+  className?: string;
 }) {
   const { selectable, selectionActive, onSelect } = chrome;
   return (
     <div
+      className={className}
       onMouseDownCapture={(e) => {
         // shift-click would otherwise paint a text selection across the list
         if (e.shiftKey && selectable) e.preventDefault();
@@ -270,12 +272,14 @@ function SelectionShell({
 }
 
 function SortableTaskRow({
-  task, showDate, chrome, reorderable,
+  task, showDate, chrome, reorderable, className,
 }: {
   task: Task;
   showDate?: boolean;
   chrome: RowChrome;
   reorderable: boolean;
+  /** the rule above the row rides on the element that moves, so rows slide with their rules */
+  className?: string;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: task.id });
   const body = useDragBody(listeners);
@@ -287,7 +291,7 @@ function SortableTaskRow({
         // The DragOverlay is the thing that follows the cursor, so the source
         // row stays put and simply dims — no second ghost sliding under it.
         style={{ transform: isDragging ? undefined : CSS.Translate.toString(transform), transition }}
-        className={cn(isDragging && "opacity-40")}
+        className={cn(className, isDragging && "opacity-40")}
       >
         <TaskRow
           task={task}
@@ -307,7 +311,7 @@ function SortableTaskRow({
                   ? `Reorder ${task.title || "task"}, or drag it onto a date`
                   : `Drag ${task.title || "task"} onto a date`
               }
-              className="flex h-7 w-4 cursor-grab items-center justify-center rounded text-ink-4 transition-colors hover:text-ink-2 active:cursor-grabbing"
+              className="flex h-7 w-4 cursor-grab items-center justify-center rounded-xs text-ink-4 transition-colors hover:text-ink-2 active:cursor-grabbing"
             >
               <GripVertical className="size-3.5" />
             </button>
@@ -360,19 +364,23 @@ export function InlineComposer({
     setValue("");
   }
 
+  // A quiet row, the same 44px and the same inset as a task row, with the +
+  // standing in the checkbox's column, so the list ends in one more line of
+  // the ledger rather than in a button. No ground of its own: it sits on the
+  // page or in a card alike.
   if (!active) {
     return (
       <button
         onClick={() => setActive(true)}
         className={cn(
-          "flex w-full items-center gap-2 rounded-md px-1.5 py-1.5 text-left text-[14px] text-ink-4",
-          "hover:bg-hover hover:text-ink-3 cursor-pointer transition-colors",
-          // a whole-width row is its own target, so it grows rather than borrows
-          "touch:min-h-11",
+          "flex min-h-11 w-full items-center gap-3 px-[var(--row-px,6px)] text-left text-[14px] text-ink-3",
+          "hover:bg-hover hover:text-ink cursor-pointer transition-colors duration-120",
           className,
         )}
       >
-        <Plus className="size-4" />
+        <span className="grid size-[18px] shrink-0 place-items-center">
+          <Plus className="size-4" />
+        </span>
         {placeholder}
       </button>
     );
@@ -381,8 +389,10 @@ export function InlineComposer({
   // The keyboard's return key adds the task and keeps the field open for the
   // next one, as Enter does; tapping anywhere else adds it and closes.
   return (
-    <div className={cn("flex items-center gap-2 rounded-md bg-hover px-1.5 py-1.5 touch:py-0.5", className)}>
-      <Plus className="size-4 shrink-0 text-ink-4" />
+    <div className={cn("flex min-h-11 items-center gap-3 bg-hover px-[var(--row-px,6px)]", className)}>
+      <span className="grid size-[18px] shrink-0 place-items-center">
+        <Plus className="size-4 text-ink-3" />
+      </span>
       <input
         ref={ref}
         value={value}
@@ -400,7 +410,7 @@ export function InlineComposer({
           }
         }}
         placeholder="Task name — try “friday 9am #deep !high”"
-        className="min-w-0 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-ink-4 touch:h-10"
+        className="h-11 min-w-0 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-ink-4"
       />
     </div>
   );
@@ -426,11 +436,14 @@ function InsertPoint({
         date={date}
         defaults={{ ...defaults, order_index: orderBetween(before, after) }}
         onDone={() => setOpen(false)}
-        className="my-0.5"
+        className="border-t border-line-soft"
       />
     );
   }
 
+  // It lies across the rule between two rows, taking no height. On hover the
+  // rule darkens to ink and grows a +: a pointer affordance, so it is ink, not
+  // the accent, which is kept for now and next.
   return (
     <button
       type="button"
@@ -442,12 +455,12 @@ function InsertPoint({
       tabIndex={-1}
       aria-label="Insert a task here"
       onClick={() => setOpen(true)}
-      className="group/gap relative -my-1 flex h-2 w-full cursor-pointer items-center touch:hidden"
+      className="group/gap absolute inset-x-0 -top-1 z-[2] flex h-2 cursor-pointer items-center touch:hidden"
     >
-      <span className="absolute -left-1 grid size-3.5 place-items-center rounded-full bg-accent text-accent-ink opacity-0 transition-opacity duration-150 group-hover/gap:opacity-100">
-        <Plus className="size-2.5" strokeWidth={3} />
+      <span className="absolute left-[calc(var(--row-px,6px)-10px)] grid size-3.5 place-items-center rounded-full bg-ink text-canvas opacity-0 transition-opacity duration-150 group-hover/gap:opacity-100">
+        <Plus className="size-2.5 stroke-[3]" />
       </span>
-      <span className="ml-3 h-px w-[calc(100%-0.75rem)] bg-accent opacity-0 transition-opacity duration-150 group-hover/gap:opacity-100" />
+      <span className="absolute left-[calc(var(--row-px,6px)+6px)] right-0 h-px bg-ink-3 opacity-0 transition-opacity duration-150 group-hover/gap:opacity-100" />
     </button>
   );
 }
@@ -478,14 +491,16 @@ function TrayTarget({
     <div
       ref={setNodeRef}
       className={cn(
-        "flex h-14 w-[86px] flex-col items-center justify-center gap-1 rounded-lg border text-[12.5px] font-medium",
+        "flex h-14 w-[86px] flex-col items-center justify-center gap-1 rounded-md border text-[12.5px] font-medium",
         // a cell of the phone's 3×2 grid
         "max-md:h-12 max-md:w-auto",
         "transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out-apple)]",
+        // The target under the finger goes ink, not blue: a drop is not "now".
+        // Delete keeps its danger, which is the one thing here that destroys.
         isOver
           ? danger
             ? "scale-105 border-danger bg-danger-soft text-danger"
-            : "scale-105 border-accent bg-accent-soft text-accent"
+            : "scale-105 border-line-strong bg-active text-ink"
           : "border-line text-ink-3",
       )}
     >
@@ -509,7 +524,7 @@ function DragTray({ title }: { title: string }) {
     >
       <div
         className={cn(
-          "pointer-events-auto material anim-slide flex items-center gap-1.5 rounded-2xl border border-line p-1.5 shadow-lg",
+          "pointer-events-auto anim-slide flex items-center gap-1.5 rounded-xl border border-line bg-raised p-1.5 shadow-lg",
           "max-md:grid max-md:w-full max-md:max-w-[420px] max-md:grid-cols-3",
         )}
       >
@@ -541,9 +556,11 @@ function GroupHeader({
   return (
     <div
       ref={setNodeRef}
+      // The ledger's header row: 36px, a 12px sentence-case label in ink-3 and
+      // a rule under it in `line`, a step firmer than the rules between rows.
       className={cn(
-        "mb-1.5 mt-6 flex items-center gap-2 rounded-md px-1.5 py-1 transition-colors duration-150 first:mt-0",
-        isOver && "bg-accent-soft ring-1 ring-accent-line",
+        "mt-4 flex h-9 items-center gap-2 border-b border-line px-[var(--row-px,6px)] transition-colors duration-150 first:mt-0",
+        isOver && "bg-active",
         group.tint && `tint-${group.tint}`,
       )}
     >
@@ -556,11 +573,9 @@ function GroupHeader({
           className={cn("size-3 shrink-0 text-ink-4 transition-transform duration-200", open && "rotate-90")}
         />
         {group.tint && <span className="size-2 shrink-0 rounded-full bg-[var(--tint)]" />}
-        <span className="truncate text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">
-          {group.label}
-        </span>
+        <span className="truncate text-[12px] text-ink-3">{group.label}</span>
         {/* One number per idea: the bar and the count said the same thing. */}
-        <span className="shrink-0 text-[12px] text-ink-4 tnum">
+        <span className="shrink-0 text-[12px] text-ink-3 tnum">
           {done > 0 ? `${done}/${group.tasks.length}` : group.tasks.length}
         </span>
       </button>
@@ -636,8 +651,8 @@ function SelectionBar({
         role="toolbar"
         aria-label={`${tasks.length} selected`}
         className={cn(
-          "pointer-events-auto material anim-slide flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-line p-1 pl-3 shadow-lg",
-          "max-md:grid max-md:w-full max-md:max-w-[420px] max-md:grid-cols-4 max-md:overflow-visible max-md:rounded-2xl max-md:p-1.5",
+          "pointer-events-auto anim-slide flex max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-line bg-raised p-1 pl-3 shadow-lg",
+          "max-md:grid max-md:w-full max-md:max-w-[420px] max-md:grid-cols-4 max-md:overflow-visible max-md:rounded-xl max-md:p-1.5",
         )}
       >
         <span className="shrink-0 whitespace-nowrap text-[13.5px] font-medium text-ink tnum max-md:col-span-3 max-md:px-2 max-md:text-[14px]">
@@ -725,7 +740,7 @@ function SelectionBar({
             <>
               <MenuLabel>Add tag</MenuLabel>
               {tags.length === 0 && (
-                <p className="px-2 pb-1 text-[13px] text-ink-4">No tags yet — add one from a task.</p>
+                <p className="px-2 pb-1 text-[13px] text-ink-3">No tags yet — add one from a task.</p>
               )}
               {tags.map((tag) => (
                 <MenuItem
@@ -794,7 +809,7 @@ function SelectionBar({
  * cells beside it.
  */
 const PANEL_CELL =
-  "max-md:order-2 max-md:h-11 max-md:w-full max-md:flex-col max-md:gap-0.5 max-md:rounded-lg max-md:px-1 " +
+  "max-md:order-2 max-md:h-11 max-md:w-full max-md:flex-col max-md:gap-0.5 max-md:rounded-md max-md:px-1 " +
   "max-md:text-[12px] max-md:font-medium max-md:[&_svg]:size-4 max-md:[--touch-hit:0px]";
 
 // =========================================================
@@ -1075,8 +1090,11 @@ export function TaskList({
             }
           />
         )}
+        {/* The list draws the rules, not the row: a hairline in line-soft above
+            every row but the first, so the last row never leaves a rule
+            hanging over whatever follows the list. */}
         {open && group.tasks.map((task, i) => (
-          <React.Fragment key={task.id}>
+          <div key={task.id} className="relative">
             {showInsert && sortBy === "manual" && i > 0 && (
               <InsertPoint
                 before={group.tasks[i - 1].order_index}
@@ -1086,9 +1104,15 @@ export function TaskList({
               />
             )}
             {canSort ? (
-              <SortableTaskRow task={task} showDate={showDate} chrome={chromeFor(task)} reorderable={reorderable} />
+              <SortableTaskRow
+                task={task}
+                showDate={showDate}
+                chrome={chromeFor(task)}
+                reorderable={reorderable}
+                className={cn(i > 0 && "border-t border-line-soft")}
+              />
             ) : (
-              <SelectionShell task={task} chrome={chromeFor(task)}>
+              <SelectionShell task={task} chrome={chromeFor(task)} className={cn(i > 0 && "border-t border-line-soft")}>
                 <TaskRow
                   task={task}
                   draggable={ownsDnd}
@@ -1109,10 +1133,10 @@ export function TaskList({
                   order_index: orderBetween(task.order_index, group.tasks[i + 1]?.order_index),
                 }}
                 onDone={() => setInsertAfter(null)}
-                className="my-0.5"
+                className="border-t border-line-soft"
               />
             )}
-          </React.Fragment>
+          </div>
         ))}
       </div>
     );
@@ -1137,8 +1161,8 @@ export function TaskList({
       ) : body}
       <DragOverlay dropAnimation={null}>
         {dragging && (
-          <div className="pointer-events-none w-[280px] max-w-[80vw] rounded-md border border-line bg-raised px-2 py-1.5 shadow-pop">
-            <p className="truncate text-[14px] text-ink">{dragging.title || "Untitled"}</p>
+          <div className="pointer-events-none w-[280px] max-w-[80vw] rounded-lg border border-line bg-raised px-3 py-2.5 shadow-pop">
+            <p className="truncate text-[14px] font-medium text-ink">{dragging.title || "Untitled"}</p>
           </div>
         )}
       </DragOverlay>
@@ -1149,7 +1173,7 @@ export function TaskList({
   return (
     <div className={cn("group/list relative", className)}>
       {showControls && (
-        <div className="mb-1.5 flex items-center justify-end">
+        <div className="mb-1 flex items-center justify-end px-[var(--row-px,6px)]">
           <Popover
             align="end"
             className="w-[224px]"
@@ -1157,7 +1181,7 @@ export function TaskList({
               <Button
                 size="xs"
                 variant="ghost"
-                className={cn(viewLabel === "View" ? "text-ink-4" : "text-ink-2")}
+                className={cn(viewLabel === "View" ? "text-ink-3" : "text-ink")}
               >
                 <ListFilter className="size-3" />
                 {viewLabel}
@@ -1222,18 +1246,22 @@ export function TaskList({
           onClick={() => setLimit((n) => n + pageSize)}
         >
           Show {Math.min(pageSize, visible.length - paged.length)} more
-          <span className="text-ink-4 tnum">of {visible.length - paged.length}</span>
+          <span className="tnum">of {visible.length - paged.length}</span>
         </Button>
       )}
 
       {!visible.length && (
-        <p className="px-1.5 py-2 text-[14px] text-ink-4">
+        <p className="px-[var(--row-px,6px)] py-3 text-[14px] text-ink-3">
           {hideDone && tasks.length ? "Everything here is done." : emptyDescription ?? emptyTitle}
         </p>
       )}
 
       {composer && (
-        <InlineComposer date={composerDate} defaults={composerDefaults} className="mt-0.5" />
+        <InlineComposer
+          date={composerDate}
+          defaults={composerDefaults}
+          className={cn(visible.length > 0 && "border-t border-line-soft")}
+        />
       )}
 
       {selectionActive && <SelectionBar tasks={selectedTasks} onClear={clearSelection} />}
@@ -1265,35 +1293,36 @@ export function TaskSection({
     defaultOpen,
   );
 
+  // A sentence-case heading in ink with its count beside it in ink-3, the way
+  // a card title carries its meta ("Rest of today 4 to go"). "Overdue" keeps
+  // the danger colour on its number only: the words stay ink.
   return (
     <section className="mb-8">
-      <div className="mb-2 flex items-center gap-2">
+      <div className="mb-1 flex min-h-8 items-center gap-2 px-[var(--row-px,6px)]">
         <button
           onClick={toggle}
           aria-expanded={open}
-          // A 21px header line answers to a fingertip without the section moving.
-          className="group relative flex min-w-0 items-center gap-1.5 cursor-pointer py-0.5 touch-hit [--touch-hit:-12px_-8px]"
+          // A 20px header line answers to a fingertip without the section moving.
+          className="group relative flex min-w-0 items-baseline gap-2 cursor-pointer text-left touch-hit [--touch-hit:-12px_-8px]"
         >
           <ChevronRight
+            aria-hidden
             className={cn(
-              "size-3 shrink-0 text-ink-4 transition-transform duration-200 group-hover:text-ink-3",
+              "size-3.5 shrink-0 self-center text-ink-4 transition-transform duration-200 group-hover:text-ink-3",
               open && "rotate-90",
             )}
           />
-          <h2 className={cn(
-            "shrink-0 text-[12px] font-semibold uppercase tracking-[0.06em]",
-            tone === "danger" ? "text-danger" : "text-ink-3",
-          )}>
-            {title}
-          </h2>
+          <h2 className="shrink-0 text-[14px] font-medium leading-5 text-ink">{title}</h2>
           {count !== undefined && (
-            <span className="shrink-0 text-[12px] text-ink-4 tnum">{count}</span>
+            <span className={cn("shrink-0 text-[14px] tnum", tone === "danger" ? "text-danger" : "text-ink-3")}>
+              {count}
+            </span>
           )}
           {!open && summary && (
-            <span className="truncate text-[12.5px] text-ink-4">{summary}</span>
+            <span className="truncate text-[13px] text-ink-3">{summary}</span>
           )}
         </button>
-        <div className="ml-auto">{accessory}</div>
+        <div className="ml-auto flex items-center">{accessory}</div>
       </div>
       {open && <div style={FOLD_ANIM}>{children}</div>}
     </section>

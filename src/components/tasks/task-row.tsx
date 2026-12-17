@@ -3,10 +3,10 @@
 import * as React from "react";
 import { useDraggable } from "@dnd-kit/core";
 import {
-  Clock, Flag, GripVertical, MoreHorizontal, Copy, Trash2, Calendar,
-  ChevronLeft, ChevronRight, BookOpen, Repeat, Timer as TimerIcon, ArrowRight,
-  Sun, Sunrise, X, AlignLeft, Ban, CircleDot, Inbox, CornerDownRight,
-  Milestone, CalendarDays, Check, Pencil, Hash, ListTree, CheckSquare, ListChecks,
+  Flag, GripVertical, MoreHorizontal, Copy, Trash2, Calendar,
+  ChevronLeft, ChevronRight, Repeat, ArrowRight,
+  Sun, Sunrise, X, Ban, CircleDot, Inbox, CornerDownRight,
+  Milestone, CalendarDays, Check, Pencil, Hash, ListChecks,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useStore, subtasksOf } from "@/lib/store";
@@ -14,7 +14,7 @@ import {
   addDays, formatDuration, formatRange, formatTime, friendlyDate, parseTime, todayISO,
 } from "@/lib/date";
 import { PRIORITY_LABELS, type Profile, type Task } from "@/lib/types";
-import { Checkbox, Badge, IconButton, Button } from "@/components/ui/primitives";
+import { Checkbox, IconButton, Button } from "@/components/ui/primitives";
 import { Popover, MenuItem, MenuSeparator, MenuLabel, TintPicker } from "@/components/ui/overlays";
 import { Field } from "@/components/ui/form";
 import { DRAG_OK, DRAG_BODY_CLASS, useDragBody } from "@/components/ui/drag";
@@ -96,15 +96,18 @@ export function blockedByThis(links: TaskLinks, taskId: string): string[] {
 // =========================================================
 // Shared bits
 // =========================================================
-const PRIORITY_CLASS = ["", "text-ink-3", "text-warn", "text-danger"];
+// Priority is the one fact on a row allowed a colour, and only at its top
+// step: urgent is a state that wants action. Low is an outline, so the three
+// steps differ by shape as well as by shade.
+const PRIORITY_CLASS = ["", "text-ink-3", "text-ink-2", "text-danger"];
 
 /**
- * A meta chip under a fingertip. On touch the title's press area is stretched
- * over the whole row (see TaskRowBase), so a chip has to sit above it
+ * A meta item under a fingertip. On touch the title's press area is stretched
+ * over the whole row (see TaskRowBase), so an item has to sit above it
  * (`relative z-[1]`) to keep its own job. Its extra reach goes almost all
  * downward, into the row's own padding: reaching up would cover the title the
- * chip sits under. 28px box + 2 + 10 = a 40px press, and never narrower than
- * that either, which is what the "+1" and "…" chips needed.
+ * item sits under. 28px box + 2 + 10 = a 40px press, and never narrower than
+ * that either, which is what the "+1" and "…" items needed.
  */
 const CHIP_TOUCH =
   "touch:relative touch:z-[1] touch:min-h-7 touch:min-w-10 touch:justify-center " +
@@ -113,15 +116,33 @@ const CHIP_TOUCH =
 /** The same reach for a tag chip, which is already 28px tall and word-wide. */
 const TAG_TOUCH = "touch:relative touch:z-[1] touch-hit [--touch-hit:-2px_0px_-10px_0px]";
 
-/** Chip padding is negative-margined so a 28px hit box costs the row no height. */
+/**
+ * The secondary line is plain 13px text, not a row of pills: each fact is a
+ * quiet button that only shows its box on hover. The vertical padding is
+ * negative-margined, so a 28px hit box costs the 18px line no height.
+ */
 const CHIP =
-  "inline-flex max-w-full items-center gap-1 rounded-md px-1.5 py-2 -my-2 " +
-  "text-[12.5px] leading-none cursor-pointer transition-colors duration-120 " +
-  "hover:bg-active text-ink-3 " +
+  "inline-flex max-w-full items-center gap-1 rounded-sm px-1 py-[5px] -my-[5px] " +
+  "text-[13px] leading-[18px] cursor-pointer transition-colors duration-120 " +
+  "text-ink-3 hover:bg-hover hover:text-ink " +
   CHIP_TOUCH;
 
 const CHIP_STATIC =
-  "inline-flex max-w-full items-center gap-1 px-1.5 py-2 -my-2 text-[12.5px] leading-none text-ink-3";
+  "inline-flex max-w-full items-center gap-1 px-1 text-[13px] leading-[18px] text-ink-3";
+
+/**
+ * The right-hand column of the ledger: length and date, right-aligned in
+ * tabular figures so they line up down the list. Same reach as a meta item.
+ */
+const ASIDE =
+  "relative inline-flex h-7 items-center justify-end rounded-sm px-1 text-[13px] text-ink-3 tnum " +
+  "cursor-pointer transition-colors duration-120 hover:bg-hover hover:text-ink " +
+  "touch-hit [--touch-hit:-8px_-2px]";
+
+/** The quiet dot between two facts on the secondary line. */
+function MetaDot() {
+  return <span aria-hidden className="select-none text-[13px] leading-[18px] text-ink-4">·</span>;
+}
 
 /**
  * The calm pass: a row states at most three facts about itself. Everything else
@@ -256,10 +277,11 @@ function TimeEditor({ task, onDone }: { task: Task; onDone: () => void }) {
     });
   }
 
+  // Clock times, so mono, as everywhere else a time is written.
   const inputCls =
-    "h-7 w-full rounded-md border border-line bg-transparent px-2 text-center text-[14px] text-ink tnum touch:h-10 " +
-    "transition-[border-color,box-shadow] duration-150 hover:border-line-strong " +
-    "focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent-soft";
+    "h-8 w-full rounded-md border border-line-strong bg-raised px-2 text-center font-mono text-[14px] text-ink tnum touch:h-10 " +
+    "transition-[border-color] duration-150 placeholder:text-ink-4 " +
+    "focus:border-accent focus:outline-none";
 
   return (
     <div className="p-1.5">
@@ -303,7 +325,7 @@ function TimeEditor({ task, onDone }: { task: Task; onDone: () => void }) {
             key={p.min}
             size="xs"
             variant={task.start_min === p.min ? "subtle" : "ghost"}
-            className="tnum"
+            className="font-mono tnum"
             onClick={() => setSpan(p.min)}
           >
             {formatTime(p.min, hour12)}
@@ -391,9 +413,11 @@ function QuickBar({ children, className }: { children: React.ReactNode; classNam
         if (e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); move(-1); }
         if (e.key === "Home") { e.preventDefault(); e.stopPropagation(); move(-active.current); }
       }}
+      // In the flow, at the end of the row, rather than floating over it: the
+      // ledger's right column holds the length and date, and a bar laid over
+      // them would hide exactly what the pointer came to read.
       className={cn(
-        "absolute right-1 top-1/2 flex -translate-y-1/2 items-center gap-0.5 rounded-lg",
-        "material border border-line px-0.5 shadow-sm",
+        "flex shrink-0 items-center gap-0.5 self-center",
         "pointer-events-none opacity-0 transition-opacity duration-150 ease-[var(--ease-out-apple)]",
         "group-hover/task:pointer-events-auto group-hover/task:opacity-100",
         "focus-within:pointer-events-auto focus-within:opacity-100",
@@ -475,7 +499,7 @@ function DraggableTaskRow(props: TaskRowProps) {
             {...listeners}
             data-no-drag
             aria-label={`Drag ${task.title || "task"} to another day or list`}
-            className="flex h-7 w-4 cursor-grab items-center justify-center rounded text-ink-4 transition-colors hover:text-ink-2 active:cursor-grabbing"
+            className="flex h-7 w-4 cursor-grab items-center justify-center rounded-xs text-ink-4 transition-colors hover:text-ink-2 active:cursor-grabbing"
           >
             <GripVertical className="size-3.5" />
           </button>
@@ -672,31 +696,109 @@ function TaskRowBase({
     });
   }
 
-  // Badge puts its children in one truncating span, which a flex parent turns
-  // into a block — and preflight makes every svg a block too, so these icons
-  // used to stack above and below the word and get clipped to a stray mark
-  // over its first letters. `inline` puts them back on the line they belong to.
-  // The × is how a tap here says what it does; a finger has no hover to show it.
+  // A tag is a small soft chip, grey on any ground: the hover layer reads on
+  // the page and inside a white card alike. The × takes no room until the
+  // pointer is on the chip, so a row of tags does not carry blank gaps; on
+  // touch it is always drawn, because that is how a tap says what it does.
   const tagChip = (tag: string) => (
     <button
       key={tag}
       onClick={() => removeTag(tag)}
       aria-label={`Remove tag ${tag}`}
-      className={cn("group/tag -my-2 flex h-7 max-w-[150px] items-center px-1 cursor-pointer", TAG_TOUCH)}
+      className={cn("group/tag -my-[5px] flex h-7 max-w-[150px] items-center px-0.5 cursor-pointer", TAG_TOUCH)}
     >
-      <Badge tint="slate" className="group-hover/tag:brightness-95 dark:group-hover/tag:brightness-110">
-        <Hash className="mr-px inline size-2.5 shrink-0 opacity-60" />
-        {tag}
-        <X className="ml-0.5 inline size-2.5 shrink-0 opacity-0 transition-opacity duration-120 group-hover/tag:opacity-100 touch:opacity-60" />
-      </Badge>
+      <span className="inline-flex h-5 min-w-0 items-center gap-0.5 rounded-sm bg-hover px-1.5 text-[12px] leading-none text-ink-3 transition-colors duration-120 group-hover/tag:bg-active group-hover/tag:text-ink">
+        <Hash className="size-2.5 shrink-0 text-ink-4" />
+        <span className="truncate">{tag}</span>
+        <X className="hidden size-2.5 shrink-0 group-hover/tag:inline group-focus-visible/tag:inline touch:inline" />
+      </span>
     </button>
   );
 
+  // ---- the right-hand column ----------------------------------------------
+  // How long and when, right-aligned like the ledger's last columns. Each is
+  // still the button it was as a chip: the length opens the time editor, the
+  // date opens the date picker.
+  const asides: React.ReactNode[] = [];
+  const dateISO = task.date;
+  const span =
+    task.start_min != null && task.end_min != null && task.end_min > task.start_min
+      ? task.end_min - task.start_min
+      : null;
+
+  // The length is the time range said another way, and the range on the
+  // secondary line opens the same editor — so a phone, which needs the width
+  // for the title, drops this column and loses nothing.
+  if (span != null) {
+    asides.push(
+      <Popover
+        key="length"
+        className="w-[236px]"
+        align="end"
+        trigger={
+          <button className={cn(ASIDE, "min-w-[52px] max-md:hidden")} aria-label={`Change the time — lasts ${formatDuration(span)}`}>
+            {formatDuration(span)}
+          </button>
+        }
+      >
+        {(close) => <TimeEditor task={task} onDone={close} />}
+      </Popover>,
+    );
+  } else if (task.start_min == null && task.duration_min != null) {
+    asides.push(
+      <Popover
+        key="estimate"
+        className="w-[236px]"
+        align="end"
+        trigger={
+          <button
+            className={cn(ASIDE, "min-w-[52px]")}
+            aria-label={`Give this a start time — estimated ${formatDuration(task.duration_min)}`}
+          >
+            {formatDuration(task.duration_min)}
+          </button>
+        }
+      >
+        {(close) => <TimeEditor task={task} onDone={close} />}
+      </Popover>,
+    );
+  }
+
+  if (showDate) {
+    asides.push(
+      <Popover
+        key="date"
+        className="w-[256px]"
+        align="end"
+        trigger={
+          <button
+            className={cn(ASIDE, "min-w-[64px]")}
+            aria-label={dateISO ? `Reschedule — currently ${friendlyDate(dateISO)}` : "Schedule this task"}
+          >
+            {dateISO ? friendlyDate(dateISO) : "No date"}
+          </button>
+        }
+      >
+        {(close) =>
+          dateISO ? (
+            <TaskDatePicker
+              value={dateISO}
+              onPick={(iso) => { moveTo(iso); close(); }}
+              onClear={() => { moveTo(null); close(); }}
+            />
+          ) : (
+            <TaskDatePicker value={null} onPick={(iso) => { moveTo(iso); close(); }} />
+          )
+        }
+      </Popover>,
+    );
+  }
+
   // ---- meta line ----------------------------------------------------------
   // Built in order of relevance. The first three are shown; the rest keep every
-  // control they had, one click away under the "…".
+  // control they had, one click away under the "…". Words, not icons: the
+  // line reads as one sentence of facts, split by quiet dots.
   const metas: MetaChip[] = [];
-  const dateISO = task.date;
 
   if (blocked) {
     metas.push({
@@ -717,52 +819,6 @@ function TaskRowBase({
     });
   }
 
-  if (showDate && dateISO) {
-    metas.push({
-      key: "date",
-      label: friendlyDate(dateISO),
-      node: (
-        <Popover
-          className="w-[256px]"
-          trigger={
-            <button
-              className={CHIP}
-              aria-label={`Reschedule — currently ${friendlyDate(dateISO)}`}
-            >
-              <Calendar className="size-3 shrink-0" />
-              <span className="truncate">{friendlyDate(dateISO)}</span>
-            </button>
-          }
-        >
-          {(close) => (
-            <TaskDatePicker
-              value={dateISO}
-              onPick={(iso) => { moveTo(iso); close(); }}
-              onClear={() => { moveTo(null); close(); }}
-            />
-          )}
-        </Popover>
-      ),
-    });
-  } else if (showDate) {
-    metas.push({
-      key: "inbox",
-      label: "Inbox",
-      node: (
-        <Popover
-          className="w-[256px]"
-          trigger={
-            <button className={cn(CHIP, "text-ink-4")} aria-label="Schedule this task">
-              <Calendar className="size-3 shrink-0" /> Inbox
-            </button>
-          }
-        >
-          {(close) => <TaskDatePicker value={null} onPick={(iso) => { moveTo(iso); close(); }} />}
-        </Popover>
-      ),
-    });
-  }
-
   if (task.start_min != null) {
     metas.push({
       key: "time",
@@ -772,32 +828,10 @@ function TaskRowBase({
           className="w-[236px]"
           trigger={
             <button
-              className={cn(CHIP, "tnum")}
+              className={cn(CHIP, "font-mono tnum")}
               aria-label={`Edit time — currently ${formatRange(task.start_min, task.end_min, hour12)}`}
             >
-              <Clock className="size-3 shrink-0" />
               {formatRange(task.start_min, task.end_min, hour12)}
-            </button>
-          }
-        >
-          {(close) => <TimeEditor task={task} onDone={close} />}
-        </Popover>
-      ),
-    });
-  } else if (task.duration_min != null) {
-    metas.push({
-      key: "estimate",
-      label: `${formatDuration(task.duration_min)} estimated`,
-      node: (
-        <Popover
-          className="w-[236px]"
-          trigger={
-            <button
-              className={cn(CHIP, "tnum")}
-              aria-label={`Give this a start time — estimated ${formatDuration(task.duration_min)}`}
-            >
-              <TimerIcon className="size-3 shrink-0" />
-              {formatDuration(task.duration_min)}
             </button>
           }
         >
@@ -809,15 +843,11 @@ function TaskRowBase({
 
   // Time actually spent, against what it was estimated at. Both columns have
   // always existed and only the Stats page ever read them — which is the one
-  // place the number cannot change how you plan the next one.
+  // place the number cannot change how you plan the next one. Running over is
+  // information, not an alarm, so it is said in words and stays grey.
   if (task.actual_min > 0) {
     const spent = formatDuration(task.actual_min);
     const est = task.duration_min;
-    const delta = est != null && est > 0 ? task.actual_min - est : null;
-    // A couple of minutes either way is noise, not drift.
-    const tone = delta == null || Math.abs(delta) < 5
-      ? "text-ink-2"
-      : delta > 0 ? "text-warn" : "text-success";
     metas.push({
       key: "actual",
       label: est != null && est > 0
@@ -826,10 +856,9 @@ function TaskRowBase({
       node: (
         <span
           className={cn(CHIP_STATIC, "tnum")}
-          title={est != null && est > 0 ? `Estimated ${formatDuration(est)}` : undefined}
+          title={est != null && est > 0 ? `Estimated ${formatDuration(est)}` : "Time logged against this task"}
         >
-          <TimerIcon className="size-3 shrink-0" />
-          <span className={tone}>{spent}</span>
+          {spent} spent
           {est != null && est > 0 && <span>of {formatDuration(est)}</span>}
         </span>
       ),
@@ -847,8 +876,7 @@ function TaskRowBase({
           className={cn(CHIP, "tnum")}
           aria-label={`${doneSubs} of ${subtasks.length} subtasks done — ${expanded ? "collapse" : "expand"}`}
         >
-          <ListTree className="size-3 shrink-0" />
-          {doneSubs}/{subtasks.length}
+          {doneSubs}/{subtasks.length} subtasks
         </button>
       ),
     });
@@ -864,25 +892,8 @@ function TaskRowBase({
           className={cn(CHIP, "tnum")}
           aria-label={`Checklist ${checklistDone} of ${task.checklist.length} — open task`}
         >
-          <CheckSquare className="size-3 shrink-0" />
-          {checklistDone}/{task.checklist.length}
+          {checklistDone}/{task.checklist.length} checked
         </button>
-      ),
-    });
-  }
-
-  if (task.actual_min > 0) {
-    metas.push({
-      key: "spent",
-      label: `${formatDuration(task.actual_min)} spent`,
-      node: (
-        <span className={cn(CHIP_STATIC, "tnum")} title="Time logged against this task">
-          <TimerIcon className="size-3 shrink-0" />
-          {formatDuration(task.actual_min)} spent
-          {task.duration_min ? (
-            <span className="text-ink-4"> / {formatDuration(task.duration_min)}</span>
-          ) : null}
-        </span>
       ),
     });
   }
@@ -893,7 +904,6 @@ function TaskRowBase({
       label: book.title,
       node: (
         <span className={cn(CHIP_STATIC, "min-w-0")}>
-          <BookOpen className="size-3 shrink-0" />
           <span className="truncate">{book.title}</span>
         </span>
       ),
@@ -913,7 +923,7 @@ function TaskRowBase({
               className="w-[210px]"
               trigger={
                 <button
-                  className={cn(CHIP, "tnum text-ink-4")}
+                  className={cn(CHIP, "tnum")}
                   aria-label={`${restTags.length} more tags: ${restTags.map((t) => `#${t}`).join(", ")}`}
                 >
                   +{restTags.length}
@@ -935,11 +945,7 @@ function TaskRowBase({
     metas.push({
       key: "dropped",
       label: "dropped",
-      node: (
-        <span className={cn(CHIP_STATIC, "text-ink-4")}>
-          <CircleDot className="size-3 shrink-0" /> Dropped
-        </span>
-      ),
+      node: <span className={CHIP_STATIC}>Dropped</span>,
     });
   }
 
@@ -947,11 +953,7 @@ function TaskRowBase({
     metas.push({
       key: "notes",
       label: "has notes",
-      node: (
-        <span className={cn(CHIP_STATIC, "text-ink-4")} title="Has notes">
-          <AlignLeft className="size-3 shrink-0" /> Notes
-        </span>
-      ),
+      node: <span className={CHIP_STATIC}>Notes</span>,
     });
   }
 
@@ -1075,30 +1077,40 @@ function TaskRowBase({
     );
   }
 
+  const twoLine = metas.length > 0;
+
   return (
     <div
       className={cn("group/task", className)}
       data-task-row={task.id}
       onKeyDown={onKeyDown}
     >
+      {/* The ledger row: 44px for one line, 56px for two (compact: 36 and
+          52). It draws no ground and no rule of its own — the list it sits in
+          draws the rules — so it reads the same on the page and inside a
+          white card. `--row-px` is the row's inset: a card that wants its
+          rows' hover and rules to run edge to edge sets it to its own
+          padding (20px) and the content still lines up with the card title. */}
       <div
         {...dragProps}
         className={cn(
-          "relative flex items-start gap-2 rounded-md px-1.5 transition-colors duration-120",
-          // A fingertip row: the title's stretched press area fills it.
-          compact ? "py-1 touch:py-2" : "py-1.5 touch:py-2.5",
+          "relative flex items-start gap-3 px-[var(--row-px,6px)] transition-colors duration-120",
+          compact
+            ? twoLine ? "py-1.5" : "py-2"
+            : twoLine ? "py-2 touch:pb-2.5" : "py-3",
           grabbable && DRAG_BODY_CLASS,
           selected ? "bg-selected" : "hover:bg-hover",
         )}
       >
         {/* gutter: drag handle on hover, or the selection tick while selecting.
-            A finger has no hover to find the handle with — it lifts the row by
-            the row, a 220ms hold — so on touch the handle is not laid out at
-            all. A phone has no room in its 16px margin for the tick either, so
+            It sits in the row's left inset, just before the content. A finger
+            has no hover to find the handle with — it lifts the row by the
+            row, a 220ms hold — so on touch the handle is not laid out at all.
+            A phone has no room in its 16px margin for the tick either, so
             while selecting it steps into the row, where the done box was. */}
         <div
           className={cn(
-            "absolute -left-4 top-1/2 -translate-y-1/2 transition-opacity duration-150",
+            "absolute left-[calc(var(--row-px,6px)-18px)] top-1/2 -translate-y-1/2 transition-opacity duration-150",
             selectionActive
               ? "opacity-100 max-md:static max-md:flex max-md:h-5 max-md:translate-y-0 max-md:items-center"
               : "opacity-0 group-hover/task:opacity-100 focus-within:opacity-100 touch:hidden",
@@ -1110,7 +1122,6 @@ function TaskRowBase({
               checked={!!selected}
               onChange={() => onSelectToggle({ shift: false, mod: true })}
               label={`${selected ? "Deselect" : "Select"} ${task.title || "Untitled"}`}
-              className="touch:size-[17px]"
             />
           ) : (
             dragHandle ?? <GripVertical className="size-3.5 cursor-grab text-ink-4" />
@@ -1118,12 +1129,13 @@ function TaskRowBase({
         </div>
 
         {/* While selecting, every press in the row selects (TaskList captures
-            it), so on a phone the inert done box steps aside for the tick. */}
+            it), so on a phone the inert done box steps aside for the tick.
+            The box is the kit's plain square: done is ink, never the task's
+            colour, which has its own dot after the title. */}
         <div className={cn("flex h-5 shrink-0 items-center", selectionActive && onSelectToggle && "max-md:hidden")}>
           <Checkbox
             checked={done}
             indeterminate={doing}
-            tint={task.color}
             onChange={() => toggleTask(task.id)}
             size={compact ? "sm" : "md"}
             label={done ? `Mark ${task.title} as not done` : `Mark ${task.title} as done`}
@@ -1132,14 +1144,14 @@ function TaskRowBase({
 
         {/* relative on touch: it is what the title's stretched ::after measures */}
         <div className="min-w-0 flex-1 touch:relative">
-          <div className="flex min-w-0 items-baseline gap-1.5">
+          <div className="flex h-5 min-w-0 items-center gap-1.5">
             {subtasks.length > 0 && (
               <button
                 onClick={() => setExpanded((v) => !v)}
                 aria-label={expanded ? "Collapse subtasks" : "Expand subtasks"}
                 aria-expanded={expanded}
                 className={cn(
-                  "-ml-1 flex h-5 w-4 shrink-0 items-center justify-center rounded text-ink-4 hover:bg-active hover:text-ink-2 cursor-pointer transition-colors",
+                  "-ml-1 flex h-5 w-4 shrink-0 items-center justify-center rounded-xs text-ink-3 hover:bg-hover hover:text-ink cursor-pointer transition-colors",
                   // above the stretched title, reaching up and down but never
                   // left, where the done box is
                   "touch:relative touch:z-[1] touch-hit [--touch-hit:-10px_-4px_-10px_0px]",
@@ -1172,7 +1184,7 @@ function TaskRowBase({
                       setEditing(false);
                     }
                   }}
-                  className="min-w-0 flex-1 rounded-sm bg-transparent text-[14px] text-ink outline-none"
+                  className="min-w-0 flex-1 rounded-xs bg-transparent text-[14px] font-medium leading-5 text-ink outline-none"
                 />
                 {/* Escape cancels a rename; a finger gets the word. It is pressed
                     without taking focus, so the field never blurs — which would
@@ -1193,49 +1205,68 @@ function TaskRowBase({
                 onClick={open}
                 onDoubleClick={(e) => { e.stopPropagation(); setEditing(true); }}
                 className={cn(
-                  "min-w-0 flex-1 truncate text-left text-[14px] leading-[1.45] cursor-pointer transition-colors",
+                  // shrinks to its text, so the colour dot and the flags sit
+                  // right after the words rather than at the far edge
+                  "min-w-0 shrink truncate text-left text-[14px] font-medium leading-5 cursor-pointer transition-colors",
                   // On touch the press area is the whole text column, title and
                   // meta line both, out to the row's edges: a finger opens the
                   // task wherever it lands on it, the way a phone list works.
                   // Deliberately not `relative` — the column is the box this
                   // ::after measures. The chips sit above it and keep their jobs.
-                  // 11px each way: a one-line title (19.6px) still answers to 41.
-                  "touch-hit [--touch-hit:-11px_0px]",
-                  done || dropped ? "text-ink-4 line-through decoration-ink-4/60" : "text-ink",
-                  blocked && !done && "text-ink-2",
+                  // 12px each way fills a one-line row's own padding.
+                  "touch-hit [--touch-hit:-12px_0px]",
+                  // Done steps back to grey and keeps its words whole; dropped
+                  // is struck through, so the two never read the same.
+                  done ? "text-ink-3"
+                    : dropped ? "text-ink-3 line-through decoration-ink-4"
+                      : blocked ? "text-ink-2" : "text-ink",
                 )}
               >
                 {task.title || <span className="text-ink-4">Untitled</span>}
               </button>
             )}
 
+            {task.color && (
+              <span
+                aria-hidden
+                title={`Colour: ${task.color}`}
+                className={cn("size-2 shrink-0 rounded-full bg-[var(--tint)]", `tint-${task.color}`)}
+              />
+            )}
             {task.priority > 0 && !done && (
               <Flag
                 className={cn("size-3 shrink-0", PRIORITY_CLASS[task.priority])}
-                fill="currentColor"
+                fill={task.priority > 1 ? "currentColor" : "none"}
                 aria-label={`${PRIORITY_LABELS[task.priority]} priority`}
               />
             )}
-            {task.recurrence && <Repeat className="size-3 shrink-0 text-ink-4" aria-label="Repeats" />}
-            {task.kind === "milestone" && <Milestone className="size-3 shrink-0 text-ink-4" aria-label="Milestone" />}
+            {task.recurrence && <Repeat className="size-3 shrink-0 text-ink-3" aria-label="Repeats" />}
+            {task.kind === "milestone" && <Milestone className="size-3 shrink-0 text-ink-3" aria-label="Milestone" />}
           </div>
 
           {/* meta line — three facts, the rest one click away */}
-          {metas.length > 0 && (
-            <div className="mt-1 -ml-1.5 flex flex-wrap items-center gap-x-0.5 gap-y-1.5 touch:mt-1.5">
-              {metaShown.map((m) => (
-                <React.Fragment key={m.key}>{m.node}</React.Fragment>
+          {twoLine && (
+            <div className="mt-0.5 -ml-1 flex min-h-[18px] flex-wrap items-center gap-x-0.5 gap-y-1.5 touch:mt-1">
+              {/* Each dot travels with the fact after it, so a line that wraps
+                  never ends on a dangling dot. */}
+              {metaShown.map((m, i) => (
+                <span key={m.key} className="inline-flex min-w-0 max-w-full items-center gap-x-0.5">
+                  {i > 0 && <MetaDot />}
+                  {m.node}
+                </span>
               ))}
 
               {metaRest.length > 0 && (
+                <span className="inline-flex items-center gap-x-0.5">
+                <MetaDot />
                 <Popover
                   className="w-[232px]"
                   trigger={
                     <button
-                      className={cn(CHIP, "text-ink-4")}
+                      className={CHIP}
                       aria-label={`${metaRest.length} more details — ${metaRest.map((m) => m.label).join(", ")}`}
                     >
-                      <MoreHorizontal className="size-3 shrink-0" />
+                      <MoreHorizontal className="size-3.5 shrink-0" />
                     </button>
                   }
                 >
@@ -1247,15 +1278,29 @@ function TaskRowBase({
                     ))}
                   </div>
                 </Popover>
+                </span>
               )}
             </div>
           )}
         </div>
 
-        {/* Hover action: the menu. Everything the bar used to carry — today,
-            tomorrow, priority, duplicate, delete — is in it. A finger never
-            hovers, so on touch the bar is not drawn at all and the row ends in
-            a plain "…" instead — the same menu. One quiet button per row. */}
+        {/* the ledger's right-hand columns: length, then date */}
+        {asides.length > 0 && (
+          <div
+            className={cn(
+              "flex shrink-0 items-center gap-2 self-center touch:relative touch:z-[1]",
+              // only the length, which a phone does not draw: no empty column
+              asides.length === 1 && span != null && "max-md:hidden",
+            )}
+          >
+            {asides}
+          </div>
+        )}
+
+        {/* The menu. Everything the old hover bar carried — today, tomorrow,
+            priority, duplicate, delete — is in it. A finger never hovers, so
+            on touch the hover copy is not drawn and the row ends in a plain
+            "…" instead — the same menu. One quiet button per row. */}
         {showQuickBar && (
           <QuickBar className="touch:hidden">
             <Popover
@@ -1268,7 +1313,7 @@ function TaskRowBase({
           </QuickBar>
         )}
         {showQuickBar && (
-          <div className="hidden h-5 shrink-0 items-center touch:flex">
+          <div className="hidden shrink-0 items-center self-center touch:flex">
             <Popover
               align="end"
               className="w-[228px]"
@@ -1276,7 +1321,7 @@ function TaskRowBase({
               trigger={
                 // reaches 6px right, the row's own padding — no further, so a
                 // row flush with a scroller's edge never widens it
-                <IconButton label="Task options" size="md" className="text-ink-4 [--touch-hit:-8px_-6px_-8px_-8px]">
+                <IconButton label="Task options" size="md" className="text-ink-3 [--touch-hit:-8px_-6px_-8px_-8px]">
                   <MoreHorizontal />
                 </IconButton>
               }
@@ -1287,8 +1332,10 @@ function TaskRowBase({
         )}
       </div>
 
+      {/* Subtasks hang under their parent, indented to its title and ruled
+          like any other rows. */}
       {expanded && subtasks.length > 0 && (
-        <div className="ml-[26px] border-l border-line pl-2">
+        <div className="ml-[calc(var(--row-px,6px)+30px)] divide-y divide-line-soft border-l border-line-soft [--row-px:10px]">
           {subtasks.map((sub) => (
             <TaskRow key={sub.id} task={sub} compact showSubtasks={false} quickBar="minimal" />
           ))}

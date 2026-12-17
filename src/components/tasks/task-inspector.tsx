@@ -29,7 +29,15 @@ import {
   blockedByThis, blockersOf, useDayLoad, useTaskLinks, useUpdateTaskLinks,
 } from "./task-row";
 
-const PRIORITY_CLASS = ["text-ink-3", "text-ink-2", "text-warn", "text-danger"];
+/**
+ * A segmented control in the kit's manner: a grey track, the chosen item a
+ * white thumb on a 1px ring. Selection is grey, never blue.
+ */
+const SEG_TRACK = "inline-flex gap-0.5 rounded-md bg-hover p-0.5";
+const SEG_ITEM =
+  "flex h-7 items-center gap-1.5 rounded-[5px] px-2.5 text-[13px] font-medium cursor-pointer transition-colors duration-120";
+const SEG_ON = "bg-raised text-ink shadow-sm";
+const SEG_OFF = "text-ink-3 hover:text-ink";
 const DURATION_CHIPS = [15, 30, 45, 60, 90, 120];
 
 /**
@@ -71,9 +79,10 @@ function InspectorRow({
   wraps?: boolean;
 }) {
   // The label column is scaffolding, the value is the content — so the labels
-  // sit a step back rather than competing with what they name.
+  // sit a step back in ink-3, sentence case, rather than competing with what
+  // they name. The icons are a further step back.
   const labelCls = cn(
-    "flex w-[76px] shrink-0 items-center gap-1.5 text-[13px] text-ink-4",
+    "flex w-[80px] shrink-0 items-center gap-1.5 text-[13px] text-ink-3 [&_svg]:text-ink-4",
     align === "start" && "pt-1.5",
     align === "start" && field && "touch:pt-3",
     align === "center" && wraps && "max-md:pt-1.5",
@@ -82,7 +91,7 @@ function InspectorRow({
   return (
     <div
       className={cn(
-        "flex gap-2.5 py-1",
+        "flex gap-3 py-1",
         align === "center" ? "items-center" : "items-start",
         align === "center" && wraps && "max-md:items-start",
       )}
@@ -121,15 +130,15 @@ function Fold({
   const { open, toggle } = useDisclosure(`humoyun.task.inspector.${id}`, defaultOpen);
 
   return (
-    <div className="hairline-t">
+    <div className="border-t border-line-soft">
       <button
         onClick={toggle}
         aria-expanded={open}
-        className="group flex w-full items-center gap-2 py-2.5 text-left cursor-pointer touch:min-h-11"
+        className="group flex min-h-11 w-full items-center gap-2.5 text-left cursor-pointer"
       >
-        <Icon className="size-3.5 shrink-0 text-ink-4" />
-        <span className="shrink-0 text-[13.5px] font-medium text-ink-2">{title}</span>
-        <span className="min-w-0 flex-1 truncate text-[13px] text-ink-4">{summary}</span>
+        <Icon className="size-4 shrink-0 text-ink-4" />
+        <span className="shrink-0 text-[14px] font-medium text-ink">{title}</span>
+        <span className="min-w-0 flex-1 truncate text-[13px] text-ink-3">{summary}</span>
         <ChevronRight
           className={cn(
             "size-3.5 shrink-0 text-ink-4 transition-transform duration-200 group-hover:text-ink-3",
@@ -175,8 +184,8 @@ function LinkPicker({
 
   return (
     <div className="p-1">
-      <div className="mb-1 flex items-center gap-1.5 rounded-md border border-line px-2">
-        <Search className="size-3.5 shrink-0 text-ink-4" />
+      <div className="mb-1 flex items-center gap-1.5 rounded-md border border-line-strong bg-raised px-2 transition-colors focus-within:border-accent">
+        <Search className="size-3.5 shrink-0 text-ink-3" />
         <input
           autoFocus
           value={query}
@@ -184,16 +193,16 @@ function LinkPicker({
           placeholder="Search tasks…"
           enterKeyHint="search"
           onChange={(e) => setQuery(e.target.value)}
-          className="h-7 min-w-0 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-ink-4 touch:h-10"
+          className="h-8 min-w-0 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-ink-4 touch:h-10"
         />
       </div>
       {results.length === 0 ? (
-        <p className="px-2 py-2 text-[13px] text-ink-4">No matching task.</p>
+        <p className="px-2 py-2 text-[13px] text-ink-3">No matching task.</p>
       ) : (
         results.map((t) => (
           <MenuItem key={t.id} onClick={() => onPick(t.id)}>
             <span className="block truncate">{t.title || "Untitled"}</span>
-            <span className="mt-0.5 block text-[12.5px] text-ink-4">
+            <span className="mt-0.5 block text-[12px] text-ink-3">
               {t.date ? friendlyDate(t.date) : "Inbox"}
               {t.status === "done" ? " · done" : ""}
             </span>
@@ -212,13 +221,15 @@ function LinkChip({ id, tone }: { id: string; tone: "blocker" | "blocked" }) {
   const done = target.status === "done";
   // `inline` on the icon: Badge's truncating span is a block, and a block svg
   // there stacks above the title and is clipped to a sliver (see the tags).
+  // Grey either way: the section label says which way the link points, and
+  // the tick or the open circle says whether it is finished.
   return (
     <button
       onClick={() => openInspector(id)}
-      aria-label={`Open ${target.title || "Untitled"}`}
+      aria-label={`Open ${tone === "blocker" ? "blocker" : "blocked task"} ${target.title || "Untitled"}${done ? ", done" : ""}`}
       className={cn("flex h-7 max-w-full items-center gap-1 px-0.5 cursor-pointer", FIELD_HIT)}
     >
-      <Badge tint={done ? "emerald" : tone === "blocker" ? "amber" : "blue"} className="max-w-[190px]">
+      <Badge tint="slate" className="max-w-[190px]">
         {done
           ? <Check className="mr-0.5 inline size-2.5 shrink-0" />
           : <CircleDot className="mr-0.5 inline size-2.5 shrink-0" />}
@@ -452,7 +463,7 @@ export function TaskInspector() {
     { at: current.created_at, icon: Sparkles, label: "Created" },
   ];
   if (current.completed_at) {
-    trail.push({ at: current.completed_at, icon: Check, label: "Completed", tone: "text-success" });
+    trail.push({ at: current.completed_at, icon: Check, label: "Completed" });
   }
   trail.sort((a, b) => (b.at ?? "").localeCompare(a.at ?? ""));
 
@@ -481,16 +492,16 @@ export function TaskInspector() {
       <Sheet open onClose={close} width={420} resizeKey="task">
         {/* header — on touch the four buttons stand a little apart, since each
             one's fingertip press area is wider than the button itself */}
-        <div className="flex items-center gap-1 border-b border-line px-3 py-2.5 touch:gap-2">
+        <div className="flex h-12 shrink-0 items-center gap-1 border-b border-line px-4 touch:gap-2">
+          {/* the kit's plain square: done is ink, not the task's colour */}
           <Checkbox
             checked={current.status === "done"}
             indeterminate={current.status === "doing"}
-            tint={current.color}
             onChange={() => toggleTask(current.id)}
             label={current.status === "done" ? "Mark as not done" : "Mark as done"}
           />
           {/* the blocked state is stated once, by the line under the title */}
-          <span className="ml-1 flex-1 truncate text-[13px] text-ink-4">
+          <span className="ml-2 flex-1 truncate text-[13px] text-ink-3 tnum">
             {current.date ? friendlyDate(current.date) : "Inbox"}
           </span>
 
@@ -554,7 +565,7 @@ export function TaskInspector() {
           <IconButton label="Close" size="md" onClick={close}><X /></IconButton>
         </div>
 
-        <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4">
+        <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-5">
           {/* title — the one hero of this panel. On touch globals.css sizes
               every field max(16px, 1em) so iOS never zooms into it; the 17px
               on the wrapper is that 1em, so the title keeps its size there.
@@ -571,7 +582,8 @@ export function TaskInspector() {
                 // one line of title is a 23px strip to aim at; on touch the
                 // field reaches past it, the margin giving the room back
                 "touch:-my-2.5 touch:py-2.5",
-                (current.status === "done" || current.status === "dropped") && "text-ink-3 line-through",
+                current.status === "done" && "text-ink-3",
+                current.status === "dropped" && "text-ink-3 line-through decoration-ink-4",
               )}
             />
           </div>
@@ -650,7 +662,7 @@ export function TaskInspector() {
                       end_min: min == null ? null : current.end_min,
                     });
                   }}
-                  className="h-7 w-[74px] text-center tnum"
+                  className="h-8 w-[76px] text-center font-mono tnum"
                 />
                 <span aria-hidden className="text-ink-4">–</span>
                 <Input
@@ -665,7 +677,7 @@ export function TaskInspector() {
                       duration_min: min != null && current.start_min != null ? min - current.start_min : current.duration_min,
                     });
                   }}
-                  className="h-7 w-[74px] text-center tnum"
+                  className="h-8 w-[76px] text-center font-mono tnum"
                 />
                 {current.start_min != null && (
                   <IconButton label="Clear time" size="md" onClick={() => set({ start_min: null, end_min: null, all_day: true })}>
@@ -677,17 +689,18 @@ export function TaskInspector() {
 
             {/* priority */}
             <InspectorRow icon={Flag} label="Priority" align="center">
-              <div className="flex gap-1">
+              <div className={SEG_TRACK}>
                 {PRIORITY_LABELS.map((label, i) => (
                   <button
                     key={label}
                     onClick={() => set({ priority: i })}
                     aria-pressed={current.priority === i}
                     className={cn(
-                      "h-7 rounded-md px-2 text-[13.5px] font-medium cursor-pointer transition-colors",
+                      SEG_ITEM,
                       FIELD_HIT,
-                      current.priority === i ? "bg-hover text-ink" : "text-ink-4 hover:bg-hover hover:text-ink-2",
-                      current.priority === i && PRIORITY_CLASS[i],
+                      current.priority === i ? SEG_ON : SEG_OFF,
+                      // urgent is the one step that is a real state
+                      current.priority === i && i === 3 && "text-danger",
                     )}
                   >
                     {label}
@@ -721,9 +734,9 @@ export function TaskInspector() {
                       defaultValue={current.duration_min ?? ""}
                       placeholder="—"
                       onBlur={(e) => set({ duration_min: e.target.value ? Number(e.target.value) : null })}
-                      className="h-7 w-[74px] text-center tnum"
+                      className="h-8 w-[76px] text-center tnum"
                     />
-                    <span className="text-[13px] text-ink-4">minutes</span>
+                    <span className="text-[13px] text-ink-3">minutes</span>
                     {/* one line, not a number beside a bar saying the same thing */}
                     {current.actual_min > 0 && (
                       <span className="ml-auto text-[13px] text-ink-3 tnum">
@@ -757,26 +770,24 @@ export function TaskInspector() {
             {/* kind */}
             <InspectorRow icon={Shapes} label="Type" align="center" wraps>
               {/* a fourth, custom kind does not fit beside the three on a phone */}
-              <div className="flex gap-1 max-md:flex-wrap max-md:gap-y-2">
-                {([
-                  { kind: "task", label: "Task", icon: CheckSquare },
-                  { kind: "event", label: "Event", icon: CalendarClock },
-                  { kind: "milestone", label: "Milestone", icon: Milestone },
-                ] as const).map((opt) => (
-                  <button
-                    key={opt.kind}
-                    onClick={() => convertTo(opt.kind)}
-                    aria-pressed={current.kind === opt.kind}
-                    className={cn(
-                      "flex h-7 items-center gap-1.5 rounded-md px-2 text-[13.5px] font-medium cursor-pointer transition-colors",
-                      FIELD_HIT,
-                      current.kind === opt.kind ? "bg-hover text-ink" : "text-ink-4 hover:bg-hover hover:text-ink-2",
-                    )}
-                  >
-                    <opt.icon className="size-3.5" />
-                    {opt.label}
-                  </button>
-                ))}
+              <div className="flex flex-wrap items-center gap-2">
+                <div className={SEG_TRACK}>
+                  {([
+                    { kind: "task", label: "Task", icon: CheckSquare },
+                    { kind: "event", label: "Event", icon: CalendarClock },
+                    { kind: "milestone", label: "Milestone", icon: Milestone },
+                  ] as const).map((opt) => (
+                    <button
+                      key={opt.kind}
+                      onClick={() => convertTo(opt.kind)}
+                      aria-pressed={current.kind === opt.kind}
+                      className={cn(SEG_ITEM, FIELD_HIT, current.kind === opt.kind ? SEG_ON : SEG_OFF)}
+                    >
+                      <opt.icon className="size-3.5" />
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
                 {!["task", "event", "milestone"].includes(current.kind) && (
                   <Badge tint="slate">{current.kind}</Badge>
                 )}
@@ -807,10 +818,9 @@ export function TaskInspector() {
                     )}
                   >
                     <span
-                      className="size-3.5 rounded-full border border-line"
-                      style={{ background: current.color ? "var(--tint)" : "transparent" }}
+                      className={cn("size-2 rounded-full", current.color ? "bg-[var(--tint)]" : "border border-line-strong")}
                     />
-                    <span className="text-ink">{current.color ?? "None"}</span>
+                    <span className={current.color ? "text-ink" : "text-ink-3"}>{current.color ?? "None"}</span>
                   </button>
                 }
               >
@@ -1032,7 +1042,6 @@ export function TaskInspector() {
                     onChange={(next) =>
                       setChecklist(current.checklist.map((c) => (c.id === item.id ? { ...c, done: next } : c)))
                     }
-                    className="touch:size-[17px]"
                   />
                   <input
                     value={item.text}
@@ -1056,7 +1065,7 @@ export function TaskInspector() {
                     }}
                     className={cn(
                       "min-w-0 flex-1 bg-transparent text-[14px] outline-none touch:self-stretch",
-                      item.done ? "text-ink-4 line-through" : "text-ink",
+                      item.done ? "text-ink-3" : "text-ink",
                     )}
                   />
                   <div className="flex shrink-0 items-center opacity-0 transition-opacity focus-within:opacity-100 group-hover/ci:opacity-100 touch:hidden">
@@ -1137,7 +1146,7 @@ export function TaskInspector() {
             </div>
             <button
               onClick={() => setChecklist([...current.checklist, { id: uid(), text: "", done: false }])}
-              className="mt-1 flex items-center gap-1.5 rounded-md px-1 py-1 text-[13.5px] text-ink-4 hover:bg-hover hover:text-ink-3 cursor-pointer transition-colors touch:min-h-11 touch:w-full"
+              className="mt-1 flex h-8 items-center gap-1.5 rounded-md px-1 text-[14px] text-ink-3 hover:bg-hover hover:text-ink cursor-pointer transition-colors touch:min-h-11 touch:w-full"
             >
               <Plus className="size-3.5" /> Add item
             </button>
@@ -1158,7 +1167,6 @@ export function TaskInspector() {
                     checked={sub.status === "done"}
                     label={sub.title || "Subtask"}
                     onChange={() => toggleTask(sub.id)}
-                    className="touch:size-[17px]"
                   />
                   <input
                     value={sub.title}
@@ -1166,7 +1174,7 @@ export function TaskInspector() {
                     onChange={(e) => patch("tasks", sub.id, { title: e.target.value })}
                     className={cn(
                       "min-w-0 flex-1 bg-transparent text-[14px] outline-none touch:self-stretch",
-                      sub.status === "done" ? "text-ink-4 line-through" : "text-ink",
+                      sub.status === "done" ? "text-ink-3" : "text-ink",
                     )}
                   />
                   <div className="flex shrink-0 items-center opacity-0 transition-opacity focus-within:opacity-100 group-hover/st:opacity-100 touch:hidden">
@@ -1278,7 +1286,7 @@ export function TaskInspector() {
             >
             <div className="space-y-2">
               <div>
-                <p className="mb-1 px-1 text-[13px] text-ink-4">Blocked by</p>
+                <p className="mb-1 px-1 text-[12px] text-ink-3">Blocked by</p>
                 <div className="flex flex-wrap items-center gap-1">
                   {blockerIds.map((id) => (
                     <span key={id} className="group/link inline-flex items-center">
@@ -1295,7 +1303,7 @@ export function TaskInspector() {
                   <Popover
                     className="w-[260px]"
                     trigger={
-                      <Button size="xs" variant="ghost" className="text-ink-4">
+                      <Button size="xs" variant="ghost" className="text-ink-3">
                         <Plus className="size-3" /> Add blocker
                       </Button>
                     }
@@ -1312,7 +1320,7 @@ export function TaskInspector() {
               </div>
 
               <div>
-                <p className="mb-1 px-1 text-[13px] text-ink-4">Blocks</p>
+                <p className="mb-1 px-1 text-[12px] text-ink-3">Blocks</p>
                 <div className="flex flex-wrap items-center gap-1">
                   {blocksIds.map((id) => (
                     <span key={id} className="inline-flex items-center">
@@ -1329,7 +1337,7 @@ export function TaskInspector() {
                   <Popover
                     className="w-[260px]"
                     trigger={
-                      <Button size="xs" variant="ghost" className="text-ink-4">
+                      <Button size="xs" variant="ghost" className="text-ink-3">
                         <Plus className="size-3" /> Add
                       </Button>
                     }
@@ -1364,11 +1372,11 @@ export function TaskInspector() {
                       {entry.detail && <span className="ml-1.5 text-ink-3 tnum">{entry.detail}</span>}
                     </p>
                   </div>
-                  <span className="shrink-0 text-[12.5px] text-ink-4 tnum">{stamp(entry.at, hour12)}</span>
+                  <span className="shrink-0 text-[12px] text-ink-3 tnum">{stamp(entry.at, hour12)}</span>
                 </li>
               ))}
             </ol>
-            <p className="mt-2 px-0.5 text-[12.5px] text-ink-4">
+            <p className="mt-2 px-0.5 text-[12px] text-ink-3">
               Last edited {stamp(current.updated_at, hour12) || "—"}
             </p>
             </Fold>
@@ -1382,7 +1390,7 @@ export function TaskInspector() {
                 defaultOpen={false}
               >
                 <p className="px-1 text-[14px] text-ink">{book.title}</p>
-                <p className="mt-0.5 px-1 text-[12.5px] text-ink-4 tnum">
+                <p className="mt-0.5 px-1 text-[13px] text-ink-3 tnum">
                   Pages {current.page_from}–{current.page_to} · {book.current_page}/{book.total_pages} read
                 </p>
                 <Progress value={book.current_page} max={book.total_pages} className="mt-2" tint={book.color} />
