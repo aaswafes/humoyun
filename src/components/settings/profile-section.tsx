@@ -13,7 +13,21 @@ import { accountLabel, isUsernameAccount } from "@/lib/username";
 import { resetTours } from "@/components/tour/tour";
 import { Callout, Card, FoldGroup, Group, Pane, Row, StaticField } from "./ui";
 
-const AVATAR_PRESETS = ["H", "🌙", "📓", "🕌", "☕", "🏔", "✍️", "🌿"];
+/**
+ * Letter choices drawn from the name: its first letter, its initials, its
+ * first two letters. Letters only, because B.md keeps emoji out of the
+ * interface; typing one into the field still works.
+ */
+function avatarPresets(name: string): string[] {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  const first = words[0] ?? "";
+  const out = [
+    first.charAt(0).toUpperCase(),
+    words.length > 1 ? (first.charAt(0) + words[words.length - 1].charAt(0)).toUpperCase() : "",
+    first.length > 1 ? first.charAt(0).toUpperCase() + first.charAt(1).toLowerCase() : "",
+  ].filter(Boolean);
+  return out.length ? [...new Set(out)] : ["H"];
+}
 
 const MIN_LENGTH = 8;
 
@@ -235,7 +249,7 @@ export function ProfileSection() {
             onChange={(e) => setNameDraft(e.target.value)}
             onBlur={commitName}
             onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
-            className="w-[236px]"
+            className="w-[236px] max-w-full"
           />
         </Row>
 
@@ -250,7 +264,7 @@ export function ProfileSection() {
 
         <Row
           label="Avatar"
-          hint="One or two characters — a letter or an emoji. Leave it empty to fall back to the first letter of your name."
+          hint="One or two characters, such as your initials. Leave it empty to fall back to the first letter of your name."
           stacked
         >
           <div className="flex flex-wrap items-center gap-2">
@@ -265,7 +279,7 @@ export function ProfileSection() {
               className="w-[64px] shrink-0 text-center"
             />
             <div className="flex flex-wrap gap-1">
-              {AVATAR_PRESETS.map((p) => {
+              {avatarPresets(displayName).map((p) => {
                 const active = avatarDraft.trim() === p;
                 return (
                   <button

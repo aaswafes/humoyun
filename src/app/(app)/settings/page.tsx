@@ -123,15 +123,18 @@ export default function SettingsPage() {
         }
       />
 
-      {/* 1040 rather than the 880 default: the pane nav takes 196px of it,
-          and a settings row needs room for its words and its control. */}
-      <PageBody className="max-w-[1040px]">
-        <div className="grid gap-6 md:grid-cols-[196px_minmax(0,1fr)] md:gap-8">
+      {/* Wide, so the body and the header start at the same 32px page padding
+          as every other page instead of being centred in a narrower box. The
+          1040 cap sits on the grid instead: the pane nav takes 196px of it,
+          and a settings row needs room for its words and its control without
+          its lines running the full width of a large screen. */}
+      <PageBody wide>
+        <div className="grid max-w-[1040px] gap-6 lg:grid-cols-[196px_minmax(0,1fr)] lg:gap-8">
           <div
             role="tablist"
             aria-label="Settings sections"
             data-tour="settings.tabs"
-            className="no-scrollbar -mx-4 flex gap-1 overflow-x-auto px-4 md:sticky md:top-0 md:mx-0 md:flex-col md:gap-px md:self-start md:overflow-visible md:px-0"
+            className="no-scrollbar -mx-4 flex gap-1 overflow-x-auto px-4 lg:sticky lg:top-0 lg:mx-0 lg:flex-col lg:gap-px lg:self-start lg:overflow-visible lg:px-0"
           >
             {TABS.map(({ id, labelKey, icon: Icon }, i) => {
               const label = t(labelKey);
@@ -151,7 +154,7 @@ export default function SettingsPage() {
                   // The shape of a sidebar row: h-8, a 16px icon, 14px ink-2,
                   // and the current one grey (bg-active), never blue.
                   className={cn(
-                    "flex h-8 shrink-0 cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-md px-2.5 text-[14px] md:w-full",
+                    "flex h-8 shrink-0 cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-md px-2.5 text-[14px] lg:w-full",
                     "touch:h-11 touch:gap-3 touch:px-3",
                     "transition-colors duration-150",
                     active

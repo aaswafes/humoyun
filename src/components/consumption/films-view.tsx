@@ -205,7 +205,8 @@ export function FilmsView() {
             value={view}
             onChange={setView}
             options={VIEW_OPTIONS}
-            className="ml-auto max-md:ml-2"
+            // On the phone it moves to the toolbar, where it stays in view.
+            className="ml-auto max-md:hidden"
           />
         )}
       </PageHeader>
@@ -245,6 +246,7 @@ export function FilmsView() {
               showGrouping={view === "shelf"}
               count={visibleRows.length}
               total={rows.length}
+              viewSwitch={<Segmented<View> value={view} onChange={setView} options={VIEW_OPTIONS} />}
             />
 
             {visibleRows.length === 0 ? (

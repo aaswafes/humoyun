@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 import { formatTime, parseTime } from "@/lib/date";
 import { Input } from "@/components/ui/primitives";
 import { Select, Toggle } from "@/components/ui/form";
+import { Card as KitCard, CARD_PX } from "@/components/ui/card";
 
 // =========================================================
 // The settings surface, in design B: each pane is a column of white cards on
@@ -14,8 +15,13 @@ import { Select, Toggle } from "@/components/ui/form";
 // rows and rules all the way down.
 // =========================================================
 
-/** B's card: white on the grey ground, a 1px line, no shadow at rest. */
-export const CARD = "rounded-lg border border-line bg-raised";
+/**
+ * B's card as a class string, for the few sections that need a bare <section>
+ * with their own aria wiring. Everything else here is built on the kit's Card.
+ */
+export const CARD = "min-w-0 rounded-lg border border-line bg-raised";
+
+const DANGER = "border-danger/30";
 
 /** One settings pane: what it is, then its cards. */
 export function Pane({
@@ -45,7 +51,7 @@ export function CardHeader({
   tone?: "danger";
 }) {
   return (
-    <div className="px-5 pb-1 pt-4 max-md:px-4">
+    <div className={cn(CARD_PX, "pb-1 pt-4")}>
       <div className="flex items-baseline gap-2.5">
         <h3
           className={cn(
@@ -70,12 +76,9 @@ export function Card({
   children, className, tone, ...rest
 }: React.HTMLAttributes<HTMLElement> & { tone?: "danger" }) {
   return (
-    <section
-      {...rest}
-      className={cn(CARD, "px-5 max-md:px-4", tone === "danger" && "border-danger/30", className)}
-    >
+    <KitCard {...rest} className={cn(CARD_PX, tone === "danger" && DANGER, className)}>
       {children}
-    </section>
+    </KitCard>
   );
 }
 
@@ -94,10 +97,10 @@ export function Group({
   tone?: "danger";
 }) {
   return (
-    <section className={cn(CARD, tone === "danger" && "border-danger/30", className)}>
+    <KitCard className={cn(tone === "danger" && DANGER, className)}>
       <CardHeader title={title} meta={meta} description={description} action={action} tone={tone} />
-      <div className="px-5 pb-1 max-md:px-4">{children}</div>
-    </section>
+      <div className={cn(CARD_PX, "pb-1")}>{children}</div>
+    </KitCard>
   );
 }
 
@@ -186,7 +189,7 @@ export function FoldHeader({
       aria-expanded={open}
       onClick={onToggle}
       className={cn(
-        "flex min-h-14 w-full cursor-pointer items-center gap-3 px-5 py-3 text-left max-md:px-4",
+        "flex min-h-14 w-full cursor-pointer items-center gap-3 py-3 text-left", CARD_PX,
         "rounded-lg transition-colors duration-150 hover:bg-hover",
         open && "rounded-b-none",
       )}
@@ -240,10 +243,10 @@ export function FoldGroup({
   const [open, setOpen] = useFold(storageKey, defaultOpen);
 
   return (
-    <section className={cn(CARD, tone === "danger" && "border-danger/30", className)}>
+    <KitCard className={cn(tone === "danger" && DANGER, className)}>
       <FoldHeader title={title} summary={summary} open={open} onToggle={() => setOpen(!open)} tone={tone} />
       <FoldRegion open={open}>
-        <div className="px-5 pb-1 max-md:px-4">
+        <div className={cn(CARD_PX, "pb-1")}>
           {description && (
             <p className="max-w-[62ch] pb-1 text-[14px] leading-relaxed text-ink-3">
               {description}
@@ -252,7 +255,7 @@ export function FoldGroup({
           {children}
         </div>
       </FoldRegion>
-    </section>
+    </KitCard>
   );
 }
 
@@ -275,16 +278,19 @@ export function Row({
 }) {
   return (
     <div className={cn(ROW_RULE, "py-3.5", className)}>
-      <div className={cn(!stacked && "flex items-center gap-8 max-md:flex-wrap max-md:gap-x-6 max-md:gap-y-3")}>
-        {/* On a phone a control that will not fit beside a 13rem label drops
-            under it, instead of squeezing the hint to three words a line. */}
-        <div className={cn("min-w-0 flex-1", !stacked && "max-md:basis-52")}>
+      <div className={cn(!stacked && "flex flex-wrap items-center gap-x-8 gap-y-3 max-md:gap-x-6")}>
+        {/* A control that will not fit beside a 13rem label drops under it,
+            instead of squeezing the hint to one word a line. This goes by the
+            row's own width (flex-wrap against the label's basis), not by the
+            viewport: the same card can be narrow on a tablet beside the pane
+            nav and wide on a phone. */}
+        <div className={cn("min-w-0 flex-1", !stacked && "basis-52")}>
           <p className="text-[14px] font-medium leading-5 text-ink">{label}</p>
           {hint && (
             <p className="mt-0.5 max-w-[56ch] text-[13px] leading-[18px] text-ink-3">{hint}</p>
           )}
         </div>
-        {children && <div className={cn(stacked ? "mt-3" : "shrink-0 max-md:max-w-full")}>{children}</div>}
+        {children && <div className={cn(stacked ? "mt-3" : "min-w-0 max-w-full")}>{children}</div>}
       </div>
     </div>
   );
@@ -465,7 +471,7 @@ export function StaticField({
     <div
       style={{ width }}
       className={cn(
-        "flex h-9 items-center gap-2 rounded-md border border-line bg-hover px-3 text-[14px] text-ink-2 touch:h-10",
+        "flex h-9 max-w-full items-center gap-2 rounded-md border border-line bg-hover px-3 text-[14px] text-ink-2 touch:h-10",
         className,
       )}
     >

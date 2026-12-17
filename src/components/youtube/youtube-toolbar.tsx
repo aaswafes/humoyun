@@ -46,7 +46,7 @@ const SORTS: { value: VideoSortKey; label: string }[] = [
 
 export function YoutubeToolbar({
   query, onQuery, filter, onFilter, group, onGroup, sort, onSort, dir, onDir,
-  showGrouping, count, total, className,
+  showGrouping, count, total, viewSwitch, className,
 }: {
   query: string;
   onQuery: (v: string) => void;
@@ -63,6 +63,11 @@ export function YoutubeToolbar({
   count: number;
   /** everything on the shelf — the count only earns its place when it differs */
   total: number;
+  /**
+   * The view's Shelf/Table switch, shown here below md only: on a phone the
+   * header's tab row scrolls sideways and would carry it out of sight.
+   */
+  viewSwitch?: React.ReactNode;
   className?: string;
 }) {
   const inputId = React.useId();
@@ -112,6 +117,8 @@ export function YoutubeToolbar({
           size="sm"
         />
       </div>
+
+      {viewSwitch && <div className="md:hidden">{viewSwitch}</div>}
 
       <div className="ml-auto flex items-center gap-1">
         {count !== total && (

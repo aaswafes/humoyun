@@ -43,7 +43,7 @@ const SORTS: { value: MediaSortKey; label: string }[] = [
 
 export function WatchToolbar({
   query, onQuery, filter, onFilter, group, onGroup, sort, onSort, dir, onDir,
-  showGrouping, count, total, className,
+  showGrouping, count, total, viewSwitch, className,
 }: {
   query: string;
   onQuery: (v: string) => void;
@@ -60,6 +60,11 @@ export function WatchToolbar({
   count: number;
   /** every title on the shelf — the count only earns its place when it differs */
   total: number;
+  /**
+   * The view's Shelf/Table switch, shown here below md only: on a phone the
+   * header's tab row scrolls sideways and would carry it out of sight.
+   */
+  viewSwitch?: React.ReactNode;
   className?: string;
 }) {
   const inputId = React.useId();
@@ -109,6 +114,8 @@ export function WatchToolbar({
           size="sm"
         />
       </div>
+
+      {viewSwitch && <div className="md:hidden">{viewSwitch}</div>}
 
       <div className="ml-auto flex items-center gap-1">
         {count !== total && (
