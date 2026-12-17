@@ -87,7 +87,7 @@ export function SessionLog({
         <Button size="sm" variant="primary" disabled={!canLog} onClick={log}>
           Log session
         </Button>
-        <p className="text-[12.5px] text-ink-4 tnum">
+        <p className="text-[12.5px] text-ink-3 tnum">
           {left > 0
             ? `Takes you to p.${endPage}${minutes > 0 && pages > 0 ? ` · ${Math.round(minutes / pages * 10) / 10} min a page` : ""}`
             : "Every page is already read."}
@@ -95,11 +95,12 @@ export function SessionLog({
       </div>
 
       {sessions.length > 0 && (
-        <div className="rounded-md border border-line">
-          {visible.map((s, i) => (
+        // Rows on rules, not a box: this already sits inside the sheet.
+        <div className="divide-y divide-line-soft border-y border-line-soft">
+          {visible.map((s) => (
             <div
               key={s.id}
-              className={cn("group/session flex items-center gap-2 px-2 py-[6px]", i > 0 && "hairline-t")}
+              className="group/session flex min-h-10 items-center gap-2 px-1"
             >
               <span className="w-[78px] shrink-0 text-[13px] text-ink-2 tnum">{formatDate(s.date)}</span>
               <span className="shrink-0 text-[13px] font-medium text-ink tnum">
@@ -111,14 +112,15 @@ export function SessionLog({
                   {formatDuration(s.minutes)}
                 </span>
               )}
-              <span className="min-w-0 flex-1 truncate text-right text-[12.5px] text-ink-4 tnum">
+              <span className="min-w-0 flex-1 truncate text-right text-[12.5px] text-ink-3 tnum">
                 to p.{s.end_page}
               </span>
               <IconButton
                 label={`Delete the ${formatDate(s.date)} session`}
                 size="sm"
                 tone="danger"
-                className="opacity-0 transition-opacity focus-visible:opacity-100 group-hover/session:opacity-100"
+                // Hover reveals nothing on a phone, so there it always shows.
+                className="opacity-0 transition-opacity focus-visible:opacity-100 group-hover/session:opacity-100 touch:opacity-100"
                 onClick={() => removeSession(s.id)}
               >
                 <Trash2 />
@@ -127,7 +129,7 @@ export function SessionLog({
           ))}
 
           {sessions.length > PREVIEW && (
-            <div className="hairline-t p-1">
+            <div className="p-1">
               <Button size="sm" variant="ghost" className="w-full" onClick={() => setExpanded((v) => !v)}>
                 {expanded ? "Show fewer sessions" : `Show all ${sessions.length} sessions`}
               </Button>
@@ -136,7 +138,7 @@ export function SessionLog({
         </div>
       )}
 
-      <p className="text-[12.5px] leading-relaxed text-ink-4">
+      <p className="text-[12.5px] leading-relaxed text-ink-3">
         Deleting a sitting removes it from your pace history. It never rewinds the bookmark —
         that number is yours to set.
       </p>

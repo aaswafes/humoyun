@@ -13,9 +13,9 @@ import { useT, type MsgKey } from "@/lib/i18n";
 // They are one section now — Consumption — because they answer the same
 // question: what is going into your head, and how much of it is waiting.
 //
-// The shelves themselves are untouched. Only the chrome merged: one nav
-// entry, one title, and this strip to move between them. Each shelf keeps
-// its own toolbar, its own views and its own add button.
+// Only the chrome merged: one nav entry, one title, and these tabs to move
+// between them. Each shelf keeps its own toolbar, its own views and its own
+// add button.
 // =========================================================
 
 export type ConsumptionTab = "books" | "films" | "youtube";
@@ -49,13 +49,21 @@ function useShelfCounts(): Record<ConsumptionTab, number> {
   }, [books, media]);
 }
 
-/** Sits directly under the page header, above the shelf. */
-export function ConsumptionTabs({ active }: { active: ConsumptionTab }) {
+/**
+ * The shelf switcher. It lives in the page header's switcher row (pass it as
+ * `PageHeader` children), beside the shelf's own Shelf / Table control, so
+ * the section reads as one header rather than a header plus a strip.
+ *
+ * It looks like the sidebar's rows rather than a segmented control on
+ * purpose: these are three places, not three views of one place. The current
+ * one is grey, as a current nav item is in B.
+ */
+export function ConsumptionTabs({ active, className }: { active: ConsumptionTab; className?: string }) {
   const { t } = useT();
   const counts = useShelfCounts();
 
   return (
-    <div className="flex shrink-0 items-center gap-0.5 bg-canvas px-3 py-1.5 hairline-b" role="tablist" data-tour="consumption.tabs">
+    <div className={cn("flex shrink-0 items-center gap-0.5", className)} role="tablist" data-tour="consumption.tabs">
       {CONSUMPTION_TABS.map(({ tab, href, key, icon: Icon }) => {
         const selected = tab === active;
         const count = counts[tab];
@@ -66,20 +74,18 @@ export function ConsumptionTabs({ active }: { active: ConsumptionTab }) {
             role="tab"
             aria-selected={selected}
             className={cn(
-              "group flex h-7 items-center gap-1.5 rounded-md px-2.5 text-[14px] cursor-pointer",
-              "touch:h-9 touch:px-3",
-              "transition-colors duration-120",
+              "flex h-8 shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-2.5 text-[14px] cursor-pointer",
+              "touch:h-10 touch:px-3",
+              "transition-colors duration-150",
               selected
                 ? "bg-active font-medium text-ink"
-                : "text-ink-3 hover:bg-hover hover:text-ink",
+                : "text-ink-2 hover:bg-hover hover:text-ink",
             )}
           >
-            <Icon className={cn("size-3.5 shrink-0", selected ? "text-ink" : "text-ink-4")} />
+            <Icon className={cn("size-4 shrink-0", selected ? "text-ink" : "text-ink-3")} />
             <span>{t(key)}</span>
             {count > 0 && (
-              <span className={cn("text-[12px] tnum", selected ? "text-ink-3" : "text-ink-4")}>
-                {count}
-              </span>
+              <span className="text-[12px] text-ink-3 tnum">{count}</span>
             )}
           </Link>
         );

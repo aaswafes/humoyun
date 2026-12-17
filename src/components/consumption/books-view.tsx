@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { LayoutGrid, Library, Plus, Rows3 } from "lucide-react";
+import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import { todayISO } from "@/lib/date";
 import type { Book } from "@/lib/types";
@@ -19,7 +20,7 @@ import { LibraryInsights } from "@/components/books/library-insights";
 import { ReadingQueue } from "@/components/books/reading-queue";
 import { LibraryToolbar, type StatusFilter } from "@/components/books/library-toolbar";
 import { PauseDialog } from "@/components/books/pause-dialog";
-import { ShelfDnd, ShelfGroup, ShelfItem } from "@/components/shelf/shelf-dnd";
+import { SHELF_GRID, SHELF_TILE, ShelfDnd, ShelfGroup, ShelfItem } from "@/components/shelf/shelf-dnd";
 import { finishedInYear } from "@/components/books/metrics";
 import { recordReading } from "@/components/books/reading-actions";
 import { mergeReadDays, readDaysIndex } from "@/components/books/pace";
@@ -59,12 +60,12 @@ const FACET_FALLBACK: Record<string, string> = {
  */
 const REFILABLE: GroupBy[] = ["status", "series", "genre", "topic"];
 
-const SHELF_GRID =
-  "grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6";
 
 /** Above this the shelf pages rather than rendering a thousand covers. */
 const PAGE_SIZE = 60;
 
+// Built once: the options' labels are elements, and a new array each render
+// would re-render the segmented control for nothing.
 const VIEW_OPTIONS = [
   { value: "shelf" as const, label: <span className="inline-flex items-center gap-1.5"><LayoutGrid className="size-3.5" />Shelf</span>, title: "Covers on a shelf" },
   { value: "table" as const, label: <span className="inline-flex items-center gap-1.5"><Rows3 className="size-3.5" />Table</span>, title: "Sortable table" },
@@ -256,32 +257,42 @@ export function BooksView() {
   }
 
   // The header's copy carries the tour anchor; the empty state's does not.
-  const addButton = (tour?: string) => (
-    <Button variant="primary" size="sm" onClick={() => setAdding(true)} data-tour={tour}>
-      <Plus className="size-3.5" />
+  // In the header it is the grey button the reference's "New task" is; the
+  // empty state's is the one thing to do on that screen, so it is ink.
+  const addButton = (tour?: string, variant: "primary" | "secondary" = "secondary") => (
+    // One step smaller beside the phone's 20px title, so the subtitle keeps room.
+    <Button variant={variant} onClick={() => setAdding(true)} data-tour={tour} className="max-md:h-8 max-md:px-3 max-md:text-[13px]">
+      <Plus className="size-4" />
       Add book
     </Button>
   );
 
-  const subtitle = books.length
-    ? `${books.length} ${books.length === 1 ? "book" : "books"} · ${readingCount} in progress${dueCount ? ` · ${dueCount} due today` : ""}`
-    : undefined;
+  // The number the page is about is the one in ink.
+  const subtitle = books.length ? (
+    <>
+      {books.length} {books.length === 1 ? "book" : "books"}
+      {" · "}
+      <span className="font-medium text-ink tnum">{readingCount} in progress</span>
+      {dueCount > 0 && ` · ${dueCount} due today`}
+    </>
+  ) : undefined;
 
   return (
     <>
       <PageHeader title={t("nav.consumption")} subtitle={subtitle} actions={addButton("books.add")}>
+        {/* The section's tabs and this shelf's view switch share one row. */}
+        <ConsumptionTabs active="books" />
         {books.length > 0 && (
           <Segmented<LibraryView>
-            size="sm"
             value={library.view}
             onChange={setLibraryView}
             options={VIEW_OPTIONS}
-            className="mr-1"
+            // On the phone it moves to the toolbar (see LibraryToolbar).
+            className="ml-auto max-md:hidden"
           />
         )}
       </PageHeader>
 
-      <ConsumptionTabs active="books" />
       <PageTour id="books" steps={BOOKS_TOUR} />
 
       <PageBody wide>
@@ -292,16 +303,20 @@ export function BooksView() {
             icon={Library}
             title="Your shelf is empty"
             description="Add a book with its page count and a pace, and Qalamchi drops a reading block on every day until the last page."
-            action={addButton()}
+            action={addButton(undefined, "primary")}
             className="py-24"
           />
         ) : (
           <>
             {/*
-              Two quiet rows instead of two panels: everything that analyses or
-              plans the library folds away, so the page opens on the shelf.
+              Two quiet rows of one card instead of two panels: everything that
+              analyses or plans the library folds away, so the page opens on
+              the shelf.
             */}
-            <div className="mb-8 divide-y divide-line hairline-b" data-tour="books.insights">
+            <div
+              className="divide-y divide-line-soft overflow-hidden rounded-lg border border-line bg-raised"
+              data-tour="books.insights"
+            >
               <LibraryInsights
                 days={days}
                 weekStart={weekStart}
@@ -319,7 +334,7 @@ export function BooksView() {
             </div>
 
             <LibraryToolbar
-              className="mb-6"
+              className="mb-3 mt-6"
               query={query}
               onQuery={(v) => { setQuery(v); setLimit(PAGE_SIZE); }}
               filter={filter}
@@ -333,6 +348,13 @@ export function BooksView() {
               showGrouping={library.view === "shelf"}
               count={visibleRows.length}
               total={rows.length}
+              viewSwitch={
+                <Segmented<LibraryView>
+                  value={library.view}
+                  onChange={setLibraryView}
+                  options={VIEW_OPTIONS}
+                />
+              }
             />
 
             {visibleRows.length === 0 ? (
@@ -370,7 +392,7 @@ export function BooksView() {
                 )}
               >
                 {(dragging) => (
-                <div className="space-y-10" data-tour="books.shelf">
+                <div className="space-y-3" data-tour="books.shelf">
                   {[
                     ...groups.filter((group) => group.rows.length > 0),
                     // Empty destinations join at the end, never in the middle:
@@ -378,30 +400,34 @@ export function BooksView() {
                     // shelf you were aiming at out from under it.
                     ...(dragging ? groups.filter((group) => group.rows.length === 0) : []),
                   ].map((group) => (
-                    <ShelfGroup key={group.key} groupKey={group.key} empty={group.rows.length === 0}>
-                      {/* One ungrouped shelf explains itself — the label would be noise. */}
-                      {group.key !== "all" && (
-                        <div className="mb-3 flex items-baseline gap-2">
-                          <h2 className="truncate text-[13.5px] font-medium text-ink-2">{group.label}</h2>
-                          <span className="text-[12.5px] text-ink-4 tnum">{group.rows.length}</span>
+                    // Each shelf is a card: its name and count in the header,
+                    // its books as tiles below.
+                    <ShelfGroup
+                      key={group.key}
+                      groupKey={group.key}
+                      empty={group.rows.length === 0}
+                      title={group.label}
+                      count={group.rows.length}
+                    >
+                      {group.rows.length > 0 && (
+                        <div className={SHELF_GRID}>
+                          {group.rows.map((row) => (
+                            <div key={row.book.id} className={SHELF_TILE}>
+                              <ShelfItem
+                                id={row.book.id}
+                                groupKey={group.key}
+                                label={row.book.title || "this book"}
+                              >
+                                <BookCard
+                                  book={row.book}
+                                  meta={metaFor(row)}
+                                  onOpen={(b) => setOpenId(b.id)}
+                                />
+                              </ShelfItem>
+                            </div>
+                          ))}
                         </div>
                       )}
-                      <div className={SHELF_GRID}>
-                        {group.rows.map((row) => (
-                          <ShelfItem
-                            key={row.book.id}
-                            id={row.book.id}
-                            groupKey={group.key}
-                            label={row.book.title || "this book"}
-                          >
-                            <BookCard
-                              book={row.book}
-                              meta={metaFor(row)}
-                              onOpen={(b) => setOpenId(b.id)}
-                            />
-                          </ShelfItem>
-                        ))}
-                      </div>
                     </ShelfGroup>
                   ))}
                 </div>
@@ -410,10 +436,10 @@ export function BooksView() {
             )}
 
             {visibleRows.length > paged.length && (
-              <div className="mt-8 flex justify-center">
+              <div className="mt-6 flex justify-center">
                 <Button size="sm" onClick={() => setLimit((n) => n + PAGE_SIZE)}>
                   Show {Math.min(PAGE_SIZE, visibleRows.length - paged.length)} more
-                  <span className="text-ink-4 tnum">
+                  <span className="text-ink-3 tnum">
                     ({paged.length} of {visibleRows.length})
                   </span>
                 </Button>
@@ -440,14 +466,18 @@ export function BooksView() {
 
 function ShelfSkeleton() {
   return (
-    <div className={SHELF_GRID} aria-hidden>
-      {Array.from({ length: 12 }, (_, i) => (
-        <div key={i} className="flex flex-col gap-2.5 p-2">
-          <Skeleton className="aspect-[2/3] w-full rounded-md" />
-          <Skeleton className="h-3 w-4/5" />
-          <Skeleton className="h-2.5 w-3/5" />
-        </div>
-      ))}
+    <div className="overflow-hidden rounded-lg border border-line bg-raised pt-12" aria-hidden>
+      <div className={SHELF_GRID}>
+        {Array.from({ length: 6 }, (_, i) => (
+          <div key={i} className={cn(SHELF_TILE, "flex gap-3.5 px-5 py-4")}>
+            <Skeleton className="aspect-[2/3] w-14 shrink-0 rounded-sm" />
+            <div className="flex-1 space-y-2 pt-0.5">
+              <Skeleton className="h-3.5 w-4/5" />
+              <Skeleton className="h-3 w-3/5" />
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

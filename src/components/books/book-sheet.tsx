@@ -10,7 +10,7 @@ import { useStore } from "@/lib/store";
 import { addDays, diffDays, formatDate, friendlyDate, startOfWeek, todayISO } from "@/lib/date";
 import type { Book, Task } from "@/lib/types";
 import {
-  AutoTextarea, Button, Checkbox, IconButton, InlineInput, Input, SectionLabel,
+  AutoTextarea, Button, Checkbox, IconButton, InlineInput, Input, Progress, SectionLabel,
 } from "@/components/ui/primitives";
 import {
   ConfirmDialog, MenuItem, MenuSeparator, Popover, Sheet, TintPicker, SheetMaximize,
@@ -43,19 +43,12 @@ const STATUS_LABEL: Record<BookStatus, string> = {
   dropped: "Dropped",
 };
 
-const STATUS_DOT: Record<BookStatus, string> = {
-  reading: "var(--accent)",
-  planned: "var(--ink-3)",
-  finished: "var(--success)",
-  paused: "var(--warn)",
-  dropped: "var(--ink-4)",
-};
-
 const STATUS_ORDER: BookStatus[] = ["reading", "planned", "paused", "finished", "dropped"];
 
 /**
  * One group of the sheet. Only Reading is open when the sheet arrives; the
- * rest state their contents on one line and unfold when asked.
+ * rest state their contents on one 44px row and unfold when asked. Each is a
+ * full-width row of the sheet on a line-soft rule, as rows are inside a card.
  */
 function Group({
   storageKey, label, summary, defaultOpen, action, children,
@@ -74,15 +67,16 @@ function Group({
       summary={summary}
       defaultOpen={defaultOpen}
       action={action}
-      className="hairline-t px-4 py-2"
-      bodyClassName="pb-4 pt-2"
+      inset
+      className="border-t border-line-soft"
+      bodyClassName="pb-5 pt-1"
     >
       {children}
     </Disclosure>
   );
 }
 
-/** A fold inside a group — spacing and a hairline, never a second card. */
+/** A fold inside a group — spacing and a rule, never a second card. */
 function SubGroup({
   storageKey, label, summary, children,
 }: {
@@ -96,7 +90,7 @@ function SubGroup({
       storageKey={storageKey}
       label={label}
       summary={summary}
-      className="mt-4 hairline-t"
+      className="mt-4 border-t border-line-soft"
       bodyClassName="pb-1 pt-2"
     >
       {children}
@@ -296,7 +290,7 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
 
   return (
     <>
-      <header className="flex h-[var(--topbar-h)] shrink-0 items-center gap-2 px-3 hairline-b">
+      <header className="flex h-[var(--topbar-h)] shrink-0 items-center gap-1 border-b border-line pl-5 pr-3 max-md:pl-4">
         <SectionLabel className="flex-1 truncate">Book</SectionLabel>
 
         <Popover
@@ -340,13 +334,13 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
 
       <div className="min-h-0 flex-1 overflow-y-auto pb-10">
         {/* ---- identity ---- */}
-        <div className="flex gap-4 px-4 pb-5 pt-4">
-          <div className="w-[88px] shrink-0">
+        <div className="flex gap-4 px-5 pb-5 pt-5 max-md:px-4">
+          {/* A 64px thumbnail: the words beside it are what the sheet is for. */}
+          <div className="w-16 shrink-0">
             <BookCover
               title={title}
               tint={book.color}
               coverUrl={book.cover_url}
-              titleClassName="text-[14px] line-clamp-4"
               dim={book.status === "paused" || book.status === "dropped"}
             />
           </div>
@@ -379,7 +373,13 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
                 href={book.source_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-1.5 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md bg-accent-soft px-2.5 text-[13.5px] font-medium text-accent-ink transition-transform active:scale-[0.97]"
+                // The kit's secondary button, as a link: it opens the book
+                // elsewhere, and blue is kept for now and next.
+                className={cn(
+                  "relative mt-2 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md bg-control px-3 text-[13px] font-medium text-ink",
+                  "transition-[background-color,transform] duration-150 hover:bg-control-hover active:translate-y-px",
+                  "touch-hit [--touch-hit:-8px_-4px]",
+                )}
               >
                 <ExternalLink className="size-3.5" />
                 Open to read
@@ -388,14 +388,14 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
 
             {/* How the book is filed. Each commits on blur like the title above,
                 so there is nothing extra to save. */}
-            <div className="mt-2 grid grid-cols-4 gap-2">
+            <div className="mt-3 grid grid-cols-4 gap-2">
               {([
                 ["Genre", genre, setGenre, "genre"],
                 ["Topic", topic, setTopic, "topic"],
                 ["Series", seriesName, setSeriesName, "series"],
               ] as const).map(([label, value, setValue, field]) => (
                 <label key={field} className="min-w-0">
-                  <span className="mb-0.5 block text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-4">
+                  <span className="mb-0.5 block text-[12px] text-ink-3">
                     {label}
                   </span>
                   <input
@@ -406,7 +406,7 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
                     onChange={(e) => setValue(e.target.value)}
                     onBlur={() => commit(field, value.trim() || null)}
                     onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
-                    className="w-full rounded-sm bg-transparent px-1 -mx-1 py-0.5 text-[13.5px] text-ink-2 outline-none hover:bg-hover focus:bg-hover transition-colors placeholder:text-ink-4"
+                    className="w-full rounded-sm bg-transparent px-1 -mx-1 py-0.5 text-[14px] text-ink outline-none hover:bg-hover focus:bg-hover transition-colors placeholder:text-ink-4"
                   />
                   <datalist id={`book-${field}-options`}>
                     {facetValues(books, field).map((v) => <option key={v} value={v} />)}
@@ -418,7 +418,7 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
                   which made it read as uneditable. It belongs with the other
                   facts about the book. */}
               <label className="min-w-0">
-                <span className="mb-0.5 block text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-4">
+                <span className="mb-0.5 block text-[12px] text-ink-3">
                   Pages
                 </span>
                 <input
@@ -433,22 +433,24 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
                     if (n !== book.total_pages) commit("total_pages", n);
                   }}
                   onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
-                  className="w-full rounded-sm bg-transparent px-1 -mx-1 py-0.5 text-[13.5px] text-ink-2 tnum outline-none hover:bg-hover focus:bg-hover transition-colors"
+                  className="w-full rounded-sm bg-transparent px-1 -mx-1 py-0.5 text-[14px] text-ink tnum outline-none hover:bg-hover focus:bg-hover transition-colors"
                 />
               </label>
             </div>
 
+            {/* Status and colour are small secondary controls. Status is a
+                word, not a coloured dot: a state never rides on colour alone. */}
             <div className="mt-3 flex flex-wrap items-center gap-1.5">
               <Popover
                 className="w-[168px]"
                 trigger={
                   <button
                     type="button"
-                    className="inline-flex h-[24px] cursor-pointer items-center gap-1.5 rounded-full border border-line px-2 text-[13px] text-ink-2 transition-colors hover:bg-hover hover:text-ink"
+                    aria-label={`Status: ${STATUS_LABEL[book.status]}`}
+                    className={SHEET_CHIP}
                   >
-                    <span className="size-1.5 rounded-full" style={{ background: STATUS_DOT[book.status] }} />
                     {STATUS_LABEL[book.status]}
-                    <ChevronDown className="size-3 text-ink-4" />
+                    <ChevronDown className="size-3.5 text-ink-3" />
                   </button>
                 }
               >
@@ -482,13 +484,10 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
                   <button
                     type="button"
                     aria-label="Book colour"
-                    className={cn(
-                      `tint-${book.color}`,
-                      "inline-flex h-[24px] cursor-pointer items-center gap-1.5 rounded-full border border-line px-2 text-[13px] text-ink-2 transition-colors hover:bg-hover hover:text-ink",
-                    )}
+                    className={cn(`tint-${book.color}`, SHEET_CHIP)}
                   >
-                    <Palette className="size-3 text-ink-4" />
-                    <span className="size-2.5 rounded-full" style={{ background: "var(--tint)" }} />
+                    <Palette className="size-3.5 text-ink-3" />
+                    <span className="size-2 rounded-full" style={{ background: "var(--tint)" }} />
                   </button>
                 }
               >
@@ -496,7 +495,7 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
               </Popover>
 
               {library.series[book.id] && (
-                <span className="inline-flex h-[24px] items-center rounded-full border border-line px-2 text-[13px] text-ink-3">
+                <span className="inline-flex h-6 items-center rounded-sm bg-hover px-1.5 text-[12px] text-ink-2">
                   {library.series[book.id]}
                 </span>
               )}
@@ -506,7 +505,7 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
 
         {/* ---- paused: a state to come back from, not an alarm ---- */}
         {paused && (
-          <div className="mx-4 mb-5 rounded-lg bg-hover px-3 py-2.5">
+          <div className="mx-5 mb-5 rounded-lg bg-hover px-3.5 py-3 max-md:mx-4">
             <div className="flex items-start gap-2">
               <PauseCircle className="mt-px size-4 shrink-0 text-ink-3" aria-hidden />
               <div className="min-w-0 flex-1">
@@ -545,10 +544,17 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
         <Group
           storageKey="humoyun.books.sheet.reading"
           label="Reading"
-          summary={`p.${read} of ${total}`}
+          summary={`Page ${read.toLocaleString()} of ${total.toLocaleString()}`}
           defaultOpen
         >
-          <p className="display-serif text-[32px] leading-none text-ink tnum">{pct}%</p>
+          {/* The sheet's one big number, with the bookmark it stands for. */}
+          <div className="flex items-baseline gap-3">
+            <p className="display-serif text-[32px] leading-none text-ink tnum">{pct}%</p>
+            <p className="text-[14px] text-ink-3 tnum">
+              page {read.toLocaleString()} of {total.toLocaleString()}
+            </p>
+          </div>
+          <Progress value={read} max={total} height={2} className="mt-3" />
 
           <div className="mt-4 flex items-end gap-2">
             <Field label="I'm on page" className="w-[132px]">
@@ -591,7 +597,7 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
           {book.status === "finished" && (
             <div className="mt-4 flex items-center gap-3">
               <RatingStars value={book.rating} onChange={(r) => commit("rating", r)} />
-              <span className="text-[12.5px] text-ink-4">
+              <span className="text-[13px] text-ink-3">
                 {book.rating ? `${book.rating} of 5` : "Not rated"}
               </span>
             </div>
@@ -658,7 +664,7 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
               </Button>
             )}
           </div>
-          <p className="mt-2 text-[12.5px] leading-relaxed text-ink-4">
+          <p className="mt-2 text-[12.5px] leading-relaxed text-ink-3">
             Applying replaces every unfinished block from {shortDate(plan.startDate)} onward. Blocks you
             have already ticked off stay put.
           </p>
@@ -679,43 +685,44 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
               <div className="space-y-3">
                 {visibleWeeks.map((w) => (
                   <div key={w.start || "unscheduled"}>
-                    <div className="mb-1 flex items-baseline justify-between gap-2">
-                      <span className="text-[13px] font-medium text-ink-2">
+                    {/* A small ledger per week: a 12px group label over its
+                        rows, rules between them, no box around them. */}
+                    <div className="flex items-baseline justify-between gap-2 border-b border-line pb-1.5">
+                      <span className="text-[12px] text-ink-3">
                         {w.start ? `Week of ${shortDate(w.start)}` : "Unscheduled"}
                       </span>
-                      <span className="text-[12px] text-ink-4 tnum">
+                      <span className="text-[12px] text-ink-3 tnum">
                         {w.done}/{w.items.length} · {w.pages} pp
                       </span>
                     </div>
-                    <div className="rounded-md border border-line">
-                      {w.items.map((t, i) => {
+                    <div className="divide-y divide-line-soft">
+                      {w.items.map((t) => {
                         const isToday = t.date === today;
                         const done = t.status === "done";
                         return (
                           <div
                             key={t.id}
                             className={cn(
-                              "flex items-center gap-2.5 px-2 py-[7px] transition-colors",
-                              i > 0 && "hairline-t",
+                              "flex min-h-10 items-center gap-2.5 px-1 transition-colors",
+                              // Today's block is the one reading that is now.
                               isToday && !done && "bg-selected",
                             )}
                           >
                             <Checkbox
                               size="sm"
                               checked={done}
-                              tint={book.color}
                               onChange={() => toggleTask(t.id)}
                               label={done ? `Mark ${t.title} as not done` : `Mark ${t.title} as done`}
                             />
                             <span
                               className={cn(
                                 "w-[86px] shrink-0 text-[13px] tnum",
-                                done ? "text-ink-4" : isToday ? "font-medium text-accent" : "text-ink-2",
+                                done ? "text-ink-3" : isToday ? "font-medium text-accent" : "text-ink-2",
                               )}
                             >
                               {t.date ? formatDate(t.date) : "No date"}
                             </span>
-                            <span className={cn("flex-1 truncate text-[13px] tnum", done ? "text-ink-4 line-through" : "text-ink-3")}>
+                            <span className={cn("flex-1 truncate text-[13px] tnum", done ? "text-ink-3" : "text-ink-2")}>
                               {t.page_from != null && t.page_to != null ? `p.${t.page_from}–${t.page_to}` : t.title}
                             </span>
                           </div>
@@ -766,7 +773,6 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
             className="mt-4"
             blocks={blocks}
             readDays={history}
-            tint={book.color}
             weekStart={weekStart}
             onToggle={(t) => toggleTask(t.id)}
           />
@@ -879,17 +885,20 @@ function BookSheetBody({ book, onClose }: { book: Book; onClose: () => void }) {
   );
 }
 
+/**
+ * The small secondary control the sheet uses for status, colour and the plan
+ * shortcuts: the kit's xs secondary button, with its touch reach.
+ */
+const SHEET_CHIP = cn(
+  "relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md bg-control px-2.5",
+  "text-[13px] font-medium text-ink transition-[background-color,transform] duration-150",
+  "hover:bg-control-hover active:translate-y-px touch-hit [--touch-hit:-8px_-4px]",
+);
+
 /** Small one-tap plan adjustment. */
 function QuickChip({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-line px-2.5",
-        "text-[13px] text-ink-2 transition-colors hover:bg-hover hover:text-ink active:scale-[0.97]",
-      )}
-    >
+    <button type="button" onClick={onClick} className={cn(SHEET_CHIP, "font-normal")}>
       {children}
     </button>
   );

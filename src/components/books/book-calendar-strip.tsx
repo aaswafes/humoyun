@@ -6,7 +6,7 @@ import {
   dayNumber, formatDate, isSameMonth, monthGrid, monthName,
   startOfMonth, todayISO, weekdayHeaders, yearOf,
 } from "@/lib/date";
-import type { Task, Tint } from "@/lib/types";
+import type { Task } from "@/lib/types";
 import { Button } from "@/components/ui/primitives";
 import { VisuallyHidden } from "@/components/ui/form";
 import type { ReadDay } from "./pace";
@@ -41,13 +41,16 @@ function nextMonth(iso: string): string {
  * filled in as it is read. Clicking a scheduled day ticks its block, which is
  * the same thing the row list does — so the strip is a shortcut, not a
  * keyboard dead end.
+ *
+ * A day read is an ink square, the way a prayed prayer is on Today's week
+ * strip: done is ink in B. Today keeps the accent ring — today's date in a
+ * calendar is one of the few things blue is for.
  */
 export function BookCalendarStrip({
-  blocks, readDays, tint, weekStart, onToggle, className,
+  blocks, readDays, weekStart, onToggle, className,
 }: {
   blocks: Task[];
   readDays: ReadDay[];
-  tint: Tint;
   weekStart: number;
   onToggle: (task: Task) => void;
   className?: string;
@@ -115,7 +118,7 @@ export function BookCalendarStrip({
     + ".";
 
   return (
-    <div className={cn(`tint-${tint}`, className)} aria-describedby={summaryId}>
+    <div className={className} aria-describedby={summaryId}>
       <VisuallyHidden id={summaryId}>{summary}</VisuallyHidden>
 
       <div className="flex flex-wrap gap-x-5 gap-y-4">
@@ -124,13 +127,13 @@ export function BookCalendarStrip({
             <p className="mb-1 text-[12px] font-medium text-ink-3">
               {monthName(monthStart, true)}
               {yearOf(monthStart) !== yearOf(today) && (
-                <span className="ml-1 text-ink-4 tnum">{yearOf(monthStart)}</span>
+                <span className="ml-1 text-ink-3 tnum">{yearOf(monthStart)}</span>
               )}
             </p>
 
             <div className="grid grid-cols-7">
               {headers.map((h, i) => (
-                <span key={i} className="grid h-4 place-items-center text-[11px] font-medium text-ink-4">
+                <span key={i} className="grid h-4 place-items-center text-[11px] text-ink-3">
                   {h}
                 </span>
               ))}
@@ -159,7 +162,7 @@ export function BookCalendarStrip({
         </Button>
       )}
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-ink-4">
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-ink-3">
         <Legend swatch="done" label={`${counts.done + counts.logged} read`} />
         {counts.missed > 0 && <Legend swatch="missed" label={`${counts.missed} missed`} />}
         {counts.planned > 0 && <Legend swatch="planned" label={`${counts.planned} ahead`} />}
@@ -174,13 +177,11 @@ function Legend({ swatch, label }: { swatch: "done" | "missed" | "planned"; labe
       <span
         aria-hidden
         className={cn(
-          "size-2.5 rounded-[3px]",
+          "size-2.5 rounded-xs",
+          swatch === "done" && "bg-ink",
           swatch === "missed" && "border border-dashed border-line-strong",
           swatch === "planned" && "border border-line-strong",
         )}
-        style={swatch === "done"
-          ? { background: "var(--tint-soft)", boxShadow: "inset 0 0 0 1px var(--tint)" }
-          : undefined}
       />
       {label}
     </span>
@@ -199,28 +200,24 @@ function DayCell({
   const n = dayNumber(iso);
 
   const box = cn(
-    "grid size-7 place-items-center rounded-[6px] text-[12.5px] tnum",
+    "grid size-7 place-items-center rounded-md text-[12.5px] tnum",
     "transition-[background-color,color,box-shadow,transform] duration-150 ease-[var(--ease-out-apple)]",
-    isToday && "ring-1 ring-accent ring-offset-1 ring-offset-[var(--canvas)]",
+    isToday && "ring-1 ring-accent ring-offset-1 ring-offset-[var(--raised)]",
     // A missed reading day is a fact, not a failure: the dashed edge tells it
     // apart from a planned day without shouting in orange.
-    state === "missed" && "border border-dashed border-line-strong text-ink-4",
+    state === "missed" && "border border-dashed border-line-strong text-ink-3",
     (state === "planned" || state === "today") && "border border-line-strong text-ink-2",
     state === "idle" && "text-ink-4",
+    // Ink with a canvas numeral passes contrast in both themes.
+    (state === "done" || state === "logged") && "bg-ink text-canvas font-medium",
   );
 
-  // tint-soft + tint-ink is the pair the kit already trusts for contrast in
-  // both themes; a white numeral on a raw tint fails on amber.
   const filled = state === "done" || state === "logged";
-  const style = filled
-    ? { background: "var(--tint-soft)", color: "var(--tint-ink)" }
-    : undefined;
 
   if (!cell?.task) {
     return (
       <span
-        className={cn(box, filled && "font-semibold")}
-        style={style}
+        className={box}
         title={filled ? `${formatDate(iso)} · ${cell?.pages ?? 0} pages read` : undefined}
       >
         {n}
@@ -240,9 +237,7 @@ function DayCell({
       title={`${formatDate(iso)} · ${range} · ${STATE_WORD[state]}`}
       aria-pressed={state === "done"}
       aria-label={`${formatDate(iso)}, ${range}, ${STATE_WORD[state]}. ${state === "done" ? "Mark as not read" : "Mark as read"}`}
-      className={cn(box, "cursor-pointer active:scale-90 hover:brightness-95 dark:hover:brightness-110",
-        !filled && "hover:bg-hover", filled && "font-semibold")}
-      style={style}
+      className={cn(box, "cursor-pointer active:translate-y-px", filled ? "hover:bg-ink/85" : "hover:bg-hover")}
     >
       {n}
     </button>

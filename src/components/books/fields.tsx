@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/date";
 import { MiniCalendar } from "@/components/ui/mini-calendar";
 import { Popover } from "@/components/ui/overlays";
+import { FIELD_FOCUS } from "@/components/ui/primitives";
 
 // =========================================================
 // Field — label above control, the shape every form row uses here
@@ -25,8 +26,8 @@ export function Field({
   // an id get a proper <label for> instead; the rest carry their own aria-label.
   // Sentence case, not the uppercase micro-label: these are form captions
   // sitting five to a panel, and shouting five times is what made the sheet
-  // feel loud.
-  const caption = "text-[12.5px] font-medium text-ink-3";
+  // feel loud. 13px ink-3, the same caption the task inspector uses.
+  const caption = "text-[13px] text-ink-3";
   const generated = React.useId();
 
   // One element child can be given the id, so the caption becomes a real label
@@ -44,7 +45,7 @@ export function Field({
         {controlId
           ? <label htmlFor={controlId} className={cn(caption, "cursor-pointer")}>{label}</label>
           : <span className={caption}>{label}</span>}
-        {hint && <span className="text-[12px] text-ink-4">{hint}</span>}
+        {hint && <span className="text-[12px] text-ink-3">{hint}</span>}
       </div>
       {control}
     </div>
@@ -86,8 +87,11 @@ export function NumberField({
   return (
     <div
       className={cn(
-        "flex h-8 items-center rounded-md border border-line bg-transparent",
-        "transition-[border-color] duration-150 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent-soft hover:border-line-strong",
+        // Shaped like the kit's Input, so a stepper and a text field side by
+        // side read as one form. The border turns accent while either the
+        // number or a stepper has focus.
+        "flex h-9 items-center rounded-md border border-line-strong bg-raised touch:h-10",
+        "transition-[border-color] duration-150 hover:border-ink-4 focus-within:border-accent",
         className,
       )}
     >
@@ -96,7 +100,7 @@ export function NumberField({
         aria-label={`Decrease ${label}`}
         onClick={() => onChange(clamp(value - step))}
         disabled={value <= min}
-        className="grid h-full w-8 shrink-0 place-items-center rounded-l-md text-ink-3 hover:bg-hover hover:text-ink cursor-pointer transition-colors disabled:pointer-events-none disabled:opacity-30"
+        className="grid h-full w-9 shrink-0 place-items-center rounded-l-md text-ink-3 hover:bg-hover hover:text-ink cursor-pointer transition-colors disabled:pointer-events-none disabled:opacity-30"
       >
         <Minus className="size-3.5" />
       </button>
@@ -113,13 +117,13 @@ export function NumberField({
         onBlur={() => setDraft(String(value))}
         className="min-w-0 flex-1 bg-transparent text-center text-[14px] text-ink outline-none tnum"
       />
-      {suffix && <span className="pr-1 text-[12.5px] text-ink-3">{suffix}</span>}
+      {suffix && <span className="pr-1 text-[13px] text-ink-3">{suffix}</span>}
       <button
         type="button"
         aria-label={`Increase ${label}`}
         onClick={() => onChange(clamp(value + step))}
         disabled={value >= max}
-        className="grid h-full w-8 shrink-0 place-items-center rounded-r-md text-ink-3 hover:bg-hover hover:text-ink cursor-pointer transition-colors disabled:pointer-events-none disabled:opacity-30"
+        className="grid h-full w-9 shrink-0 place-items-center rounded-r-md text-ink-3 hover:bg-hover hover:text-ink cursor-pointer transition-colors disabled:pointer-events-none disabled:opacity-30"
       >
         <Plus className="size-3.5" />
       </button>
@@ -150,8 +154,8 @@ export function DateField({
           id={id}
           aria-label={label}
           className={cn(
-            "flex h-8 w-full items-center gap-2 rounded-md border border-line px-2.5 text-[14px] text-ink",
-            "cursor-pointer transition-colors duration-150 hover:border-line-strong hover:bg-hover",
+            "flex h-9 w-full items-center gap-2 rounded-md border border-line-strong bg-raised px-3 text-[14px] text-ink touch:h-10",
+            "cursor-pointer transition-colors duration-150 hover:border-ink-4",
             className,
           )}
         >
@@ -172,7 +176,8 @@ export function DateField({
 }
 
 // =========================================================
-// RatingStars
+// RatingStars — ink, like everything else that is not now or next. A row of
+// amber stars was the loudest thing on a finished shelf.
 // =========================================================
 export function RatingStars({
   value, onChange, size = 18, className,
@@ -187,7 +192,7 @@ export function RatingStars({
 
   const star = (n: number) => (
     <Star
-      className={cn(n <= shown ? "text-warn" : "text-ink-4")}
+      className={cn(n <= shown ? "text-ink" : "text-ink-4")}
       style={{ width: size, height: size }}
       fill={n <= shown ? "currentColor" : "none"}
       strokeWidth={n <= shown ? 0 : 1.6}
@@ -258,9 +263,9 @@ export function SuggestInput({
         onBlur={() => onCommit(value)}
         onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
         className={cn(
-          "w-full h-8 px-2.5 rounded-md bg-transparent border border-line text-[14px] text-ink",
-          "transition-[border-color,box-shadow] duration-150 placeholder:text-ink-4",
-          "hover:border-line-strong focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft",
+          "w-full h-9 px-3 rounded-md bg-raised border border-line-strong text-[14px] text-ink touch:h-10",
+          "placeholder:text-ink-4",
+          FIELD_FOCUS,
           className,
         )}
       />

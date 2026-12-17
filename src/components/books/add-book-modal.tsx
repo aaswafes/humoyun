@@ -85,8 +85,10 @@ export function AddBookModal({
     <Modal open={open} onClose={onClose} title="Add a book" width={520}>
       <div className="max-h-[70vh] overflow-y-auto px-4 py-4">
         <div className="flex gap-4">
-          <div className="w-[92px] shrink-0">
-            <BookCover title={title} tint={tint} titleClassName="text-[14px] line-clamp-4" />
+          {/* The live cover is the one place a drawn face still prints its
+              title: it is how you see the colour you are picking. */}
+          <div className="w-16 shrink-0">
+            <BookCover title={title} tint={tint} showTitle />
           </div>
 
           <div className="min-w-0 flex-1 space-y-3">
@@ -165,7 +167,7 @@ export function AddBookModal({
           </div>
         </div>
 
-        <p className="mt-5 border-t border-line pt-4 text-[13px] leading-relaxed text-ink-3">
+        <p className="mt-5 border-t border-line-soft pt-4 text-[13px] leading-relaxed text-ink-3">
           Goes to your shelf unscheduled. Drag it onto a day in Calendar, or open
           it and use Plan, when you want reading blocks.
         </p>

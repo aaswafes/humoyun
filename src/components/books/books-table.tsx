@@ -6,7 +6,6 @@ import { cn } from "@/lib/cn";
 import { diffDays, todayISO } from "@/lib/date";
 import type { Book } from "@/lib/types";
 import { Progress } from "@/components/ui/primitives";
-import { VisuallyHidden } from "@/components/ui/form";
 import { paceStats, projectFinish, type ReadDay } from "./pace";
 import { shortDate } from "./plan";
 
@@ -24,24 +23,22 @@ export interface TableRow {
   series: string | undefined;
 }
 
+// Pages and progress used to be two columns that said one thing twice; the
+// progress cell now reads "84 of 296", which is both. Sorting by length is
+// still in the toolbar's sort menu.
 const COLUMNS: { key: SortKey; label: string; numeric?: boolean; hideBelow?: string }[] = [
   { key: "title", label: "Title" },
   { key: "author", label: "Author", hideBelow: "sm:table-cell" },
   { key: "genre", label: "Genre", hideBelow: "lg:table-cell" },
-  { key: "pages", label: "Pages", numeric: true },
   { key: "progress", label: "Progress", numeric: true },
   { key: "pace", label: "Pace", numeric: true, hideBelow: "md:table-cell" },
   { key: "daysLeft", label: "Days left", numeric: true, hideBelow: "md:table-cell" },
   { key: "finish", label: "Finish", numeric: true, hideBelow: "lg:table-cell" },
 ];
 
-const STATUS_COLOR: Record<Book["status"], string> = {
-  reading: "var(--accent)",
-  planned: "var(--ink-3)",
-  finished: "var(--success)",
-  paused: "var(--warn)",
-  dropped: "var(--ink-4)",
-};
+// The first and last cells carry the card's 20px edge (16px on the phone).
+const EDGE_L = "pl-5 max-md:pl-4";
+const EDGE_R = "pr-5 max-md:pr-4";
 
 const STATUS_LABEL: Record<Book["status"], string> = {
   reading: "Reading", planned: "Planned", finished: "Finished",
@@ -110,6 +107,11 @@ export function sortRows(rows: TableRow[], key: SortKey, dir: SortDir): TableRow
   return out;
 }
 
+/**
+ * Every book as a ledger: a white card, 12px column headers that sort, 56px
+ * rows on line-soft rules, numbers right-aligned in tabular figures. The
+ * book's tint is an 8px dot; its status is a word, not a colour.
+ */
 export function BooksTable({
   rows, sort, dir, onSort, onOpen, className,
 }: {
@@ -121,8 +123,9 @@ export function BooksTable({
   className?: string;
 }) {
   return (
-    <div className={cn("overflow-x-auto rounded-lg border border-line", className)}>
-      <table className="w-full min-w-[560px] border-collapse text-left">
+    // A wide table scrolls inside its own box; the page never widens.
+    <div className={cn("overflow-x-auto overscroll-x-contain rounded-lg border border-line bg-raised", className)}>
+      <table className="w-full border-collapse text-left sm:min-w-[600px]">
         {/* A caption may not be wrapped, so it carries the hiding styles itself. */}
         <caption
           className="absolute size-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]"
@@ -131,8 +134,8 @@ export function BooksTable({
           Every book on the shelf, with progress, measured pace and projected finish date.
         </caption>
         <thead>
-          <tr className="hairline-b">
-            {COLUMNS.map((col) => {
+          <tr className="border-b border-line">
+            {COLUMNS.map((col, i) => {
               const active = sort === col.key;
               return (
                 <th
@@ -140,7 +143,13 @@ export function BooksTable({
                   scope="col"
                   aria-sort={active ? (dir === "asc" ? "ascending" : "descending") : "none"}
                   className={cn(
-                    "bg-sunken px-2 py-1.5 font-medium",
+                    "h-9 px-3 font-normal",
+                    i === 0 && EDGE_L,
+                    i === COLUMNS.length - 1 && EDGE_R,
+                    // the last column visible on a phone is Progress
+                    col.key === "progress" && "max-md:pr-4",
+                    // and Days left between md and lg
+                    col.key === "daysLeft" && "max-lg:pr-5",
                     col.hideBelow && `hidden ${col.hideBelow}`,
                   )}
                 >
@@ -148,9 +157,8 @@ export function BooksTable({
                     type="button"
                     onClick={() => onSort(col.key)}
                     className={cn(
-                      "inline-flex h-6 items-center gap-1 rounded-sm px-1 -mx-1 cursor-pointer",
-                      "text-[12px] font-semibold uppercase tracking-[0.06em] transition-colors",
-                      active ? "text-ink" : "text-ink-3 hover:text-ink-2",
+                      "-mx-1 inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-sm px-1 text-[12px] cursor-pointer transition-colors",
+                      active ? "text-ink" : "text-ink-3 hover:text-ink",
                       col.numeric && "w-full justify-end",
                     )}
                   >
@@ -166,81 +174,86 @@ export function BooksTable({
         </thead>
 
         <tbody>
-          {rows.map(({ book, progress, perDay, finish, daysLeft, series }, i) => (
-            <tr key={book.id} className={cn("transition-colors hover:bg-hover", i > 0 && "hairline-t")}>
-              <td className="px-2 py-1.5">
-                <div className="flex min-w-0 items-center gap-2">
-                  <span
-                    className="size-1.5 shrink-0 rounded-full"
-                    style={{ background: STATUS_COLOR[book.status] }}
-                    title={STATUS_LABEL[book.status]}
-                  />
-                  <VisuallyHidden>{STATUS_LABEL[book.status]}. </VisuallyHidden>
-                  <div className="min-w-0">
-                    <button
-                      type="button"
-                      onClick={() => onOpen(book)}
-                      className="block max-w-full truncate text-left text-[14px] font-medium text-ink cursor-pointer transition-colors hover:text-accent"
-                    >
-                      {book.title || "Untitled"}
-                    </button>
-                    {series && <span className="block truncate text-[12px] text-ink-4">{series}</span>}
+          {rows.map(({ book, progress, perDay, finish, daysLeft, series }) => {
+            const total = Math.max(1, book.total_pages);
+            const read = Math.max(0, Math.min(book.current_page, total));
+            return (
+              // The title's button stretches over the whole row, so a click
+              // anywhere opens the book while the row itself stays a row.
+              <tr key={book.id} className="relative border-t border-line-soft transition-colors first:border-t-0 hover:bg-hover">
+                <td className={cn("h-14 max-w-0 py-2 pr-3 max-sm:w-full sm:w-[34%]", EDGE_L)}>
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span
+                      aria-hidden
+                      className={cn(`tint-${book.color}`, "size-2 shrink-0 rounded-full")}
+                      style={{ background: "var(--tint)" }}
+                    />
+                    <div className="min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => onOpen(book)}
+                        // On a phone the title shares the row with Progress
+                        // alone, so it may take two lines rather than "The Prag…".
+                        className="block max-w-full truncate text-left text-[14px] font-medium leading-5 text-ink cursor-pointer after:absolute after:inset-0 max-sm:line-clamp-2 max-sm:whitespace-normal"
+                      >
+                        {book.title || "Untitled"}
+                      </button>
+                      <span className="block truncate text-[13px] text-ink-3">
+                        {STATUS_LABEL[book.status]}
+                        {/* Author has its own column from sm up. */}
+                        {book.author && <span className="sm:hidden"> · {book.author}</span>}
+                        {series && ` · ${series}`}
+                      </span>
+                    </div>
                   </div>
-                </div>
-              </td>
+                </td>
 
-              <td className="hidden truncate px-2 py-1.5 text-[13.5px] text-ink-2 sm:table-cell">
-                {book.author || "—"}
-              </td>
+                <td className="hidden max-w-[220px] truncate px-3 py-2 text-[14px] text-ink-2 sm:table-cell">
+                  {book.author || <span className="text-ink-3">—</span>}
+                </td>
 
-              {/* Genre carries the topic beneath it — two facets, one column,
-                  so the table does not grow a column per facet. */}
-              <td className="hidden truncate px-2 py-1.5 text-[13.5px] lg:table-cell">
-                {book.genre
-                  ? <span className="text-ink-2">{book.genre}</span>
-                  : <span className="text-ink-4">—</span>}
-                {book.topic && (
-                  <span className="ml-1.5 text-[12.5px] text-ink-4">{book.topic}</span>
-                )}
-              </td>
-
-              <td className="px-2 py-1.5 text-right text-[13.5px] text-ink-2 tnum">
-                {book.total_pages.toLocaleString()}
-              </td>
-
-              <td className="px-2 py-1.5">
-                <div className="flex items-center justify-end gap-2">
-                  <Progress
-                    value={progress * 100}
-                    tint={book.color}
-                    height={4}
-                    className="hidden w-[64px] sm:block"
-                  />
-                  <span className="w-[34px] text-right text-[13.5px] text-ink-2 tnum">
-                    {Math.round(progress * 100)}%
+                {/* Genre carries the topic beneath it — two facets, one column,
+                    so the table does not grow a column per facet. */}
+                <td className="hidden max-w-[200px] px-3 py-2 lg:table-cell">
+                  <span className={cn("block truncate text-[14px]", book.genre ? "text-ink-2" : "text-ink-3")}>
+                    {book.genre || "—"}
                   </span>
-                </div>
-              </td>
+                  {book.topic && <span className="block truncate text-[13px] text-ink-3">{book.topic}</span>}
+                </td>
 
-              <td className="hidden px-2 py-1.5 text-right text-[13.5px] tnum md:table-cell">
-                {perDay > 0
-                  ? <span className="text-ink-2">{perDay >= 10 ? Math.round(perDay) : Math.round(perDay * 10) / 10} pp/d</span>
-                  : <span className="text-ink-4">—</span>}
-              </td>
+                <td className="px-3 py-2 max-md:pr-4">
+                  <div className="ml-auto flex w-[128px] flex-col items-end gap-1.5 max-sm:w-[92px]">
+                    <span className="text-[13px] text-ink-2 tnum">
+                      {read.toLocaleString()} <span className="text-ink-3">of {total.toLocaleString()}</span>
+                    </span>
+                    <Progress
+                      value={progress * 100}
+                      height={2}
+                      className="w-full"
+                    />
+                  </div>
+                </td>
 
-              <td className="hidden px-2 py-1.5 text-right text-[13.5px] tnum md:table-cell">
-                {daysLeft == null
-                  ? <span className="text-ink-4">—</span>
-                  : <span className={cn(daysLeft < 0 ? "text-warn" : "text-ink-2")}>{daysLeft}</span>}
-              </td>
+                <td className="hidden px-3 py-2 text-right text-[14px] tnum md:table-cell">
+                  {perDay > 0
+                    ? <span className="text-ink-2">{perDay >= 10 ? Math.round(perDay) : Math.round(perDay * 10) / 10} pp/d</span>
+                    : <span className="text-ink-3">—</span>}
+                </td>
 
-              <td className="hidden px-2 py-1.5 text-right text-[13.5px] tnum lg:table-cell">
-                {finish
-                  ? <span className="text-ink-2">{shortDate(finish)}</span>
-                  : <span className="text-ink-4">—</span>}
-              </td>
-            </tr>
-          ))}
+                <td className="hidden px-3 py-2 text-right text-[14px] tnum md:table-cell max-lg:pr-5">
+                  {daysLeft == null
+                    ? <span className="text-ink-3">—</span>
+                    : <span className={cn(daysLeft < 0 ? "text-warn" : "text-ink-2")}>{daysLeft}</span>}
+                </td>
+
+                <td className={cn("hidden py-2 pl-3 text-right text-[14px] tnum lg:table-cell", EDGE_R)}>
+                  {finish
+                    ? <span className="text-ink-2">{shortDate(finish)}</span>
+                    : <span className="text-ink-3">—</span>}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

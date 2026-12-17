@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useStoredChoice } from "@/lib/use-stored";
 import { Clapperboard, LayoutGrid, Plus, Rows3 } from "lucide-react";
+import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import { todayISO } from "@/lib/date";
 import { MEDIA_KINDS, MEDIA_KIND_LABELS, type Media } from "@/lib/types";
@@ -12,7 +13,7 @@ import { useT } from "@/lib/i18n";
 import { ConsumptionTabs } from "@/components/consumption/tabs";
 import { PageTour } from "@/components/tour/tour";
 import { FILMS_TOUR } from "@/components/tour/tours/consumption";
-import { ShelfDnd, ShelfGroup, ShelfItem } from "@/components/shelf/shelf-dnd";
+import { SHELF_GRID, SHELF_TILE, ShelfDnd, ShelfGroup, ShelfItem } from "@/components/shelf/shelf-dnd";
 import { MEDIA_REFILABLE, useMediaRefile } from "@/components/shelf/use-media-refile";
 import { AddMediaModal } from "@/components/watch/add-media-modal";
 import { MediaSheet } from "@/components/watch/media-sheet";
@@ -41,8 +42,6 @@ const STATUS_ORDER: { status: Media["status"]; label: string }[] = [
   { status: "dropped", label: "Dropped" },
 ];
 
-const SHELF_GRID =
-  "grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6";
 
 /** Above this the shelf pages rather than rendering a thousand posters. */
 const PAGE_SIZE = 60;
@@ -182,9 +181,12 @@ export function FilmsView() {
   const refile = useMediaRefile(group, MEDIA_FACET_FALLBACKS);
 
   // The header's copy carries the tour anchor; the empty state's does not.
-  const addButton = (tour?: string) => (
-    <Button variant="primary" size="sm" onClick={() => setAdding(true)} data-tour={tour}>
-      <Plus className="size-3.5" />
+  // Grey in the header, as on Books and the reference's "New task"; ink in the
+  // empty state, where it is the one thing to do. One step smaller on the
+  // phone, beside the 20px title.
+  const addButton = (tour?: string, variant: "primary" | "secondary" = "secondary") => (
+    <Button variant={variant} onClick={() => setAdding(true)} data-tour={tour} className="max-md:h-8 max-md:px-3 max-md:text-[13px]">
+      <Plus className="size-4" />
       Add title
     </Button>
   );
@@ -196,18 +198,18 @@ export function FilmsView() {
   return (
     <>
       <PageHeader title={t("nav.consumption")} subtitle={subtitle} actions={addButton("films.add")}>
+        {/* The section's tabs and this shelf's view switch share one row. */}
+        <ConsumptionTabs active="films" />
         {media.length > 0 && (
           <Segmented<View>
-            size="sm"
             value={view}
             onChange={setView}
             options={VIEW_OPTIONS}
-            className="mr-1"
+            className="ml-auto max-md:ml-2"
           />
         )}
       </PageHeader>
 
-      <ConsumptionTabs active="films" />
       <PageTour id="films" steps={FILMS_TOUR} />
 
       <PageBody wide>
@@ -218,18 +220,18 @@ export function FilmsView() {
             icon={Clapperboard}
             title="Nothing to watch yet"
             description="Add an anime or a series with its episode count and a pace — episodes a day — and Qalamchi drops a watch block on every day until the finale. A film is simply one evening on the calendar."
-            action={addButton()}
+            action={addButton(undefined, "primary")}
             className="py-24"
           />
         ) : (
           <>
-            {/* The analysis strip folds away, so the page opens on the shelf. */}
-            <div className="mb-8 hairline-b" data-tour="films.insights">
+            {/* The analysis card folds away, so the page opens on the shelf. */}
+            <div data-tour="films.insights">
               <WatchInsights days={days} finished={finishedCount} />
             </div>
 
             <WatchToolbar
-              className="mb-6"
+              className="mb-3 mt-6"
               query={query}
               onQuery={(v) => { setQuery(v); setLimit(PAGE_SIZE); }}
               filter={filter}
@@ -280,7 +282,7 @@ export function FilmsView() {
                 )}
               >
                 {(dragging) => (
-                <div className="space-y-10" data-tour="films.shelf">
+                <div className="space-y-3" data-tour="films.shelf">
                   {[
                     ...groups.filter((g) => g.rows.length > 0),
                     // Empty destinations join at the end, never in the middle:
@@ -288,30 +290,34 @@ export function FilmsView() {
                     // shelf you were aiming at out from under it.
                     ...(dragging ? groups.filter((g) => g.rows.length === 0) : []),
                   ].map((g) => (
-                    <ShelfGroup key={g.key} groupKey={g.key} empty={g.rows.length === 0}>
-                      {/* One ungrouped shelf explains itself — the label would be noise. */}
-                      {g.key !== "all" && (
-                        <div className="mb-3 flex items-baseline gap-2">
-                          <h2 className="truncate text-[13.5px] font-medium text-ink-2">{g.label}</h2>
-                          <span className="text-[12.5px] text-ink-4 tnum">{g.rows.length}</span>
+                    // Each shelf is a card: its name and count in the header,
+                    // its titles as tiles below — the same shelf Books draws.
+                    <ShelfGroup
+                      key={g.key}
+                      groupKey={g.key}
+                      empty={g.rows.length === 0}
+                      title={g.label}
+                      count={g.rows.length}
+                    >
+                      {g.rows.length > 0 && (
+                        <div className={SHELF_GRID}>
+                          {g.rows.map((row) => (
+                            <div key={row.item.id} className={SHELF_TILE}>
+                              <ShelfItem
+                                id={row.item.id}
+                                groupKey={g.key}
+                                label={row.item.title || "this title"}
+                              >
+                                <MediaCard
+                                  item={row.item}
+                                  meta={metaFor(row)}
+                                  onOpen={(item) => setOpenId(item.id)}
+                                />
+                              </ShelfItem>
+                            </div>
+                          ))}
                         </div>
                       )}
-                      <div className={SHELF_GRID}>
-                        {g.rows.map((row) => (
-                          <ShelfItem
-                            key={row.item.id}
-                            id={row.item.id}
-                            groupKey={g.key}
-                            label={row.item.title || "this title"}
-                          >
-                            <MediaCard
-                              item={row.item}
-                              meta={metaFor(row)}
-                              onOpen={(item) => setOpenId(item.id)}
-                            />
-                          </ShelfItem>
-                        ))}
-                      </div>
                     </ShelfGroup>
                   ))}
                 </div>
@@ -320,10 +326,10 @@ export function FilmsView() {
             )}
 
             {visibleRows.length > paged.length && (
-              <div className="mt-8 flex justify-center">
+              <div className="mt-6 flex justify-center">
                 <Button size="sm" onClick={() => setLimit((n) => n + PAGE_SIZE)}>
                   Show {Math.min(PAGE_SIZE, visibleRows.length - paged.length)} more
-                  <span className="text-ink-4 tnum">
+                  <span className="text-ink-3 tnum">
                     ({paged.length} of {visibleRows.length})
                   </span>
                 </Button>
@@ -341,14 +347,19 @@ export function FilmsView() {
 
 function ShelfSkeleton() {
   return (
-    <div className={SHELF_GRID} aria-hidden>
-      {Array.from({ length: 12 }, (_, i) => (
-        <div key={i} className="flex flex-col gap-2.5 p-2">
-          <Skeleton className="aspect-[2/3] w-full rounded-md" />
-          <Skeleton className="h-3 w-4/5" />
-          <Skeleton className="h-2.5 w-3/5" />
-        </div>
-      ))}
+    // One shelf card's worth of tiles, the shape the shelf arrives in.
+    <div className="overflow-hidden rounded-lg border border-line bg-raised pt-12" aria-hidden>
+      <div className={SHELF_GRID}>
+        {Array.from({ length: 6 }, (_, i) => (
+          <div key={i} className={cn(SHELF_TILE, "flex gap-3.5 px-5 py-4")}>
+            <Skeleton className="aspect-[2/3] w-14 shrink-0 rounded-sm" />
+            <div className="flex-1 space-y-2 pt-0.5">
+              <Skeleton className="h-3.5 w-4/5" />
+              <Skeleton className="h-3 w-3/5" />
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

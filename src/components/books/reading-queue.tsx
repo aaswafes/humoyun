@@ -1,10 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  DndContext, closestCenter, PointerSensor, KeyboardSensor,
-  useSensor, useSensors, type DragEndEvent,
-} from "@dnd-kit/core";
+import { DndContext, closestCenter, type DragEndEvent } from "@dnd-kit/core";
 import {
   SortableContext, sortableKeyboardCoordinates, useSortable,
   verticalListSortingStrategy, arrayMove,
@@ -15,7 +12,7 @@ import { ChevronUp, ChevronDown, GripVertical, Play } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { Book } from "@/lib/types";
 import { Badge, Button, IconButton } from "@/components/ui/primitives";
-import { DRAG_OK, DRAG_BODY_CLASS, useDragBody } from "@/components/ui/drag";
+import { DRAG_OK, DRAG_BODY_CLASS, useAppSensors, useDragBody } from "@/components/ui/drag";
 import { Disclosure } from "./disclosure";
 import { setQueue } from "./library-prefs";
 
@@ -42,49 +39,55 @@ function QueueRow({ book, index, count, series, onOpen, onStart, onMove }: Queue
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       {...body}
+      // A 56px ledger row with a line-soft rule above it, edge to edge in the
+      // card so its hover fills the row.
       className={cn(
-        "group/queue flex items-center gap-2 rounded-md px-1.5 py-1.5 transition-colors hover:bg-hover",
+        "group/queue flex min-h-14 items-center gap-3 border-t border-line-soft bg-raised px-5 py-2 max-md:gap-2 max-md:px-4",
+        "transition-colors hover:bg-hover",
         DRAG_BODY_CLASS,
-        isDragging && "relative z-10 bg-raised opacity-95 shadow-md",
+        isDragging && "relative z-10 shadow-pop",
       )}
     >
+      {/* On touch a hold on the row lifts it, so the grip would only crowd a
+          narrow row; it stays the mouse's affordance and the keyboard path. */}
       <button
         {...attributes}
         {...listeners}
         data-no-drag
         aria-label={`Reorder ${book.title}. Press space, then the arrow keys.`}
-        className="grid size-7 shrink-0 cursor-grab place-items-center rounded-md text-ink-4 transition-colors hover:bg-active hover:text-ink-2 active:cursor-grabbing"
+        className="-ml-1.5 grid size-7 shrink-0 cursor-grab place-items-center rounded-md text-ink-3 transition-colors hover:bg-active hover:text-ink active:cursor-grabbing touch:hidden"
       >
         <GripVertical className="size-3.5" />
       </button>
 
-      <span className="w-4 shrink-0 text-right text-[12.5px] text-ink-4 tnum">{index + 1}</span>
+      <span className="w-4 shrink-0 text-right text-[13px] text-ink-3 tnum">{index + 1}</span>
 
       <span
         aria-hidden
-        className={cn(`tint-${book.color}`, "h-7 w-1.5 shrink-0 rounded-full")}
+        className={cn(`tint-${book.color}`, "size-2 shrink-0 rounded-full")}
         style={{ background: "var(--tint)" }}
       />
 
       <div className="min-w-0 flex-1">
-        <div className="flex min-w-0 items-baseline gap-1.5">
+        <div className="flex min-w-0 items-center gap-1.5">
           <button
             type="button"
             {...DRAG_OK}
             onClick={() => onOpen(book)}
-            className="min-w-0 truncate text-left text-[14px] font-medium text-ink cursor-pointer transition-colors hover:text-accent"
+            className="min-w-0 truncate text-left text-[14px] font-medium leading-5 text-ink cursor-pointer hover:underline hover:underline-offset-2"
           >
             {book.title || "Untitled"}
           </button>
-          {series && <Badge tint={book.color}>{series}</Badge>}
+          {series && <Badge tint={book.color} className="shrink-0">{series}</Badge>}
         </div>
-        <p className="truncate text-[12.5px] text-ink-3 tnum">
-          {book.author || "Unknown author"} · {book.total_pages} pages
+        <p className="truncate text-[13px] text-ink-3 tnum">
+          {book.author || "Unknown author"} · {book.total_pages.toLocaleString()} pages
         </p>
       </div>
 
-      {/* The keyboard path to the same reorder the drag handle performs. */}
-      <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover/queue:opacity-100">
+      {/* The keyboard path to the same reorder the drag handle performs.
+          Hover reveals nothing on a phone, so there it is always shown. */}
+      <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover/queue:opacity-100 touch:opacity-100">
         <IconButton
           label={`Move ${book.title} up`}
           size="sm"
@@ -104,8 +107,8 @@ function QueueRow({ book, index, count, series, onOpen, onStart, onMove }: Queue
       </div>
 
       <Button
-        size="xs"
-        variant="ghost"
+        size="sm"
+        variant="secondary"
         className="shrink-0"
         onClick={() => onStart(book)}
       >
@@ -131,10 +134,9 @@ export function ReadingQueue({
   className?: string;
 }) {
   const [expanded, setExpanded] = React.useState(false);
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  );
+  // Mouse by distance, finger by a short hold — a PointerSensor never lifts
+  // anything on iOS, where the browser claims the gesture as a scroll.
+  const sensors = useAppSensors({ distance: 4, coordinateGetter: sortableKeyboardCoordinates });
 
   const move = React.useCallback((from: number, to: number) => {
     if (to < 0 || to >= books.length || from === to) return;
@@ -159,11 +161,12 @@ export function ReadingQueue({
   return (
     <Disclosure
       storageKey="humoyun.books.queueOpen"
-      variant="caps"
+      inset
       label="Up next"
       summary={`${books.length} ${books.length === 1 ? "book" : "books"} waiting · ${pages.toLocaleString()} pages`}
       className={className}
-      bodyClassName="pb-3"
+      // The rows draw their own edge-to-edge padding and rules.
+      bodyClassName="px-0 max-md:px-0 pb-0"
     >
       <DndContext
         sensors={sensors}
@@ -188,9 +191,11 @@ export function ReadingQueue({
       </DndContext>
 
       {books.length > PREVIEW && (
-        <Button size="sm" variant="ghost" className="w-full" onClick={() => setExpanded((v) => !v)}>
-          {expanded ? "Show fewer" : `Show all ${books.length} in the queue`}
-        </Button>
+        <div className="border-t border-line-soft px-5 py-2 max-md:px-4">
+          <Button size="sm" variant="ghost" className="-ml-3" onClick={() => setExpanded((v) => !v)}>
+            {expanded ? "Show fewer" : `Show all ${books.length} in the queue`}
+          </Button>
+        </div>
       )}
     </Disclosure>
   );

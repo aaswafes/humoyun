@@ -25,7 +25,8 @@ const PLOT_H = 58;
 /**
  * Pages finished a week, counting logged sittings as well as ticked blocks.
  * The dashed line is the mean, so a bar above it is a good week without
- * anyone having to do the arithmetic.
+ * anyone having to do the arithmetic. Ink bars on a grey track: the bars are
+ * the reader's own record, not something happening now, so no accent.
  */
 export function ReadingPaceChart({
   days, weekStart, className,
@@ -62,7 +63,7 @@ export function ReadingPaceChart({
   return (
     <section className={cn("min-w-0", className)}>
       <div className="mb-2 flex items-baseline justify-between gap-3">
-        <h3 className="text-[12.5px] text-ink-3">Reading pace</h3>
+        <h3 className="text-[13px] font-medium text-ink-2">Reading pace</h3>
         <Segmented<Range>
           size="sm"
           value={range}
@@ -71,7 +72,7 @@ export function ReadingPaceChart({
         />
       </div>
 
-      <p className="mb-1.5 truncate text-[12.5px] text-ink-4 tnum" aria-live="polite">{caption}</p>
+      <p className="mb-2 truncate text-[12.5px] text-ink-3 tnum" aria-live="polite">{caption}</p>
 
       <VisuallyHidden id={summaryId}>
         {total > 0
@@ -106,14 +107,14 @@ export function ReadingPaceChart({
               <rect
                 x={x} y={BASE_Y - PLOT_H} width={barW} height={PLOT_H}
                 rx={Math.min(3, barW / 2)}
-                fill="var(--hover)"
+                fill="var(--active)"
               />
               {h > 0 && (
                 <rect
                   x={x} y={BASE_Y - h} width={barW} height={h}
                   rx={Math.min(3, barW / 2)}
-                  fill="var(--accent)"
-                  opacity={hover == null || on ? 1 : 0.42}
+                  fill="var(--ink)"
+                  opacity={hover == null || on ? 1 : 0.35}
                   style={{ transition: "opacity 160ms var(--ease-out-apple)" }}
                 />
               )}
@@ -141,7 +142,7 @@ export function ReadingPaceChart({
               key={w.start}
               className={cn(
                 "flex-1 overflow-hidden text-center text-[11px] tnum transition-colors duration-150",
-                hover === i ? "text-ink-2" : "text-ink-4",
+                hover === i ? "text-ink" : "text-ink-3",
               )}
             >
               {label}
@@ -151,7 +152,7 @@ export function ReadingPaceChart({
       </div>
 
       {total === 0 && (
-        <p className="mt-2 text-[12.5px] leading-relaxed text-ink-4">
+        <p className="mt-2 text-[12.5px] leading-relaxed text-ink-3">
           Tick off a reading block or log a session, and the pages you finished each week land here.
         </p>
       )}

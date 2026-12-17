@@ -10,8 +10,9 @@ import { ReadingStats } from "./reading-stats";
 
 /**
  * The whole analysis layer of the library — year stats, the goal, the weekly
- * pace chart — behind one line that already answers "how is my reading
- * going?". The shelf is what the page is for; this supports it.
+ * pace chart — behind one row that already answers "how is my reading
+ * going?". The shelf is what the page is for; this supports it. It is a row
+ * of the card at the top of the page, so it runs edge to edge (`inset`).
  */
 export function LibraryInsights({
   days, weekStart, goal, finished, className,
@@ -43,13 +44,13 @@ export function LibraryInsights({
   return (
     <Disclosure
       storageKey="humoyun.books.insightsOpen"
-      variant="caps"
+      inset
       label="Insights"
       summary={summary}
       className={className}
-      bodyClassName="pb-6 pt-1"
+      bodyClassName="pb-6 pt-2"
     >
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-12">
         <div className="min-w-0 space-y-6">
           <ReadingStats days={days} finished={finished} pace={pace} streak={streak} />
           <ReadingGoal goal={goal} finished={finished} />

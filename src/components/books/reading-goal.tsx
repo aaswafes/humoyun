@@ -69,7 +69,7 @@ export function ReadingGoal({
   if (goal <= 0) {
     return (
       <div className={cn("flex items-center gap-2", className)}>
-        <Target className="size-3.5 text-ink-4" aria-hidden />
+        <Target className="size-3.5 text-ink-3" aria-hidden />
         <p className="text-[13px] text-ink-3">
           No reading goal for {year}. {finished > 0 && `You have finished ${finished} so far.`}
         </p>
@@ -92,7 +92,7 @@ export function ReadingGoal({
       </VisuallyHidden>
 
       <div className="flex items-baseline gap-2">
-        <h3 className="shrink-0 text-[12.5px] text-ink-3">{year} goal</h3>
+        <h3 className="shrink-0 text-[13px] font-medium text-ink-2">{year} goal</h3>
         <span className="text-[13px] text-ink-3 tnum">
           <span className="font-medium text-ink">{finished}</span> / {goal} books
         </span>
@@ -100,8 +100,8 @@ export function ReadingGoal({
           {/* Off the pace of a yearly goal is information, not an alarm. */}
           <span className="inline-flex items-center gap-1 text-[12.5px] text-ink-3 tnum">
             {pace.daysAhead >= 0
-              ? <TrendingUp className="size-3 text-ink-4" aria-hidden />
-              : <TrendingDown className="size-3 text-ink-4" aria-hidden />}
+              ? <TrendingUp className="size-3 text-ink-3" aria-hidden />
+              : <TrendingDown className="size-3 text-ink-3" aria-hidden />}
             {verdict}
           </span>
           {editor}
@@ -109,13 +109,15 @@ export function ReadingGoal({
       </div>
 
       {cells ? (
-        <div className="mt-2 flex flex-wrap gap-1" aria-hidden>
+        // A finished book is an ink cell, the way a prayed prayer is an ink
+        // square in the week strip on Today: done is ink in B, never blue.
+        <div className="mt-2.5 flex flex-wrap gap-1" aria-hidden>
           {Array.from({ length: goal }, (_, i) => (
             <span
               key={i}
               className={cn(
-                "h-4 w-2.5 rounded-[3px] transition-colors duration-300",
-                i < finished ? "bg-accent" : "bg-hover",
+                "h-4 w-2.5 rounded-xs transition-colors duration-300",
+                i < finished ? "bg-ink" : "bg-active",
               )}
             />
           ))}
@@ -126,10 +128,10 @@ export function ReadingGoal({
           )}
         </div>
       ) : (
-        <Progress value={finished} max={goal} height={5} className="mt-2.5" />
+        <Progress value={finished} max={goal} height={4} className="mt-2.5" />
       )}
 
-      <p className="mt-1.5 text-[12px] text-ink-4 tnum">
+      <p className="mt-2 text-[12px] text-ink-3 tnum">
         {pace.remaining > 0
           ? `${pace.remaining} to go · ${pace.daysLeftInYear} days left in the year`
           : `Goal met with ${pace.daysLeftInYear} days to spare.`}

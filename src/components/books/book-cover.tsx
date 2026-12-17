@@ -5,12 +5,18 @@ import { cn } from "@/lib/cn";
 import type { Tint } from "@/lib/types";
 
 /**
- * A book needs a face. With no artwork we draw one: the tint fills the board,
- * a darker spine runs down the left, and the title sits in the display serif.
- * `cover_url` wins whenever the user has supplied real artwork.
+ * A book needs a face. With no artwork we draw one: the tint's soft fill for
+ * the board and its full colour for the spine. `cover_url` wins whenever the
+ * user has supplied real artwork.
+ *
+ * Covers are thumbnails now — 56px on the shelf, 64px in the sheet — so the
+ * drawn face only prints the title when asked (`showTitle`): at shelf size the
+ * title sits beside the cover anyway, and anything that would fit across 40px
+ * of board is too small to read. The title is set in the interface face; the
+ * display face is Geist Mono now, and that is for numbers, not words.
  */
 export function BookCover({
-  title, tint, coverUrl, className, titleClassName, dim,
+  title, tint, coverUrl, className, titleClassName, dim, showTitle = false,
 }: {
   title: string;
   tint: Tint;
@@ -19,6 +25,8 @@ export function BookCover({
   titleClassName?: string;
   /** paused / dropped books recede a little */
   dim?: boolean;
+  /** print the title on a drawn cover — only at sizes where it can be read */
+  showTitle?: boolean;
 }) {
   // Remember which URL failed rather than a bare boolean, so a new URL retries itself.
   const [brokenUrl, setBrokenUrl] = React.useState<string | null>(null);
@@ -28,8 +36,10 @@ export function BookCover({
     <div
       className={cn(
         `tint-${tint}`,
-        "relative isolate aspect-[2/3] w-full overflow-hidden rounded-md shadow-sm",
-        "transition-[opacity,box-shadow] duration-200 ease-[var(--ease-out-apple)]",
+        // shadow-sm is a 1px ring, not a drop: it gives a pale cover an edge
+        // on a white card without lifting it off the page.
+        "relative isolate aspect-[2/3] w-full overflow-hidden rounded-sm shadow-sm",
+        "transition-opacity duration-200 ease-[var(--ease-out-apple)]",
         dim && "opacity-60",
         className,
       )}
@@ -45,16 +55,17 @@ export function BookCover({
         />
       ) : (
         <>
-          <span aria-hidden className="absolute inset-y-0 left-0 w-[5px]" style={{ background: "var(--tint)" }} />
-          <span aria-hidden className="absolute inset-y-0 left-[7px] w-px opacity-40" style={{ background: "var(--tint)" }} />
-          <div className="absolute inset-0 flex items-end p-3 pl-4">
-            <span
-              className={cn("display-serif line-clamp-5 text-[18px] leading-[1.18]", titleClassName)}
-              style={{ color: "var(--tint-ink)" }}
-            >
-              {title || "Untitled"}
-            </span>
-          </div>
+          <span aria-hidden className="absolute inset-y-0 left-0 w-[4px]" style={{ background: "var(--tint)" }} />
+          {showTitle && (
+            <div className="absolute inset-0 flex items-end p-2 pl-3">
+              <span
+                className={cn("line-clamp-4 text-[12px] font-medium leading-[1.25] [overflow-wrap:anywhere]", titleClassName)}
+                style={{ color: "var(--tint-ink)" }}
+              >
+                {title || "Untitled"}
+              </span>
+            </div>
+          )}
         </>
       )}
     </div>

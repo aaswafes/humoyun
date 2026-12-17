@@ -58,11 +58,13 @@ export function PauseDialog({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setDate(iso)}
+                // A chosen preset is grey, like a selected segment: blue is
+                // kept for now and next.
                 className={cn(
-                  "h-7 cursor-pointer rounded-full border px-2.5 text-[13px] transition-colors",
+                  "relative h-7 cursor-pointer rounded-md px-2.5 text-[13px] transition-colors touch-hit [--touch-hit:-8px_-2px]",
                   active
-                    ? "border-accent-line bg-accent-soft text-accent font-medium"
-                    : "border-line text-ink-2 hover:bg-hover hover:text-ink",
+                    ? "bg-active font-medium text-ink"
+                    : "bg-control text-ink-2 hover:bg-control-hover hover:text-ink",
                 )}
               >
                 {p.label}
@@ -76,7 +78,7 @@ export function PauseDialog({
         </div>
 
         <p className="mt-2.5 flex items-start gap-1.5 text-[12.5px] leading-relaxed text-ink-3">
-          <PauseCircle className="mt-px size-3.5 shrink-0 text-warn" aria-hidden />
+          <PauseCircle className="mt-px size-3.5 shrink-0 text-ink-3" aria-hidden />
           Resuming on {formatDate(date)} rebuilds the plan from that day at the same pace.
         </p>
       </div>
