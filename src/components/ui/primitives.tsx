@@ -426,7 +426,7 @@ export function Kbd({ children, className }: { children: React.ReactNode; classN
     // every hint was more chrome than the hint was worth.
     <kbd
       className={cn(
-        "inline text-ink-3 text-[12px] font-medium font-sans whitespace-nowrap",
+        "inline text-ink-3 text-[12px] font-medium font-keys whitespace-nowrap",
         // A keyboard shortcut is noise on a phone that has no keyboard.
         "touch:hidden",
         className,

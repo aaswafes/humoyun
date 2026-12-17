@@ -232,6 +232,8 @@
   --color-tint-ink:    var(--tint-ink);
 
   --font-sans:  var(--ui-font-sans);
+  /* Shortcut hints: Geist has no ⇧ ⌘ ⌫ ↩, so name fonts that do before the generic fallback. */
+  --font-keys:  var(--ui-font-sans), "Apple Symbols", "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", sans-serif;
   --font-serif: var(--ui-font-serif);
   --font-mono:  var(--ui-font-mono);
 

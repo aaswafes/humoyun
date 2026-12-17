@@ -65,7 +65,11 @@ export function PageHeader({
             </div>
             {/* A div, not a p: some pages pass a live status component here. */}
             {subtitle && (
-              <div className="mt-1 truncate text-[14px] leading-5 text-ink-3">{subtitle}</div>
+              // One line on a desktop; on a phone, beside the actions, it may
+              // take two so the last fact is not lost to an ellipsis.
+              <div className="mt-1 truncate text-[14px] leading-5 text-ink-3 max-md:line-clamp-2 max-md:whitespace-normal">
+                {subtitle}
+              </div>
             )}
           </div>
 
