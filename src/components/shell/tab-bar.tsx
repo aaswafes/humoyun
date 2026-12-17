@@ -43,7 +43,7 @@ export function TabBar() {
     // is app chrome, and a held thumb on a tab should do nothing at all.
     <nav
       aria-label={t("nav.menu")}
-      className="shrink-0 select-none material hairline-t pb-[var(--safe-bottom)] [-webkit-touch-callout:none] md:hidden"
+      className="shrink-0 select-none border-t border-line bg-canvas pb-[var(--safe-bottom)] [-webkit-touch-callout:none] md:hidden"
     >
       <ul className="grid h-[var(--tabbar-h)] grid-cols-5">
         <Tab href="/" label={t("nav.today")} icon={Sun} active={isActive(pathname, "/")} />
@@ -54,11 +54,13 @@ export function TabBar() {
             onClick={openQuickAdd}
             aria-label={t("nav.newTask")}
             className={cn(
-              "grid size-11 place-items-center rounded-full bg-accent text-accent-ink shadow-md cursor-pointer",
-              "transition-transform duration-150 ease-[var(--ease-out-apple)] active:scale-[0.94]",
+              // Ink, not accent: accent is kept for now and next, and the
+              // most-used button on the phone would otherwise spend it.
+              "relative grid size-10 place-items-center rounded-full bg-ink text-canvas cursor-pointer touch-hit [--touch-hit:-2px]",
+              "transition-transform duration-150 ease-[var(--ease-out-apple)] active:translate-y-px",
             )}
           >
-            <Plus className="size-5 stroke-[2.4]" />
+            <Plus className="size-5 stroke-[2.2]" />
           </button>
         </li>
         <Tab
@@ -80,8 +82,8 @@ export function TabBar() {
               elsewhere || navOpen ? "text-ink" : "text-ink-3",
             )}
           >
-            <Menu className={cn("size-[22px]", elsewhere ? "stroke-[2.3]" : "stroke-[1.8]")} />
-            <span className={cn("text-[11px] leading-none", elsewhere && "font-semibold")}>{t("nav.more")}</span>
+            <Menu className={cn("size-[22px]", elsewhere ? "stroke-[2]" : "stroke-[1.6]")} />
+            <span className={cn("text-[11px] leading-none", elsewhere && "font-medium")}>{t("nav.more")}</span>
           </button>
         </li>
       </ul>
@@ -112,15 +114,15 @@ function Tab({
         )}
       >
         <span className="relative">
-          <Icon className={cn("size-[22px]", active ? "stroke-[2.3]" : "stroke-[1.8]")} />
+          <Icon className={cn("size-[22px]", active ? "stroke-[2]" : "stroke-[1.6]")} />
           {!!badge && (
             // Quiet on purpose: a full inbox is information, not an alarm.
-            <span className="absolute -right-2.5 -top-1.5 min-w-[17px] rounded-full bg-active px-1 text-center text-[11px] font-semibold leading-[17px] text-ink-2 tnum">
+            <span className="absolute -right-2.5 -top-1.5 min-w-[17px] rounded-full bg-active px-1 text-center text-[11px] font-medium leading-[17px] text-ink tnum">
               {badge > 99 ? "99+" : badge}
             </span>
           )}
         </span>
-        <span className={cn("text-[11px] leading-none", active && "font-semibold")}>{label}</span>
+        <span className={cn("text-[11px] leading-none", active && "font-medium")}>{label}</span>
       </Link>
     </li>
   );

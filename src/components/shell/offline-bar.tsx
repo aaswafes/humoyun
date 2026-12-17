@@ -50,9 +50,11 @@ export function OfflineBar() {
   return (
     <div
       role="status"
-      className="flex shrink-0 items-center justify-center gap-2 bg-warn-soft px-3 py-1.5 text-[13px] text-warn"
+      // Quiet on purpose: being offline is a condition to know about, not an
+      // error. The app keeps working; only saving waits.
+      className="flex shrink-0 items-center justify-center gap-2 border-b border-line bg-canvas px-4 py-2 text-[13px] text-ink-2"
     >
-      <CloudOff className="size-3.5 shrink-0" aria-hidden />
+      <CloudOff className="size-4 shrink-0 text-warn" aria-hidden />
       <span>{t("misc.offline")}</span>
     </div>
   );

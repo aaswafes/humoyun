@@ -3,14 +3,13 @@
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  ArrowRight, Eye, EyeOff, Mail, Lock, AlertCircle, CheckCircle2,
-  Sparkles, KeyRound, ChevronLeft, User,
+  Eye, EyeOff, AlertCircle, CheckCircle2, KeyRound, ChevronLeft,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
 import { Button, Input, Spinner } from "@/components/ui/primitives";
 import { Field } from "@/components/ui/form";
 import { credentialToEmail } from "@/lib/username";
-import { cn } from "@/lib/cn";
+import { BrandMark } from "@/components/shell/brand";
 
 // Sign-in only. Qalamchi is a personal app: new accounts are not created here
 // (public signup was closed on 2026-12-17). An account is a username and a
@@ -20,9 +19,10 @@ import { cn } from "@/lib/cn";
 // which are the only ones with an inbox a link could ever reach.
 type Mode = "signin" | "magic" | "reset";
 
-const TITLES: Record<Mode, { title: string; sub: string }> = {
-  signin: { title: "Welcome back", sub: "Pick up where the day left off." },
-  magic: { title: "No password needed", sub: "We'll email you a link that signs you straight in." },
+// The two link modes say what they do in one line under the wordmark.
+// Signing in needs no line: the button already says it.
+const TITLES: Record<Exclude<Mode, "signin">, { title: string; sub: string }> = {
+  magic: { title: "Sign in with a link", sub: "We'll email you one that signs you straight in." },
   reset: { title: "Reset your password", sub: "For accounts made with an email address." },
 };
 
@@ -158,191 +158,161 @@ export function LoginCard() {
     land();
   }
 
-  const copy = TITLES[mode];
+  const copy = mode === "signin" ? null : TITLES[mode];
   const passwordMode = mode === "signin";
   const busy = loading !== null;
 
   return (
-    <div className="w-full max-w-[392px]">
-      {/* wordmark */}
-      <div className="mb-8 flex flex-col items-center text-center">
-        <div className="mb-4 grid size-11 place-items-center rounded-[14px] bg-ink text-canvas shadow-lg">
-          <span className="display-serif text-[22px] leading-none">Q</span>
-        </div>
-        <h1 className="display-serif text-[44px] leading-none tracking-[-0.01em] text-ink">
-          Qalamchi
-        </h1>
-        <p className="mt-3 max-w-[30ch] text-[14px] leading-relaxed text-ink-3">
-          A calendar that knows what you are actually trying to do.
-        </p>
+    <div className="w-full max-w-[380px] rounded-xl border border-line bg-raised p-8 max-md:px-5 max-md:py-6">
+      {!passwordMode && (
+        <button
+          type="button"
+          onClick={() => switchMode("signin")}
+          className="relative -ml-1.5 mb-5 inline-flex h-7 items-center gap-1 rounded-md px-1.5 text-[13px] text-ink-3 cursor-pointer transition-colors hover:bg-hover hover:text-ink touch-hit"
+        >
+          <ChevronLeft className="size-4" />
+          Back to sign in
+        </button>
+      )}
+
+      <div className="mb-6">
+        <BrandMark size={28} />
+        <h1 className="mt-4 text-[24px] font-bold leading-[30px] tracking-[-0.02em] text-ink">Qalamchi</h1>
+        {copy && (
+          <p className="mt-1 text-[14px] leading-5 text-ink-3">
+            <span className="font-medium text-ink">{copy.title}.</span> {copy.sub}
+          </p>
+        )}
       </div>
 
-      <div className="surface p-6 shadow-lg">
-        {!passwordMode && (
-          <button
+      {googleEnabled && passwordMode && (
+        <>
+          <Button
             type="button"
-            onClick={() => switchMode("signin")}
-            className="mb-4 -ml-1 inline-flex items-center gap-1 rounded-md px-1 py-1 text-[13.5px] text-ink-3 hover:text-ink cursor-pointer transition-colors"
+            variant="secondary"
+            size="md"
+            onClick={signInWithGoogle}
+            disabled={busy}
+            className="w-full"
           >
-            <ChevronLeft className="size-3.5" />
-            Back to sign in
-          </button>
-        )}
+            {loading === "google" ? <Spinner className="size-4" /> : <GoogleMark />}
+            Continue with Google
+          </Button>
+          <div className="my-5 flex items-center gap-3" aria-hidden>
+            <span className="h-px flex-1 bg-line" />
+            <span className="text-[12px] text-ink-3">or</span>
+            <span className="h-px flex-1 bg-line" />
+          </div>
+        </>
+      )}
 
-        <div className="mb-5">
-          <h2 className="text-[18px] font-semibold tracking-[-0.01em] text-ink">{copy.title}</h2>
-          <p className="mt-1 text-[13.5px] leading-relaxed text-ink-3">{copy.sub}</p>
-        </div>
+      <form onSubmit={submit} className="space-y-4">
+        <Field label={passwordMode ? "Username" : "Email"}>
+          {(wiring) => (
+            <Input
+              {...wiring}
+              type={passwordMode ? "text" : "email"}
+              autoComplete={passwordMode ? "username" : "email"}
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              autoFocus
+              required
+              value={identity}
+              onChange={(e) => setIdentity(e.target.value)}
+              placeholder={passwordMode ? "yourname" : "you@example.com"}
+            />
+          )}
+        </Field>
 
-        {googleEnabled && passwordMode && (
-          <>
-            <button
-              type="button"
-              onClick={signInWithGoogle}
-              disabled={busy}
-              className={cn(
-                "flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-line bg-raised",
-                "text-[14px] font-medium text-ink cursor-pointer",
-                "transition-[background-color,border-color] duration-150 hover:bg-hover hover:border-line-strong",
-                "disabled:cursor-not-allowed disabled:opacity-60",
-              )}
-            >
-              {loading === "google" ? <Spinner className="size-4" /> : <GoogleMark />}
-              Continue with Google
-            </button>
-            <div className="my-4 flex items-center gap-3">
-              <span className="h-px flex-1 bg-line" />
-              <span className="text-[12px] uppercase tracking-[0.06em] text-ink-4">or</span>
-              <span className="h-px flex-1 bg-line" />
-            </div>
-          </>
-        )}
-
-        <form onSubmit={submit} className="space-y-3.5">
+        {passwordMode && (
           <Field
-            label={passwordMode ? "Username" : "Email"}
+            label="Password"
+            hint={
+              mode === "signin" ? (
+                <button
+                  type="button"
+                  onClick={() => switchMode("reset")}
+                  className="relative text-[12px] text-ink-3 cursor-pointer transition-colors hover:text-ink touch-hit"
+                >
+                  Forgot?
+                </button>
+              ) : undefined
+            }
           >
             {(wiring) => (
               <div className="relative">
-                {passwordMode ? (
-                  <User className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-ink-4" />
-                ) : (
-                  <Mail className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-ink-4" />
-                )}
                 <Input
                   {...wiring}
-                  type={passwordMode ? "text" : "email"}
-                  autoComplete={passwordMode ? "username" : "email"}
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  autoFocus
+                  type={showPassword ? "text" : "password"}
+                  autoComplete={mode === "signin" ? "current-password" : "new-password"}
                   required
-                  value={identity}
-                  onChange={(e) => setIdentity(e.target.value)}
-                  placeholder={passwordMode ? "yourname" : "you@example.com"}
-                  className="h-9 pl-8"
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  onKeyUp={(e) => setCapsOn(e.getModifierState?.("CapsLock") ?? false)}
+                  placeholder="••••••••"
+                  className="pr-10"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-1 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-md text-ink-3 cursor-pointer transition-colors hover:bg-hover hover:text-ink touch-hit"
+                >
+                  {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                </button>
               </div>
             )}
           </Field>
-
-          {passwordMode && (
-            <Field
-              label="Password"
-              hint={
-                mode === "signin" ? (
-                  <button
-                    type="button"
-                    onClick={() => switchMode("reset")}
-                    className="text-[12px] text-ink-3 hover:text-accent cursor-pointer transition-colors"
-                  >
-                    Forgot?
-                  </button>
-                ) : undefined
-              }
-            >
-              {(wiring) => (
-                <div className="relative">
-                  <Lock className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-ink-4" />
-                  <Input
-                    {...wiring}
-                    type={showPassword ? "text" : "password"}
-                    autoComplete={mode === "signin" ? "current-password" : "new-password"}
-                    required
-                    minLength={6}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    onKeyUp={(e) => setCapsOn(e.getModifierState?.("CapsLock") ?? false)}
-                    placeholder="••••••••"
-                    className="h-9 pl-8 pr-9"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((v) => !v)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-1 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-md text-ink-4 hover:text-ink-2 cursor-pointer transition-colors"
-                  >
-                    {showPassword ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
-                  </button>
-                </div>
-              )}
-            </Field>
-          )}
-
-          {capsOn && passwordMode && (
-            <p className="text-[12.5px] text-ink-3">Caps Lock is on.</p>
-          )}
-
-          {error && (
-            <div role="alert" className="rounded-md bg-danger-soft px-2.5 py-2">
-              <p className="flex items-start gap-1.5 text-[13.5px] leading-snug text-danger">
-                <AlertCircle className="mt-px size-3.5 shrink-0" />
-                {error}
-              </p>
-              {needsConfirm && (
-                <button
-                  type="button"
-                  onClick={resendConfirmation}
-                  className="mt-1.5 ml-5 text-[13px] font-semibold text-danger underline underline-offset-2 cursor-pointer"
-                >
-                  Resend the confirmation email
-                </button>
-              )}
-            </div>
-          )}
-
-          {notice && (
-            <p className="flex items-start gap-1.5 rounded-md bg-accent-soft px-2.5 py-2 text-[13.5px] leading-snug text-accent">
-              <CheckCircle2 className="mt-px size-3.5 shrink-0" />
-              {notice}
-            </p>
-          )}
-
-          <Button type="submit" variant="primary" size="lg" loading={loading === "email"} className="w-full">
-            {mode === "signin" && "Sign in"}
-            {mode === "magic" && "Email me a link"}
-            {mode === "reset" && "Send reset link"}
-            {!busy && <ArrowRight className="size-4" />}
-          </Button>
-        </form>
-
-        {mode === "signin" && (
-          <button
-            type="button"
-            onClick={() => switchMode("magic")}
-            className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-md py-1.5 text-[13.5px] text-ink-3 hover:text-ink cursor-pointer transition-colors"
-          >
-            <KeyRound className="size-3.5" />
-            Signed up with an email? Use a link instead
-          </button>
         )}
-      </div>
 
-      <p className="mt-6 flex items-center justify-center gap-1.5 text-[12.5px] text-ink-4">
-        <Sparkles className="size-3" />
-        Your data is yours. Row-level security, per account.
-      </p>
+        {capsOn && passwordMode && (
+          <p className="text-[13px] text-ink-3">Caps Lock is on.</p>
+        )}
+
+        {error && (
+          <div role="alert" className="rounded-md bg-danger-soft px-3 py-2.5">
+            <p className="flex items-start gap-2 text-[13px] leading-snug text-danger">
+              <AlertCircle className="mt-px size-4 shrink-0" />
+              {error}
+            </p>
+            {needsConfirm && (
+              <button
+                type="button"
+                onClick={resendConfirmation}
+                className="mt-1.5 ml-6 text-[13px] font-medium text-danger underline underline-offset-2 cursor-pointer"
+              >
+                Resend the confirmation email
+              </button>
+            )}
+          </div>
+        )}
+
+        {notice && (
+          <p role="status" className="flex items-start gap-2 rounded-md bg-success-soft px-3 py-2.5 text-[13px] leading-snug text-success">
+            <CheckCircle2 className="mt-px size-4 shrink-0" />
+            {notice}
+          </p>
+        )}
+
+        <Button type="submit" variant="primary" size="lg" loading={loading === "email"} className="w-full">
+          {mode === "signin" && "Sign in"}
+          {mode === "magic" && "Email me a link"}
+          {mode === "reset" && "Send reset link"}
+        </Button>
+      </form>
+
+      {mode === "signin" && (
+        <button
+          type="button"
+          onClick={() => switchMode("magic")}
+          className="mt-4 flex h-8 w-full items-center justify-center gap-1.5 rounded-md text-[13px] text-ink-3 cursor-pointer transition-colors hover:bg-hover hover:text-ink touch:h-11"
+        >
+          <KeyRound className="size-4" />
+          Signed up with an email? Use a link instead
+        </button>
+      )}
     </div>
   );
 }

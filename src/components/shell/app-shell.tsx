@@ -14,6 +14,7 @@ import { QuickAdd, openQuickAdd } from "./quick-add";
 import { OfflineBar } from "./offline-bar";
 import { TabBar } from "./tab-bar";
 import { MobileNav } from "./mobile-nav";
+import { BrandMark } from "./brand";
 import { TaskInspector } from "@/components/tasks/task-inspector";
 import { Spinner } from "@/components/ui/primitives";
 import { cn } from "@/lib/cn";
@@ -187,9 +188,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return (
       <div className="grid h-dvh-app place-items-center bg-canvas">
         <div className="flex flex-col items-center gap-3">
-          <div className="grid size-10 place-items-center rounded-xl bg-ink text-canvas">
-            <span className="display-serif text-[22px] leading-none">Q</span>
-          </div>
+          <BrandMark size={36} className="rounded-lg" />
           <Spinner />
         </div>
       </div>

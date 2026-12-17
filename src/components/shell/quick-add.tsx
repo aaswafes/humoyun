@@ -7,7 +7,7 @@ import { useStore } from "@/lib/store";
 import { parseTask } from "@/lib/parse";
 import { formatDuration, formatTime, friendlyDate } from "@/lib/date";
 import { Modal } from "@/components/ui/overlays";
-import { Kbd } from "@/components/ui/primitives";
+import { Button, Kbd } from "@/components/ui/primitives";
 import { cn } from "@/lib/cn";
 
 const PRIORITY_TINT = ["", "text-ink-2", "text-warn", "text-danger"];
@@ -80,12 +80,11 @@ export function QuickAdd() {
   parsed.tags.forEach((t) => chips.push({ icon: Hash, text: t }));
 
   return (
-    <Modal open={open} onClose={() => { setOpen(false); setValue(""); }} width={560} className="!rounded-2xl">
-      <div className="p-4">
-        {/* The 17px lives on the row too: on touch, globals.css sizes a field
-            by max(16px, 1em), and 1em is this. */}
-        <div className="flex items-center gap-2 text-[18px]">
+    <Modal open={open} onClose={() => { setOpen(false); setValue(""); }} width={560}>
+      <div className="px-4 py-3.5">
+        <div className="flex items-center gap-2">
           <input
+          data-bare-field
             autoFocus
             value={value}
             onChange={(e) => setValue(e.target.value)}
@@ -96,28 +95,28 @@ export function QuickAdd() {
             enterKeyHint="done"
             autoComplete="off"
             placeholder="Read 30 pages tomorrow 9am for 45m #deep !high"
-            className="min-w-0 flex-1 bg-transparent text-[18px] font-medium text-ink outline-none placeholder:font-normal placeholder:text-ink-4"
+            className="h-9 min-w-0 flex-1 bg-transparent text-[16px] font-medium text-ink outline-none placeholder:font-normal placeholder:text-ink-4"
           />
           {/* A phone has no ↵ hint to read, so the action it stands for is a button. */}
-          <button
-            type="button"
+          <Button
+            variant="primary"
             onClick={() => submit()}
             disabled={!parsed.title.trim()}
-            className="hidden h-9 shrink-0 rounded-full bg-accent px-4 text-[16px] font-semibold text-accent-ink cursor-pointer transition-opacity disabled:opacity-40 touch:inline-flex touch:items-center"
+            className="hidden shrink-0 touch:inline-flex"
           >
             Add
-          </button>
+          </Button>
         </div>
 
         {chips.length > 0 && (
-          <div className="mt-3 flex flex-wrap gap-1.5">
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
             {chips.map((chip, i) => {
               const Icon = chip.icon;
               return (
                 <span
                   key={i}
                   className={cn(
-                    "inline-flex items-center gap-1 rounded-md bg-hover px-1.5 py-1 text-[12.5px] font-medium text-ink-2",
+                    "inline-flex h-6 items-center gap-1 rounded-sm bg-hover px-1.5 text-[12px] font-medium text-ink-2",
                     chip.className,
                   )}
                 >
@@ -130,14 +129,14 @@ export function QuickAdd() {
         )}
       </div>
 
-      <div className="flex items-center gap-3 border-t border-line px-4 py-2.5 text-[12.5px] text-ink-4">
+      <div className="flex items-center gap-3 border-t border-line px-4 py-2.5 text-[12px] text-ink-3">
         <span>
-          Try <span className="text-ink-3">tomorrow</span>, <span className="text-ink-3">friday 9am</span>,{" "}
-          <span className="text-ink-3">#tag</span>, <span className="text-ink-3">!high</span>
+          Try <span className="text-ink-2">tomorrow</span>, <span className="text-ink-2">friday 9am</span>,{" "}
+          <span className="text-ink-2">#tag</span>, <span className="text-ink-2">!high</span>
         </span>
         <span className="ml-auto flex items-center gap-1.5 touch:hidden">
           <Kbd>⇧</Kbd><Kbd>↵</Kbd> add another
-          <span className="mx-1 text-ink-4">·</span>
+          <span aria-hidden className="mx-1 text-ink-4">·</span>
           <Kbd><CornerDownLeft className="size-2.5" /></Kbd> add
         </span>
       </div>

@@ -9,6 +9,7 @@ import {
 import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import { useRecents, togglePin, type Ref, type RecentKind } from "@/lib/recents";
+import { SIDEBAR_ROW } from "./brand";
 
 // =========================================================
 // Pinned and Recent, at the top of the sidebar.
@@ -89,12 +90,7 @@ function RefRow({ item, pinned, onOpen }: { item: Resolved; pinned: boolean; onO
       <button
         type="button"
         onClick={open}
-        className={cn(
-          "flex h-[30px] w-full items-center gap-2 rounded-md pl-2 pr-7 text-left",
-          "text-[14px] text-ink-2 cursor-pointer transition-colors duration-120",
-          "hover:bg-hover hover:text-ink",
-          "touch:h-11 touch:gap-3 touch:pr-11 touch:text-[16px]",
-        )}
+        className={cn(SIDEBAR_ROW, "pr-8 text-ink-2 hover:bg-hover hover:text-ink touch:pr-11")}
       >
         <Icon className="size-4 shrink-0 text-ink-3" />
         <span className="min-w-0 flex-1 truncate">{item.label}</span>
@@ -106,8 +102,8 @@ function RefRow({ item, pinned, onOpen }: { item: Resolved; pinned: boolean; onO
         title={pinned ? "Unpin" : "Pin to the sidebar"}
         onClick={() => togglePin(item.kind, item.id)}
         className={cn(
-          "absolute right-1 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded",
-          "text-ink-4 cursor-pointer transition-[opacity,color] duration-120",
+          "absolute right-1 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded-sm",
+          "text-ink-3 cursor-pointer transition-[opacity,color] duration-120",
           "hover:bg-active hover:text-ink focus-visible:opacity-100",
           // Hover is how a mouse finds the pin; a finger has no hover, so on
           // touch the pin is simply there, at a size a finger can hit.
@@ -126,13 +122,9 @@ function Group({
 }: { label: string; items: Resolved[]; pinned: boolean; onOpen?: () => void }) {
   if (!items.length) return null;
   return (
-    <div className="mb-4">
-      <div className="px-2 pb-1 pt-0.5">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.07em] text-ink-4">
-          {label}
-        </span>
-      </div>
-      <ul className="space-y-px">
+    <div className="mb-6">
+      <p className="mb-1.5 flex h-5 items-center px-2.5 text-[12px] text-ink-3">{label}</p>
+      <ul className="space-y-0.5">
         {items.map((item) => (
           <RefRow key={`${item.kind}:${item.id}`} item={item} pinned={pinned} onOpen={onOpen} />
         ))}

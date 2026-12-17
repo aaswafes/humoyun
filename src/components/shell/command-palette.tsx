@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   Search, CalendarDays, Sun, Inbox, Network, BookOpen, Flame, Moon,
   Target, BarChart3, ClipboardCheck, Settings,
-  Plus, CornerDownLeft, CheckSquare, Circle, ArrowRight, SunMedium, MoonStar, Clapperboard,
+  Plus, CornerDownLeft, CheckSquare, Circle, SunMedium, MoonStar, Clapperboard,
   MonitorPlay, Boxes, Hourglass,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -67,7 +67,7 @@ export function CommandPalette() {
       { id: "n-tahajjud", label: "Tahajjud", group: "Go to", icon: MoonStar, keywords: "salah night qiyam last third", run: () => go("/salah?view=tahajjud") },
       { id: "n-goals", label: "Goals", group: "Go to", icon: Target, run: () => go("/goals") },
       { id: "n-stats", label: "Stats", group: "Go to", icon: BarChart3, run: () => go("/stats") },
-      { id: "n-review", label: "Weekly Review", group: "Go to", icon: ClipboardCheck, run: () => go("/review") },
+      { id: "n-review", label: "Weekly review", group: "Go to", icon: ClipboardCheck, run: () => go("/review") },
       { id: "n-settings", label: "Settings", group: "Go to", icon: Settings, run: () => go("/settings") },
     ];
 
@@ -185,10 +185,11 @@ export function CommandPalette() {
   }
 
   return (
-    <Modal open={commandOpen} onClose={close} width={560} className="!rounded-2xl">
+    <Modal open={commandOpen} onClose={close} width={560}>
       <div className="flex items-center gap-2.5 border-b border-line px-4">
-        <Search className="size-4 shrink-0 text-ink-3" />
+        <Search className="size-[18px] shrink-0 text-ink-3" />
         <input
+          data-bare-field
           autoFocus
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -199,14 +200,14 @@ export function CommandPalette() {
           autoCapitalize="none"
           spellCheck={false}
           placeholder="Search tasks, books, habits — or run a command"
-          className="h-12 min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-4"
+          className="h-[52px] min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-ink-4"
         />
-        <Kbd>esc</Kbd>
+        <Kbd>Esc</Kbd>
         {/* esc is a key a phone does not have. */}
         <button
           type="button"
           onClick={close}
-          className="hidden shrink-0 px-1 text-[16px] font-medium text-accent cursor-pointer touch:block"
+          className="hidden h-11 shrink-0 px-1 text-[16px] font-medium text-ink cursor-pointer touch:block"
         >
           Cancel
         </button>
@@ -228,7 +229,7 @@ export function CommandPalette() {
           return (
             <React.Fragment key={c.id}>
               {showGroup && (
-                <p className="px-2.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-ink-4">
+                <p className="px-2.5 pb-1.5 pt-3 text-[12px] text-ink-3 first:pt-1.5">
                   {c.group}
                 </p>
               )}
@@ -237,28 +238,29 @@ export function CommandPalette() {
                 onMouseMove={() => setCursor(i)}
                 onClick={() => c.run()}
                 className={cn(
-                  "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-left cursor-pointer transition-colors",
-                  "touch:py-[11px]",
-                  active ? "bg-accent-soft" : "hover:bg-hover",
+                  "flex h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-left cursor-pointer transition-colors",
+                  "touch:h-11",
+                  // The cursor is a place in a list, not a "now", so it is grey.
+                  active ? "bg-active" : "hover:bg-hover",
                 )}
               >
-                <Icon className={cn("size-4 shrink-0", active ? "text-accent" : "text-ink-3")} />
+                <Icon className={cn("size-4 shrink-0", active ? "text-ink" : "text-ink-3")} />
                 <span className={cn("flex-1 truncate text-[14px]", active ? "text-ink" : "text-ink-2")}>
                   {c.label}
                 </span>
-                {c.hint && <span className="shrink-0 text-[12.5px] text-ink-4">{c.hint}</span>}
-                {active && <CornerDownLeft className="size-3.5 shrink-0 text-ink-4" />}
+                {c.hint && <span className="shrink-0 text-[13px] text-ink-3">{c.hint}</span>}
+                {active && <CornerDownLeft className="size-3.5 shrink-0 text-ink-3 touch:hidden" />}
               </button>
             </React.Fragment>
           );
         })}
       </div>
 
-      <div className="flex items-center gap-3 border-t border-line px-3.5 py-2 text-[12px] text-ink-4">
-        <span className="flex items-center gap-1 touch:hidden"><Kbd>↑</Kbd><Kbd>↓</Kbd> navigate</span>
-        <span className="flex items-center gap-1 touch:hidden"><Kbd>↵</Kbd> open</span>
-        <span className="ml-auto flex items-center gap-1">
-          <ArrowRight className="size-3" /> {filtered.length} results
+      <div className="flex items-center gap-4 border-t border-line px-4 py-2.5 text-[12px] text-ink-3">
+        <span className="flex items-center gap-1 touch:hidden"><Kbd>↑</Kbd><Kbd>↓</Kbd> to move</span>
+        <span className="flex items-center gap-1 touch:hidden"><Kbd>↵</Kbd> to open</span>
+        <span className="ml-auto tnum">
+          {filtered.length} {filtered.length === 1 ? "result" : "results"}
         </span>
       </div>
     </Modal>

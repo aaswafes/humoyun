@@ -5,10 +5,9 @@ import { useStoredString, writeStored } from "@/lib/use-stored";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  CalendarDays, Sun, Inbox, Network, Flame, Moon, Target,
+  CalendarDays, Sun, Inbox, Flame, Moon, Target,
   BarChart3, ClipboardCheck, Settings, Search, Library, Hourglass,
-  Boxes,
-  Plus, ChevronDown, ChevronRight, LogOut, Monitor, SunMedium, MoonStar, Check,
+  Boxes, ChevronDown, ChevronRight, LogOut, Monitor, SunMedium, MoonStar, Check,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { accountLabel } from "@/lib/username";
@@ -16,9 +15,10 @@ import { useStore, completionOn, inboxTasks, overdueTasks } from "@/lib/store";
 import { todayISO, monthName, dayNumber } from "@/lib/date";
 import { ACCENTS, type Accent } from "@/lib/types";
 import { Popover, MenuItem, MenuSeparator, MenuLabel } from "@/components/ui/overlays";
-import { Kbd, Ring } from "@/components/ui/primitives";
+import { Ring } from "@/components/ui/primitives";
 import { MiniCalendar } from "@/components/ui/mini-calendar";
 import { SidebarRecents } from "./sidebar-recents";
+import { BrandMark, SIDEBAR_ROW, useModKey } from "./brand";
 import { supabase } from "@/lib/supabase/client";
 import { useT } from "@/lib/i18n";
 
@@ -42,9 +42,11 @@ export function Sidebar() {
   const sidebarOpen = useStore((s) => s.sidebarOpen);
   if (!sidebarOpen) return null;
 
+  // No divider: the column is the page's own ground, and the content's white
+  // cards are what separate the two.
   return (
     <aside
-      className="flex h-full w-[var(--sidebar-w)] shrink-0 flex-col bg-sunken hairline-r max-md:hidden"
+      className="flex h-full w-[var(--sidebar-w)] shrink-0 flex-col bg-canvas max-md:hidden"
       aria-label="Primary"
     >
       <SidebarContent />
@@ -53,13 +55,15 @@ export function Sidebar() {
 }
 
 /**
- * Everything the sidebar holds: account, search, navigation, the month and
- * today's progress. `onNavigate` lets the phone drawer close itself when a
- * row opens something that is not a route change (a task opens in place).
+ * Everything the sidebar holds: the account menu behind the brand row,
+ * search, navigation, the month and today's progress. `onNavigate` lets the
+ * phone drawer close itself when a row opens something that is not a route
+ * change (a task opens in place).
  */
 export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const { t } = useT();
+  const mod = useModKey();
   // Read through useSyncExternalStore (lib/use-stored): the server and the
   // first client render see nothing stored, so hydration always matches.
   const calendarOpen = useStoredString(CAL_KEY) === "1";
@@ -85,6 +89,8 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const inboxCount = inboxTasks(tasks).length;
   const overdueCount = overdueTasks(tasks, today).length;
   const progress = completionOn(tasks, today);
+  // The timetable belongs to a place; naming it says whose prayer times these are.
+  const city = profile?.city?.trim();
 
   const taskMarkers = React.useMemo(() => {
     const map = new Map<string, number>();
@@ -135,205 +141,195 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
    *
    * A plain `startsWith` per item lit both Umr and Umr stats on /umr/stats,
    * because one route sits under the other. Picking the longest match is the
-   * general answer and needs no per-item flag.
+   * general answer and needs no per-item flag. Settings, at the foot of the
+   * column, takes part like any other entry.
    */
   const activeHref = (() => {
     let best = "";
-    for (const group of groups) {
-      for (const item of group.items) {
-        if (item.href === "/") continue;
-        if ((pathname === item.href || pathname.startsWith(`${item.href}/`)) && item.href.length > best.length) {
-          best = item.href;
-        }
+    const hrefs = [...groups.flatMap((g) => g.items.map((i) => i.href)), "/settings"];
+    for (const href of hrefs) {
+      if (href === "/") continue;
+      if ((pathname === href || pathname.startsWith(`${href}/`)) && href.length > best.length) {
+        best = href;
       }
     }
     return best || (pathname === "/" ? "/" : "");
   })();
 
   return (
-    <>
-      {/* ---- account ---- */}
-      <div className="px-2.5 pt-2.5">
-        <Popover
-          align="start"
-          className="w-[248px]"
-          trigger={
-            <button className="flex w-full items-center gap-2 rounded-lg px-1.5 py-1.5 text-left hover:bg-hover cursor-pointer transition-colors touch:py-2.5">
-              <div className="grid size-6 shrink-0 place-items-center rounded-[7px] bg-ink text-canvas">
-                <span className="display-serif text-[14px] leading-none">
-                  {(profile?.display_name ?? "H").charAt(0).toUpperCase()}
-                </span>
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[14px] font-semibold leading-tight text-ink">
-                  {profile?.display_name ?? "You"}
-                </p>
-              </div>
-              <ChevronDown className="size-3.5 shrink-0 text-ink-4" />
-            </button>
-          }
-        >
-          {(close) => (
-            <>
-              <div className="px-2 pb-1.5 pt-1">
-                <p className="truncate text-[13px] text-ink-3">{accountLabel(email)}</p>
-              </div>
-              <MenuSeparator />
-              <MenuLabel>Appearance</MenuLabel>
-              <div className="flex gap-1 px-1 pb-1">
-                {([
-                  { v: "light", icon: SunMedium, label: "Light" },
-                  { v: "dark", icon: MoonStar, label: "Dark" },
-                  { v: "system", icon: Monitor, label: "Auto" },
-                ] as const).map(({ v, icon: Icon, label }) => (
-                  <button
-                    key={v}
-                    onClick={() => setTheme(v)}
-                    className={cn(
-                      "flex flex-1 flex-col items-center gap-1 rounded-md py-2 text-[12px] cursor-pointer transition-colors",
-                      profile?.theme === v ? "bg-accent-soft text-accent" : "text-ink-3 hover:bg-hover hover:text-ink",
-                    )}
-                  >
-                    <Icon className="size-4" />
-                    {label}
-                  </button>
-                ))}
-              </div>
-              <MenuLabel>Accent</MenuLabel>
-              <div className="flex gap-1.5 px-2 pb-2">
-                {ACCENTS.map((a) => (
-                  <button
-                    key={a}
-                    onClick={() => setAccent(a as Accent)}
-                    aria-label={a}
-                    title={a}
-                    className={cn(
-                      "grid size-5 place-items-center rounded-full cursor-pointer transition-transform hover:scale-110",
-                      profile?.accent === a && "ring-2 ring-offset-2 ring-offset-[var(--raised)] ring-ink-4",
-                    )}
-                    style={{ background: ACCENT_SWATCH[a] }}
-                  >
-                    {profile?.accent === a && <Check className="size-2.5 text-white" strokeWidth={4} />}
-                  </button>
-                ))}
-              </div>
-              <MenuSeparator />
-              <Link href="/settings" onClick={close}>
-                <MenuItem icon={Settings}>Settings</MenuItem>
-              </Link>
-              <MenuItem
-                icon={LogOut}
-                danger
-                onClick={async () => { await supabase.auth.signOut(); window.location.href = "/login"; }}
-              >
-                Sign out
-              </MenuItem>
-            </>
-          )}
-        </Popover>
-      </div>
+    <div className="flex min-h-0 flex-1 flex-col px-3.5 pb-4 pt-5">
+      {/* ---- brand, which is also the account menu ---- */}
+      <Popover
+        align="start"
+        className="w-[248px]"
+        trigger={
+          <button
+            type="button"
+            aria-label={`Account and appearance: ${profile?.display_name ?? "you"}`}
+            className="group/brand mb-3 flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left cursor-pointer transition-colors hover:bg-hover touch:py-2.5"
+          >
+            <BrandMark />
+            <span className="text-[15px] font-bold tracking-[-0.01em] text-ink">Qalamchi</span>
+            <span className="ml-auto flex min-w-0 items-center gap-1">
+              {city && <span className="truncate text-[12px] text-ink-3">{city}</span>}
+              {/* With a city in that corner, a pointer learns the row is a
+                  menu from its hover; a finger has no hover, so on touch the
+                  chevron is always there. */}
+              <ChevronDown className={cn("size-3.5 shrink-0 text-ink-3", city && "hidden touch:block")} />
+            </span>
+          </button>
+        }
+      >
+        {(close) => (
+          <>
+            <div className="px-2 pb-1.5 pt-1">
+              <p className="truncate text-[14px] font-medium text-ink">{profile?.display_name ?? "You"}</p>
+              <p className="truncate text-[13px] text-ink-3">{accountLabel(email)}</p>
+            </div>
+            <MenuSeparator />
+            <MenuLabel>Appearance</MenuLabel>
+            <div className="flex gap-1 px-1 pb-1">
+              {([
+                { v: "light", icon: SunMedium, label: "Light" },
+                { v: "dark", icon: MoonStar, label: "Dark" },
+                { v: "system", icon: Monitor, label: "Auto" },
+              ] as const).map(({ v, icon: Icon, label }) => (
+                <button
+                  key={v}
+                  type="button"
+                  aria-pressed={profile?.theme === v}
+                  onClick={() => setTheme(v)}
+                  className={cn(
+                    "flex flex-1 flex-col items-center gap-1 rounded-md py-2 text-[12px] cursor-pointer transition-colors",
+                    profile?.theme === v ? "bg-active font-medium text-ink" : "text-ink-3 hover:bg-hover hover:text-ink",
+                  )}
+                >
+                  <Icon className="size-4" />
+                  {label}
+                </button>
+              ))}
+            </div>
+            <MenuLabel>Accent</MenuLabel>
+            <div className="flex gap-1.5 px-2 pb-2">
+              {ACCENTS.map((a) => (
+                <button
+                  key={a}
+                  type="button"
+                  onClick={() => setAccent(a as Accent)}
+                  aria-label={a}
+                  aria-pressed={profile?.accent === a}
+                  title={a}
+                  className={cn(
+                    "relative grid size-5 place-items-center rounded-full cursor-pointer transition-transform hover:scale-110 touch-hit [--touch-hit:-6px]",
+                    profile?.accent === a && "ring-2 ring-offset-2 ring-offset-[var(--raised)] ring-line-strong",
+                  )}
+                  style={{ background: ACCENT_SWATCH[a] }}
+                >
+                  {profile?.accent === a && <Check className="size-2.5 text-white stroke-[4]" />}
+                </button>
+              ))}
+            </div>
+            <MenuSeparator />
+            <Link href="/settings" onClick={close}>
+              <MenuItem icon={Settings}>Settings</MenuItem>
+            </Link>
+            <MenuItem
+              icon={LogOut}
+              danger
+              onClick={async () => { await supabase.auth.signOut(); window.location.href = "/login"; }}
+            >
+              Sign out
+            </MenuItem>
+          </>
+        )}
+      </Popover>
 
-      {/* ---- search + new ---- */}
-      <div className="flex gap-1.5 px-2.5 py-2">
-        <button
-          // In the phone drawer, search replaces the drawer: whatever it opens
-          // (a task in the inspector) must not land underneath it.
-          onClick={() => { setCommandOpen(true); onNavigate?.(); }}
-          className="flex h-7 flex-1 items-center gap-1.5 rounded-md border border-line bg-raised px-2 text-left text-[13.5px] text-ink-3 hover:border-line-strong cursor-pointer transition-colors touch:h-10 touch:text-[16px]"
-        >
-          <Search className="size-3.5" />
-          <span className="flex-1">Search</span>
-          <Kbd>⌘K</Kbd>
-        </button>
-      </div>
+      {/* ---- search ---- */}
+      <button
+        type="button"
+        // In the phone drawer, search replaces the drawer: whatever it opens
+        // (a task in the inspector) must not land underneath it.
+        onClick={() => { setCommandOpen(true); onNavigate?.(); }}
+        className={cn(
+          "flex h-[34px] w-full shrink-0 items-center gap-2 rounded-md border border-line bg-raised px-2.5 text-left",
+          "text-[14px] text-ink-3 cursor-pointer transition-colors hover:border-line-strong hover:text-ink-2",
+          "touch:h-11 touch:text-[16px]",
+        )}
+      >
+        <Search className="size-4 shrink-0" />
+        <span className="flex-1">Search</span>
+        <span className="text-[12px] text-ink-3 touch:hidden">{mod} K</span>
+      </button>
 
       {/* ---- nav ---- */}
-      <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2.5 pb-2">
+      {/* The -mx/px pair gives focus rings room inside the scroll box, which
+          would otherwise clip them at its edges. */}
+      <nav className="-mx-1 mt-6 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-2">
         <SidebarRecents onOpen={onNavigate} />
 
-        {groups.map((group, gi) => (
-          <div key={group.id} className={cn(gi > 0 && "mt-4")}>
-            <button
-              type="button"
-              aria-expanded={!collapsed.has(group.id)}
-              onClick={() => toggleGroup(group.id)}
-              className="group/gh flex w-full items-center gap-1 rounded-md px-2 pb-1 pt-0.5 text-left cursor-pointer"
-            >
-              <span className="text-[11px] font-semibold uppercase tracking-[0.07em] text-ink-4 transition-colors group-hover/gh:text-ink-3">
-                {group.label}
-              </span>
-              <ChevronRight
-                className={cn(
-                  "size-3 text-ink-4 opacity-0 transition-[transform,opacity] duration-200",
-                  "group-hover/gh:opacity-100 focus-visible:opacity-100 touch:opacity-100",
-                  !collapsed.has(group.id) && "rotate-90",
+        {groups.map((group, gi) => {
+          const shut = collapsed.has(group.id);
+          return (
+            <div key={group.id} className={cn(gi > 0 && "mt-6")}>
+              <button
+                type="button"
+                aria-expanded={!shut}
+                onClick={() => toggleGroup(group.id)}
+                className="group/gh mb-1.5 flex h-5 w-full items-center gap-1 rounded-md px-2.5 text-left cursor-pointer touch:h-9"
+              >
+                <span className="text-[12px] text-ink-3 transition-colors group-hover/gh:text-ink">
+                  {group.label}
+                </span>
+                <ChevronRight
+                  className={cn(
+                    "size-3 text-ink-3 opacity-0 transition-[transform,opacity] duration-200",
+                    "group-hover/gh:opacity-100 group-focus-visible/gh:opacity-100 touch:opacity-100",
+                    !shut && "rotate-90",
+                  )}
+                />
+                {/* A folded group still has to say how much it is hiding. */}
+                {shut && (
+                  <span className="ml-auto text-[12px] text-ink-3 tnum">{group.items.length}</span>
                 )}
-              />
-              {/* A collapsed group still has to say how much it is hiding. */}
-              {collapsed.has(group.id) && (
-                <span className="ml-auto text-[11px] text-ink-4 tnum">{group.items.length}</span>
-              )}
-            </button>
-            <ul className={cn("space-y-px", collapsed.has(group.id) && "hidden")}>
-              {group.items.map((item) => {
-                const active = item.href === activeHref;
-                const Icon = item.icon;
-                return (
+              </button>
+              <ul className={cn("space-y-0.5", shut && "hidden")}>
+                {group.items.map((item) => (
                   <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      onClick={onNavigate}
-                      className={cn(
-                        "group flex h-[30px] items-center gap-2 rounded-md px-2 text-[14px] transition-colors duration-120",
-                        "touch:h-11 touch:gap-3 touch:text-[16px]",
-                        active
-                          ? "bg-active font-medium text-ink"
-                          : "text-ink-2 hover:bg-hover hover:text-ink",
-                      )}
-                    >
-                      <Icon className={cn("size-4 shrink-0", active ? "text-ink" : "text-ink-3")} />
-                      <span className="flex-1 truncate">{item.label}</span>
-                      {item.href === "/" && overdueCount > 0 && (
-                        <span className="rounded-full bg-danger-soft px-1.5 text-[11px] font-semibold text-danger tnum">
-                          {overdueCount}
-                        </span>
-                      )}
-                      {!!item.badge && (
-                        <span className="text-[12px] text-ink-4 tnum">{item.badge}</span>
-                      )}
-                    </Link>
+                    <NavLink
+                      item={item}
+                      active={item.href === activeHref}
+                      onNavigate={onNavigate}
+                      overdue={item.href === "/" ? overdueCount : 0}
+                    />
                   </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
-
+                ))}
+              </ul>
+            </div>
+          );
+        })}
       </nav>
 
-      {/* ---- mini calendar ---- */}
-      {/* Folded by default: at 1080p an always-open month pushed the last two nav
-          groups off the bottom, which read as the app hiding half its navigation. */}
-      <div className="shrink-0 border-t border-line">
+      {/* ---- the foot: the month, today's tally, settings ---- */}
+      <div className="shrink-0 space-y-0.5 pt-2">
+        {/* Folded by default: at 1080p an always-open month pushed the last
+            two nav groups off the bottom, which read as the app hiding half
+            its navigation. */}
         <button
           type="button"
           aria-expanded={calendarOpen}
-          onClick={() => {
-            const next = !calendarOpen;
-            setCalendarOpen(next);
-          }}
-          className="flex w-full items-center gap-1.5 px-3 py-2 text-left hover:bg-hover cursor-pointer transition-colors"
+          onClick={() => setCalendarOpen(!calendarOpen)}
+          className={cn(SIDEBAR_ROW, "text-ink-2 hover:bg-hover hover:text-ink")}
         >
           <ChevronRight
-            className={cn("size-3.5 shrink-0 text-ink-4 transition-transform duration-200", calendarOpen && "rotate-90")}
+            className={cn("size-4 shrink-0 text-ink-3 transition-transform duration-200", calendarOpen && "rotate-90")}
           />
-          <span className="flex-1 text-[13px] font-medium text-ink-2">Calendar</span>
-          <span className="text-[12px] text-ink-4">
+          <span className="flex-1 truncate">Calendar</span>
+          <span className="text-[12px] text-ink-3 tnum">
             {monthName(selectedDate, true)} {dayNumber(selectedDate)}
           </span>
         </button>
         {calendarOpen && (
-          <div className="px-3 pb-2.5">
+          <div className="pb-2 pt-1">
             <MiniCalendar
               value={selectedDate}
               onChange={setSelectedDate}
@@ -342,44 +338,70 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             />
           </div>
         )}
-      </div>
 
-      {/* ---- today's progress ---- */}
-      {/* The ring is the gauge, the text is the count — the same fact twice was the
-          percentage that used to sit inside the ring. */}
-      <div className="flex shrink-0 items-center gap-2.5 border-t border-line px-3 py-2.5">
-        <Ring value={progress.done} max={Math.max(1, progress.total)} size={26} stroke={2.5} />
-        <p className="min-w-0 flex-1 truncate text-[13px] text-ink-3">
-          <span className="font-medium text-ink tnum">{progress.done}</span>
-          <span className="tnum"> of {progress.total}</span> done today
-        </p>
+        {/* The ring is the gauge and the words are the count; a percentage
+            inside the ring would say the same thing a third time. */}
+        <div className="flex h-8 items-center gap-2.5 px-2.5 touch:h-11 touch:gap-3">
+          <Ring value={progress.done} max={Math.max(1, progress.total)} size={16} stroke={2} />
+          <p className="min-w-0 flex-1 truncate text-[13px] text-ink-3 touch:text-[15px]">
+            <span className="font-medium text-ink tnum">{progress.done}</span>
+            <span className="tnum"> of {progress.total}</span> done today
+          </p>
+        </div>
+
+        <NavLink
+          item={{ href: "/settings", label: t("nav.settings"), icon: Settings }}
+          active={activeHref === "/settings"}
+          onNavigate={onNavigate}
+        />
       </div>
-    </>
+    </div>
   );
 }
 
-const ACCENT_SWATCH: Record<string, string> = {
-  blue: "#0071e3",
-  violet: "#6b4dff",
-  emerald: "#00875a",
-  amber: "#d99400",
-  rose: "#c2255c",
-  graphite: "#57575a",
-};
-
-/** Floating compose button — always one keystroke or click from a new task. */
-export function ComposeButton({ onClick }: { onClick: () => void }) {
+function NavLink({
+  item, active, onNavigate, overdue = 0,
+}: {
+  item: NavItem;
+  active: boolean;
+  onNavigate?: () => void;
+  overdue?: number;
+}) {
+  const Icon = item.icon;
   return (
-    <button
-      onClick={onClick}
-      aria-label="New task"
+    <Link
+      href={item.href}
+      onClick={onNavigate}
+      aria-current={active ? "page" : undefined}
       className={cn(
-        "fixed bottom-5 right-5 z-40 grid size-11 place-items-center rounded-full",
-        "bg-accent text-accent-ink shadow-lg cursor-pointer",
-        "transition-transform duration-200 ease-[var(--ease-out-apple)] hover:scale-105 active:scale-95",
+        SIDEBAR_ROW,
+        active ? "bg-active font-medium text-ink" : "text-ink-2 hover:bg-hover hover:text-ink",
       )}
     >
-      <Plus className="size-5" />
-    </button>
+      <Icon className={cn("size-4 shrink-0", active ? "text-ink" : "text-ink-3")} />
+      <span className="flex-1 truncate">{item.label}</span>
+      {/* Overdue is a real state that wants action, so it alone may carry
+          colour; every other count is plain ink. */}
+      {overdue > 0 && (
+        <span className="text-[12px] font-medium text-danger tnum">
+          {overdue}
+          <span className="sr-only"> overdue</span>
+        </span>
+      )}
+      {!!item.badge && (
+        <span className="text-[12px] text-ink tnum">{item.badge}</span>
+      )}
+    </Link>
   );
 }
+
+// The swatches preview presets that are not the live accent, so they cannot
+// read `--accent`: each shows its preset's light value, as globals.css sets it.
+const ACCENT_SWATCH: Record<string, string> = {
+  blue: "#1d5fbf",
+  violet: "#6b4dff",
+  emerald: "#00875a",
+  amber: "#b45309",
+  rose: "#c2255c",
+  graphite: "#38383a",
+};

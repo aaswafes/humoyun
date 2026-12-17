@@ -115,7 +115,9 @@ export function MobileNav() {
         // transform:none over the inline transform the swipe writes.
         style={{ animation: "hm-drawer-in 260ms var(--ease-out-apple) backwards" }}
         className={cn(
-          "absolute inset-y-0 left-0 flex w-[min(320px,86vw)] flex-col bg-sunken shadow-pop hairline-r",
+          // The ground, like the desktop column; the floating shadow (which
+          // carries its own 1px ring) is what lifts it off the page.
+          "absolute inset-y-0 left-0 flex w-[min(320px,86vw)] flex-col bg-canvas shadow-pop",
           "pt-[var(--safe-top)] pb-[var(--safe-bottom)] pl-[var(--safe-left)]",
           "transition-transform duration-200 ease-[var(--ease-out-apple)]",
         )}

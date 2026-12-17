@@ -175,7 +175,6 @@ function TourOverlay({ steps, onClose }: { steps: TourStep[]; onClose: () => voi
   const [vp, setVp] = React.useState({ w: 0, h: 0 });
   const [cardH, setCardH] = React.useState(180);
   const cardRef = React.useRef<HTMLDivElement>(null);
-  const ringRef = React.useRef<HTMLDivElement>(null);
   const nextRef = React.useRef<HTMLButtonElement>(null);
 
   const next = React.useCallback(() => {
@@ -234,22 +233,6 @@ function TourOverlay({ steps, onClose }: { steps: TourStep[]; onClose: () => voi
     };
   }, [step.anchor]);
 
-  // The glow: the ring flares twice when it lands on something new.
-  React.useEffect(() => {
-    const ring = ringRef.current;
-    if (!ring || !step.anchor || typeof ring.animate !== "function") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const anim = ring.animate(
-      [
-        { boxShadow: "0 0 0 0 var(--accent-line), 0 0 0 0 var(--accent-soft)" },
-        { boxShadow: "0 0 0 6px var(--accent-line), 0 0 32px 10px var(--accent-soft)" },
-        { boxShadow: "0 0 0 3px var(--accent-soft), 0 0 18px 4px var(--accent-soft)" },
-      ],
-      { duration: 700, iterations: 2, direction: "alternate", easing: "ease-out", delay: 280, fill: "forwards" },
-    );
-    return () => anim.cancel();
-  }, [index, step.anchor]);
-
   React.useLayoutEffect(() => {
     const h = cardRef.current?.offsetHeight;
     if (h && h !== cardH) setCardH(h);
@@ -301,15 +284,15 @@ function TourOverlay({ steps, onClose }: { steps: TourStep[]; onClose: () => voi
 
       {/* The scrim is the shadow of the cut-out, which is what lets the hole
           slide from one target to the next instead of jumping. */}
+      {/* The ring is the focus ring's colour because that is what it is: it
+          says where attention goes. It does not glow; B has no glows. */}
       <div
-        ref={ringRef}
         aria-hidden
         className={cn(
           "pointer-events-none absolute rounded-lg anim-fade",
           "transition-[left,top,width,height] duration-[260ms] ease-[var(--ease-out-apple)]",
           hole && "border-2 border-accent",
         )}
-        // The scrim is an outline because box-shadow belongs to the glow.
         style={{
           left: cut.x, top: cut.y, width: cut.w, height: cut.h,
           outline: "9999px solid var(--scrim)",
@@ -319,18 +302,18 @@ function TourOverlay({ steps, onClose }: { steps: TourStep[]; onClose: () => voi
       <div
         ref={cardRef}
         key={index}
-        className="absolute rounded-lg bg-raised p-4 shadow-[var(--shadow-pop)] anim-pop"
+        className="absolute rounded-lg bg-raised p-4 shadow-lg anim-pop"
         style={{ left: pos.x, top: pos.y, width: cardW }}
       >
         <div className="mb-1.5 flex items-start gap-2">
-          <p className="tnum flex-1 pt-1 text-[12px] uppercase tracking-[0.06em] text-ink-3">
+          <p className="tnum flex-1 pt-1 text-[12px] text-ink-3">
             {index + 1} of {steps.length}
           </p>
           <IconButton label="Close the tour" size="sm" onClick={onClose} className="-mr-1 -mt-0.5">
             <X />
           </IconButton>
         </div>
-        <h2 id="tour-title" className="text-[16px] font-semibold tracking-[-0.01em] text-ink">
+        <h2 id="tour-title" className="text-[16px] font-medium tracking-[-0.01em] text-ink">
           {step.title}
         </h2>
         <div id="tour-body" className="mt-1 text-[14px] leading-[1.5] text-ink-2">
@@ -344,7 +327,7 @@ function TourOverlay({ steps, onClose }: { steps: TourStep[]; onClose: () => voi
                 key={i}
                 className={cn(
                   "h-1.5 rounded-full transition-[width,background-color] duration-200",
-                  i === index ? "w-4 bg-accent" : "w-1.5 bg-line-strong",
+                  i === index ? "w-4 bg-ink" : "w-1.5 bg-active",
                 )}
               />
             ))}
