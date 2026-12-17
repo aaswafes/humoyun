@@ -124,7 +124,7 @@ export function AddMediaModal({ open, onClose }: { open: boolean; onClose: () =>
 
   return (
     <Modal open={open} onClose={onClose} title="Add to Films & Anime" width={520}>
-      <div className="max-h-[70vh] overflow-y-auto px-4 py-4">
+      <div className="max-h-[70vh] overflow-y-auto px-5 py-4">
         <Segmented<MediaKind>
           value={kind}
           onChange={setKind}
@@ -132,8 +132,10 @@ export function AddMediaModal({ open, onClose }: { open: boolean; onClose: () =>
           className="mb-4 w-full [&>button]:flex-1"
         />
 
-        <div className="flex gap-4">
-          <div className="w-[92px] shrink-0">
+        {/* On a phone the preview sits above the fields, so they get the
+            dialog's whole width rather than what a poster column leaves. */}
+        <div className="flex gap-4 max-sm:flex-col max-sm:gap-3">
+          <div className="w-16 shrink-0 max-sm:w-12">
             <MediaCover item={preview} />
           </div>
 
@@ -196,7 +198,7 @@ export function AddMediaModal({ open, onClose }: { open: boolean; onClose: () =>
             </div>
 
             {isFilm ? (
-              <div className="grid grid-cols-[130px_minmax(0,1fr)] items-start gap-3">
+              <div className="grid grid-cols-[130px_minmax(0,1fr)] items-start gap-3 max-sm:grid-cols-1">
                 <Field label="Runtime" hint="optional">
                   <NumberField
                     label="Runtime in minutes"
@@ -249,14 +251,14 @@ export function AddMediaModal({ open, onClose }: { open: boolean; onClose: () =>
           </div>
         </div>
 
-        <p className="mt-5 border-t border-line pt-4 text-[13px] leading-relaxed text-ink-3">
+        <p className="mt-5 border-t border-line-soft pt-4 text-[13px] leading-relaxed text-ink-3">
           {isFilm
             ? "Goes to your shelf unscheduled. Drag it onto a day in Calendar when you want to watch it — a film takes one evening, so it lands as one block."
             : "Goes to your shelf unscheduled. Drag it onto a day in Calendar, or open it and use Plan, when you want episodes laid out day by day."}
         </p>
       </div>
 
-      <div className="flex items-center justify-end gap-2 border-t border-line px-4 py-3">
+      <div className="flex items-center justify-end gap-2 border-t border-line px-5 py-3">
         <Button variant="ghost" size="sm" onClick={onClose}>Cancel</Button>
         <Button variant="primary" size="sm" disabled={!canSave} onClick={save}>
           {ADD_LABEL[kind]}

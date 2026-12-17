@@ -115,7 +115,7 @@ export function AddVideoModal({ open, onClose }: { open: boolean; onClose: () =>
 
   return (
     <Modal open={open} onClose={onClose} title="Add to YouTube" width={520}>
-      <div className="max-h-[70vh] overflow-y-auto px-4 py-4">
+      <div className="max-h-[70vh] overflow-y-auto px-5 py-4">
         <Segmented<YoutubeKind>
           value={kind}
           onChange={setKind}
@@ -123,8 +123,10 @@ export function AddVideoModal({ open, onClose }: { open: boolean; onClose: () =>
           className="mb-4 w-full [&>button]:flex-1"
         />
 
-        <div className="flex gap-4">
-          <div className="w-[92px] shrink-0">
+        {/* On a phone the preview sits above the fields, so they get the
+            dialog's whole width rather than what a poster column leaves. */}
+        <div className="flex gap-4 max-sm:flex-col max-sm:gap-3">
+          <div className="w-[112px] shrink-0 max-sm:w-20">
             <MediaCover item={preview} />
           </div>
 
@@ -151,7 +153,7 @@ export function AddVideoModal({ open, onClose }: { open: boolean; onClose: () =>
                 onKeyDown={(e) => { if (e.key === "Enter" && canSave) save(); }}
               />
             </Field>
-            {linkHint && <p className="-mt-1 text-[12px] text-ink-4">{linkHint}</p>}
+            {linkHint && <p className="-mt-1 text-[12px] text-ink-3">{linkHint}</p>}
 
             <div className="grid grid-cols-2 gap-3">
               <Field label="Channel" hint="optional">
@@ -200,7 +202,7 @@ export function AddVideoModal({ open, onClose }: { open: boolean; onClose: () =>
             </div>
 
             {single ? (
-              <div className="grid grid-cols-[130px_minmax(0,1fr)] items-start gap-3">
+              <div className="grid grid-cols-[130px_minmax(0,1fr)] items-start gap-3 max-sm:grid-cols-1">
                 <Field label="Length" hint="optional">
                   <NumberField
                     label="Length in minutes"
@@ -253,14 +255,14 @@ export function AddVideoModal({ open, onClose }: { open: boolean; onClose: () =>
           </div>
         </div>
 
-        <p className="mt-5 border-t border-line pt-4 text-[13px] leading-relaxed text-ink-3">
+        <p className="mt-5 border-t border-line-soft pt-4 text-[13px] leading-relaxed text-ink-3">
           {single
             ? "Goes to your watch-later list unscheduled. Drag it onto a day in Calendar when you want to watch it — one video is one sitting, so it lands as one block."
             : "Goes to your watch-later list unscheduled. Drag it onto a day in Calendar, or open it and use Plan, when you want the videos laid out day by day."}
         </p>
       </div>
 
-      <div className="flex items-center justify-end gap-2 border-t border-line px-4 py-3">
+      <div className="flex items-center justify-end gap-2 border-t border-line px-5 py-3">
         <Button variant="ghost" size="sm" onClick={onClose}>Cancel</Button>
         <Button variant="primary" size="sm" disabled={!canSave} onClick={save}>
           {single ? "Add video" : "Add playlist"}

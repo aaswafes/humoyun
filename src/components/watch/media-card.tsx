@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Pause, Star } from "lucide-react";
+import { Pause } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { DRAG_OK } from "@/components/ui/drag";
 import { formatDuration } from "@/lib/date";
@@ -9,6 +9,7 @@ import type { Media } from "@/lib/types";
 import { Progress } from "@/components/ui/primitives";
 import { MediaCover } from "./media-cover";
 import { round1, shortDate, statusWord } from "./media-table";
+import { RatingStars } from "./watch-fields";
 
 export interface MediaCardMeta {
   /** measured episodes a day, 0 when there is no history yet */
@@ -19,58 +20,33 @@ export interface MediaCardMeta {
   dueToday?: boolean;
 }
 
-/** Read-only stars. The card is itself a button, so nothing here may be one. */
-function Stars({ value }: { value: number }) {
-  return (
-    <span className="inline-flex items-center gap-0.5" role="img" aria-label={`Rated ${value} out of 5`}>
-      {[1, 2, 3, 4, 5].map((n) => (
-        <Star
-          key={n}
-          className={cn("size-[11px]", n <= value ? "text-warn" : "text-ink-4")}
-          fill={n <= value ? "currentColor" : "none"}
-          strokeWidth={n <= value ? 0 : 1.6}
-        />
-      ))}
-    </span>
-  );
-}
-
 /**
- * The two halves of the line under the poster. The first is always readable,
- * the second rides in on hover and focus — the sheet has it all at rest.
+ * The quiet half of the progress line: what the title is doing besides being
+ * on episode X. A series in progress says how fast it is going and when that
+ * lands it on the finale; a film says the evening it is booked for.
  */
-function detailLine(
-  item: Media, meta: MediaCardMeta | undefined, watched: number, total: number,
-): { primary: string; extra: string } {
-  const isFilm = item.total_episodes <= 1;
-  const runtime = item.runtime_min ? formatDuration(item.runtime_min) : "";
-
-  if (item.status === "paused" || item.status === "dropped") {
-    return {
-      primary: statusWord(item),
-      extra: isFilm ? runtime : `ep. ${watched} of ${total}`,
-    };
-  }
-
-  // A film has no episode maths at all — its length is the number that means
-  // something, and the only date is the evening it is booked for.
-  if (isFilm) {
-    return {
-      primary: runtime || "Film",
-      extra: meta?.finish ? shortDate(meta.finish) : item.genre ?? "",
-    };
-  }
-
-  if (item.status === "finished") {
-    return { primary: `${total} episodes`, extra: runtime ? `${runtime} each` : "" };
-  }
+function sideNote(item: Media, meta: MediaCardMeta | undefined, isFilm: boolean): string {
+  if (item.status === "paused" || item.status === "dropped") return statusWord(item);
+  if (item.status === "finished") return "";
+  if (isFilm) return meta?.finish ? shortDate(meta.finish) : "";
 
   const bits: string[] = [];
   if (meta && meta.perDay > 0) bits.push(`${round1(meta.perDay)} ep/d`);
   if (meta?.finish) bits.push(shortDate(meta.finish));
-  return { primary: `ep. ${watched} of ${total}`, extra: bits.join(" · ") };
+  return bits.join(" · ");
 }
 
+/**
+ * One title on the shelf: a 56px poster beside its title, creator and where
+ * the bookmark is. It is built like a book on the Books shelf — same tile,
+ * same rules between tiles, same progress line — so the three Consumption
+ * shelves read as one family. The poster used to be the whole card, a full
+ * column wide; now the words do the work. Progress is ink, because the poster
+ * already carries the tint.
+ *
+ * The tile draws no box of its own: the shelf card around it does, and rules
+ * between tiles are the shelf's to draw.
+ */
 export function MediaCard({
   item, meta, onOpen,
 }: {
@@ -83,10 +59,11 @@ export function MediaCard({
   const isFilm = item.total_episodes <= 1;
   const finished = item.status === "finished";
   const resting = item.status === "paused" || item.status === "dropped";
+  const unstarted = watched === 0 && !finished;
 
   // Creator and series are one identity line rather than two stacked greys.
   const identity = [item.creator || "Unknown creator", item.series].filter(Boolean).join(" · ");
-  const { primary, extra } = detailLine(item, meta, watched, total);
+  const note = sideNote(item, meta, isFilm);
 
   return (
     <button
@@ -94,66 +71,63 @@ export function MediaCard({
       {...DRAG_OK}
       onClick={() => onOpen(item)}
       className={cn(
-        "group/media flex w-full flex-col gap-2.5 rounded-lg p-2 text-left cursor-pointer",
-        "transition-[background-color,transform] duration-200 ease-[var(--ease-out-apple)]",
-        "hover:bg-hover active:scale-[0.985]",
+        "group/media flex h-full w-full cursor-pointer items-start gap-3.5 px-5 py-4 text-left max-md:px-4",
+        "transition-colors duration-150 hover:bg-hover",
       )}
     >
-      <div className="relative transition-transform duration-200 ease-[var(--ease-out-apple)] group-hover/media:-translate-y-0.5">
+      <div className="w-14 shrink-0">
         <MediaCover item={item} />
-        {resting && (
-          <span
-            className="absolute right-1.5 top-1.5 grid size-5 place-items-center rounded-full bg-raised text-ink-3 shadow-sm"
-            title={statusWord(item)}
-          >
-            <Pause className="size-2.5" fill="currentColor" strokeWidth={0} />
-          </span>
-        )}
-        {meta?.dueToday && !resting && !finished && (
-          <span
-            className="absolute right-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-raised px-1.5 py-[3px] text-[11px] font-medium leading-none text-ink-2 shadow-sm"
-            title="A watch block is due today"
-          >
-            <span aria-hidden className="size-1.5 rounded-full bg-accent" />
-            Today
-          </span>
-        )}
       </div>
 
-      <div className="min-w-0">
-        <p className="truncate text-[14px] font-medium leading-snug text-ink">{item.title || "Untitled"}</p>
-        <p className="mt-0.5 truncate text-[12.5px] text-ink-3" title={identity}>{identity}</p>
-      </div>
-
-      <div className="min-w-0">
-        <div className="flex h-4 items-center">
-          {finished && item.rating ? (
-            <Stars value={item.rating} />
-          ) : isFilm ? (
-            // Never a bar for a one-episode title: it would only ever read
-            // empty or full, and "1 of 1" says nothing.
-            <span className="inline-flex h-[18px] items-center rounded-[5px] bg-hover px-1.5 text-[12px] font-medium leading-none text-ink-2">
-              {statusWord(item)}
+      <div className="flex min-w-0 flex-1 flex-col self-stretch">
+        <div className="flex min-w-0 items-start gap-2">
+          <p className="min-w-0 flex-1 truncate text-[14px] font-medium leading-5 text-ink">
+            {item.title || "Untitled"}
+          </p>
+          {meta?.dueToday && !resting && !finished && (
+            <span
+              className="inline-flex h-5 shrink-0 items-center rounded-sm bg-hover px-1.5 text-[12px] font-medium text-ink-2"
+              title="A watch block is due today"
+            >
+              Today
             </span>
-          ) : (
-            <Progress value={watched} max={total} tint={item.color} height={3} />
           )}
         </div>
+        <p className="mt-0.5 truncate text-[13px] text-ink-3" title={identity}>{identity}</p>
 
-        <p className="mt-1 flex h-[13px] items-baseline gap-1 text-[11px] leading-[13px] tnum">
-          <span className="shrink-0 truncate text-ink-3">{primary}</span>
-          {extra && (
-            <span
-              className={cn(
-                "min-w-0 truncate text-ink-4",
-                "opacity-0 transition-opacity duration-200 ease-[var(--ease-out-apple)]",
-                "group-hover/media:opacity-100 group-focus-visible/media:opacity-100",
-              )}
-            >
-              · {extra}
-            </span>
+        <div className="mt-auto pt-2">
+          <div className="flex min-w-0 items-center justify-between gap-3 text-[12.5px] leading-4 tnum">
+            {finished ? (
+              item.rating
+                ? <RatingStars value={item.rating} size={11} className="-ml-0.5" />
+                : <span className="text-ink-3">{isFilm ? "Watched" : `${total} episodes`}</span>
+            ) : isFilm ? (
+              // A film has no episode maths at all: its state is a word and
+              // its length is the number that means something.
+              <span className="flex min-w-0 items-baseline gap-1.5">
+                <span className="text-ink-2">{statusWord(item)}</span>
+                {item.runtime_min ? (
+                  <span className="font-mono text-ink-3">{formatDuration(item.runtime_min)}</span>
+                ) : null}
+              </span>
+            ) : unstarted ? (
+              <span className="text-ink-3">{total} episodes</span>
+            ) : (
+              <span className="shrink-0 text-ink-2">Episode {watched} of {total}</span>
+            )}
+            {note && (
+              <span className="inline-flex min-w-0 items-center gap-1 text-ink-3">
+                {item.status === "paused" && <Pause className="size-3 shrink-0" aria-hidden />}
+                <span className="truncate">{note}</span>
+              </span>
+            )}
+          </div>
+          {/* Never a bar for a one-episode title: it would only ever read
+              empty or full, and "1 of 1" says nothing. */}
+          {!isFilm && !finished && !unstarted && (
+            <Progress value={watched} max={total} height={2} className="mt-2" />
           )}
-        </p>
+        </div>
       </div>
     </button>
   );

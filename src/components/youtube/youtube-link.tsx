@@ -34,13 +34,14 @@ export function OpenOnYoutube({
         target="_blank"
         rel="noreferrer noopener"
         className={cn(
-          "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-line px-2.5",
-          "text-[13px] text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink active:scale-[0.97]",
+          // The kit's secondary button, as a link: it navigates, so it is an <a>.
+          "relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md bg-control px-2.5 touch-hit",
+          "text-[13px] font-medium text-ink transition-[background-color,transform] duration-150 hover:bg-control-hover active:translate-y-px",
           className,
         )}
         title={urlLabel(url)}
       >
-        <ExternalLink className="size-3 text-ink-3" aria-hidden />
+        <ExternalLink className="size-3.5 text-ink-3" aria-hidden />
         Open on YouTube
         <VisuallyHidden>{` — ${label}`}</VisuallyHidden>
       </a>
@@ -55,8 +56,10 @@ export function OpenOnYoutube({
       aria-label={label}
       title="Open on YouTube"
       className={cn(
-        "grid size-7 cursor-pointer place-items-center rounded-full bg-raised text-ink-2 shadow-sm touch:size-9",
-        "transition-colors duration-150 hover:bg-hover hover:text-ink active:scale-[0.97]",
+        // An IconButton in all but element: ink-3 glyph, ink on hover, and a
+        // 44px fingertip area on touch without the glyph growing.
+        "relative grid size-7 cursor-pointer place-items-center rounded-md text-ink-3 touch-hit",
+        "transition-[background-color,color,transform] duration-150 hover:bg-hover hover:text-ink active:translate-y-px",
         className,
       )}
     >

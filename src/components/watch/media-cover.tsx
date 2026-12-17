@@ -13,12 +13,20 @@ const GLYPH: Record<MediaKind, React.ComponentType<{ className?: string }>> = {
   series: Tv,
 };
 
+/** YouTube artwork is a 16:9 frame; a film or a show is a 2:3 poster. */
+export const isVideoKind = (kind: MediaKind): boolean => kind === "youtube" || kind === "playlist";
+
 /**
- * A title needs a face. With no artwork we draw one: the tint fills the
- * poster, a bar runs along the top where a book would have a spine, the kind
- * glyph sits in the corner so a film reads as a film at a glance, and the
- * title sits in the display serif. `cover_url` wins whenever the user has
- * supplied real artwork.
+ * A title needs a face. With no artwork we draw one: the soft tint fills it, a
+ * thin bar in the tint runs along the top, and the kind glyph says film, anime
+ * or video at a glance. `cover_url` wins whenever the user has supplied real
+ * artwork.
+ *
+ * The face is drawn small almost everywhere (a 44px poster on the shelf, 24px
+ * in the ledger, 34px in the calendar rail), so what it shows is decided by
+ * its own width, not by the caller: below 88px only the glyph, centred; from
+ * 88px up, as in the sheet, the title in plain Geist with the glyph in the
+ * corner. Words are never set in the display face, which is for numbers.
  */
 export function MediaCover({ item, className }: { item: Media; className?: string }) {
   // Remember which URL failed rather than a bare boolean, so a new URL retries itself.
@@ -33,8 +41,9 @@ export function MediaCover({ item, className }: { item: Media; className?: strin
     <div
       className={cn(
         `tint-${item.color}`,
-        "relative isolate aspect-[2/3] w-full overflow-hidden rounded-md shadow-sm",
-        "transition-[opacity,box-shadow] duration-200 ease-[var(--ease-out-apple)]",
+        "@container relative isolate w-full overflow-hidden rounded-sm shadow-sm",
+        isVideoKind(item.kind) ? "aspect-video" : "aspect-[2/3]",
+        "transition-opacity duration-200 ease-[var(--ease-out-apple)]",
         dim && "opacity-60",
         className,
       )}
@@ -50,18 +59,28 @@ export function MediaCover({ item, className }: { item: Media; className?: strin
         />
       ) : (
         <>
-          <span aria-hidden className="absolute inset-x-0 top-0 h-[5px]" style={{ background: "var(--tint)" }} />
+          <span aria-hidden className="absolute inset-x-0 top-0 h-[3px]" style={{ background: "var(--tint)" }} />
           {/* The glyph is texture on the poster, not a status, so it stays in the tint. */}
           <span
             aria-hidden
-            className="absolute right-2.5 top-3 opacity-50"
+            className="absolute inset-0 grid place-items-center opacity-60 @min-[88px]:hidden"
             style={{ color: "var(--tint-ink)" }}
           >
             <Glyph className="size-3.5" />
           </span>
-          <div className="absolute inset-0 flex items-end p-3">
+          <span
+            aria-hidden
+            className="absolute right-2 top-2.5 hidden opacity-50 @min-[88px]:block"
+            style={{ color: "var(--tint-ink)" }}
+          >
+            <Glyph className="size-3.5" />
+          </span>
+          <div className="absolute inset-0 hidden items-end p-2.5 @min-[88px]:flex">
             <span
-              className="display-serif line-clamp-5 text-[18px] leading-[1.18]"
+              className={cn(
+                "text-[13px] font-medium leading-[1.25] tracking-[-0.01em]",
+                isVideoKind(item.kind) ? "line-clamp-2" : "line-clamp-3",
+              )}
               style={{ color: "var(--tint-ink)" }}
             >
               {item.title || "Untitled"}

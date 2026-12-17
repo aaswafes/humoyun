@@ -3,7 +3,7 @@
 import * as React from "react";
 import { ArrowDownNarrowWide, ArrowUpNarrowWide, Search, X } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { IconButton, Segmented } from "@/components/ui/primitives";
+import { IconButton, Input, Segmented } from "@/components/ui/primitives";
 import { MenuItem, MenuLabel, MenuSeparator, Popover } from "@/components/ui/overlays";
 import { Select } from "@/components/ui/form";
 import type { SortDir } from "@/components/watch/media-table";
@@ -73,20 +73,15 @@ export function YoutubeToolbar({
   return (
     <div className={cn("flex flex-wrap items-center gap-2", className)}>
       <div className="relative min-w-[180px] flex-1 sm:max-w-[260px]">
-        <Search className="pointer-events-none absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-ink-4" aria-hidden />
-        <input
+        <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-ink-3" aria-hidden />
+        <Input
           id={inputId}
           type="search"
           value={query}
           onChange={(e) => onQuery(e.target.value)}
           aria-label="Search videos and playlists by title, channel, genre, topic or series"
           placeholder="Search title, channel, genre, topic"
-          className={cn(
-            "h-8 w-full rounded-md border border-line bg-transparent pl-7 pr-8 touch:h-10 text-[14px] text-ink",
-            "transition-[border-color,box-shadow] duration-150 placeholder:text-ink-4",
-            "hover:border-line-strong focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent-soft",
-            "[&::-webkit-search-cancel-button]:appearance-none",
-          )}
+          className="h-8 pl-8 pr-8 placeholder:text-ink-4 [&::-webkit-search-cancel-button]:appearance-none"
         />
         {query && (
           <IconButton
@@ -101,7 +96,6 @@ export function YoutubeToolbar({
       </div>
 
       <Segmented<YoutubeStatusFilter>
-        size="sm"
         value={filter}
         onChange={onFilter}
         options={FILTERS}
@@ -109,7 +103,7 @@ export function YoutubeToolbar({
       />
 
       {/* the segmented control does not fit narrow screens, so it becomes a menu */}
-      <div className="w-[116px] md:hidden">
+      <div className="w-[124px] md:hidden">
         <Select<YoutubeStatusFilter>
           label="Filter by status"
           value={filter}
@@ -121,7 +115,7 @@ export function YoutubeToolbar({
 
       <div className="ml-auto flex items-center gap-1">
         {count !== total && (
-          <span className="hidden pr-1 text-[12.5px] text-ink-4 tnum sm:inline">
+          <span className="hidden pr-1 text-[13px] text-ink-3 tnum sm:inline">
             {count} of {total}
           </span>
         )}
@@ -143,7 +137,7 @@ export function YoutubeToolbar({
                 + "."
               }
               className={cn(
-                "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md px-2 text-[13.5px] touch:h-10 text-ink-2",
+                "relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-[13px] text-ink-2 touch-hit",
                 "transition-colors duration-150 hover:bg-hover hover:text-ink",
               )}
             >

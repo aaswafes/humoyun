@@ -16,7 +16,7 @@ function useSticky(key: string, fallback: boolean): [boolean, (next: boolean) =>
   return useStoredBool(key, fallback);
 }
 
-function Stat({
+export function Stat({
   label, display, positive, unit, footnote,
 }: {
   label: string;
@@ -28,15 +28,69 @@ function Stat({
 }) {
   return (
     <div className="min-w-0">
-      <p className="text-[12.5px] text-ink-3">{label}</p>
-      <p className="mt-1 flex items-baseline gap-1.5">
+      <p className="text-[13px] text-ink-3">{label}</p>
+      <p className="mt-1.5 flex items-baseline gap-1.5">
         <span className={cn("display-serif text-[22px] leading-none tnum", positive ? "text-ink" : "text-ink-4")}>
           {display}
         </span>
-        <span className="text-[12.5px] text-ink-4">{unit}</span>
+        <span className="text-[13px] text-ink-3">{unit}</span>
       </p>
-      <p className="mt-0.5 truncate text-[12px] text-ink-4 tnum">{footnote}</p>
+      <p className="mt-1 truncate text-[12px] text-ink-3 tnum">{footnote}</p>
     </div>
+  );
+}
+
+/**
+ * The folded insights card both watch shelves open with. It is the same card
+ * the Books shelf opens with: one 44px fold row (chevron, "Insights", and a
+ * summary that already answers the question) running edge to edge, the stats
+ * behind it. Folded by default and remembered per shelf — the shelf is what
+ * the page is for, this supports it.
+ */
+export function InsightsCard({
+  storageKey, summary, children, className,
+}: {
+  storageKey: string;
+  summary: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const [open, setOpen] = useSticky(storageKey, false);
+  const bodyId = React.useId();
+
+  return (
+    <section className={cn("overflow-hidden rounded-lg border border-line bg-raised", className)}>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={bodyId}
+        onClick={() => setOpen(!open)}
+        className={cn(
+          "flex min-h-11 w-full min-w-0 cursor-pointer items-center gap-2.5 px-5 text-left max-md:px-4",
+          "transition-colors duration-150 hover:bg-hover",
+        )}
+      >
+        <ChevronRight
+          aria-hidden
+          className={cn(
+            "size-3.5 shrink-0 text-ink-3 transition-transform duration-200 ease-[var(--ease-out-apple)]",
+            open && "rotate-90",
+          )}
+        />
+        <span className="shrink-0 text-[14px] font-medium text-ink">Insights</span>
+        <span className="min-w-0 flex-1 truncate text-[13px] text-ink-3 tnum">{summary}</span>
+      </button>
+
+      {open && (
+        <div
+          id={bodyId}
+          className="px-5 pb-6 pt-2 max-md:px-4"
+          style={{ animation: "hm-slide-up 200ms var(--ease-out-apple) both" }}
+        >
+          {children}
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -54,8 +108,6 @@ export function WatchInsights({
   finished: number;
   className?: string;
 }) {
-  const [open, setOpen] = useSticky("humoyun.watch.insightsOpen", false);
-
   const today = todayISO();
   const month = today.slice(0, 7);
   const prevMonth = addMonths(today, -1).slice(0, 7);
@@ -79,79 +131,50 @@ export function WatchInsights({
     : "Finished titles, episodes and streak — nothing watched yet";
 
   return (
-    <section className={className}>
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-        className={cn(
-          "-mx-1 flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-md px-1 py-2 touch:py-3 text-left",
-          "transition-colors duration-150 hover:bg-hover",
-        )}
-      >
-        <ChevronRight
-          aria-hidden
-          className={cn(
-            "size-3 shrink-0 text-ink-4 transition-transform duration-200 ease-[var(--ease-out-apple)]",
-            open && "rotate-90",
-          )}
+    <InsightsCard storageKey="humoyun.watch.insightsOpen" summary={summary} className={className}>
+      <div className={cn("grid grid-cols-2 gap-x-6 gap-y-5", hours > 0 ? "sm:grid-cols-4" : "sm:grid-cols-3")}>
+        <VisuallyHidden>
+          {`${finished} titles finished in ${yearOf(today)}. `}
+          {`${thisMonth.episodes} episodes in ${monthName(today)}`}
+          {hours > 0 ? `, ${hours} hours watched. ` : ". "}
+          {`Current watch streak ${streak.current} days, best ${streak.best}.`}
+        </VisuallyHidden>
+
+        <Stat
+          label="Finished"
+          display={finished.toLocaleString()}
+          positive={finished > 0}
+          unit={finished === 1 ? "title" : "titles"}
+          footnote={`In ${yearOf(today)}`}
         />
-        <span className="shrink-0 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">
-          Insights
-        </span>
-        <span className="min-w-0 flex-1 truncate text-[13px] text-ink-3 tnum">{summary}</span>
-      </button>
-
-      {open && (
-        <div
-          className="pb-6 pt-1"
-          style={{ animation: "hm-slide-up 200ms var(--ease-out-apple) both" }}
-        >
-          <div className={cn("grid grid-cols-2 gap-x-6 gap-y-5", hours > 0 ? "sm:grid-cols-4" : "sm:grid-cols-3")}>
-            <VisuallyHidden>
-              {`${finished} titles finished in ${yearOf(today)}. `}
-              {`${thisMonth.episodes} episodes in ${monthName(today)}`}
-              {hours > 0 ? `, ${hours} hours watched. ` : ". "}
-              {`Current watch streak ${streak.current} days, best ${streak.best}.`}
-            </VisuallyHidden>
-
-            <Stat
-              label="Finished"
-              display={finished.toLocaleString()}
-              positive={finished > 0}
-              unit={finished === 1 ? "title" : "titles"}
-              footnote={`In ${yearOf(today)}`}
-            />
-            <Stat
-              label="Episodes"
-              display={thisMonth.episodes.toLocaleString()}
-              positive={thisMonth.episodes > 0}
-              unit="watched"
-              footnote={
-                lastMonth.episodes > 0
-                  ? `${monthName(today)} · ${lastMonth.episodes} last month`
-                  : monthName(today)
-              }
-            />
-            <Stat
-              label="Streak"
-              display={streak.current.toLocaleString()}
-              positive={streak.current > 0}
-              unit={streak.current === 1 ? "day" : "days"}
-              footnote={streak.best > 0 ? `Best run ${streak.best} days` : "Days watched in a row"}
-            />
-            {hours > 0 && (
-              <Stat
-                label="Hours"
-                display={String(hours)}
-                positive
-                unit="hours"
-                footnote={`${monthName(today)} · ${thisMonth.activeDays} ${thisMonth.activeDays === 1 ? "day" : "days"}`}
-              />
-            )}
-          </div>
-        </div>
-      )}
-    </section>
+        <Stat
+          label="Episodes"
+          display={thisMonth.episodes.toLocaleString()}
+          positive={thisMonth.episodes > 0}
+          unit="watched"
+          footnote={
+            lastMonth.episodes > 0
+              ? `${monthName(today)} · ${lastMonth.episodes} last month`
+              : monthName(today)
+          }
+        />
+        <Stat
+          label="Streak"
+          display={streak.current.toLocaleString()}
+          positive={streak.current > 0}
+          unit={streak.current === 1 ? "day" : "days"}
+          footnote={streak.best > 0 ? `Best run ${streak.best} days` : "Days watched in a row"}
+        />
+        {hours > 0 && (
+          <Stat
+            label="Hours"
+            display={String(hours)}
+            positive
+            unit="hours"
+            footnote={`${monthName(today)} · ${thisMonth.activeDays} ${thisMonth.activeDays === 1 ? "day" : "days"}`}
+          />
+        )}
+      </div>
+    </InsightsCard>
   );
 }

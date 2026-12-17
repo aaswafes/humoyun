@@ -3,10 +3,10 @@
 import * as React from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { addDays, diffDays, formatDate, toISO, todayISO, yearOf } from "@/lib/date";
+import { addDays, diffDays, formatDate, formatDuration, toISO, todayISO, yearOf } from "@/lib/date";
 import { MEDIA_KIND_LABELS, type Media, type Task } from "@/lib/types";
 import { Progress } from "@/components/ui/primitives";
-import { VisuallyHidden } from "@/components/ui/form";
+import { MediaCover } from "./media-cover";
 
 // =========================================================
 // What a ticked watch block is worth.
@@ -300,25 +300,26 @@ export function sortMediaRows(rows: MediaRow[], key: MediaSortKey, dir: SortDir)
 // Table
 // =========================================================
 
-const COLUMNS: { key: MediaSortKey; label: string; numeric?: boolean; hideBelow?: string }[] = [
+// The ledger. Column headers are 12px sentence case; numbers sit right in
+// tnum; a duration is a clock-like figure, so it is set in mono. Status is a
+// word in ink-3, never a coloured dot: on this shelf nothing but "now" earns
+// a colour.
+const COLUMNS: {
+  key: MediaSortKey | null; label: string; numeric?: boolean; hideBelow?: string;
+  /** the breakpoints at which this column is the last one showing */
+  end?: string;
+}[] = [
   { key: "title", label: "Title" },
   { key: "creator", label: "Creator", hideBelow: "sm:table-cell" },
-  { key: "kind", label: "Kind", hideBelow: "md:table-cell" },
-  { key: "genre", label: "Genre", hideBelow: "lg:table-cell" },
-  { key: "episodes", label: "Episodes", numeric: true },
-  { key: "progress", label: "Progress", numeric: true },
-  { key: "pace", label: "Pace", numeric: true, hideBelow: "md:table-cell" },
-  { key: "finish", label: "Finish", numeric: true, hideBelow: "lg:table-cell" },
+  { key: "kind", label: "Kind", hideBelow: "lg:table-cell" },
+  { key: "genre", label: "Genre", hideBelow: "xl:table-cell" },
+  // There is no status sort: the filter above the table already splits by it.
+  { key: null, label: "Status", hideBelow: "md:table-cell" },
+  { key: "episodes", label: "Episodes", numeric: true, hideBelow: "sm:table-cell" },
+  { key: "progress", label: "Progress", numeric: true, end: "max-md:pr-5" },
+  { key: "pace", label: "Pace", numeric: true, hideBelow: "md:table-cell", end: "md:max-lg:pr-5" },
+  { key: "finish", label: "Finish", numeric: true, hideBelow: "lg:table-cell", end: "pr-5" },
 ];
-
-const STATUS_COLOR: Record<Media["status"], string> = {
-  watching: "var(--accent)",
-  planned: "var(--ink-3)",
-  finished: "var(--success)",
-  // Setting a title aside is information, not a failure — it stays grey.
-  paused: "var(--ink-4)",
-  dropped: "var(--ink-4)",
-};
 
 export const MEDIA_STATUS_LABEL: Record<Media["status"], string> = {
   watching: "Watching", planned: "Planned", finished: "Finished",
@@ -331,6 +332,68 @@ export const statusWord = (item: Media): string =>
 
 const Dash = () => <span className="text-ink-4">—</span>;
 
+/**
+ * The first cell carries the card's 20px edge; the rest share 12px gutters.
+ * The trailing edge is set per column (`end` below), because which column is
+ * last changes as narrower screens drop columns.
+ */
+export const LEDGER_CELL = "px-3 first:pl-5";
+
+/** One sortable column header. Shared with the YouTube ledger. */
+export function LedgerHeader<K extends string>({
+  label, sortKey, numeric, hideBelow, end, sort, dir, onSort,
+}: {
+  label: React.ReactNode;
+  sortKey: K | null;
+  numeric?: boolean;
+  hideBelow?: string;
+  end?: string;
+  sort: K;
+  dir: SortDir;
+  onSort: (key: K) => void;
+}) {
+  const active = sortKey !== null && sort === sortKey;
+  return (
+    <th
+      scope="col"
+      aria-sort={sortKey === null ? undefined : active ? (dir === "asc" ? "ascending" : "descending") : "none"}
+      className={cn(
+        LEDGER_CELL, "h-9 whitespace-nowrap text-[12px] font-normal text-ink-3",
+        numeric && "text-right",
+        hideBelow && `hidden ${hideBelow}`,
+        end,
+      )}
+    >
+      {sortKey === null ? label : (
+        <button
+          type="button"
+          onClick={() => onSort(sortKey)}
+          className={cn(
+            "relative -mx-1 inline-flex h-7 cursor-pointer items-center gap-1 rounded-sm px-1 touch-hit [--touch-hit:-8px_-2px]",
+            "transition-colors duration-150",
+            active ? "text-ink" : "hover:text-ink",
+            numeric && "flex-row-reverse",
+          )}
+        >
+          {label}
+          {active
+            ? (dir === "asc" ? <ChevronUp className="size-3" aria-hidden /> : <ChevronDown className="size-3" aria-hidden />)
+            : <ChevronDown className="size-3 opacity-0" aria-hidden />}
+        </button>
+      )}
+    </th>
+  );
+}
+
+/** The small poster at the head of a ledger row. */
+export function LedgerThumb({ item }: { item: Media }) {
+  return (
+    <div className="w-6 shrink-0 [&:has(.aspect-video)]:w-10">
+      <MediaCover item={item} className="shadow-sm" />
+    </div>
+  );
+}
+
 export function MediaTable({
   rows, sort, dir, onSort, onOpen, className,
 }: {
@@ -342,8 +405,9 @@ export function MediaTable({
   className?: string;
 }) {
   return (
-    <div className={cn("overflow-x-auto rounded-lg border border-line", className)}>
-      <table className="w-full min-w-[620px] border-collapse text-left">
+    // A wide ledger scrolls inside its own card; the page never widens.
+    <div className={cn("overflow-x-auto overscroll-x-contain rounded-lg border border-line bg-raised", className)}>
+      <table className="w-full border-collapse text-left sm:min-w-[640px]">
         {/* A caption may not be wrapped, so it carries the hiding styles itself. */}
         <caption
           className="absolute size-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]"
@@ -353,118 +417,112 @@ export function MediaTable({
           Films are a single sitting, so their episode, progress and pace cells read as a dash.
         </caption>
         <thead>
-          <tr className="hairline-b">
-            {COLUMNS.map((col) => {
-              const active = sort === col.key;
-              return (
-                <th
-                  key={col.key}
-                  scope="col"
-                  aria-sort={active ? (dir === "asc" ? "ascending" : "descending") : "none"}
-                  className={cn(
-                    "bg-sunken px-2 py-1.5 font-medium",
-                    col.hideBelow && `hidden ${col.hideBelow}`,
-                  )}
-                >
-                  <button
-                    type="button"
-                    onClick={() => onSort(col.key)}
-                    className={cn(
-                      "inline-flex h-6 items-center gap-1 rounded-sm px-1 -mx-1 cursor-pointer",
-                      "text-[12px] font-semibold uppercase tracking-[0.06em] transition-colors",
-                      active ? "text-ink" : "text-ink-3 hover:text-ink-2",
-                      col.numeric && "w-full justify-end",
-                    )}
-                  >
-                    {col.label}
-                    {active
-                      ? (dir === "asc" ? <ChevronUp className="size-3" /> : <ChevronDown className="size-3" />)
-                      : <ChevronDown className="size-3 opacity-0" aria-hidden />}
-                  </button>
-                </th>
-              );
-            })}
+          <tr className="border-b border-line">
+            {COLUMNS.map((col) => (
+              <LedgerHeader<MediaSortKey>
+                key={col.label}
+                label={col.label}
+                sortKey={col.key}
+                numeric={col.numeric}
+                hideBelow={col.hideBelow}
+                end={col.end}
+                sort={sort}
+                dir={dir}
+                onSort={onSort}
+              />
+            ))}
           </tr>
         </thead>
 
         <tbody>
-          {rows.map(({ item, isFilm, watched, total, progress, perDay, finish }, i) => {
-            // The sub-line carries whatever a film would otherwise have nowhere to say.
-            const sub = [item.series, isFilm && item.runtime_min ? `${item.runtime_min}m` : null]
-              .filter(Boolean).join(" · ");
-            return (
-              <tr key={item.id} className={cn("transition-colors hover:bg-hover", i > 0 && "hairline-t")}>
-                <td className="px-2 py-1.5">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <span
-                      className="size-1.5 shrink-0 rounded-full"
-                      style={{ background: STATUS_COLOR[item.status] }}
-                      title={statusWord(item)}
-                    />
-                    <VisuallyHidden>{statusWord(item)}. </VisuallyHidden>
-                    <div className="min-w-0">
-                      <button
-                        type="button"
-                        onClick={() => onOpen(item)}
-                        className="block max-w-full truncate text-left text-[14px] font-medium text-ink cursor-pointer transition-colors hover:text-accent"
-                      >
-                        {item.title || "Untitled"}
-                      </button>
-                      {sub && <span className="block truncate text-[12px] text-ink-4">{sub}</span>}
-                    </div>
-                  </div>
-                </td>
-
-                <td className="hidden truncate px-2 py-1.5 text-[13.5px] text-ink-2 sm:table-cell">
-                  {item.creator || <Dash />}
-                </td>
-
-                <td className="hidden px-2 py-1.5 text-[13.5px] text-ink-2 md:table-cell">
-                  {MEDIA_KIND_LABELS[item.kind]}
-                </td>
-
-                {/* Genre carries the topic beside it — two facets, one column,
-                    so the table does not grow a column per facet. */}
-                <td className="hidden truncate px-2 py-1.5 text-[13.5px] lg:table-cell">
-                  {item.genre ? <span className="text-ink-2">{item.genre}</span> : <Dash />}
-                  {item.topic && <span className="ml-1.5 text-[12.5px] text-ink-4">{item.topic}</span>}
-                </td>
-
-                {/* A film is one sitting. "1" would read as a count worth tracking. */}
-                <td className="px-2 py-1.5 text-right text-[13.5px] text-ink-2 tnum">
-                  {isFilm ? <Dash /> : total.toLocaleString()}
-                </td>
-
-                <td className="px-2 py-1.5">
-                  {isFilm ? (
-                    <div className="text-right text-[13.5px]"><Dash /></div>
-                  ) : (
-                    <div className="flex items-center justify-end gap-2">
-                      <Progress
-                        value={progress * 100}
-                        tint={item.color}
-                        height={4}
-                        className="hidden w-[64px] sm:block"
-                      />
-                      <span className="w-[52px] text-right text-[13.5px] text-ink-2 tnum">
-                        {watched}/{total}
+          {rows.map(({ item, isFilm, watched, total, progress, perDay, finish }) => (
+            <tr
+              key={item.id}
+              className="border-t border-line-soft transition-colors duration-150 first:border-t-0 hover:bg-hover"
+            >
+              {/* The title takes what the other columns leave, and truncates
+                  inside it (`max-w-0`), so a long title never pushes the
+                  numbers out of the card on a phone. */}
+              <td className={cn(LEDGER_CELL, "w-full max-w-0 py-2.5")}>
+                <div className="flex min-w-0 items-center gap-3">
+                  <LedgerThumb item={item} />
+                  <div className="min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => onOpen(item)}
+                      className="relative block max-w-full cursor-pointer truncate text-left text-[14px] font-medium text-ink underline-offset-2 hover:underline touch-hit [--touch-hit:-6px_-4px]"
+                    >
+                      {item.title || "Untitled"}
+                    </button>
+                    {/* What the hidden columns would say, so a phone loses nothing. */}
+                    <p className="flex min-w-0 items-baseline gap-1 truncate text-[13px] text-ink-3">
+                      <span className="truncate sm:hidden">{item.creator || "Unknown creator"}</span>
+                      {item.series && (
+                        <span className="truncate"><span aria-hidden className="sm:hidden">· </span>{item.series}</span>
+                      )}
+                      {isFilm && item.runtime_min ? (
+                        <span className="shrink-0">
+                          <span aria-hidden className={item.series ? "" : "sm:hidden"}>· </span>
+                          <span className="font-mono tnum">{formatDuration(item.runtime_min)}</span>
+                        </span>
+                      ) : null}
+                      <span className="shrink-0 md:hidden">
+                        <span aria-hidden className={item.series || (isFilm && item.runtime_min) ? "" : "sm:hidden"}>· </span>
+                        {statusWord(item)}
                       </span>
-                    </div>
-                  )}
-                </td>
+                    </p>
+                  </div>
+                </div>
+              </td>
 
-                <td className="hidden px-2 py-1.5 text-right text-[13.5px] tnum md:table-cell">
-                  {isFilm || perDay <= 0
-                    ? <Dash />
-                    : <span className="text-ink-2">{round1(perDay)} ep/d</span>}
-                </td>
+              <td className={cn(LEDGER_CELL, "hidden max-w-[200px] truncate text-[14px] text-ink-2 sm:table-cell")}>
+                {item.creator || <Dash />}
+              </td>
 
-                <td className="hidden px-2 py-1.5 text-right text-[13.5px] tnum lg:table-cell">
-                  {finish ? <span className="text-ink-2">{shortDate(finish)}</span> : <Dash />}
-                </td>
-              </tr>
-            );
-          })}
+              <td className={cn(LEDGER_CELL, "hidden text-[14px] text-ink-2 lg:table-cell")}>
+                {MEDIA_KIND_LABELS[item.kind]}
+              </td>
+
+              {/* Genre carries the topic under it: two facets, one column, so
+                  the table does not grow a column per facet. */}
+              <td className={cn(LEDGER_CELL, "hidden max-w-[200px] xl:table-cell")}>
+                <p className="truncate text-[14px] text-ink-2">{item.genre || <Dash />}</p>
+                {item.topic && <p className="truncate text-[13px] text-ink-3">{item.topic}</p>}
+              </td>
+
+              <td className={cn(LEDGER_CELL, "hidden whitespace-nowrap text-[14px] text-ink-3 md:table-cell")}>
+                {statusWord(item)}
+              </td>
+
+              {/* A film is one sitting. "1" would read as a count worth tracking. */}
+              <td className={cn(LEDGER_CELL, "hidden text-right text-[14px] text-ink-2 tnum sm:table-cell")}>
+                {isFilm ? <Dash /> : total.toLocaleString()}
+              </td>
+
+              <td className={cn(LEDGER_CELL, "max-md:pr-5")}>
+                {isFilm ? (
+                  <div className="text-right text-[14px]"><Dash /></div>
+                ) : (
+                  <div className="flex items-center justify-end gap-2.5">
+                    <Progress value={progress * 100} height={2} className="hidden w-14 sm:block" />
+                    <span className="whitespace-nowrap text-right text-[14px] text-ink-2 tnum">
+                      {watched}<span className="text-ink-3">/{total}</span>
+                    </span>
+                  </div>
+                )}
+              </td>
+
+              <td className={cn(LEDGER_CELL, "hidden whitespace-nowrap text-right text-[14px] tnum md:table-cell md:max-lg:pr-5")}>
+                {isFilm || perDay <= 0
+                  ? <Dash />
+                  : <span className="text-ink-2">{round1(perDay)} ep/d</span>}
+              </td>
+
+              <td className={cn(LEDGER_CELL, "hidden whitespace-nowrap pr-5 text-right text-[14px] tnum lg:table-cell")}>
+                {finish ? <span className="text-ink-2">{shortDate(finish)}</span> : <Dash />}
+              </td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>

@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/date";
 import { MiniCalendar } from "@/components/ui/mini-calendar";
 import { Popover } from "@/components/ui/overlays";
+import { FIELD_FOCUS } from "@/components/ui/primitives";
 
 // =========================================================
 // The small controls this surface builds its forms from.
@@ -87,18 +88,18 @@ export function Disclosure({
           aria-expanded={open}
           onClick={() => setOpen(!open)}
           className={cn(
-            "-mx-1 flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md px-1 py-2 touch:py-3 text-left",
+            "-mx-1.5 flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md px-1.5 text-left",
             "transition-colors duration-150 hover:bg-hover",
           )}
         >
           <ChevronRight
             aria-hidden
             className={cn(
-              "size-3 shrink-0 text-ink-4 transition-transform duration-200 ease-[var(--ease-out-apple)]",
+              "size-3.5 shrink-0 text-ink-3 transition-transform duration-200 ease-[var(--ease-out-apple)]",
               open && "rotate-90",
             )}
           />
-          <span className="shrink-0 text-[13.5px] font-medium text-ink-2">{label}</span>
+          <span className="shrink-0 text-[14px] font-medium text-ink">{label}</span>
           {summary != null && (
             <span className="min-w-0 flex-1 truncate text-[13px] text-ink-3 tnum">{summary}</span>
           )}
@@ -140,7 +141,8 @@ export function Field({
   // A div, not a <label> — several of these wrap buttons that open popovers,
   // and an implicit label would fire the trigger twice. Controls that can take
   // an id get a proper <label for>; the rest carry their own aria-label.
-  const caption = "text-[12.5px] font-medium text-ink-3";
+  // The kit's caption: 13px medium ink-2, sentence case.
+  const caption = "text-[13px] font-medium text-ink-2";
   const generated = React.useId();
 
   const single = !plain && React.isValidElement(children) ? children : null;
@@ -155,7 +157,7 @@ export function Field({
         {controlId
           ? <label htmlFor={controlId} className={cn(caption, "cursor-pointer")}>{label}</label>
           : <span className={caption}>{label}</span>}
-        {hint && <span className="text-[12px] text-ink-4">{hint}</span>}
+        {hint && <span className="ml-auto text-[12px] text-ink-3">{hint}</span>}
       </div>
       {control}
     </div>
@@ -191,8 +193,14 @@ export function NumberField({
   return (
     <div
       className={cn(
-        "flex h-8 items-center rounded-md border border-line bg-transparent",
-        "transition-[border-color] duration-150 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent-soft hover:border-line-strong",
+        // The kit's field: h-9, raised fill, line-strong border that turns
+        // accent while any part of it has focus.
+        "flex h-9 items-center rounded-md border border-line-strong bg-raised touch:h-10",
+        "transition-[border-color] duration-150 hover:border-ink-4 focus-within:border-accent",
+        // The focus ring moves from the bare input to the whole box, drawn
+        // over the border like the kit's fields (FIELD_FOCUS).
+        "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-[-1px]",
+        "has-[input:focus-visible]:outline-solid has-[input:focus-visible]:outline-accent",
         className,
       )}
     >
@@ -201,7 +209,7 @@ export function NumberField({
         aria-label={`Decrease ${label}`}
         onClick={() => onChange(clamp(value - step))}
         disabled={value <= min}
-        className="grid h-full w-8 shrink-0 place-items-center rounded-l-md text-ink-3 hover:bg-hover hover:text-ink cursor-pointer transition-colors disabled:pointer-events-none disabled:opacity-30"
+        className="grid h-full w-8 shrink-0 cursor-pointer place-items-center rounded-l-[5px] text-ink-3 transition-colors hover:bg-hover hover:text-ink disabled:pointer-events-none disabled:opacity-30 touch:w-10"
       >
         <Minus className="size-3.5" />
       </button>
@@ -216,15 +224,17 @@ export function NumberField({
           if (next !== "") onChange(clamp(Number(next)));
         }}
         onBlur={() => setDraft(String(value))}
-        className="min-w-0 flex-1 bg-transparent text-center text-[14px] text-ink outline-none tnum"
+        // The box draws the focus ring for the whole control (above), so the
+        // bare input inside it does not draw a second one.
+        className="min-w-0 flex-1 bg-transparent text-center text-[14px] text-ink tnum focus-visible:outline-none!"
       />
-      {suffix && <span className="pr-1 text-[12.5px] text-ink-3">{suffix}</span>}
+      {suffix && <span className="pr-1 text-[13px] text-ink-3">{suffix}</span>}
       <button
         type="button"
         aria-label={`Increase ${label}`}
         onClick={() => onChange(clamp(value + step))}
         disabled={value >= max}
-        className="grid h-full w-8 shrink-0 place-items-center rounded-r-md text-ink-3 hover:bg-hover hover:text-ink cursor-pointer transition-colors disabled:pointer-events-none disabled:opacity-30"
+        className="grid h-full w-8 shrink-0 cursor-pointer place-items-center rounded-r-[5px] text-ink-3 transition-colors hover:bg-hover hover:text-ink disabled:pointer-events-none disabled:opacity-30 touch:w-10"
       >
         <Plus className="size-3.5" />
       </button>
@@ -255,8 +265,8 @@ export function DateField({
           id={id}
           aria-label={label}
           className={cn(
-            "flex h-8 w-full items-center gap-2 rounded-md border border-line px-2.5 text-[14px] text-ink",
-            "cursor-pointer transition-colors duration-150 hover:border-line-strong hover:bg-hover",
+            "flex h-9 w-full cursor-pointer items-center gap-2 rounded-md border border-line-strong bg-raised px-3 text-[14px] text-ink touch:h-10",
+            FIELD_FOCUS,
             className,
           )}
         >
@@ -292,7 +302,9 @@ export function RatingStars({
 
   const star = (n: number) => (
     <Star
-      className={cn(n <= shown ? "text-warn" : "text-ink-4")}
+      // Ink, not gold: a rating is a fact about the title, not a state that
+      // needs attention, so it stays in the achromatic interface.
+      className={cn(n <= shown ? "text-ink-2" : "text-ink-4")}
       style={{ width: size, height: size }}
       fill={n <= shown ? "currentColor" : "none"}
       strokeWidth={n <= shown ? 0 : 1.6}
@@ -325,7 +337,7 @@ export function RatingStars({
           aria-pressed={value === n}
           onMouseEnter={() => setHover(n)}
           onClick={() => onChange(value === n ? null : n)}
-          className="grid place-items-center rounded-sm p-0.5 cursor-pointer transition-transform duration-150 ease-[var(--ease-out-apple)] hover:scale-110 active:scale-95"
+          className="relative grid cursor-pointer place-items-center rounded-sm p-1 touch-hit [--touch-hit:-6px_0px] transition-transform duration-150 ease-[var(--ease-out-apple)] active:translate-y-px"
         >
           {star(n)}
         </button>
@@ -363,9 +375,9 @@ export function SuggestInput({
         onBlur={() => onCommit(value)}
         onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
         className={cn(
-          "w-full h-8 px-2.5 rounded-md bg-transparent border border-line text-[14px] text-ink",
-          "transition-[border-color,box-shadow] duration-150 placeholder:text-ink-4",
-          "hover:border-line-strong focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft",
+          "w-full h-9 px-3 rounded-md bg-raised border border-line-strong text-[14px] text-ink touch:h-10",
+          "placeholder:text-ink-4",
+          FIELD_FOCUS,
           className,
         )}
       />
@@ -399,7 +411,7 @@ export function InlineFacet({
 
   return (
     <label className="min-w-0">
-      <span className="mb-0.5 block text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-4">
+      <span className="mb-0.5 block text-[12px] text-ink-3">
         {label}
       </span>
       <input
@@ -413,7 +425,7 @@ export function InlineFacet({
         onBlur={onCommit}
         onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
         className={cn(
-          "w-full rounded-sm bg-transparent px-1 -mx-1 py-0.5 text-[13.5px] text-ink-2 outline-none",
+          "w-full rounded-sm bg-transparent px-1 -mx-1 py-0.5 text-[14px] text-ink",
           "transition-colors hover:bg-hover focus:bg-hover placeholder:text-ink-4",
           numeric && "tnum",
         )}

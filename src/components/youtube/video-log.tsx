@@ -51,33 +51,33 @@ export function VideoLog({ item, className }: { item: Media; className?: string 
       storageKey="humoyun.youtube.sheet.log"
       label="Log"
       summary={summary}
-      className={cn("mt-4 hairline-t", className)}
-      bodyClassName="pb-1 pt-2"
+      className={cn("mt-4 border-t border-line-soft", className)}
+      bodyClassName="pb-1 pt-1"
     >
       {watched.length === 0 ? (
-        <p className="text-[13.5px] leading-relaxed text-ink-3">
+        <p className="text-[14px] leading-relaxed text-ink-3">
           Tick a watch block off on your calendar and it lands here, with the day you watched it.
         </p>
       ) : (
-        <div className="rounded-md border border-line">
-          {visible.map((t, i) => {
+        <div className="divide-y divide-line-soft">
+          {visible.map((t) => {
             const range = t.episode_from != null && t.episode_to != null
               ? { from: t.episode_from, to: t.episode_to }
               : null;
             return (
               <div
                 key={t.id}
-                className={cn("flex items-center gap-2 px-2 py-[6px]", i > 0 && "hairline-t")}
+                className="flex min-h-10 items-center gap-3"
               >
-                <span className="w-[78px] shrink-0 text-[13px] text-ink-2 tnum">
+                <span className="w-[92px] shrink-0 text-[14px] text-ink-2 tnum">
                   {t.date ? formatDate(t.date) : "No date"}
                 </span>
-                <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-ink tnum">
+                <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-ink tnum">
                   {single ? "Watched" : videoRangeLabel(range)}
                 </span>
                 {t.duration_min ? (
-                  <span className="inline-flex shrink-0 items-center gap-1 text-[12.5px] text-ink-4 tnum">
-                    <Clock className="size-3" aria-hidden />
+                  <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[13px] text-ink-3 tnum">
+                    <Clock className="size-3 text-ink-4" aria-hidden />
                     {formatDuration(t.duration_min)}
                   </span>
                 ) : null}
@@ -86,7 +86,7 @@ export function VideoLog({ item, className }: { item: Media; className?: string 
           })}
 
           {watched.length > PREVIEW && (
-            <div className="hairline-t p-1">
+            <div className="pt-1">
               <Button size="sm" variant="ghost" className="w-full" onClick={() => setExpanded((v) => !v)}>
                 {expanded ? "Show fewer" : `Show all ${watched.length}`}
               </Button>

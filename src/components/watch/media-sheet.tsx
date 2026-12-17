@@ -11,7 +11,8 @@ import { addDays, formatDate, formatDuration, friendlyDate, startOfWeek, todayIS
 import type { Media, Task } from "@/lib/types";
 import { MEDIA_KIND_LABELS } from "@/lib/types";
 import {
-  AutoTextarea, Button, Checkbox, IconButton, InlineInput, Input, SectionLabel, Segmented,
+  AutoTextarea, Button, Checkbox, FIELD_FOCUS, IconButton, InlineInput, Input, SectionLabel,
+  Segmented,
 } from "@/components/ui/primitives";
 import { Toggle, VisuallyHidden } from "@/components/ui/form";
 import {
@@ -35,12 +36,13 @@ type MediaStatus = Media["status"];
 const STATUS_ORDER: MediaStatus[] = ["watching", "planned", "paused", "finished", "dropped"];
 
 // A dot never carries the state on its own — the label sits right beside it —
-// so none of these needs to shout. Only the title you are on gets the accent.
+// so it stays grey: ink for the title you are on, quieter greys for the rest.
+// The accent is kept for now and next, and a status is neither.
 const STATUS_DOT: Record<MediaStatus, string> = {
-  watching: "var(--accent)",
-  planned: "var(--ink-4)",
-  finished: "var(--success)",
-  paused: "var(--ink-2)",
+  watching: "var(--ink)",
+  planned: "var(--ink-3)",
+  finished: "var(--ink-3)",
+  paused: "var(--ink-4)",
   dropped: "var(--ink-4)",
 };
 
@@ -53,7 +55,7 @@ function statusLabel(status: MediaStatus, single: boolean): string {
   return "Dropped";
 }
 
-/** One group of the sheet: a hairline, a label, a summary, and room. */
+/** One group of the sheet: a rule, a 44px fold row with its summary, and room. */
 function Group({
   storageKey, label, summary, defaultOpen, children,
 }: {
@@ -69,15 +71,15 @@ function Group({
       label={label}
       summary={summary}
       defaultOpen={defaultOpen}
-      className="hairline-t px-4 py-2"
-      bodyClassName="pb-4 pt-2"
+      className="border-t border-line-soft px-5 max-md:px-4"
+      bodyClassName="pb-5 pt-1"
     >
       {children}
     </Disclosure>
   );
 }
 
-/** A fold inside a group — spacing and a hairline, never a second card. */
+/** A fold inside a group — spacing and a rule, never a second card. */
 function SubGroup({
   storageKey, label, summary, children,
 }: {
@@ -91,8 +93,8 @@ function SubGroup({
       storageKey={storageKey}
       label={label}
       summary={summary}
-      className="mt-4 hairline-t"
-      bodyClassName="pb-1 pt-2"
+      className="mt-4 border-t border-line-soft"
+      bodyClassName="pb-1 pt-1"
     >
       {children}
     </Disclosure>
@@ -316,8 +318,8 @@ function MediaSheetBody({ item, onClose }: { item: Media; onClose: () => void })
 
       <div className="min-h-0 flex-1 overflow-y-auto pb-10">
         {/* ---- identity ---- */}
-        <div className="flex gap-4 px-4 pb-5 pt-4">
-          <div className="w-[88px] shrink-0">
+        <div className="flex gap-4 px-5 pb-5 pt-4 max-md:px-4">
+          <div className="w-16 shrink-0">
             {/* The draft title, so the poster keeps up while you retype it. */}
             <MediaCover item={{ ...item, title }} />
           </div>
@@ -348,7 +350,7 @@ function MediaSheetBody({ item, onClose }: { item: Media; onClose: () => void })
             {/* How the title is filed, and how long it is. Each commits on blur
                 like the title above, so there is nothing extra to save — and
                 nothing editable hidden behind a disclosure. */}
-            <div className="mt-2 grid grid-cols-4 gap-2">
+            <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5">
               <InlineFacet
                 label="Genre"
                 value={genre}
@@ -396,11 +398,11 @@ function MediaSheetBody({ item, onClose }: { item: Media; onClose: () => void })
                 trigger={
                   <button
                     type="button"
-                    className="inline-flex h-[24px] cursor-pointer items-center gap-1.5 rounded-full border border-line px-2 text-[13px] text-ink-2 transition-colors hover:bg-hover hover:text-ink"
+                    className={SHEET_CHIP}
                   >
-                    <span className="size-1.5 rounded-full" style={{ background: STATUS_DOT[item.status] }} />
+                    <span aria-hidden className="size-1.5 rounded-full" style={{ background: STATUS_DOT[item.status] }} />
                     {statusLabel(item.status, single)}
-                    <ChevronDown className="size-3 text-ink-4" />
+                    <ChevronDown className="size-3.5 text-ink-3" aria-hidden />
                   </button>
                 }
               >
@@ -431,13 +433,10 @@ function MediaSheetBody({ item, onClose }: { item: Media; onClose: () => void })
                   <button
                     type="button"
                     aria-label="Colour"
-                    className={cn(
-                      `tint-${item.color}`,
-                      "inline-flex h-[24px] cursor-pointer items-center gap-1.5 rounded-full border border-line px-2 text-[13px] text-ink-2 transition-colors hover:bg-hover hover:text-ink",
-                    )}
+                    className={cn(`tint-${item.color}`, SHEET_CHIP)}
                   >
-                    <Palette className="size-3 text-ink-4" />
-                    <span className="size-2.5 rounded-full" style={{ background: "var(--tint)" }} />
+                    <Palette className="size-3.5 text-ink-3" aria-hidden />
+                    <span aria-hidden className="size-2 rounded-full" style={{ background: "var(--tint)" }} />
                   </button>
                 }
               >
@@ -640,7 +639,7 @@ function MediaSheetBody({ item, onClose }: { item: Media; onClose: () => void })
                 </Button>
               )}
             </div>
-            <p className="mt-2 text-[12.5px] leading-relaxed text-ink-4">
+            <p className="mt-2 text-[13px] leading-relaxed text-ink-3">
               Applying replaces every unfinished block from {shortDate(plan.startDate)} onward. Blocks you
               have already ticked off stay put.
             </p>
@@ -653,24 +652,24 @@ function MediaSheetBody({ item, onClose }: { item: Media; onClose: () => void })
                 : "Nothing on the calendar yet"}
             >
               {weeks.length === 0 ? (
-                <p className="text-[13.5px] leading-relaxed text-ink-3">
+                <p className="text-[14px] leading-relaxed text-ink-3">
                   No blocks on the calendar yet. Pick a pace above and hit Schedule — Qalamchi will lay
                   them out day by day.
                 </p>
               ) : (
-                <div className="space-y-3">
+                <div className="space-y-4">
                   {visibleWeeks.map((w) => (
                     <div key={w.start || "unscheduled"}>
-                      <div className="mb-1 flex items-baseline justify-between gap-2">
-                        <span className="text-[13px] font-medium text-ink-2">
+                      <div className="flex h-8 items-baseline justify-between gap-2 border-b border-line pt-2">
+                        <span className="text-[12px] text-ink-3">
                           {w.start ? `Week of ${shortDate(w.start)}` : "Unscheduled"}
                         </span>
-                        <span className="text-[12px] text-ink-4 tnum">
+                        <span className="text-[12px] text-ink-3 tnum">
                           {w.done}/{w.items.length} · {w.episodes} ep
                         </span>
                       </div>
-                      <div className="rounded-md border border-line">
-                        {w.items.map((t, i) => {
+                      <div className="divide-y divide-line-soft">
+                        {w.items.map((t) => {
                           const isToday = t.date === today;
                           const done = t.status === "done";
                           const range = t.episode_from != null && t.episode_to != null
@@ -680,27 +679,26 @@ function MediaSheetBody({ item, onClose }: { item: Media; onClose: () => void })
                             <div
                               key={t.id}
                               className={cn(
-                                "flex items-center gap-2.5 px-2 py-[7px] transition-colors",
-                                i > 0 && "hairline-t",
-                                isToday && !done && "bg-selected",
+                                "-mx-1.5 flex min-h-10 items-center gap-3 px-1.5 transition-colors",
+                                // Today's block is the one "now" in this list.
+                                isToday && !done && "rounded-sm bg-selected",
                               )}
                             >
                               <Checkbox
                                 size="sm"
                                 checked={done}
-                                tint={item.color}
                                 onChange={() => toggleTask(t.id)}
                                 label={done ? `Mark ${t.title} as not watched` : `Mark ${t.title} as watched`}
                               />
                               <span
                                 className={cn(
-                                  "w-[86px] shrink-0 text-[13px] tnum",
-                                  done ? "text-ink-4" : isToday ? "font-medium text-accent" : "text-ink-2",
+                                  "w-[92px] shrink-0 text-[14px] tnum",
+                                  done ? "text-ink-3" : isToday ? "font-medium text-accent" : "text-ink",
                                 )}
                               >
                                 {t.date ? formatDate(t.date) : "No date"}
                               </span>
-                              <span className={cn("flex-1 truncate text-[13px] tnum", done ? "text-ink-4 line-through" : "text-ink-3")}>
+                              <span className={cn("flex-1 truncate text-[14px] tnum", done ? "text-ink-3" : "text-ink-2")}>
                                 {range ? episodeRangeLabel(range) : t.title}
                               </span>
                             </div>
@@ -729,13 +727,13 @@ function MediaSheetBody({ item, onClose }: { item: Media; onClose: () => void })
         >
           <div className="flex items-center gap-3">
             <RatingStars value={item.rating} onChange={(r) => commit("rating", r)} />
-            <span className="text-[12.5px] text-ink-4 tnum">
+            <span className="text-[13px] text-ink-3 tnum">
               {item.rating ? `${item.rating} of 5` : "Not rated"}
             </span>
           </div>
 
           <div className="mt-4">
-            <p className="mb-1 text-[12.5px] font-medium text-ink-3">Your verdict</p>
+            <p className="mb-1 text-[13px] font-medium text-ink-2">Your verdict</p>
             <AutoTextarea
               aria-label="Verdict"
               value={notes}
@@ -743,7 +741,10 @@ function MediaSheetBody({ item, onClose }: { item: Media; onClose: () => void })
               onBlur={() => commit("notes", notes.trim() || null)}
               minRows={3}
               placeholder="What stayed with you?"
-              className="text-[14px] text-ink placeholder:text-ink-4"
+              className={cn(
+                "rounded-md border border-line-strong bg-raised px-3 py-2 text-[14px] text-ink placeholder:text-ink-4",
+                FIELD_FOCUS,
+              )}
             />
           </div>
         </Group>
@@ -813,21 +814,21 @@ function MediaSheetBody({ item, onClose }: { item: Media; onClose: () => void })
   );
 }
 
-/** Small one-tap plan adjustment. */
+/** Small one-tap plan adjustment: the kit's smallest secondary button. */
 function QuickChip({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-line px-2.5",
-        "text-[13px] text-ink-2 transition-colors hover:bg-hover hover:text-ink active:scale-[0.97]",
-      )}
-    >
+    <Button size="xs" variant="secondary" onClick={onClick}>
       {children}
-    </button>
+    </Button>
   );
 }
+
+/** The status and colour triggers under the title: small secondary controls. */
+const SHEET_CHIP = cn(
+  "relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md bg-control px-2.5 touch-hit",
+  "text-[13px] font-medium text-ink transition-[background-color,transform] duration-150",
+  "hover:bg-control-hover active:translate-y-px",
+);
 
 
 // =========================================================
@@ -841,16 +842,16 @@ const KIND_META: Record<WatchDiffKind, {
   tone: string;
   verb: string;
 }> = {
-  added:   { icon: Plus,       tone: "text-success", verb: "New block" },
+  added:   { icon: Plus,       tone: "text-ink",     verb: "New block" },
   removed: { icon: Minus,      tone: "text-ink-3",   verb: "Block removed" },
   changed: { icon: ArrowRight, tone: "text-ink-2",   verb: "Episodes change" },
-  same:    { icon: Dot,        tone: "text-ink-4",   verb: "Unchanged" },
+  same:    { icon: Dot,        tone: "text-ink-3",   verb: "Unchanged" },
 };
 
 function DiffChip({ n, mark, word, tone }: { n: number; mark: string; word: string; tone: string }) {
   if (!n) return null;
   return (
-    <span className={cn("inline-flex items-center gap-1 text-[12.5px] font-medium tnum", tone)}>
+    <span className={cn("inline-flex items-center gap-1 text-[13px] font-medium tnum", tone)}>
       <span aria-hidden>{mark}</span>
       <span aria-hidden>{n}</span>
       <VisuallyHidden>{`${n} ${word}`}</VisuallyHidden>
@@ -862,15 +863,15 @@ function DiffRow({ row, divided }: { row: WatchDiffRow; divided: boolean }) {
   const meta = KIND_META[row.kind];
   const Icon = meta.icon;
   return (
-    <div className={cn("flex items-center gap-2 px-2 py-[5px]", divided && "hairline-t")}>
+    <div className={cn("flex min-h-8 items-center gap-2 px-3", divided && "border-t border-line-soft")}>
       <Icon className={cn("size-3 shrink-0", meta.tone)} aria-hidden />
       <VisuallyHidden>{`${meta.verb}. `}</VisuallyHidden>
-      <span className={cn("w-[78px] shrink-0 text-[13px] tnum", row.kind === "same" ? "text-ink-4" : "text-ink-2")}>
+      <span className={cn("w-[78px] shrink-0 text-[13px] tnum", row.kind === "same" ? "text-ink-3" : "text-ink-2")}>
         {formatDate(row.date)}
       </span>
       {row.kind === "changed" ? (
         <span className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px] tnum">
-          <span className="truncate text-ink-4 line-through">{episodeRangeLabel(row.before)}</span>
+          <span className="truncate text-ink-3 line-through">{episodeRangeLabel(row.before)}</span>
           <ArrowRight className="size-3 shrink-0 text-ink-4" aria-hidden />
           <span className="truncate text-ink">{episodeRangeLabel(row.after)}</span>
         </span>
@@ -878,7 +879,7 @@ function DiffRow({ row, divided }: { row: WatchDiffRow; divided: boolean }) {
         <span
           className={cn(
             "min-w-0 flex-1 truncate text-[13px] tnum",
-            row.kind === "removed" ? "text-ink-4 line-through" : row.kind === "added" ? "text-ink" : "text-ink-4",
+            row.kind === "removed" ? "text-ink-3 line-through" : row.kind === "added" ? "text-ink" : "text-ink-3",
           )}
         >
           {episodeRangeLabel(row.after ?? row.before)}
@@ -898,10 +899,10 @@ function WatchDiffView({ diff, className }: { diff: WatchDiff; className?: strin
 
   return (
     <div className={cn("rounded-md border border-line", className)}>
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-2 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-line-soft px-3 py-2.5">
         <p className="text-[13px] text-ink-2 tnum" aria-live="polite">{watchDiffSummary(diff)}</p>
         <span className="flex items-center gap-2.5">
-          <DiffChip n={diff.added} mark="+" word="days added" tone="text-success" />
+          <DiffChip n={diff.added} mark="+" word="days added" tone="text-ink" />
           <DiffChip n={diff.changed} mark="~" word="days re-cut" tone="text-ink-2" />
           <DiffChip n={diff.removed} mark="−" word="days dropped" tone="text-ink-3" />
         </span>
@@ -916,7 +917,7 @@ function WatchDiffView({ diff, className }: { diff: WatchDiff; className?: strin
       )}
 
       {source.length > PREVIEW_ROWS && (
-        <div className="hairline-t p-1">
+        <div className="border-t border-line-soft p-1">
           <Button size="sm" variant="ghost" className="w-full" onClick={() => setExpanded((v) => !v)}>
             {expanded ? "Show fewer days" : `Show all ${source.length} days`}
           </Button>
@@ -924,7 +925,7 @@ function WatchDiffView({ diff, className }: { diff: WatchDiff; className?: strin
       )}
 
       {diff.kept > 0 && (
-        <p className="hairline-t px-2 py-1.5 text-[12.5px] text-ink-4 tnum">
+        <p className="border-t border-line-soft px-3 py-2 text-[13px] text-ink-3 tnum">
           {diff.kept} watched {diff.kept === 1 ? "block stays" : "blocks stay"} where {diff.kept === 1 ? "it is" : "they are"}.
         </p>
       )}

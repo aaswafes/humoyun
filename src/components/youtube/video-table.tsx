@@ -1,13 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { MEDIA_KIND_LABELS, type Media } from "@/lib/types";
 import { Progress } from "@/components/ui/primitives";
 import { VisuallyHidden } from "@/components/ui/form";
+import { formatDuration } from "@/lib/date";
 import {
-  round1, shortDate, statusWord, type MediaRow, type SortDir,
+  LEDGER_CELL, LedgerHeader, LedgerThumb, round1, shortDate, statusWord,
+  type MediaRow, type SortDir,
 } from "@/components/watch/media-table";
 import { OpenOnYoutube } from "./youtube-link";
 
@@ -58,28 +59,24 @@ export function sortVideoRows(rows: MediaRow[], key: VideoSortKey, dir: SortDir)
 }
 
 // =========================================================
-// Table
+// Table — the films ledger's twin: the same header, cells and thumbnail, with
+// a channel column and a link out at the end of each row.
 // =========================================================
 
-const COLUMNS: { key: VideoSortKey; label: string; numeric?: boolean; hideBelow?: string }[] = [
+const COLUMNS: {
+  key: VideoSortKey | null; label: string; numeric?: boolean; hideBelow?: string; end?: string;
+}[] = [
   { key: "title", label: "Title" },
   { key: "channel", label: "Channel", hideBelow: "sm:table-cell" },
-  { key: "kind", label: "Kind", hideBelow: "md:table-cell" },
-  { key: "genre", label: "Genre", hideBelow: "lg:table-cell" },
-  { key: "videos", label: "Videos", numeric: true },
+  { key: "kind", label: "Kind", hideBelow: "lg:table-cell" },
+  { key: "genre", label: "Genre", hideBelow: "xl:table-cell" },
+  // There is no status sort: the filter above the table already splits by it.
+  { key: null, label: "Status", hideBelow: "md:table-cell" },
+  { key: "videos", label: "Videos", numeric: true, hideBelow: "sm:table-cell" },
   { key: "progress", label: "Progress", numeric: true },
   { key: "pace", label: "Pace", numeric: true, hideBelow: "md:table-cell" },
   { key: "finish", label: "Finish", numeric: true, hideBelow: "lg:table-cell" },
 ];
-
-const STATUS_COLOR: Record<Media["status"], string> = {
-  watching: "var(--accent)",
-  planned: "var(--ink-3)",
-  finished: "var(--success)",
-  // Setting a video aside is information, not a failure — it stays grey.
-  paused: "var(--ink-4)",
-  dropped: "var(--ink-4)",
-};
 
 const Dash = () => <span className="text-ink-4">—</span>;
 
@@ -94,8 +91,9 @@ export function VideoTable({
   className?: string;
 }) {
   return (
-    <div className={cn("overflow-x-auto rounded-lg border border-line", className)}>
-      <table className="w-full min-w-[660px] border-collapse text-left">
+    // A wide ledger scrolls inside its own card; the page never widens.
+    <div className={cn("overflow-x-auto overscroll-x-contain rounded-lg border border-line bg-raised", className)}>
+      <table className="w-full border-collapse text-left sm:min-w-[680px]">
         {/* A caption may not be wrapped, so it carries the hiding styles itself. */}
         <caption
           className="absolute size-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]"
@@ -105,129 +103,122 @@ export function VideoTable({
           date. A single video is one sitting, so its count, progress and pace cells read as a dash.
         </caption>
         <thead>
-          <tr className="hairline-b">
-            {COLUMNS.map((col) => {
-              const active = sort === col.key;
-              return (
-                <th
-                  key={col.key}
-                  scope="col"
-                  aria-sort={active ? (dir === "asc" ? "ascending" : "descending") : "none"}
-                  className={cn(
-                    "bg-sunken px-2 py-1.5 font-medium",
-                    col.hideBelow && `hidden ${col.hideBelow}`,
-                  )}
-                >
-                  <button
-                    type="button"
-                    onClick={() => onSort(col.key)}
-                    className={cn(
-                      "inline-flex h-6 items-center gap-1 rounded-sm px-1 -mx-1 cursor-pointer",
-                      "text-[12px] font-semibold uppercase tracking-[0.06em] transition-colors",
-                      active ? "text-ink" : "text-ink-3 hover:text-ink-2",
-                      col.numeric && "w-full justify-end",
-                    )}
-                  >
-                    {col.label}
-                    {active
-                      ? (dir === "asc" ? <ChevronUp className="size-3" /> : <ChevronDown className="size-3" />)
-                      : <ChevronDown className="size-3 opacity-0" aria-hidden />}
-                  </button>
-                </th>
-              );
-            })}
-            {/* The link column has nothing to sort by, so it carries no button. */}
-            <th scope="col" className="w-10 bg-sunken px-2 py-1.5">
+          <tr className="border-b border-line">
+            {COLUMNS.map((col) => (
+              <LedgerHeader<VideoSortKey>
+                key={col.label}
+                label={col.label}
+                sortKey={col.key}
+                numeric={col.numeric}
+                hideBelow={col.hideBelow}
+                sort={sort}
+                dir={dir}
+                onSort={onSort}
+              />
+            ))}
+            {/* The link column has nothing to sort by, so it carries no button.
+                It is always the last column, so it alone holds the card's edge. */}
+            <th scope="col" className="w-12 pr-3">
               <VisuallyHidden>Link</VisuallyHidden>
             </th>
           </tr>
         </thead>
 
         <tbody>
-          {rows.map(({ item, isFilm: single, watched, total, progress, perDay, finish }, i) => {
-            // The sub-line carries whatever a single video would otherwise have
-            // nowhere to say.
-            const sub = [item.series, single && item.runtime_min ? `${item.runtime_min}m` : null]
-              .filter(Boolean).join(" · ");
-            return (
-              <tr key={item.id} className={cn("transition-colors hover:bg-hover", i > 0 && "hairline-t")}>
-                <td className="px-2 py-1.5">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <span
-                      className="size-1.5 shrink-0 rounded-full"
-                      style={{ background: STATUS_COLOR[item.status] }}
-                      title={statusWord(item)}
-                    />
-                    <VisuallyHidden>{statusWord(item)}. </VisuallyHidden>
-                    <div className="min-w-0">
-                      <button
-                        type="button"
-                        onClick={() => onOpen(item)}
-                        className="block max-w-full truncate text-left text-[14px] font-medium text-ink cursor-pointer transition-colors hover:text-accent"
-                      >
-                        {item.title || "Untitled"}
-                      </button>
-                      {sub && <span className="block truncate text-[12px] text-ink-4">{sub}</span>}
-                    </div>
-                  </div>
-                </td>
-
-                <td className="hidden truncate px-2 py-1.5 text-[13.5px] text-ink-2 sm:table-cell">
-                  {item.channel || <Dash />}
-                </td>
-
-                <td className="hidden px-2 py-1.5 text-[13.5px] text-ink-2 md:table-cell">
-                  {MEDIA_KIND_LABELS[item.kind]}
-                </td>
-
-                {/* Genre carries the topic beside it — two facets, one column,
-                    so the table does not grow a column per facet. */}
-                <td className="hidden truncate px-2 py-1.5 text-[13.5px] lg:table-cell">
-                  {item.genre ? <span className="text-ink-2">{item.genre}</span> : <Dash />}
-                  {item.topic && <span className="ml-1.5 text-[12.5px] text-ink-4">{item.topic}</span>}
-                </td>
-
-                {/* One video is one sitting. "1" would read as a count worth tracking. */}
-                <td className="px-2 py-1.5 text-right text-[13.5px] text-ink-2 tnum">
-                  {single ? <Dash /> : total.toLocaleString()}
-                </td>
-
-                <td className="px-2 py-1.5">
-                  {single ? (
-                    <div className="text-right text-[13.5px]"><Dash /></div>
-                  ) : (
-                    <div className="flex items-center justify-end gap-2">
-                      <Progress
-                        value={progress * 100}
-                        tint={item.color}
-                        height={4}
-                        className="hidden w-[64px] sm:block"
-                      />
-                      <span className="w-[52px] text-right text-[13.5px] text-ink-2 tnum">
-                        {watched}/{total}
+          {rows.map(({ item, isFilm: single, watched, total, progress, perDay, finish }) => (
+            <tr
+              key={item.id}
+              className="border-t border-line-soft transition-colors duration-150 first:border-t-0 hover:bg-hover"
+            >
+              {/* The title takes what the other columns leave, and truncates
+                  inside it (`max-w-0`), so a long title never pushes the
+                  numbers out of the card on a phone. */}
+              <td className={cn(LEDGER_CELL, "w-full max-w-0 py-2.5")}>
+                <div className="flex min-w-0 items-center gap-3">
+                  <LedgerThumb item={item} />
+                  <div className="min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => onOpen(item)}
+                      className="relative block max-w-full cursor-pointer truncate text-left text-[14px] font-medium text-ink underline-offset-2 hover:underline touch-hit [--touch-hit:-6px_-4px]"
+                    >
+                      {item.title || "Untitled"}
+                    </button>
+                    {/* What the hidden columns would say, so a phone loses nothing. */}
+                    <p className="flex min-w-0 items-baseline gap-1 truncate text-[13px] text-ink-3">
+                      <span className="truncate sm:hidden">{item.channel || "No channel"}</span>
+                      {item.series && (
+                        <span className="truncate"><span aria-hidden className="sm:hidden">· </span>{item.series}</span>
+                      )}
+                      {single && item.runtime_min ? (
+                        <span className="shrink-0">
+                          <span aria-hidden className={item.series ? "" : "sm:hidden"}>· </span>
+                          <span className="font-mono tnum">{formatDuration(item.runtime_min)}</span>
+                        </span>
+                      ) : null}
+                      <span className="shrink-0 md:hidden">
+                        <span aria-hidden className={item.series || (single && item.runtime_min) ? "" : "sm:hidden"}>· </span>
+                        {statusWord(item)}
                       </span>
-                    </div>
-                  )}
-                </td>
+                    </p>
+                  </div>
+                </div>
+              </td>
 
-                <td className="hidden px-2 py-1.5 text-right text-[13.5px] tnum md:table-cell">
-                  {single || perDay <= 0
-                    ? <Dash />
-                    : <span className="text-ink-2">{round1(perDay)} vid/d</span>}
-                </td>
+              <td className={cn(LEDGER_CELL, "hidden max-w-[200px] truncate text-[14px] text-ink-2 sm:table-cell")}>
+                {item.channel || <Dash />}
+              </td>
 
-                <td className="hidden px-2 py-1.5 text-right text-[13.5px] tnum lg:table-cell">
-                  {finish ? <span className="text-ink-2">{shortDate(finish)}</span> : <Dash />}
-                </td>
+              <td className={cn(LEDGER_CELL, "hidden text-[14px] text-ink-2 lg:table-cell")}>
+                {MEDIA_KIND_LABELS[item.kind]}
+              </td>
 
-                <td className="px-1 py-1.5">
-                  {item.url
-                    ? <OpenOnYoutube url={item.url} title={item.title} className="shadow-none" />
-                    : <VisuallyHidden>No link saved</VisuallyHidden>}
-                </td>
-              </tr>
-            );
-          })}
+              {/* Genre carries the topic under it: two facets, one column, so
+                  the table does not grow a column per facet. */}
+              <td className={cn(LEDGER_CELL, "hidden max-w-[200px] xl:table-cell")}>
+                <p className="truncate text-[14px] text-ink-2">{item.genre || <Dash />}</p>
+                {item.topic && <p className="truncate text-[13px] text-ink-3">{item.topic}</p>}
+              </td>
+
+              <td className={cn(LEDGER_CELL, "hidden whitespace-nowrap text-[14px] text-ink-3 md:table-cell")}>
+                {statusWord(item)}
+              </td>
+
+              {/* One video is one sitting. "1" would read as a count worth tracking. */}
+              <td className={cn(LEDGER_CELL, "hidden text-right text-[14px] text-ink-2 tnum sm:table-cell")}>
+                {single ? <Dash /> : total.toLocaleString()}
+              </td>
+
+              <td className={LEDGER_CELL}>
+                {single ? (
+                  <div className="text-right text-[14px]"><Dash /></div>
+                ) : (
+                  <div className="flex items-center justify-end gap-2.5">
+                    <Progress value={progress * 100} height={2} className="hidden w-14 sm:block" />
+                    <span className="whitespace-nowrap text-right text-[14px] text-ink-2 tnum">
+                      {watched}<span className="text-ink-3">/{total}</span>
+                    </span>
+                  </div>
+                )}
+              </td>
+
+              <td className={cn(LEDGER_CELL, "hidden whitespace-nowrap text-right text-[14px] tnum md:table-cell")}>
+                {single || perDay <= 0
+                  ? <Dash />
+                  : <span className="text-ink-2">{round1(perDay)} vid/d</span>}
+              </td>
+
+              <td className={cn(LEDGER_CELL, "hidden whitespace-nowrap text-right text-[14px] tnum lg:table-cell")}>
+                {finish ? <span className="text-ink-2">{shortDate(finish)}</span> : <Dash />}
+              </td>
+
+              <td className="pl-1 pr-3 text-right">
+                {item.url
+                  ? <OpenOnYoutube url={item.url} title={item.title} />
+                  : <VisuallyHidden>No link saved</VisuallyHidden>}
+              </td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>
