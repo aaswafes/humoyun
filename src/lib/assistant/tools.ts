@@ -1,4 +1,5 @@
 import type { Task, PrayerName, PrayerStatus } from "@/lib/types";
+import { isPrayerSlot } from "@/lib/prayer-slots";
 import { PRAYER_NAMES } from "@/lib/types";
 import { QURAN_TAG, pagesOf } from "@/components/salah/quran";
 import {
@@ -56,6 +57,7 @@ function view(t: Task) {
     tags: t.tags,
     notes: t.notes,
     someday: t.someday,
+    slot: t.prayer_slot ?? null,
   };
 }
 
@@ -256,6 +258,11 @@ export const TOOLS: ToolDef[] = [
         tags: { type: "array", items: { type: "string" } },
         notes: { type: "string" },
         someday: { type: "boolean", description: "Park it deliberately for later (no date)." },
+        slot: {
+          type: ["string", "null"],
+          enum: ["fajr", "dhuhr", "asr", "maghrib", "isha", null],
+          description: "Which stretch between prayers it's for, named by the prayer the stretch starts at: fajr = Fajr→Dhuhr, dhuhr = Dhuhr→Asr, asr = Asr→Maghrib, maghrib = Maghrib→Isha, isha = Isha→Fajr. Use when the user says e.g. 'after asr', 'asrdan keyin', 'before maghrib' (= asr), 'between dhuhr and asr'. The Telegram bot sends each stretch's list at its prayer time.",
+        },
       },
       required: ["title"],
     },
@@ -284,6 +291,7 @@ export const TOOLS: ToolDef[] = [
         tags: Array.isArray(a.tags) ? a.tags.filter((t): t is string => typeof t === "string").map((t) => t.replace(/^#/, "")) : [],
         notes: str(a.notes) ?? null,
         someday: !date && a.someday === true,
+        prayer_slot: isPrayerSlot(a.slot) ? a.slot : null,
         order_index: await nextOrder(ctx, date),
       };
       const { data, error } = await ctx.db.from("tasks").insert(row).select("*").single();
@@ -295,7 +303,7 @@ export const TOOLS: ToolDef[] = [
     name: "update_item",
     description:
       "Change a task/event: mark done (status 'done'), undo done ('todo'), drop it ('dropped'), move it " +
-      "(date, start, end — date null sends it to Inbox), rename, set priority/notes/tags. Pass only what changes. " +
+      "(date, start, end — date null sends it to Inbox), set the stretch between prayers (slot), rename, set priority/notes/tags. Pass only what changes. " +
       "Marking done also advances linked books/habits exactly like the app does.",
     inputSchema: {
       type: "object",
@@ -309,6 +317,11 @@ export const TOOLS: ToolDef[] = [
         priority: { type: "number" },
         notes: { type: ["string", "null"] },
         tags: { type: "array", items: { type: "string" } },
+        slot: {
+          type: ["string", "null"],
+          enum: ["fajr", "dhuhr", "asr", "maghrib", "isha", null],
+          description: "Which stretch between prayers it's for, named by the prayer the stretch starts at: fajr = Fajr→Dhuhr, dhuhr = Dhuhr→Asr, asr = Asr→Maghrib, maghrib = Maghrib→Isha, isha = Isha→Fajr. Use when the user says e.g. 'after asr', 'asrdan keyin', 'before maghrib' (= asr), 'between dhuhr and asr'. The Telegram bot sends each stretch's list at its prayer time.",
+        },
       },
       required: ["id"],
     },
@@ -319,6 +332,10 @@ export const TOOLS: ToolDef[] = [
       if (a.priority !== undefined) ch.priority = Math.max(0, Math.min(3, Math.round(num(a.priority) ?? 0)));
       if (a.notes !== undefined) ch.notes = str(a.notes) ?? null;
       if (Array.isArray(a.tags)) ch.tags = a.tags.filter((x): x is string => typeof x === "string").map((x) => x.replace(/^#/, ""));
+      if (a.slot !== undefined) {
+        if (a.slot !== null && !isPrayerSlot(a.slot)) throw new ToolError("slot must be fajr, dhuhr, asr, maghrib, isha or null");
+        ch.prayer_slot = a.slot;
+      }
       if (a.date !== undefined) {
         ch.date = a.date === null ? null : dateArg(ctx, a.date);
         if (ch.date === null) Object.assign(ch, { start_min: null, end_min: null, all_day: true });

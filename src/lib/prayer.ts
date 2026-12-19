@@ -59,6 +59,15 @@ function methodFor(id: string) {
 
 const toMinutes = (d: Date) => d.getHours() * 60 + d.getMinutes();
 
+/** Minute of the day a moment falls on in an IANA zone (for the server, which runs in UTC). */
+function minutesIn(timeZone: string) {
+  const fmt = new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hour12: false });
+  return (d: Date) => {
+    const [h, m] = fmt.format(d).split(":").map(Number);
+    return (h % 24) * 60 + m;
+  };
+}
+
 export interface DayPrayerTimes {
   fajr: number;
   sunrise: number;
@@ -71,7 +80,8 @@ export interface DayPrayerTimes {
 }
 
 /** Calculated locally — works offline, no API call. */
-export function prayerTimesFor(iso: string, config: PrayerConfig): DayPrayerTimes {
+export function prayerTimesFor(iso: string, config: PrayerConfig, timeZone?: string): DayPrayerTimes {
+  const at = timeZone ? minutesIn(timeZone) : toMinutes;
   const coords = new Coordinates(config.latitude, config.longitude);
   const params = methodFor(config.method);
   params.madhab = config.madhab === "hanafi" ? Madhab.Hanafi : Madhab.Shafi;
@@ -80,13 +90,13 @@ export function prayerTimesFor(iso: string, config: PrayerConfig): DayPrayerTime
   const times = new PrayerTimes(coords, date, params);
   const sunnah = new SunnahTimes(times);
   return {
-    fajr: toMinutes(times.fajr),
-    sunrise: toMinutes(times.sunrise),
-    dhuhr: toMinutes(times.dhuhr),
-    asr: toMinutes(times.asr),
-    maghrib: toMinutes(times.maghrib),
-    isha: toMinutes(times.isha),
-    lastThird: toMinutes(sunnah.lastThirdOfTheNight),
+    fajr: at(times.fajr),
+    sunrise: at(times.sunrise),
+    dhuhr: at(times.dhuhr),
+    asr: at(times.asr),
+    maghrib: at(times.maghrib),
+    isha: at(times.isha),
+    lastThird: at(sunnah.lastThirdOfTheNight),
   };
 }
 

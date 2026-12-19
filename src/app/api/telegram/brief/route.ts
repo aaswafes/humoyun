@@ -4,10 +4,20 @@ import {
   PRAYED, SCORED_KINDS, type DaySnapshot, daySnapshot, hhmm, loadUser, localNow, quranProgress,
 } from "@/lib/assistant/day";
 import type { Task } from "@/lib/types";
+import { prayerTimesFor, prayerLabel, type DayPrayerTimes } from "@/lib/prayer";
+import { PRAYER_SLOTS, slotOfTask, type PrayerSlot } from "@/lib/prayer-slots";
 
 // =========================================================
-// Telegram daily briefs: today's plan in the morning, planned-vs-done in
-// the evening. Plain lists straight from the database — no AI, no cost.
+// Telegram briefs. Plain lists straight from the database — no AI, no cost.
+//
+// ?slot=prayer — at each of the five prayers, what is planned for the
+//   stretch until the next one (tasks given that `prayer_slot`, plus timed
+//   ones whose clock time falls in it). Fajr's message also carries habits
+//   and leftovers, as the old 09:00 morning brief did. Run every 5 minutes
+//   by Supabase pg_cron (docs/sql/prayer-briefs.sql), since Vercel Hobby
+//   crons are daily and prayer times move every day. Each prayer is sent
+//   once (`telegram_prayer_sent`), within 20 minutes of its time.
+// ?slot=evening — planned-vs-done at 21:00.
 //
 // Triggered by Vercel Cron (vercel.json) with ?slot=morning|evening. Vercel
 // sends `Authorization: Bearer $CRON_SECRET`; without that secret set this
@@ -25,7 +35,12 @@ export const maxDuration = 60;
 
 const API = "https://api.telegram.org/bot";
 const HOURS = { morning: 9, evening: 21 } as const;
-type Slot = keyof typeof HOURS;
+type Slot = keyof typeof HOURS | "prayer";
+/** How late after a prayer's time its message may still go out. */
+const PRAYER_GRACE_MIN = 20;
+const NEXT_PRAYER: Record<PrayerSlot, PrayerSlot> = {
+  fajr: "dhuhr", dhuhr: "asr", asr: "maghrib", maghrib: "isha", isha: "fajr",
+};
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -86,6 +101,54 @@ function evening(s: DaySnapshot, quranToday: number): string {
   return lines.join("\n");
 }
 
+const isOpen = (t: Task) => t.status !== "done" && t.status !== "dropped" && t.kind !== "prayer";
+
+function prayerBrief(
+  s: DaySnapshot, prayer: PrayerSlot, times: DayPrayerTimes, tomorrowFajr: number,
+): string | null {
+  const name = prayerLabel(prayer, s.date);
+  const next = NEXT_PRAYER[prayer];
+  const nextAt = next === "fajr" ? tomorrowFajr : times[next];
+  const nextName = next === "fajr" ? "Fajr" : prayerLabel(next, s.date);
+
+  // A timed task before Fajr belongs to last night's Isha stretch, which
+  // has been and gone: tonight's Isha message is from Isha onwards.
+  const mine = s.items.filter((t) => isOpen(t) && slotOfTask(t, times) === prayer
+    && !(prayer === "isha" && t.start_min != null && t.start_min < times.isha));
+  const timed = mine.filter((t) => t.start_min != null);
+  const untimed = mine.filter((t) => t.start_min == null);
+
+  // Fajr opens the day: it also carries what the morning brief used to.
+  const isFajr = prayer === "fajr";
+  const later = isFajr ? s.items.filter((t) => isOpen(t) && !mine.includes(t)) : [];
+  const habits = isFajr ? s.habits : [];
+  const overdue = isFajr ? s.overdue : [];
+
+  if (!mine.length && !later.length && !habits.length && !overdue.length) return null;
+
+  const lines = [`🕌 <b>${esc(name)}</b> · ${hhmm(times[prayer])}`];
+  if (isFajr) lines[0] += ` — ${dayTitle(s.date)}`;
+  lines.push(`<i>Until ${esc(nextName)} (${hhmm(nextAt)})</i>`, "");
+  if (mine.length) {
+    for (const t of timed) lines.push(`🕘 ${timeOf(t)}  ${esc(t.title)}`);
+    for (const t of untimed) lines.push(`▫️ ${esc(t.title)}`);
+  } else {
+    lines.push(`Nothing planned until ${esc(nextName)}.`);
+  }
+
+  if (later.length) {
+    const unplaced = later.filter((t) => slotOfTask(t, times) == null).length;
+    lines.push("", `Later today: ${later.length - unplaced} more${unplaced ? `, ${unplaced} anytime` : ""}`);
+  }
+  if (habits.length) lines.push("", `🔁 Habits: ${habits.map((h) => esc(h.habit.name)).join(", ")}`);
+  if (overdue.length) {
+    lines.push("", `⚠️ <b>${overdue.length} left over</b> from earlier days:`);
+    for (const t of overdue.slice(0, 5)) lines.push(`▫️ ${esc(t.title)}`);
+    if (overdue.length > 5) lines.push(`…and ${overdue.length - 5} more`);
+  }
+  return lines.join("\n");
+}
+
 async function send(token: string, chatId: number, text: string) {
   const res = await fetch(`${API}${token}/sendMessage`, {
     method: "POST",
@@ -96,16 +159,18 @@ async function send(token: string, chatId: number, text: string) {
 }
 
 export async function GET(request: NextRequest) {
-  const secret = process.env.CRON_SECRET;
+  // Vercel Cron signs with CRON_SECRET; the pg_cron prayer job with its own.
+  const secrets = [process.env.CRON_SECRET, process.env.PRAYER_CRON_SECRET].filter(Boolean);
   const token = process.env.TELEGRAM_BOT_TOKEN;
-  if (!secret || !token) return NextResponse.json({ ok: false, error: "not configured" }, { status: 503 });
-  if (request.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!secrets.length || !token) return NextResponse.json({ ok: false, error: "not configured" }, { status: 503 });
+  const auth = request.headers.get("authorization");
+  if (!secrets.some((s) => auth === `Bearer ${s}`)) {
     return NextResponse.json({ ok: false }, { status: 401 });
   }
 
   const slot = request.nextUrl.searchParams.get("slot") as Slot | null;
-  if (slot !== "morning" && slot !== "evening") {
-    return NextResponse.json({ ok: false, error: "slot must be morning or evening" }, { status: 400 });
+  if (slot !== "morning" && slot !== "evening" && slot !== "prayer") {
+    return NextResponse.json({ ok: false, error: "slot must be prayer, morning or evening" }, { status: 400 });
   }
   const force = request.nextUrl.searchParams.get("force") === "1";
 
@@ -121,6 +186,13 @@ export async function GET(request: NextRequest) {
       const ctx = await loadUser(db, link.user_id as string);
       if (ctx.prefs.telegram_briefs === false) { skipped++; continue; }
       const now = localNow(ctx.tz);
+
+      if (slot === "prayer") {
+        const sent1 = await prayerTick(db, ctx, link.chat_id as number, token, now, request.nextUrl.searchParams.get("prayer"));
+        if (sent1 === "sent") sent++; else if (sent1 === "failed") failed++; else skipped++;
+        continue;
+      }
+
       if (!force && now.hour !== HOURS[slot]) { skipped++; continue; }
 
       const snap = await daySnapshot(ctx, now.date);
@@ -133,4 +205,61 @@ export async function GET(request: NextRequest) {
     }
   }
   return NextResponse.json({ ok: true, slot, sent, skipped, failed });
+}
+
+type Ctx = Awaited<ReturnType<typeof loadUser>>;
+
+/**
+ * One user's prayer tick: if a prayer came in within the grace window and
+ * its message hasn't gone yet, send it. `forcePrayer` (manual test) sends
+ * that prayer's message now, without the time check or the once-only mark.
+ */
+async function prayerTick(
+  db: NonNullable<ReturnType<typeof adminClient>>,
+  ctx: Ctx,
+  chatId: number,
+  token: string,
+  now: ReturnType<typeof localNow>,
+  forcePrayer: string | null,
+): Promise<"sent" | "skipped" | "failed"> {
+  const { data: prof } = await db.from("profiles")
+    .select("latitude, longitude, calc_method, madhab").eq("id", ctx.userId).maybeSingle();
+  const config = {
+    latitude: (prof?.latitude as number) ?? 41.2995,
+    longitude: (prof?.longitude as number) ?? 69.2401,
+    method: (prof?.calc_method as string) || "MuslimWorldLeague",
+    madhab: (prof?.madhab as string) || "hanafi",
+  };
+  const times = prayerTimesFor(now.date, config, ctx.tz);
+  const tomorrowFajr = prayerTimesFor(shiftDay(now.date, 1), config, ctx.tz).fajr;
+
+  const forced = (PRAYER_SLOTS as string[]).includes(forcePrayer ?? "") ? (forcePrayer as PrayerSlot) : null;
+  const prayer = forced ?? PRAYER_SLOTS.find((p) => {
+    const since = now.minutes - times[p];
+    return since >= 0 && since < PRAYER_GRACE_MIN;
+  });
+  if (!prayer) return "skipped";
+
+  if (!forced) {
+    // Claim it first, so two overlapping ticks can't both send.
+    const { error } = await db.from("telegram_prayer_sent")
+      .insert({ user_id: ctx.userId, date: now.date, prayer });
+    if (error) return "skipped"; // already sent (primary key)
+  }
+
+  const snap = await daySnapshot(ctx, now.date);
+  const text = prayerBrief(snap, prayer, times, tomorrowFajr);
+  if (!text) return "skipped";
+  if (await send(token, chatId, text)) return "sent";
+  if (!forced) {
+    // Let the next tick try again.
+    await db.from("telegram_prayer_sent").delete()
+      .eq("user_id", ctx.userId).eq("date", now.date).eq("prayer", prayer);
+  }
+  return "failed";
+}
+
+function shiftDay(iso: string, days: number): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
 }

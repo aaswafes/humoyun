@@ -9,6 +9,7 @@ import {
   Milestone, CalendarDays, Check, Pencil, Hash, ListChecks,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { slotLabel } from "@/lib/prayer-slots";
 import { useStore, subtasksOf } from "@/lib/store";
 import {
   addDays, dayInSentence, formatDuration, formatRange, formatTime, friendlyDate, parseTime,
@@ -928,6 +929,16 @@ function TaskRowBase({
           {(close) => <TimeEditor task={task} onDone={close} />}
         </Popover>
       ),
+    });
+  }
+
+  // The stretch between prayers it is meant for. Today's ledger already
+  // groups by it, so it is said only on other lists.
+  if (task.prayer_slot && task.start_min == null && !ledger) {
+    metas.push({
+      key: "slot",
+      label: slotLabel(task.prayer_slot),
+      node: <span className={CHIP_STATIC}>{slotLabel(task.prayer_slot)}</span>,
     });
   }
 

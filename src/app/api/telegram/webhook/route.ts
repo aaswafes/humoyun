@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { adminClient } from "@/lib/supabase/admin";
 import { parseTask } from "@/lib/parse";
+import { slotFromText, slotLabel } from "@/lib/prayer-slots";
 import { friendlyDate, formatTime } from "@/lib/date";
 
 // =========================================================
@@ -153,8 +154,10 @@ export async function POST(request: NextRequest) {
   const weekStart = typeof profile?.week_start === "number" ? profile.week_start : 1;
   const hour12 = (profile?.prefs as Record<string, unknown> | null)?.hour12 === true;
 
-  const parsed = parseTask(text, weekStart);
-  const title = parsed.title.trim() || text;
+  // "after asr" / "asrdan keyin" picks the stretch between prayers.
+  const { slot, rest } = slotFromText(text);
+  const parsed = parseTask(rest, weekStart);
+  const title = parsed.title.trim() || rest || text;
 
   const { error } = await supabase.from("tasks").insert({
     user_id: link.user_id,
@@ -167,13 +170,14 @@ export async function POST(request: NextRequest) {
     tags: parsed.tags,
     priority: parsed.priority,
     color: parsed.color,
+    prayer_slot: slot,
   });
 
   await reply(
     chatId,
     error
       ? "Couldn't save that one. Try again in a moment."
-      : `✓ <b>${escapeHtml(title)}</b>${escapeHtml(describe(parsed, hour12))}`,
+      : `✓ <b>${escapeHtml(title)}</b>${escapeHtml(describe(parsed, hour12))}${slot ? ` · ${slotLabel(slot)}` : ""}`,
   );
 
   return NextResponse.json({ ok: true });

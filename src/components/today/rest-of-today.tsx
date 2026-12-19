@@ -8,7 +8,8 @@ import { formatTime } from "@/lib/date";
 import { prayerLabel } from "@/lib/prayer";
 import type { Task } from "@/lib/types";
 import { Button, EmptyState } from "@/components/ui/primitives";
-import { Card, CardFooter, CardHeader, CARD_ROW_PX, EndLink } from "@/components/ui/card";
+import { Card, CardFooter, CardHeader, CARD_ROW_PX, EndLink, GroupLabel } from "@/components/ui/card";
+import { PRAYER_SLOTS, slotAt, slotLabel } from "@/lib/prayer-slots";
 import { InlineComposer, TaskList, type ListRowProps } from "@/components/tasks/task-list";
 import { ledgerTimeCol } from "@/components/tasks/task-row";
 import { openQuickAdd } from "@/components/shell/quick-add";
@@ -69,7 +70,19 @@ export function RestOfToday({
   const dropped = closed.length - doneCount;
 
   const timed = open.filter((t) => t.start_min != null);
-  const anytime = open.filter((t) => t.start_min == null);
+  const untimed = open.filter((t) => t.start_min == null);
+  // Untimed tasks given a stretch between prayers sit in that stretch's
+  // group, in prayer order, from the stretch running now onwards; the
+  // rest stay "anytime".
+  const anytime = untimed.filter((t) => !t.prayer_slot);
+  const nowSlot = slotAt(times.today, nowMin);
+  const slotGroups = PRAYER_SLOTS
+    .map((slot) => ({ slot, tasks: untimed.filter((t) => t.prayer_slot === slot) }))
+    .filter((g) => g.tasks.length > 0)
+    .sort((a, b) => {
+      const rank = (x: typeof a.slot) => (PRAYER_SLOTS.indexOf(x) - PRAYER_SLOTS.indexOf(nowSlot) + 5) % 5;
+      return rank(a.slot) - rank(b.slot);
+    });
 
   // What is running now: started, not yet over. Two that overlap: the one
   // that started last is the one in hand.
@@ -230,6 +243,24 @@ export function RestOfToday({
 
           {after.length > 0 && lists(after)}
 
+          {slotGroups.map((g) => (
+            <section key={g.slot} aria-label={slotLabel(g.slot)}>
+              <GroupLabel
+                className="min-h-9 px-[var(--row-px)] pt-3 pb-1.5"
+                count={g.tasks.length}
+                end={g.slot === nowSlot ? <span className="text-accent">Now</span> : undefined}
+              >
+                {slotLabel(g.slot)}
+              </GroupLabel>
+              {lists(g.tasks)}
+            </section>
+          ))}
+
+          {anytime.length > 0 && slotGroups.length > 0 && (
+            <GroupLabel className="min-h-9 px-[var(--row-px)] pt-3 pb-1.5" count={anytime.length}>
+              Anytime
+            </GroupLabel>
+          )}
           {anytime.length > 0 && lists(anytime, { sortable: true, controls: undefined, insertBetween: true })}
 
           {overdue.length > 0 && (

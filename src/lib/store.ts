@@ -390,7 +390,7 @@ function defaultsFor(key: CollectionKey, userId: string): Record<string, unknown
         order_index: 0, parent_id: null, book_id: null, habit_id: null, goal_id: null,
         project_id: null, template_id: null, page_from: null, page_to: null,
         media_id: null, episode_from: null, episode_to: null,
-        recurrence: null, series_id: null, someday: false, deleted_at: null,
+        recurrence: null, series_id: null, someday: false, prayer_slot: null, deleted_at: null,
       };
     case "books":
       return {

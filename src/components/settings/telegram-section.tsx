@@ -123,7 +123,7 @@ export function TelegramSection() {
   return (
     <Pane
       title="Telegram"
-      description="Your plan every morning at 9:00 and a recap at 21:00. You can also text the bot and it lands in your Inbox — “gym friday 7am for 45m #health !high” works like quick add."
+      description="At each prayer, what you planned until the next one, and a recap at 21:00. You can also text the bot and it lands in your Inbox — “gym friday 7am for 45m #health !high” works like quick add."
     >
       {!BOT && (
         <Callout tone="warn" title="Bot not configured yet">
@@ -149,7 +149,7 @@ export function TelegramSection() {
               checked={briefsOn}
               onChange={(next) => profile && updateProfile({ prefs: { ...(profile.prefs ?? {}), telegram_briefs: next } })}
               label="Daily briefs"
-              description="Today's plan at 9:00, and what you got done at 21:00."
+              description="At each prayer, the tasks for the stretch until the next one. What you got done at 21:00."
             />
             <Row label="Unlink" hint="The bot stops listening to that chat. What it captured stays.">
               <Button variant="secondary" size="sm" onClick={() => setUnlinkOpen(true)} disabled={busy}>

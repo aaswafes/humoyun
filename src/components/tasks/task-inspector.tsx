@@ -6,9 +6,10 @@ import {
   Target, Timer as TimerIcon, CheckSquare, Inbox, Shapes,
   Copy, MoreHorizontal, Ban, ChevronUp,
   ChevronDown, CornerDownRight, Sparkles, Milestone, CalendarClock,
-  Check, CircleDot, Search, Boxes, ArrowRight,
+  Check, CircleDot, Search, Boxes, ArrowRight, Sunset,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { PRAYER_SLOTS, slotLabel } from "@/lib/prayer-slots";
 import { useStore, subtasksOf, orderBetween, uid } from "@/lib/store";
 import {
   dayInSentence, formatDuration, formatTime, friendlyDate, parseTime, todayISO, toISO,
@@ -675,6 +676,26 @@ export function TaskInspector() {
                     <X />
                   </IconButton>
                 )}
+              </div>
+            </InspectorRow>
+
+            {/* between which prayers */}
+            <InspectorRow icon={Sunset} label="Between" align="center" wraps>
+              <div role="group" aria-label="Between which prayers" className="flex flex-wrap gap-1">
+                {PRAYER_SLOTS.map((slot) => (
+                  <button
+                    key={slot}
+                    onClick={() => set({ prayer_slot: current.prayer_slot === slot ? null : slot })}
+                    aria-pressed={current.prayer_slot === slot}
+                    className={cn(
+                      "h-7 rounded-md border px-2 text-[12px] font-medium transition-colors cursor-pointer",
+                      FIELD_HIT,
+                      current.prayer_slot === slot ? "border-ink bg-ink text-canvas" : "border-line text-ink-2 hover:bg-hover",
+                    )}
+                  >
+                    {slotLabel(slot)}
+                  </button>
+                ))}
               </div>
             </InspectorRow>
 

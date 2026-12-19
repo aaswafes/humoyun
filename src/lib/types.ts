@@ -105,6 +105,11 @@ export interface Task {
    * silently becoming the place tasks go to be forgotten.
    */
   someday: boolean;
+  /**
+   * Which stretch between prayers it is meant for (see `@/lib/prayer-slots`):
+   * the prayer the stretch starts at. Null = no stretch chosen.
+   */
+  prayer_slot: PrayerName | null;
   deleted_at: string | null;
   created_at: string;
   updated_at: string;

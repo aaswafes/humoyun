@@ -9,6 +9,7 @@ import { formatDuration, formatTime, friendlyDate } from "@/lib/date";
 import { Modal } from "@/components/ui/overlays";
 import { Button, Kbd } from "@/components/ui/primitives";
 import { cn } from "@/lib/cn";
+import { PRAYER_SLOTS, slotFromText, slotLabel, type PrayerSlot } from "@/lib/prayer-slots";
 
 const PRIORITY_TINT = ["", "text-ink-2", "text-warn", "text-danger"];
 
@@ -19,6 +20,7 @@ const PRIORITY_TINT = ["", "text-ink-2", "text-warn", "text-danger"];
 export function QuickAdd() {
   const [open, setOpen] = React.useState(false);
   const [value, setValue] = React.useState("");
+  const [pickedSlot, setPickedSlot] = React.useState<PrayerSlot | null>(null);
   const addTask = useStore((s) => s.addTask);
   const weekStart = useStore((s) => s.profile?.week_start ?? 1);
   const hour12 = useStore((s) => s.hour12);
@@ -34,7 +36,9 @@ export function QuickAdd() {
     return () => window.removeEventListener("humoyun:quick-add", onOpen);
   }, []);
 
-  const parsed = React.useMemo(() => parseTask(value, weekStart), [value, weekStart]);
+  const typedSlot = React.useMemo(() => slotFromText(value), [value]);
+  const slot = pickedSlot ?? typedSlot.slot;
+  const parsed = React.useMemo(() => parseTask(typedSlot.rest, weekStart), [typedSlot.rest, weekStart]);
 
   function submit(keepOpen = false) {
     const title = parsed.title.trim();
@@ -50,12 +54,14 @@ export function QuickAdd() {
       duration_min: parsed.duration_min,
       priority: parsed.priority,
       tags: parsed.tags,
+      prayer_slot: slot,
     });
     toast({
       title: "Task added",
       description: parsed.date ? `${title} · ${friendlyDate(parsed.date)}` : `${title} · Inbox`,
     });
     setValue("");
+    setPickedSlot(null);
     if (!keepOpen) setOpen(false);
   }
 
@@ -80,7 +86,7 @@ export function QuickAdd() {
   parsed.tags.forEach((t) => chips.push({ icon: Hash, text: t }));
 
   return (
-    <Modal open={open} onClose={() => { setOpen(false); setValue(""); }} width={560}>
+    <Modal open={open} onClose={() => { setOpen(false); setValue(""); setPickedSlot(null); }} width={560}>
       <div className="px-4 py-3.5">
         <div className="flex items-center gap-2">
           <input
@@ -108,6 +114,27 @@ export function QuickAdd() {
           </Button>
         </div>
 
+        {/* Which stretch between prayers it is for. The bot sends each
+            stretch's list when its prayer comes in. */}
+        <div role="group" aria-label="Between which prayers" className="mt-2.5 flex flex-wrap gap-1">
+          {PRAYER_SLOTS.map((s) => (
+            <button
+              key={s}
+              type="button"
+              aria-pressed={slot === s}
+              // Keep the caret in the field, so Enter still adds the task.
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => setPickedSlot(slot === s ? null : s)}
+              className={cn(
+                "h-7 rounded-md border px-2 text-[12px] font-medium transition-colors cursor-pointer",
+                slot === s ? "border-ink bg-ink text-canvas" : "border-line text-ink-2 hover:bg-hover",
+              )}
+            >
+              {slotLabel(s)}
+            </button>
+          ))}
+        </div>
+
         {chips.length > 0 && (
           <div className="mt-2.5 flex flex-wrap gap-1.5">
             {chips.map((chip, i) => {
@@ -132,7 +159,8 @@ export function QuickAdd() {
       <div className="flex items-center gap-3 border-t border-line px-4 py-2.5 text-[12px] text-ink-3">
         <span>
           Try <span className="text-ink-2">tomorrow</span>, <span className="text-ink-2">friday 9am</span>,{" "}
-          <span className="text-ink-2">#tag</span>, <span className="text-ink-2">!high</span>
+          <span className="text-ink-2">#tag</span>, <span className="text-ink-2">!high</span>,{" "}
+          <span className="text-ink-2">after asr</span>
         </span>
         <span className="ml-auto flex items-center gap-1.5 touch:hidden">
           <Kbd>⇧</Kbd><Kbd>↵</Kbd> add another
