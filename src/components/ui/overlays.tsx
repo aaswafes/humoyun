@@ -450,14 +450,23 @@ export function Sheet({
     if (e.button !== 0) return;
     e.preventDefault();
     setDragging(true);
-    // The panel is pinned right, so its width is the distance from the
-    // pointer to its right edge, which sits SHEET_INSET in from the window's.
-    const onMove = (ev: PointerEvent) => setSize(limit(window.innerWidth - SHEET_INSET - ev.clientX));
+    // The panel is pinned right, so moving its left edge widens it by as
+    // much. Counting from where the press began keeps the edge under the
+    // pointer, and a press that never travels (a click, or the first half of
+    // the double-click that resets the width) changes and saves nothing.
+    const startX = e.clientX;
+    const startWidth = panelRef.current?.offsetWidth ?? size;
+    let moved = false;
+    const widthAt = (x: number) => limit(startWidth + startX - x);
+    const onMove = (ev: PointerEvent) => {
+      moved ||= Math.abs(ev.clientX - startX) > 2;
+      if (moved) setSize(widthAt(ev.clientX));
+    };
     const onUp = (ev: PointerEvent) => {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       setDragging(false);
-      commit(limit(window.innerWidth - SHEET_INSET - ev.clientX));
+      if (moved) commit(widthAt(ev.clientX));
     };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
@@ -478,9 +487,11 @@ export function Sheet({
           width: maximized ? "auto" : size,
           right: SHEET_INSET,
           maxWidth: maximized ? "none" : undefined,
-          // The entrance slide is skipped mid-drag, or every pointermove
-          // restarts it and the panel judders under the cursor.
-          animation: dragging ? undefined : "hm-sheet-in 260ms var(--ease-out-apple) both",
+          // The entrance slide plays once, when the panel opens, and the value
+          // never changes after that. It used to be taken off for a drag, and
+          // putting it back replayed it: every resize, and every click on the
+          // handle, ended with the panel jumping 16px right and sliding back.
+          animation: "hm-sheet-in 260ms var(--ease-out-apple) both",
         }}
         className={cn(
           // On a desktop the panel floats 8px in from the window's edges, as a

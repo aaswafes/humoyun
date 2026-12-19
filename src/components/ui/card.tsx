@@ -79,10 +79,13 @@ export function CardHeader({
   return (
     <header className={cn("flex flex-wrap items-center gap-x-3 gap-y-2 pt-4", CARD_PX, className)}>
       <div className={cn("flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2.5", endBelow && "max-md:basis-full")}>
+        {/* The meta gives way first, by dropping to the next line; a title
+            longer than the whole line then wraps, as a folding card's does,
+            rather than running out past the card's edge. */}
         <Heading
           id={titleId}
           className={cn(
-            "shrink-0 text-[16px] font-medium tracking-[-0.01em]",
+            "text-[16px] font-medium tracking-[-0.01em]",
             tone === "danger" ? "text-danger" : "text-ink",
           )}
         >

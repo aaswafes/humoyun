@@ -54,6 +54,10 @@ const AUTO_SINCE = "2026-11-10";
 const GAP = 14;
 const EDGE = 12;
 const PAD = 6;
+/** How near the edge of its view a target may sit before it is scrolled to the middle. */
+const ROOM = 16;
+/** How long the target must hold still before the tour takes it as settled. */
+const SETTLE_MS = 200;
 
 /* ---------------------------------------------------------
    Seen-ness, on the account
@@ -188,6 +192,59 @@ function findAnchor(anchor: string | readonly string[]): HTMLElement | null {
   return null;
 }
 
+/**
+ * The band of the screen a target can be seen in: the window, narrowed to
+ * every box around it that scrolls up and down. The page scrolls inside
+ * PageBody, under a header that stays put, so a target scrolled up out of the
+ * body is still on screen by the window's measure: behind the header.
+ */
+function viewOf(el: HTMLElement): { top: number; bottom: number } {
+  let top = 0;
+  let bottom = window.innerHeight;
+  for (let box = el.parentElement; box; box = box.parentElement) {
+    if (!scrollsY(box)) continue;
+    const r = box.getBoundingClientRect();
+    top = Math.max(top, r.top + box.clientTop);
+    bottom = Math.min(bottom, r.top + box.clientTop + box.clientHeight);
+  }
+  return { top, bottom };
+}
+
+/** Whether a box scrolls up and down: it lets its content scroll, and has more than fits. */
+function scrollsY(box: HTMLElement) {
+  if (box.scrollHeight <= box.clientHeight) return false;
+  const { overflowY } = getComputedStyle(box);
+  return overflowY === "auto" || overflowY === "scroll";
+}
+
+/** Whether some of the target that could show is cut off by the edge of its view. */
+function outOfView(el: HTMLElement) {
+  const r = el.getBoundingClientRect();
+  const v = viewOf(el);
+  const shown = Math.min(r.bottom, v.bottom) - Math.max(r.top, v.top);
+  return shown < Math.min(r.height, v.bottom - v.top) - 1;
+}
+
+/**
+ * Scrolls the target into its view unless it already sits there with room
+ * around it: to the middle, or to the top when it is too tall for the middle.
+ */
+function reveal(el: HTMLElement, behavior: ScrollBehavior) {
+  const r = el.getBoundingClientRect();
+  const v = viewOf(el);
+  const offY = r.top < v.top + ROOM || r.bottom > v.bottom - ROOM;
+  // A row of tabs scrolls sideways on a phone, and its last tabs start
+  // out of view (Settings' Notifications and Data). Something wider than
+  // the screen can never be wholly in view, so it stays where it is.
+  const offX = r.width < window.innerWidth && (r.left < 0 || r.right > window.innerWidth);
+  if (!offY && !offX) return;
+  el.scrollIntoView({
+    block: !offY ? "nearest" : r.height > (v.bottom - v.top) * 0.6 ? "start" : "center",
+    inline: offX ? "center" : "nearest",
+    behavior,
+  });
+}
+
 /* =========================================================
    Overlay
    ========================================================= */
@@ -213,11 +270,10 @@ function TourOverlay({ steps, onClose }: { steps: TourStep[]; onClose: () => voi
     return () => before?.focus?.();
   }, []);
 
-  // Measure the target, and keep measuring while the page settles: a smooth
-  // scroll takes ~400ms, and a card pinned to a stale rect is the most
-  // obvious way for a tour to look broken. The target is looked up afresh on
-  // every measure, so a resize that swaps the header's New for the tab bar's
-  // + moves the cut-out with it.
+  // Measure the target, and keep measuring until it holds still: a card
+  // pinned to a stale rect is the most obvious way for a tour to look broken.
+  // The target is looked up afresh on every measure, so a resize that swaps
+  // the header's New for the tab bar's + moves the cut-out with it.
   React.useEffect(() => {
     const anchor = step.anchor;
     const same = (a: Box | null, b: Box | null) =>
@@ -229,41 +285,81 @@ function TourOverlay({ steps, onClose }: { steps: TourStep[]; onClose: () => voi
       let box: Box | null = null;
       if (el) {
         const r = el.getBoundingClientRect();
-        // A target taller than the screen is clipped to what is visible, so
-        // the card can still find room beside it.
-        const top = Math.max(r.top, EDGE);
-        const bottom = Math.min(r.bottom, window.innerHeight - EDGE);
+        // The cut-out frames what shows of the target. One taller than its
+        // view, or partly scrolled out of it, is clipped to the view, so the
+        // ring never stands over the page header or the tab bar, and the
+        // card can still find room beside it.
+        const v = viewOf(el);
+        const top = Math.max(r.top, v.top + PAD, EDGE);
+        const bottom = Math.min(r.bottom, v.bottom - PAD, window.innerHeight - EDGE);
         box = { x: r.left - PAD, y: top - PAD, w: r.width + PAD * 2, h: Math.max(0, bottom - top) + PAD * 2 };
       }
       setHole((h) => (same(h, box) ? h : box));
+      return el;
     };
 
-    const el = anchor ? findAnchor(anchor) : null;
-    if (el) {
-      const r = el.getBoundingClientRect();
-      const offY = r.top < 70 || r.bottom > window.innerHeight - 90;
-      // A row of tabs scrolls sideways on a phone, and its last tabs start
-      // out of view (Settings' Notifications and Data). Something wider than
-      // the screen can never be wholly in view, so it stays where it is.
-      const offX = r.width < window.innerWidth && (r.left < 0 || r.right > window.innerWidth);
-      if (offY || offX) {
-        el.scrollIntoView({
-          block: !offY ? "nearest" : r.height > window.innerHeight * 0.6 ? "start" : "center",
-          inline: offX ? "center" : "nearest",
-          behavior: "smooth",
-        });
-      }
-    }
-
+    const first = anchor ? findAnchor(anchor) : null;
+    if (first) reveal(first, "smooth");
     measure();
+
+    // A smooth scroll takes a while, and a list that measures its rows as
+    // they pass (the Inbox's All tab, which is windowed) grows under it, so
+    // the scroll can stop well short of a target that turned out to be
+    // further down. So the loop runs until the target has held still for a
+    // moment. A target still out of view then is scrolled to again, at once,
+    // and a scroll that moved nothing ends the chase.
     let raf = 0;
-    const loop = () => { measure(); raf = window.requestAnimationFrame(loop); };
-    raf = window.requestAnimationFrame(loop);
-    const stopLoop = window.setTimeout(() => window.cancelAnimationFrame(raf), 800);
+    let running = false;
+    let rect = "";
+    let still = 0;
+    let until = 0;
+    let chased = "";
+    let chases = 0;
+    const loop = () => {
+      const el = measure();
+      const r = el?.getBoundingClientRect();
+      const key = r ? `${r.left} ${r.top} ${r.width} ${r.height}` : "";
+      const now = performance.now();
+      if (key !== rect) {
+        rect = key;
+        still = now;
+      } else if (now - still >= SETTLE_MS) {
+        if (!el || !outOfView(el) || key === chased || chases === 4) {
+          running = false;
+          return;
+        }
+        chased = key;
+        chases += 1;
+        reveal(el, "auto");
+        still = now;
+      }
+      // A target that never holds still (something animating it) is not
+      // chased forever; scrolls and resizes still move the cut-out after this.
+      if (now < until) raf = window.requestAnimationFrame(loop);
+      else running = false;
+    };
+    const watch = () => {
+      if (running) return;
+      running = true;
+      still = performance.now();
+      until = still + 8000;
+      raf = window.requestAnimationFrame(loop);
+    };
+    watch();
+
+    // The rows a scroll brought in are measured a render or two after it
+    // stops, and the list can grow then, after the target has settled.
+    // Nothing scrolls when that happens, so the page's content is watched
+    // for a change of size, which wakes the loop again.
+    let scroller = first?.parentElement ?? null;
+    while (scroller && !scrollsY(scroller)) scroller = scroller.parentElement;
+    const content = new ResizeObserver(watch);
+    if (scroller) for (const child of scroller.children) content.observe(child);
+
     window.addEventListener("resize", measure);
     window.addEventListener("scroll", measure, true);
     return () => {
-      window.clearTimeout(stopLoop);
+      content.disconnect();
       window.cancelAnimationFrame(raf);
       window.removeEventListener("resize", measure);
       window.removeEventListener("scroll", measure, true);

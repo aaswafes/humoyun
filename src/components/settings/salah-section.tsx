@@ -359,9 +359,11 @@ export function SalahSection() {
           stacked
         >
           {/* A ledger. The method in use is named in words and set in medium,
-              so it does not need the accent to stand out. */}
+              so it does not need the accent to stand out. The times never
+              wrap; on a phone the method's name is the column that gives
+              way, and it truncates while "in use" stays whole. */}
           <div className="w-full max-w-[460px] overflow-x-auto overscroll-x-contain">
-            <table className="w-full min-w-[320px] text-[14px]">
+            <table className="w-full text-[14px]">
               <caption className="sr-only">Fajr and Isha today under six calculation methods</caption>
               <thead>
                 <tr className="h-9 border-b border-line text-left text-[12px] text-ink-3">
@@ -377,15 +379,17 @@ export function SalahSection() {
                     <tr key={m.id} className="h-11 border-b border-line-soft last:border-b-0">
                       <th
                         scope="row"
-                        className={cn("truncate pr-3 text-left", active ? "font-medium text-ink" : "font-normal text-ink-2")}
+                        className={cn("w-full max-w-0 pr-3 text-left", active ? "font-medium text-ink" : "font-normal text-ink-2")}
                       >
-                        {m.label}
-                        {active && <span className="ml-2 text-[12px] font-normal text-ink-3">in use</span>}
+                        <span className="flex items-baseline gap-2">
+                          <span className="truncate">{m.label}</span>
+                          {active && <span className="shrink-0 text-[12px] font-normal text-ink-3">in use</span>}
+                        </span>
                       </th>
-                      <td className="text-right font-mono text-ink tnum">
+                      <td className="whitespace-nowrap pl-3 text-right font-mono text-ink tnum">
                         {formatTime(m.times.fajr, hour12, { pad: true })}
                       </td>
-                      <td className="text-right font-mono text-ink tnum">
+                      <td className="whitespace-nowrap pl-3 text-right font-mono text-ink tnum">
                         {formatTime(m.times.isha, hour12, { pad: true })}
                       </td>
                     </tr>
