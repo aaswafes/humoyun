@@ -411,7 +411,7 @@ function defaultsFor(key: CollectionKey, userId: string): Record<string, unknown
     case "habits":
       return {
         ...base, name: "New habit", icon: "check", color: "emerald", cadence: "daily",
-        weekdays: [0, 1, 2, 3, 4, 5, 6], times_per_week: 3, target_count: 1,
+        weekdays: [0, 1, 2, 3, 4, 5, 6], month_days: [], times_per_week: 3, target_count: 1,
         unit: null, archived: false, order_index: 0, deleted_at: null,
       };
     case "habitLogs":

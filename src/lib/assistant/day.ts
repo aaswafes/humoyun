@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { DayLog, Habit, Prayer, Task } from "@/lib/types";
+import { habitScheduledOn } from "@/lib/habits";
 import { KHATM_PAGES, juzOfPage } from "@/components/salah/quran";
 
 // =========================================================
@@ -88,10 +89,11 @@ export interface DaySnapshot {
   overdue: Task[];
 }
 
+// The one scheduling rule (@/lib/habits). A "times a week" habit stays listed
+// every day here: the brief has no logs to settle the week's quota with.
 function habitDue(h: Habit, date: string): boolean {
-  if (h.cadence !== "weekly" || !h.weekdays?.length) return true;
-  const [y, m, d] = date.split("-").map(Number);
-  return h.weekdays.includes(new Date(Date.UTC(y, m - 1, d)).getUTCDay());
+  if (h.cadence === "custom") return true;
+  return habitScheduledOn({ ...h, weekdays: h.weekdays ?? [], archived: false }, date);
 }
 
 export async function daySnapshot(ctx: UserCtx, date: string): Promise<DaySnapshot> {

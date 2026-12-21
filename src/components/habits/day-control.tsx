@@ -3,7 +3,8 @@
 import * as React from "react";
 import { Check, Minus, Moon, Plus } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { dayNameOf, formatDate, isToday } from "@/lib/date";
+import { addDays, dayNameOf, formatDate, isToday } from "@/lib/date";
+import { nextDueOn } from "@/lib/habits";
 import type { Habit } from "@/lib/types";
 import { countLabel, DAY_STATE_LABEL, type DayState, type WeekDay } from "./habit-utils";
 
@@ -242,6 +243,20 @@ export function WeekSquares({
 }) {
   const ratioOf = (day: WeekDay) => Math.min(1, day.count / Math.max(1, habit.target_count));
 
+  // On a day the habit is not due, the hover says when it next is, so a
+  // Sunday-only habit reads "Not scheduled · next due Sun, 27 Dec" on a Tuesday.
+  // Counted from the later of the hovered day and today, so a past rest day
+  // points forward rather than at a day already gone.
+  const doneToday = days.some((d) => d.date === today && d.state === "done");
+  const firstOpen = doneToday ? addDays(today, 1) : today;
+  const titleOf = (day: WeekDay) => {
+    const base = `${formatDate(day.date, { weekday: true })} · ${DAY_STATE_LABEL[day.state]}`;
+    if (day.state !== "rest") return base;
+    const from = day.date > firstOpen ? day.date : firstOpen;
+    const next = nextDueOn({ ...habit, archived: false }, from, weekStart);
+    return next ? `${base} · next due ${formatDate(next, { weekday: true })}` : base;
+  };
+
   if (!onToggle) {
     const spoken = days
       .map((day, i) => `${dayNameOf((weekStart + i) % 7, "short")} ${DAY_STATE_LABEL[day.state].toLowerCase()}`)
@@ -251,7 +266,7 @@ export function WeekSquares({
         {days.map((day, i) => (
           <span
             key={day.date}
-            title={`${formatDate(day.date, { weekday: true })} · ${DAY_STATE_LABEL[day.state]}`}
+            title={titleOf(day)}
             className={cn(WEEK_CELL, "flex flex-col items-center gap-1")}
           >
             {labels && <DayInitial weekday={(weekStart + i) % 7} today={day.date === today} />}
@@ -277,7 +292,7 @@ export function WeekSquares({
               disabled={locked}
               onClick={() => onToggle(day)}
               aria-label={`${formatDate(day.date)} · ${DAY_STATE_LABEL[day.state]}. ${locked ? "Not yet." : done ? "Clear." : "Mark done."}`}
-              title={`${formatDate(day.date, { weekday: true })} · ${DAY_STATE_LABEL[day.state]}`}
+              title={titleOf(day)}
               className={cn(
                 "grid h-7 w-full place-items-center rounded-md transition-colors duration-150",
                 // Seven across leave a phone ~24px a day: each answers a full

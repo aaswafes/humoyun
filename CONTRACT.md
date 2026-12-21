@@ -323,7 +323,10 @@ anything that is not inside a dense row that already has a big parent target.
 `habitScheduledOn`, `weeklyTarget`, `isHabitComplete`, `habitStreakOn`,
 `buildLogIndex`, `loggedThisWeek`, `cadenceLabel`. **Never read `habit.weekdays`
 directly.** `weekdays` always means weekday indices; `times_per_week` carries N for
-the `custom` cadence. Anything that answers "is this habit due today" imports
+the `custom` cadence; `month_days` (1–31, 29–31 clamp to the month's last day) carries
+the `monthly` cadence. Week totals use `dueInWeek`, not `weeklyTarget`, because a
+monthly habit's count varies by week. An unscheduled day is `rest` even in the future,
+and its hover names the next due day (`nextDueOn`). Anything that answers "is this habit due today" imports
 `habitScheduledOn`.
 
 ## Projects

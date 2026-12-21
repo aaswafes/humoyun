@@ -5,7 +5,7 @@ export const HABITS_TOUR: TourStep[] = [
     title: "Your habits",
     body: (
       <>
-        The things you want to do on a rhythm: every day, on set weekdays, or a few times a week.
+        The things you want to do on a rhythm: every day, on set weekdays, a few times a week, or on set days of the month.
         Log them here and the streaks keep count. <b>G</b> then <b>H</b> brings you back.
       </>
     ),

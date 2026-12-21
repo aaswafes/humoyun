@@ -13,8 +13,11 @@ import { Field, Select } from "@/components/ui/form";
 import { HABIT_ICONS, HabitIcon } from "./habit-icons";
 import { normaliseOrder, useHabitMeta, type Slot } from "./habit-meta";
 import { cadenceLabel, isScheduled, orderedWeekdays, weeklyTarget } from "./habit-utils";
+import { monthDaysOf } from "@/lib/habits";
 
-type CadenceChoice = "daily" | "weekly" | "custom";
+type CadenceChoice = "daily" | "weekly" | "custom" | "monthly";
+
+const MONTH_DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
 
 const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
 const NO_LINK = "";
@@ -58,6 +61,9 @@ export function HabitModal({
   const [days, setDays] = React.useState<number[]>(
     habit?.cadence === "weekly" ? scheduledWeekdays(habit) : [1, 2, 3, 4, 5],
   );
+  const [monthDays, setMonthDays] = React.useState<number[]>(
+    habit?.cadence === "monthly" ? monthDaysOf(habit) : [1],
+  );
   const [perWeek, setPerWeek] = React.useState(habit?.cadence === "custom" ? weeklyTarget(habit) : 3);
   const [target, setTarget] = React.useState(habit?.target_count ?? 1);
   const [unit, setUnit] = React.useState(habit?.unit ?? "");
@@ -66,7 +72,9 @@ export function HabitModal({
   const [submitted, setSubmitted] = React.useState(false);
 
   const nameError = !name.trim() ? "Give the habit a name." : null;
-  const daysError = cadence === "weekly" && !days.length ? "Pick at least one day." : null;
+  const daysError =
+    (cadence === "weekly" && !days.length) || (cadence === "monthly" && !monthDays.length)
+      ? "Pick at least one day." : null;
   const blocker = nameError ?? daysError;
   const problemId = React.useId();
   const daysGroupId = React.useId();
@@ -92,6 +100,7 @@ export function HabitModal({
       cadence,
       // `weekdays` always means weekday indices; only the weekly cadence narrows it.
       weekdays: cadence === "weekly" ? [...days].sort((a, b) => a - b) : ALL_DAYS,
+      month_days: cadence === "monthly" ? [...monthDays].sort((a, b) => a - b) : [],
       times_per_week: Math.min(7, Math.max(1, perWeek)),
       target_count: Math.max(1, target),
       unit: unit.trim() || null,
@@ -182,8 +191,9 @@ export function HabitModal({
             onChange={setCadence}
             options={[
               { value: "daily", label: "Every day" },
-              { value: "weekly", label: "Set days" },
+              { value: "weekly", label: "Weekly" },
               { value: "custom", label: "Times a week" },
+              { value: "monthly", label: "Monthly" },
             ]}
           />
 
@@ -219,6 +229,42 @@ export function HabitModal({
               {submitted && daysError && (
                 <p className="mt-1 text-[13px] text-danger">{daysError}</p>
               )}
+            </>
+          )}
+
+          {cadence === "monthly" && (
+            <>
+              <div
+                role="group"
+                aria-label="Days of the month"
+                aria-describedby={submitted && daysError ? problemId : undefined}
+                className="mt-2.5 grid grid-cols-7 gap-1"
+              >
+                {MONTH_DAYS.map((day) => {
+                  const on = monthDays.includes(day);
+                  return (
+                    <button
+                      key={day}
+                      type="button"
+                      aria-pressed={on}
+                      aria-label={day === 31 ? "31st, or the last day of a shorter month" : `Day ${day}`}
+                      onClick={() => setMonthDays((prev) => (on ? prev.filter((d) => d !== day) : [...prev, day]))}
+                      className={cn(
+                        "h-8 rounded-md text-[13px] font-medium tnum cursor-pointer transition-colors duration-150 touch:h-10",
+                        on ? "bg-ink text-canvas" : "bg-control text-ink-2 hover:bg-control-hover hover:text-ink",
+                        submitted && daysError && "ring-1 ring-danger",
+                      )}
+                    >
+                      {day}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="mt-1.5 text-[12px] text-ink-3">
+                {submitted && daysError
+                  ? <span className="text-danger">{daysError}</span>
+                  : "In shorter months, 29–31 fall on the last day. Pick 31 for “last day of the month”."}
+              </p>
             </>
           )}
 

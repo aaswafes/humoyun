@@ -7,7 +7,8 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { DRAG_OK } from "@/components/ui/drag";
-import { addDays, formatDate, weekday } from "@/lib/date";
+import { addDays, formatDate, friendlyDate, weekday } from "@/lib/date";
+import { habitScheduledOn, nextDueOn } from "@/lib/habits";
 import type { Habit, HabitLog } from "@/lib/types";
 import { AutoTextarea, Button, FIELD_FOCUS, IconButton, Tooltip } from "@/components/ui/primitives";
 import { VisuallyHidden } from "@/components/ui/form";
@@ -121,6 +122,7 @@ export function HabitCard({
   const summary = [
     stackedAfter ? `After ${stackedAfter.name}` : showSlot && meta.slot !== "anytime" ? SLOT_LABEL[meta.slot] : null,
     quota ? `${quota.done} of ${quota.target} this week` : cadenceLabel(habit, weekStart),
+    nextDueLabel(habit, today, weekStart),
     targetLabel(habit),
   ].filter(Boolean).join(" · ");
 
@@ -374,4 +376,17 @@ function HistoryPanel({
       </div>
     </div>
   );
+}
+
+/**
+ * "Next Sun, 27 Dec" for a weekly or monthly habit on a day it is not due, so
+ * a once-a-week habit says when it comes round instead of looking idle.
+ */
+function nextDueLabel(habit: Habit, today: string, weekStart: number): string | null {
+  if (habit.archived || (habit.cadence !== "weekly" && habit.cadence !== "monthly")) return null;
+  if (habitScheduledOn(habit, today, undefined, weekStart)) return null;
+  const next = nextDueOn(habit, addDays(today, 1), weekStart);
+  if (!next) return null;
+  const when = friendlyDate(next);
+  return `Next ${when === "Tomorrow" ? "tomorrow" : when}`;
 }

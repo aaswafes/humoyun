@@ -198,9 +198,14 @@ export interface Habit {
   name: string;
   icon: string;
   color: Tint;
-  cadence: "daily" | "weekly" | "custom";
+  cadence: "daily" | "weekly" | "custom" | "monthly";
   /** Weekday indices (0 = Sunday). Meaningful for the "weekly" cadence. */
   weekdays: number[];
+  /**
+   * Days of the month (1–31) for the "monthly" cadence. 29–31 fall on the last
+   * day in a shorter month. Optional: rows cached before the column existed lack it.
+   */
+  month_days?: number[];
   /** Days per week for the "custom" cadence. */
   times_per_week: number;
   /** Completions needed within a single day. */

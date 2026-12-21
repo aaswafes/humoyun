@@ -3,8 +3,8 @@ import {
 } from "@/lib/date";
 import type { Habit } from "@/lib/types";
 import {
-  buildLogIndex, habitScheduledOn, habitStreakOn, isHabitComplete, loggedThisWeek,
-  weeklyTarget, NO_COUNTS, type HabitCounts,
+  buildLogIndex, dueInWeek, habitScheduledOn, habitStreakOn, isHabitComplete, loggedThisWeek,
+  monthlyLabel, weeklyTarget, NO_COUNTS, type HabitCounts,
 } from "@/lib/habits";
 
 // Scheduling lives in @/lib/habits so Today, Stats and Review cannot drift from
@@ -26,6 +26,7 @@ const WALK_GUARD = 1100;
 
 export function cadenceLabel(habit: Habit, weekStart = 1): string {
   if (habit.cadence === "custom") return `${weeklyTarget(habit)}× a week`;
+  if (habit.cadence === "monthly") return monthlyLabel(habit);
   if (habit.cadence === "daily" || habit.weekdays.length === 7) return "Every day";
   if (!habit.weekdays.length) return "No days set";
   const key = [...habit.weekdays].sort((a, b) => a - b).join(",");
@@ -74,8 +75,10 @@ export function dayState(
   const count = counts.get(date) ?? 0;
   if (count > 0) return isComplete(habit, count) ? "done" : "partial";
   if (skips.has(date)) return "skipped";
-  if (date > today) return "future";
+  // A day the habit is never due is "not scheduled" whether it has passed or
+  // not — a Sunday-only habit must not show Tuesday as upcoming.
   if (!isScheduled(habit, date, counts, weekStart)) return "rest";
+  if (date > today) return "future";
   return date === today ? "due" : "missed";
 }
 
@@ -201,7 +204,8 @@ export function completionRate(
     span++;
     const complete = isComplete(habit, counts.get(day));
     if (habit.cadence === "custom") { if (complete) done++; continue; }
-    if (habit.cadence === "weekly" && !habit.weekdays.includes(weekday(day))) continue;
+    // Archived habits keep their history, so ask with the flag cleared.
+    if (!isScheduled({ ...habit, archived: false }, day)) continue;
     expected++;
     if (complete) done++;
   }
@@ -350,7 +354,7 @@ export function weekHabitDays(
   for (const habit of habits) {
     if (habit.archived) continue;
     const counts = index.get(habit.id) ?? NO_COUNTS;
-    target += weeklyTarget(habit);
+    target += dueInWeek(habit, iso, weekStart);
     hit += week.filter((day) => isHabitComplete(habit, counts.get(day))).length;
   }
   return { hit, target };

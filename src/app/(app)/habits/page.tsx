@@ -255,7 +255,7 @@ export default function HabitsPage() {
               <EmptyState
                 icon={Flame}
                 title="No habits yet"
-                description="Habits are the things you want to do on a rhythm — every day, on set weekdays, or a few times a week. Add one and the streak starts tonight."
+                description="Habits are the things you want to do on a rhythm — every day, on set weekdays, a few times a week, or once a month. Add one and the streak starts tonight."
                 action={
                   <Button variant="primary" onClick={() => setEditor({ habit: null })}>
                     <Plus className="size-4" />

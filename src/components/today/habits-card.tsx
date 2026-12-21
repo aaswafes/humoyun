@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 import { useStore } from "@/lib/store";
 import { dayName, weekDates } from "@/lib/date";
 import {
-  buildLogIndex, habitScheduledOn, habitStreakOn, isHabitComplete, weeklyTarget, NO_COUNTS,
+  buildLogIndex, dueInWeek, habitScheduledOn, habitStreakOn, isHabitComplete, NO_COUNTS,
 } from "@/lib/habits";
 import { Card, CardFooter, CardHeader, CARD_ROW_PX, EndLink } from "@/components/ui/card";
 import { DayMark } from "@/components/habits/day-control";
@@ -68,7 +68,7 @@ export function HabitsCard({ date, className }: { date: string; className?: stri
               const complete = isHabitComplete(habit, count);
               const streak = habitStreakOn(habit, counts, date, weekStart);
               const hitThisWeek = week.filter((iso) => isHabitComplete(habit, counts.get(iso))).length;
-              const target = weeklyTarget(habit);
+              const target = dueInWeek(habit, date, weekStart);
               const counted = habit.target_count > 1;
 
               const value = counted
