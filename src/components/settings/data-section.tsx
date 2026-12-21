@@ -33,6 +33,7 @@ const LABELS: Record<CollectionKey, string> = {
   dayLogs: "Day logs",
   reviews: "Reviews",
   tags: "Tags",
+  lessons: "Revision lessons",
 };
 
 type AnyRow = Record<string, unknown>;
@@ -91,6 +92,12 @@ const VALIDATORS: Record<CollectionKey, (r: AnyRow) => string | null> = {
   dayLogs: (r) => (ISO_DATE.test(String(r.date)) ? null : "date is not yyyy-mm-dd"),
   reviews: (r) => (ISO_DATE.test(String(r.week_start)) ? null : "week_start is not yyyy-mm-dd"),
   tags: (r) => (str(r.name) ? null : "no name"),
+  lessons: (r) =>
+    !str(r.title) ? "no title"
+      : !ISO_DATE.test(String(r.learned_on)) ? "learned_on is not yyyy-mm-dd"
+        : !ISO_DATE.test(String(r.due_on)) ? "due_on is not yyyy-mm-dd"
+          : !oneOf(r.plan, ["zarnuji", "curve", "hifz"]) ? "unknown plan"
+            : null,
 };
 
 interface KeyPlan {

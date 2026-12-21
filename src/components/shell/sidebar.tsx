@@ -8,7 +8,7 @@ import { usePathname } from "next/navigation";
 import {
   CalendarDays, Sun, Inbox, Flame, Moon, Target,
   BarChart3, ClipboardCheck, Settings, Search, Library,
-  Boxes, ChevronDown, ChevronRight, LogOut, Monitor, SunMedium, MoonStar, Check,
+  Boxes, GraduationCap, ChevronDown, ChevronRight, LogOut, Monitor, SunMedium, MoonStar, Check,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { accountLabel } from "@/lib/username";
@@ -94,6 +94,8 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const today = todayISO();
   const inboxCount = inboxTasks(tasks).length;
   const overdueCount = overdueTasks(tasks, today).length;
+  const lessons = useStore((s) => s.lessons);
+  const dueLessons = lessons.filter((l) => l.due_on <= today).length;
   const progress = completionOn(tasks, today);
   // The timetable belongs to a place; naming it says whose prayer times these are.
   const city = profile?.city?.trim();
@@ -127,6 +129,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       items: [
         { href: "/habits", label: t("nav.habits"), icon: Flame },
         { href: "/salah", label: t("nav.salah"), icon: Moon },
+        { href: "/revision", label: t("nav.revision"), icon: GraduationCap, badge: dueLessons },
         { href: "/consumption", label: t("nav.consumption"), icon: Library },
       ],
     },

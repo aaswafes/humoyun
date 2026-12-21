@@ -179,6 +179,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       "g then g": () => router.push("/goals"),
       "g then r": () => router.push("/review"),
       "g then a": () => router.push("/stats"),
+      "g then l": () => router.push("/revision"),
     },
     { allowInInput: false },
   );

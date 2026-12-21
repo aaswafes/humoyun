@@ -292,7 +292,7 @@ async function fetchAll(table: string, liveOnly: boolean) {
 
 const COLLECTION_KEYS: CollectionKey[] = [
   "tasks", "books", "media", "habits", "habitLogs", "goals",
-  "projects", "prayers", "dayLogs", "reviews", "tags",
+  "projects", "prayers", "dayLogs", "reviews", "tags", "lessons",
 ];
 
 /**
@@ -324,6 +324,7 @@ const SYNCED_TABLES = new Set<string>([...COLLECTION_KEYS.map((k) => TABLE_OF[k]
 const HAS_UPDATED_AT: Record<CollectionKey, boolean> = {
   tasks: true, books: true, media: true, habits: true,
   goals: true, projects: true, dayLogs: true, reviews: true,
+  lessons: true,
   habitLogs: false, prayers: false, tags: false,
 };
 
@@ -352,7 +353,7 @@ const UPSERT_ON: Partial<Record<CollectionKey, string>> = {
  */
 export const TRASHABLE = new Set<CollectionKey>([
   "tasks", "books", "media", "goals",
-  "projects", "habits",
+  "projects", "habits", "lessons",
 ]);
 
 
@@ -439,6 +440,11 @@ function defaultsFor(key: CollectionKey, userId: string): Record<string, unknown
       return { ...base, week_start: startOfWeek(todayISO()), went_well: null, went_bad: null, learned: null, next_week: null, rating: null, data: {} };
     case "tags":
       return { id: base.id, user_id: userId, created_at: nowIso(), name: "tag", color: "slate" };
+    case "lessons":
+      return {
+        ...base, title: "", subject: null, notes: null, learned_on: todayISO(), plan: "zarnuji",
+        rung: 0, due_on: todayISO(), reviews: [], deleted_at: null,
+      };
     default:
       return base;
   }
@@ -496,7 +502,7 @@ let batchLabel = "";
 const SINGULAR: Partial<Record<CollectionKey, string>> = {
   tasks: "task", books: "book", media: "title", habits: "habit",
   habitLogs: "habit log", goals: "goal", projects: "project",
-  prayers: "prayer", dayLogs: "day", reviews: "review", tags: "tag",
+  prayers: "prayer", dayLogs: "day", reviews: "review", tags: "tag", lessons: "lesson",
 };
 
 function singular(key: CollectionKey): string {

@@ -20,6 +20,7 @@ const en = {
   "nav.youtube": "YouTube",
   "nav.habits": "Habits",
   "nav.salah": "Salah",
+  "nav.revision": "Revision",
   "nav.goals": "Goals",
   "nav.stats": "Stats",
   "nav.review": "Weekly review",

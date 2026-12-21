@@ -806,3 +806,33 @@ never delete a capability because the screen is small.
 - **Claude connector**: `/api/mcp/[token]` is a stateless MCP server (Streamable HTTP, JSON responses). Settings → Notifications → Claude makes the URL; only its SHA-256 is stored in `profiles.prefs.connector_hash`, so the link is shown once and revoking clears the hash. Tools live in `src/lib/assistant/tools.ts` and must keep the store's side effects (ticking a reading block moves the bookmark, a habit block writes the habit log, delete is a soft delete). Service-role client: every query filters by `user_id`.
 - **Prayer slots**: `tasks.prayer_slot` (fajr|dhuhr|asr|maghrib|isha, or null) is the stretch between prayers a task is for, named by the prayer it starts at (fajr = Fajr→Dhuhr … isha = Isha→Fajr). Helpers in `src/lib/prayer-slots.ts`; a timed task's stretch comes from its clock time (`slotOfTask`). Picked in Quick add (chips, or "after asr" / "asrdan keyin" in the sentence), the inspector's "Between" row, and the connector's `slot` arg. Today groups untimed slotted tasks under each stretch, from the one running now.
 - **Telegram briefs**: `/api/telegram/brief?slot=prayer|evening`. `prayer` is hit every 5 minutes by Supabase pg_cron (`qalamchi-prayer-briefs`, docs/sql/prayer-briefs.sql) with `PRAYER_CRON_SECRET`; at each prayer (within 20 min) it sends that stretch's open tasks, once per prayer (`telegram_prayer_sent`), and skips a stretch with nothing in it. Fajr's message also carries habits, leftovers and a count of the rest of the day; it replaced the 09:00 morning brief. Prayer times are computed server-side in the user's timezone (`prayerTimesFor(…, tz)`). `evening` runs by Vercel Cron at 16:00 UTC = 21:00 Tashkent, with an hour check per user. Needs `TELEGRAM_BOT_TOKEN`. Opt-out: `prefs.telegram_briefs === false` (toggle in the Telegram pane). No AI: plain lists from the database. Manual test: `&prayer=asr` sends that stretch's message now.
+
+---
+
+# Revision — what you learned, on a ladder
+
+Added 2026-12-21 at the owner's request: "a tracker of what I learned, with
+memorization and revision tables, a ladder based on Islamic revision rules and
+the forgetting curve." Route `/revision` (Track group, `G` then `L`);
+`src/components/revision/` owns it.
+
+**A lesson is one row in `lessons`** (`docs/sql/revision.sql`): title, subject
+(a free-text folder), notes, `learned_on`, `plan`, `rung`, `due_on`, and its
+`reviews` as a jsonb array of `{ on, recall, rung }`. It is a store collection
+(`lessons`), trashable, synced like the rest.
+
+**The ladders are code, in `ladder.ts`** (pure, tested in
+`tests/ladder.test.mts`). Three plans: az-Zarnuji's 5·4·3·2·1 over five days
+(Ta'lim al-Muta'allim) then spaced gaps — the default; the forgetting curve
+(day 1, 3, 7, week 2, months 1, 2, 4); and hifz sabaq/sabqi/manzil (daily for a
+week, weekly to week 4, then months 2 and 4). Every plan ends in **manzil**:
+every 90 days, for good. `rung` is the step due next; `rung >= rungs.length`
+means manzil.
+
+**An answer moves the lesson** (`applyReview`): solid goes up one step, shaky
+repeats the step in half its gap, forgot restarts from tomorrow. Gaps count
+from the day the revision actually happened. `undoReview` replays the reviews,
+so an undo is exact. Never write `rung` or `due_on` by hand anywhere else.
+
+Today shows a Revision side card once a lesson exists. The connector has
+`log_lesson` and `revise_lesson`, and `get_today` lists `revision_due`.

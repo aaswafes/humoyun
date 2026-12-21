@@ -329,6 +329,43 @@ export interface Tag {
   created_at: string;
 }
 
+/**
+ * Something learned, on a revision ladder (the Revision page).
+ *
+ * `rung` is the index of the review that is due next in its plan's ladder;
+ * once it passes the last rung the lesson is in manzil and keeps coming back
+ * on a long gap — nothing ever leaves revision. `due_on` is stored rather than
+ * derived because it depends on when each review actually happened. The
+ * ladder itself lives in `components/revision/ladder.ts`.
+ */
+export type LessonPlan = "zarnuji" | "curve" | "hifz";
+export type Recall = "forgot" | "shaky" | "solid";
+
+export interface LessonReview {
+  /** the day it was revised, yyyy-MM-dd */
+  on: string;
+  recall: Recall;
+  /** the rung this review was for */
+  rung: number;
+}
+
+export interface Lesson {
+  id: string;
+  user_id: string;
+  title: string;
+  /** a free-text folder: "Chemistry", "Fiqh", "Arabic" */
+  subject: string | null;
+  notes: string | null;
+  learned_on: string;
+  plan: LessonPlan;
+  rung: number;
+  due_on: string;
+  reviews: LessonReview[];
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 // ---------------------------------------------------------
 // Collection registry — used by the generic store CRUD.
 // ---------------------------------------------------------
@@ -344,6 +381,7 @@ export interface Collections {
   dayLogs: DayLog;
   reviews: Review;
   tags: Tag;
+  lessons: Lesson;
 }
 
 export type CollectionKey = keyof Collections;
@@ -360,6 +398,7 @@ export const TABLE_OF: Record<CollectionKey, string> = {
   dayLogs: "day_logs",
   reviews: "reviews",
   tags: "tags",
+  lessons: "lessons",
 };
 
 export const PRIORITY_LABELS = ["None", "Low", "Medium", "High"] as const;

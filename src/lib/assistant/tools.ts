@@ -3,6 +3,9 @@ import { isPrayerSlot } from "@/lib/prayer-slots";
 import { PRAYER_NAMES } from "@/lib/types";
 import { QURAN_TAG, pagesOf } from "@/components/salah/quran";
 import {
+  PLAN_IDS, applyReview, currentStep, firstDue, type LadderLesson, type LessonPlan, type Recall,
+} from "@/components/revision/ladder";
+import {
   type UserCtx, daySnapshot, hhmm, localNow, parseHHMM, quranProgress, shiftDate,
 } from "./day";
 
@@ -169,11 +172,13 @@ export const TOOLS: ToolDef[] = [
     annotations: { readOnlyHint: true },
     async run(ctx) {
       const now = localNow(ctx.tz);
-      const [snap, quran, books] = await Promise.all([
+      const [snap, quran, books, lessons] = await Promise.all([
         daySnapshot(ctx, now.date),
         quranProgress(ctx, now.date),
         ctx.db.from("books").select("id, title, author, current_page, total_pages")
           .eq("user_id", ctx.userId).eq("status", "reading").is("deleted_at", null),
+        ctx.db.from("lessons").select("id, title, subject, plan, rung, due_on, learned_on, reviews")
+          .eq("user_id", ctx.userId).lte("due_on", now.date).is("deleted_at", null).order("due_on"),
       ]);
       return {
         now: { date: now.date, time: hhmm(now.minutes), weekday: now.weekday, timezone: ctx.tz },
@@ -192,6 +197,11 @@ export const TOOLS: ToolDef[] = [
         left_over_from_recent_days: snap.overdue.map(view),
         books_reading: books.data ?? [],
         quran,
+        revision_due: ((lessons.data ?? []) as (LadderLesson & { id: string; title: string; subject: string | null })[])
+          .map((l) => {
+            const step = currentStep(l);
+            return { id: l.id, title: l.title, subject: l.subject, step: step.label, times: step.reps, due_on: l.due_on };
+          }),
       };
     },
   },
@@ -504,6 +514,67 @@ export const TOOLS: ToolDef[] = [
     },
   },
   {
+    name: "log_lesson",
+    description:
+      "Put something the user learned on the Revision page's ladder, e.g. 'I learned moles today'. title is " +
+      "what was learned, subject its folder (Chemistry, Fiqh, Arabic...). plan: 'zarnuji' (default: " +
+      "az-Zarnuji's 5-4-3-2-1 repetitions over five days, then spaced gaps), 'curve' (forgetting curve: " +
+      "day 1, 3, 7, 2 weeks, 1/2/4 months) or 'hifz' (sabaq/sabqi/manzil: daily for a week, weekly, then " +
+      "manzil). The first revision is the next day.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        title: { type: "string" },
+        subject: { type: "string" },
+        date: { ...DATE, description: "The day it was learned, yyyy-MM-dd. Omit for today." },
+        plan: { type: "string", enum: PLAN_IDS },
+        notes: { type: "string" },
+      },
+      required: ["title"],
+    },
+    async run(ctx, a) {
+      const title = str(a.title);
+      if (!title) throw new ToolError("what was learned? pass a title");
+      const learned = dateArg(ctx, a.date);
+      const plan: LessonPlan = PLAN_IDS.includes(a.plan as LessonPlan) ? (a.plan as LessonPlan) : "zarnuji";
+      const row = {
+        user_id: ctx.userId, title, subject: str(a.subject) ?? null, notes: str(a.notes) ?? null,
+        learned_on: learned, plan, rung: 0, due_on: firstDue(learned, plan), reviews: [],
+      };
+      const { data, error } = await ctx.db.from("lessons").insert(row).select("id").single();
+      if (error) throw new ToolError(error.message);
+      return { id: data.id, title, subject: row.subject, plan, learned_on: learned, first_revision: row.due_on };
+    },
+  },
+  {
+    name: "revise_lesson",
+    description:
+      "Record that the user revised a lesson today and how it went: 'solid' (move up the ladder), 'shaky' " +
+      "(repeat this step sooner) or 'forgot' (start the ladder again). 'lesson' is its title or id; " +
+      "get_today lists what is due under revision_due. Returns the next revision date.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        lesson: { type: "string" },
+        recall: { type: "string", enum: ["solid", "shaky", "forgot"] },
+      },
+      required: ["lesson", "recall"],
+    },
+    async run(ctx, a) {
+      const recall = a.recall as Recall;
+      if (!["solid", "shaky", "forgot"].includes(recall)) throw new ToolError("recall must be solid, shaky or forgot");
+      const l = await findByName<LadderLesson & { id: string; title: string }>(
+        ctx, "lessons", "title", a.lesson, ", plan, rung, due_on, learned_on, reviews",
+      );
+      const before = { rung: l.rung, due_on: l.due_on, reviews: l.reviews ?? [] };
+      const next = applyReview({ ...l, reviews: before.reviews }, today(ctx), recall);
+      const { error } = await ctx.db.from("lessons").update({ ...next, updated_at: nowIso() })
+        .eq("id", l.id).eq("user_id", ctx.userId);
+      if (error) throw new ToolError(error.message);
+      return { lesson: l.title, recall, step_now: currentStep({ ...l, ...next }).label, next_revision: next.due_on };
+    },
+  },
+  {
     name: "update_book",
     description:
       "Move a book's bookmark on the Consumption shelf. Pass pages_read (added) or current_page (absolute), " +
@@ -542,7 +613,7 @@ export const TOOLS: ToolDef[] = [
   },
 ];
 
-export const INSTRUCTIONS = `This connector is Qalamchi, the user's personal planner (calendar, tasks, salah, Quran khatm tracker, habits, books).
+export const INSTRUCTIONS = `This connector is Qalamchi, the user's personal planner (calendar, tasks, salah, Quran khatm tracker, habits, books, revision of what they learn).
 The user talks in a mix of Uzbek, Russian and English, often by voice, so expect transcription slips and loose phrasing. Work out what they mean.
 
 How to behave:
@@ -552,6 +623,7 @@ How to behave:
 - Meetings/appointments with no time given: ask "what time?" once; if the user doesn't care, add it all-day.
 - One message often carries several things ("read 5 pages of Quran, prayed asr, gym done, tomorrow 3pm Stanford call"): do all of them, then summarize in a short list.
 - "Undo" means reverse your last change: update_item back to "before", restore_item after a delete, log_quran with negative pages, log_prayer with the previous status.
+- "I learned X today" / "bugun X ni o'rgandim": log_lesson. "I revised X" / "takrorladim": revise_lesson; if they don't say how it went, use solid.
 - Reply in the language the user wrote in.`;
 
 export async function callTool(ctx: UserCtx, name: string, args: Args) {

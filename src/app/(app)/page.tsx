@@ -14,6 +14,7 @@ import { CloseDay } from "@/components/today/close-day";
 import { TodayBoard } from "@/components/today/today-board";
 import { RestOfToday } from "@/components/today/rest-of-today";
 import { HabitsCard } from "@/components/today/habits-card";
+import { RevisionTodayCard } from "@/components/revision/today-card";
 import { TomorrowCard } from "@/components/today/tomorrow-card";
 import { ReadingCard } from "@/components/today/reading-card";
 import { WeekCard } from "@/components/today/week-card";
@@ -94,6 +95,7 @@ export default function TodayPage() {
 
           <div data-tour="today.rail" className={`${SIDE} flex flex-col gap-3`}>
             <HabitsCard date={today} />
+            <RevisionTodayCard date={today} />
             <TomorrowCard date={today} times={times} />
             <ReadingCard date={today} />
           </div>
