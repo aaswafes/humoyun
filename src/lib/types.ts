@@ -366,6 +366,37 @@ export interface Lesson {
   updated_at: string;
 }
 
+/**
+ * A mistake worth not making twice (the Error log page).
+ *
+ * `kind` is what sort of mistake it was, so the page can show which sort
+ * keeps coming back. `fixed_on` is set once it can be redone without help;
+ * `times` counts how often it happened, and making it again clears
+ * `fixed_on`. The kinds and their wording live in
+ * `components/mistakes/kinds.ts`.
+ */
+export type MistakeKind = "unknown" | "careless" | "misread" | "forgot" | "method" | "rushed";
+
+export interface Mistake {
+  id: string;
+  user_id: string;
+  /** what went wrong, in a line */
+  title: string;
+  /** a free-text folder: "Chemistry", "Driving", "Work" */
+  subject: string | null;
+  kind: MistakeKind;
+  /** where it happened: a past paper question, a meeting, a page */
+  source: string | null;
+  /** the right way, or what to do next time */
+  fix: string | null;
+  happened_on: string;
+  times: number;
+  fixed_on: string | null;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 // ---------------------------------------------------------
 // Collection registry — used by the generic store CRUD.
 // ---------------------------------------------------------
@@ -382,6 +413,7 @@ export interface Collections {
   reviews: Review;
   tags: Tag;
   lessons: Lesson;
+  mistakes: Mistake;
 }
 
 export type CollectionKey = keyof Collections;
@@ -399,6 +431,7 @@ export const TABLE_OF: Record<CollectionKey, string> = {
   reviews: "reviews",
   tags: "tags",
   lessons: "lessons",
+  mistakes: "mistakes",
 };
 
 export const PRIORITY_LABELS = ["None", "Low", "Medium", "High"] as const;

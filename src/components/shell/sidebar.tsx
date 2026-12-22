@@ -8,7 +8,7 @@ import { usePathname } from "next/navigation";
 import {
   CalendarDays, Sun, Inbox, Flame, Moon, Target,
   BarChart3, ClipboardCheck, Settings, Search, Library,
-  Boxes, GraduationCap, ChevronDown, ChevronRight, LogOut, Monitor, SunMedium, MoonStar, Check,
+  Boxes, GraduationCap, CircleX, ChevronDown, ChevronRight, LogOut, Monitor, SunMedium, MoonStar, Check,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { accountLabel } from "@/lib/username";
@@ -130,6 +130,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         { href: "/habits", label: t("nav.habits"), icon: Flame },
         { href: "/salah", label: t("nav.salah"), icon: Moon },
         { href: "/revision", label: t("nav.revision"), icon: GraduationCap, badge: dueLessons },
+        { href: "/mistakes", label: t("nav.mistakes"), icon: CircleX },
         { href: "/consumption", label: t("nav.consumption"), icon: Library },
       ],
     },

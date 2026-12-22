@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import {
-  Search, GraduationCap, CalendarDays, Sun, Inbox, BookOpen, Flame, Moon,
+  Search, GraduationCap, CircleX, CalendarDays, Sun, Inbox, BookOpen, Flame, Moon,
   Target, BarChart3, ClipboardCheck, Settings,
   Plus, CornerDownLeft, CheckSquare, Circle, SunMedium, MoonStar, Clapperboard,
   MonitorPlay, Boxes,
@@ -64,6 +64,7 @@ export function CommandPalette() {
       { id: "n-salah", label: "Salah", group: "Go to", icon: Moon, run: () => go("/salah") },
       { id: "n-tahajjud", label: "Tahajjud", group: "Go to", icon: MoonStar, keywords: "salah night qiyam last third", run: () => go("/salah?view=tahajjud") },
       { id: "n-revision", label: "Revision", group: "Go to", icon: GraduationCap, keywords: "learn lesson review memorise muroja'a takror spaced repetition", run: () => go("/revision") },
+      { id: "n-mistakes", label: "Error log", group: "Go to", icon: CircleX, keywords: "mistake error wrong xato oshibka redo past paper", run: () => go("/mistakes") },
       { id: "n-goals", label: "Goals", group: "Go to", icon: Target, run: () => go("/goals") },
       { id: "n-stats", label: "Stats", group: "Go to", icon: BarChart3, run: () => go("/stats") },
       { id: "n-review", label: "Weekly review", group: "Go to", icon: ClipboardCheck, run: () => go("/review") },

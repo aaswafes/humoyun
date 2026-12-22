@@ -836,3 +836,27 @@ so an undo is exact. Never write `rung` or `due_on` by hand anywhere else.
 
 Today shows a Revision side card once a lesson exists. The connector has
 `log_lesson` and `revise_lesson`, and `get_today` lists `revision_due`.
+
+---
+
+# Error log — mistakes, the fix, and the patterns
+
+Added 2026-12-22 at the owner's request: an error log like the one they kept in
+Notion for A-Level, but general (any subject, not only exams). Route
+`/mistakes` (Track group, `G` then `E`); `src/components/mistakes/` owns it.
+
+**A mistake is one row in `mistakes`** (`docs/sql/mistakes.sql`): title (what
+went wrong), subject (a free-text folder), `kind`, source (where), fix (the
+right way), `happened_on`, `times`, `fixed_on`. Store collection `mistakes`,
+trashable, synced like the rest. No picture field: the app has no file storage.
+
+**Kinds and counts are code, in `kinds.ts`** (pure, tested in
+`tests/mistakes.test.mts`): unknown (didn't know it), careless, misread,
+forgot, method, rushed. Patterns count repeats (`times`) and fixed ones too.
+
+**To redo** lists every mistake with no `fixed_on`, oldest first. *Fixed* sets
+`fixed_on` to today; *Wrong again* (`madeAgain`) adds one to `times`, clears
+`fixed_on` and dates it today. Both toast with an undo.
+
+The connector has `log_mistake` (with `again: true` to count an existing one)
+and `fix_mistake`.

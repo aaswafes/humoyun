@@ -1,10 +1,11 @@
-import type { Task, PrayerName, PrayerStatus } from "@/lib/types";
+import type { Task, PrayerName, PrayerStatus, MistakeKind } from "@/lib/types";
 import { isPrayerSlot } from "@/lib/prayer-slots";
 import { PRAYER_NAMES } from "@/lib/types";
 import { QURAN_TAG, pagesOf } from "@/components/salah/quran";
 import {
   PLAN_IDS, applyReview, currentStep, firstDue, type LadderLesson, type LessonPlan, type Recall,
 } from "@/components/revision/ladder";
+import { KIND_IDS, madeAgain } from "@/components/mistakes/kinds";
 import {
   type UserCtx, daySnapshot, hhmm, localNow, parseHHMM, quranProgress, shiftDate,
 } from "./day";
@@ -575,6 +576,67 @@ export const TOOLS: ToolDef[] = [
     },
   },
   {
+    name: "log_mistake",
+    description:
+      "Put a mistake in the user's Error log, e.g. 'I keep mixing up isomers' or 'xato qildim'. title is what " +
+      "went wrong in a line, subject its folder (Chemistry, Work...), kind one of 'unknown' (didn't know it, " +
+      "the default), 'careless', 'misread', 'forgot', 'method' (wrong method) or 'rushed'. source is where it " +
+      "happened (a past paper question...), fix the right way or what to do next time. If the same mistake is " +
+      "already in the log, pass again: true with its title to count it once more instead of adding a copy.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        title: { type: "string" },
+        subject: { type: "string" },
+        kind: { type: "string", enum: KIND_IDS },
+        source: { type: "string" },
+        fix: { type: "string" },
+        date: { ...DATE, description: "The day it happened, yyyy-MM-dd. Omit for today." },
+        again: { type: "boolean", description: "An existing mistake made once more; title names it." },
+      },
+      required: ["title"],
+    },
+    async run(ctx, a) {
+      const title = str(a.title);
+      if (!title) throw new ToolError("what went wrong? pass a title");
+      const on = dateArg(ctx, a.date);
+      if (a.again === true) {
+        const m = await findByName<{ id: string; title: string; times: number }>(ctx, "mistakes", "title", title, ", times");
+        const next = madeAgain(m, on);
+        const { error } = await ctx.db.from("mistakes").update({ ...next, updated_at: nowIso() })
+          .eq("id", m.id).eq("user_id", ctx.userId);
+        if (error) throw new ToolError(error.message);
+        return { id: m.id, title: m.title, times: next.times, status: "back on To redo" };
+      }
+      const kind: MistakeKind = KIND_IDS.includes(a.kind as MistakeKind) ? (a.kind as MistakeKind) : "unknown";
+      const row = {
+        user_id: ctx.userId, title, subject: str(a.subject) ?? null, kind, source: str(a.source) ?? null,
+        fix: str(a.fix) ?? null, happened_on: on, times: 1, fixed_on: null,
+      };
+      const { data, error } = await ctx.db.from("mistakes").insert(row).select("id").single();
+      if (error) throw new ToolError(error.message);
+      return { id: data.id, title, subject: row.subject, kind, happened_on: on };
+    },
+  },
+  {
+    name: "fix_mistake",
+    description:
+      "Mark a mistake in the Error log as fixed: the user redid it without help. 'mistake' is its title or id.",
+    inputSchema: {
+      type: "object",
+      properties: { mistake: { type: "string" } },
+      required: ["mistake"],
+    },
+    async run(ctx, a) {
+      const m = await findByName<{ id: string; title: string }>(ctx, "mistakes", "title", a.mistake);
+      const on = today(ctx);
+      const { error } = await ctx.db.from("mistakes").update({ fixed_on: on, updated_at: nowIso() })
+        .eq("id", m.id).eq("user_id", ctx.userId);
+      if (error) throw new ToolError(error.message);
+      return { mistake: m.title, fixed_on: on };
+    },
+  },
+  {
     name: "update_book",
     description:
       "Move a book's bookmark on the Consumption shelf. Pass pages_read (added) or current_page (absolute), " +
@@ -613,7 +675,7 @@ export const TOOLS: ToolDef[] = [
   },
 ];
 
-export const INSTRUCTIONS = `This connector is Qalamchi, the user's personal planner (calendar, tasks, salah, Quran khatm tracker, habits, books, revision of what they learn).
+export const INSTRUCTIONS = `This connector is Qalamchi, the user's personal planner (calendar, tasks, salah, Quran khatm tracker, habits, books, revision of what they learn, an error log of mistakes).
 The user talks in a mix of Uzbek, Russian and English, often by voice, so expect transcription slips and loose phrasing. Work out what they mean.
 
 How to behave:
@@ -624,6 +686,7 @@ How to behave:
 - One message often carries several things ("read 5 pages of Quran, prayed asr, gym done, tomorrow 3pm Stanford call"): do all of them, then summarize in a short list.
 - "Undo" means reverse your last change: update_item back to "before", restore_item after a delete, log_quran with negative pages, log_prayer with the previous status.
 - "I learned X today" / "bugun X ni o'rgandim": log_lesson. "I revised X" / "takrorladim": revise_lesson; if they don't say how it went, use solid.
+- "I made a mistake / xato qildim / ошибся" on something: log_mistake (again: true if it is already in the log). "I can do it now" on a logged one: fix_mistake.
 - Reply in the language the user wrote in.`;
 
 export async function callTool(ctx: UserCtx, name: string, args: Args) {

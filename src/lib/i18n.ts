@@ -21,6 +21,7 @@ const en = {
   "nav.habits": "Habits",
   "nav.salah": "Salah",
   "nav.revision": "Revision",
+  "nav.mistakes": "Error log",
   "nav.goals": "Goals",
   "nav.stats": "Stats",
   "nav.review": "Weekly review",
