@@ -9,6 +9,19 @@ import { KIND_IDS, madeAgain } from "@/components/mistakes/kinds";
 import {
   type UserCtx, daySnapshot, hhmm, localNow, parseHHMM, quranProgress, shiftDate,
 } from "./day";
+import { hifzView, loadHifz, writeHifzDay } from "./hifz";
+import { spanLabel, type HifzDay } from "@/components/salah/hifz";
+import { SURAHS, surah } from "@/components/salah/surahs";
+
+/** "Al-Balad", "balad", "90" → 90. Exact name first, then a part of one. */
+const bare = (x: string) => x.toLowerCase().replace(/[^a-z0-9]/g, "").replace(/^(al|an|ash|as|at|ad|adh|az|ar)(?=[a-z]{3})/, "");
+function findSurah(q: string): number | undefined {
+  const n = Number(q);
+  if (Number.isInteger(n) && n >= 1 && n <= 114) return n;
+  const b = bare(q);
+  if (!b) return undefined;
+  return (SURAHS.find((x) => bare(x.name) === b) ?? SURAHS.find((x) => bare(x.name).startsWith(b)))?.n;
+}
 
 // =========================================================
 // What Claude can do in Qalamchi, through the connector.
@@ -167,19 +180,20 @@ export const TOOLS: ToolDef[] = [
     description:
       "START HERE. Returns the current local date/time and timezone, today's full plan (tasks, events, " +
       "prayers, habits with ticks, day log), items left over from recent days, the habit list, books being " +
-      "read, and Quran khatm progress. Call this before resolving words like 'today', 'tomorrow', " +
+      "read, Quran khatm progress and hifz (memorisation) for today. Call this before resolving words like 'today', 'tomorrow', " +
       "'the meeting', or before logging anything.",
     inputSchema: { type: "object", properties: {} },
     annotations: { readOnlyHint: true },
     async run(ctx) {
       const now = localNow(ctx.tz);
-      const [snap, quran, books, lessons] = await Promise.all([
+      const [snap, quran, books, lessons, hifz] = await Promise.all([
         daySnapshot(ctx, now.date),
         quranProgress(ctx, now.date),
         ctx.db.from("books").select("id, title, author, current_page, total_pages")
           .eq("user_id", ctx.userId).eq("status", "reading").is("deleted_at", null),
         ctx.db.from("lessons").select("id, title, subject, plan, rung, due_on, learned_on, reviews")
           .eq("user_id", ctx.userId).lte("due_on", now.date).is("deleted_at", null).order("due_on"),
+        loadHifz(ctx, now.date),
       ]);
       return {
         now: { date: now.date, time: hhmm(now.minutes), weekday: now.weekday, timezone: ctx.tz },
@@ -198,6 +212,7 @@ export const TOOLS: ToolDef[] = [
         left_over_from_recent_days: snap.overdue.map(view),
         books_reading: books.data ?? [],
         quran,
+        hifz: hifz ? hifzView(hifz) : "not set up",
         revision_due: ((lessons.data ?? []) as (LadderLesson & { id: string; title: string; subject: string | null })[])
           .map((l) => {
             const step = currentStep(l);
@@ -444,6 +459,83 @@ export const TOOLS: ToolDef[] = [
     },
   },
   {
+    name: "log_hifz",
+    description:
+      "Log Quran memorisation (Salah → Quran → Hifz). The method: a new lesson (sabaq) learned at night; each of " +
+      "the last 3 lessons recited from memory every morning (33 times for last night's, 30 for the two before); " +
+      "and murojaa, a daily portion of everything older. Any combination in one call: " +
+      "'learned: true' logs tonight's planned lesson (or give surah + from/to ayahs if they learned something else); " +
+      "'learned: false' undoes today's lesson; 'reps' ADDS recitations to one lesson — 'lesson' names it (e.g. " +
+      "'Al-Balad' or 'last night'), default last night's; 'reps_all: true' marks every morning lesson fully recited; " +
+      "'murojaa: true/false' ticks or unticks today's revision portion. Returns the updated hifz day.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        learned: { type: "boolean" },
+        surah: { type: "string", description: "Surah name or number, only when the lesson differs from the planned one" },
+        from: { type: "number" },
+        to: { type: "number" },
+        reps: { type: "number", description: "Recitations to add (negative to correct)" },
+        lesson: { type: "string", description: "Which morning lesson the reps are for; default last night's" },
+        reps_all: { type: "boolean" },
+        murojaa: { type: "boolean" },
+        date: DATE,
+      },
+    },
+    async run(ctx, a) {
+      const date = dateArg(ctx, a.date);
+      const h = await loadHifz(ctx, date);
+      if (!h) throw new ToolError("Hifz isn't set up yet. Ask the user to open Salah → Quran → Hifz and set it up once.");
+      const s = h.summary;
+      const changed: string[] = [];
+
+      await writeHifzDay(ctx, date, (d) => {
+        const next: HifzDay = { ...d, reps: { ...(d.reps ?? {}) } };
+        if (a.learned === true) {
+          let lesson = s.tonight;
+          const name = str(a.surah);
+          if (name) {
+            const n = findSurah(name);
+            if (!n) throw new ToolError(`No surah matches "${name}"`);
+            const max = surah(n).ayahs;
+            const from = Math.max(1, Math.min(max, Math.round(num(a.from) ?? 1)));
+            lesson = { s: n, from, to: Math.max(from, Math.min(max, Math.round(num(a.to) ?? max))) };
+          }
+          if (!lesson) throw new ToolError("Nothing left to learn: the whole Quran is memorised.");
+          next.lesson = { ...lesson, at: nowIso() };
+          changed.push(`learned ${spanLabel(lesson)}`);
+        } else if (a.learned === false && d.lesson) {
+          next.lesson = undefined;
+          changed.push("removed today's lesson");
+        }
+        if (a.reps_all === true) {
+          for (const x of s.sabqi) next.reps![x.date] = x.target;
+          changed.push("all morning lessons recited");
+        } else if (num(a.reps)) {
+          const want = str(a.lesson);
+          const wantN = want && !/last ?night|kecha|вчера/i.test(want) ? findSurah(want) : undefined;
+          const target = want && wantN == null && !/last ?night|kecha|вчера/i.test(want)
+            ? undefined
+            : wantN != null ? s.sabqi.find((x) => x.s === wantN) : s.sabqi[0];
+          if (!target) throw new ToolError(s.sabqi.length ? `No morning lesson matches "${a.lesson}". Due: ${s.sabqi.map((x) => spanLabel(x)).join(", ")}` : "No lessons are due for recitation yet.");
+          next.reps![target.date] = Math.max(0, (next.reps![target.date] ?? 0) + Math.round(num(a.reps)!));
+          changed.push(`${spanLabel(target)}: ${next.reps![target.date]}/${target.target}`);
+        }
+        if (a.murojaa === true && s.murojaa) {
+          next.murojaa = { i: s.murojaa.index, n: s.murojaa.count };
+          changed.push("murojaa done");
+        } else if (a.murojaa === false) {
+          next.murojaa = undefined;
+          changed.push("murojaa unticked");
+        }
+        return next;
+      });
+
+      const after = await loadHifz(ctx, date);
+      return { date, changed, hifz: after ? hifzView(after) : null };
+    },
+  },
+  {
     name: "log_prayer",
     description: "Mark a salah for a day. status: prayed, jamaah (in congregation), late, qadha (made up), missed, none (clear).",
     inputSchema: {
@@ -675,7 +767,7 @@ export const TOOLS: ToolDef[] = [
   },
 ];
 
-export const INSTRUCTIONS = `This connector is Qalamchi, the user's personal planner (calendar, tasks, salah, Quran khatm tracker, habits, books, revision of what they learn, an error log of mistakes).
+export const INSTRUCTIONS = `This connector is Qalamchi, the user's personal planner (calendar, tasks, salah, Quran khatm tracker and hifz, habits, books, revision of what they learn, an error log of mistakes).
 The user talks in a mix of Uzbek, Russian and English, often by voice, so expect transcription slips and loose phrasing. Work out what they mean.
 
 How to behave:
@@ -686,6 +778,7 @@ How to behave:
 - One message often carries several things ("read 5 pages of Quran, prayed asr, gym done, tomorrow 3pm Stanford call"): do all of them, then summarize in a short list.
 - "Undo" means reverse your last change: update_item back to "before", restore_item after a delete, log_quran with negative pages, log_prayer with the previous status.
 - "I learned X today" / "bugun X ni o'rgandim": log_lesson. "I revised X" / "takrorladim": revise_lesson; if they don't say how it went, use solid.
+- Hifz (memorising): "yodladim / I memorised tonight's lesson" → log_hifz learned: true. "33 marta takrorladim / recited it 33 times" → log_hifz reps (lesson = which one, default last night's). "murojaa qildim / did my revision" → log_hifz murojaa: true. get_today's hifz block says what is due.
 - "I made a mistake / xato qildim / ошибся" on something: log_mistake (again: true if it is already in the log). "I can do it now" on a logged one: fix_mistake.
 - Reply in the language the user wrote in.`;
 

@@ -860,3 +860,43 @@ forgot, method, rushed. Patterns count repeats (`times`) and fixed ones too.
 
 The connector has `log_mistake` (with `again: true` to count an existing one)
 and `fix_mistake`.
+
+---
+
+# Hifz — memorising, inside Salah → Quran
+
+Added 2026-12-25 at the owner's request, built on the method in Husayn
+Buxoriy's lesson "Qur'on yodlashdagi samarali uslublar"
+(https://youtu.be/wU2bcyoEfAA). The Quran tab has a Reading · Hifz switch
+(`prefs.salah.quran`); Reading is the khatm tracker as before.
+
+**The method is code, in `components/salah/hifz.ts`** (pure, tested in
+`tests/hifz.test.mts`):
+- **Sabaq**: one new lesson an evening, sized by the capacity test (what you
+  learn in an hour; most people half a page). Chunked inside one surah; a
+  leftover under a third of a lesson joins it.
+- **Sabqi**: the last three lessons before today (within a week) are recited
+  from memory each morning, 33 times for the newest, 30 for the other two.
+- **Murojaa**: everything memorised, cut into daily portions by
+  `murojaaRate`: all of it under 2 juz, then 2, 2.5 (10+), 3 (15+), 4 (20+),
+  5 (25+) juz a day. The rotation moves on by one per earlier day done; a day
+  already done keeps the portion it recorded.
+- A **rest day** (Friday by default) has no new lesson. A **sadaqa pledge** per
+  missed day: a day is kept if anything was logged; rest days are never missed.
+
+**Where things live.** Settings in `profile.prefs.hifz` (direction, `base`
+cursor + `baseAt`, lesson size, capacity, mode, rest day, `startedOn`,
+pledge, `paid`). Each day in `day_logs.data.hifz`: `{ lesson, reps, murojaa }`,
+merged by `withDay` so salah, zikr and tahajjud are never dropped. **Nothing
+derived is stored**: where you stand is the `base` replayed with every lesson
+logged after `baseAt`; saving a new position in Settings stamps `baseAt`, which
+is how a wrong count is corrected without editing history.
+
+`summarize(prefs, days, today)` is the one reader. The app (`hifz-store.ts`),
+the connector and the Telegram brief all call it. The surah table
+(`surahs.ts`) is reference numbers only (names, ayah counts, Madinah start
+pages); surahs sharing a start page are spread over it so lengths add to 604.
+
+The connector has `log_hifz` and a `hifz` block in `get_today`
+(`lib/assistant/hifz.ts`). The Fajr brief lists the morning recitation and the
+murojaa; the Isha brief names tonight's lesson.

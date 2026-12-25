@@ -6,6 +6,7 @@ import {
 import type { Task } from "@/lib/types";
 import { prayerTimesFor, prayerLabel, type DayPrayerTimes } from "@/lib/prayer";
 import { PRAYER_SLOTS, slotOfTask, type PrayerSlot } from "@/lib/prayer-slots";
+import { hifzBriefLines, loadHifz } from "@/lib/assistant/hifz";
 
 // =========================================================
 // Telegram briefs. Plain lists straight from the database — no AI, no cost.
@@ -104,7 +105,7 @@ function evening(s: DaySnapshot, quranToday: number): string {
 const isOpen = (t: Task) => t.status !== "done" && t.status !== "dropped" && t.kind !== "prayer";
 
 function prayerBrief(
-  s: DaySnapshot, prayer: PrayerSlot, times: DayPrayerTimes, tomorrowFajr: number,
+  s: DaySnapshot, prayer: PrayerSlot, times: DayPrayerTimes, tomorrowFajr: number, hifz: string[] = [],
 ): string | null {
   const name = prayerLabel(prayer, s.date);
   const next = NEXT_PRAYER[prayer];
@@ -124,7 +125,7 @@ function prayerBrief(
   const habits = isFajr ? s.habits : [];
   const overdue = isFajr ? s.overdue : [];
 
-  if (!mine.length && !later.length && !habits.length && !overdue.length) return null;
+  if (!mine.length && !later.length && !habits.length && !overdue.length && !hifz.length) return null;
 
   const lines = [`🕌 <b>${esc(name)}</b> · ${hhmm(times[prayer])}`];
   if (isFajr) lines[0] += ` — ${dayTitle(s.date)}`;
@@ -141,6 +142,7 @@ function prayerBrief(
     lines.push("", `Later today: ${later.length - unplaced} more${unplaced ? `, ${unplaced} anytime` : ""}`);
   }
   if (habits.length) lines.push("", `🔁 Habits: ${habits.map((h) => esc(h.habit.name)).join(", ")}`);
+  if (hifz.length) lines.push("", ...hifz);
   if (overdue.length) {
     lines.push("", `⚠️ <b>${overdue.length} left over</b> from earlier days:`);
     for (const t of overdue.slice(0, 5)) lines.push(`▫️ ${esc(t.title)}`);
@@ -248,7 +250,11 @@ async function prayerTick(
   }
 
   const snap = await daySnapshot(ctx, now.date);
-  const text = prayerBrief(snap, prayer, times, tomorrowFajr);
+  // Fajr carries the morning recitation and murojaa; Isha, tonight's lesson.
+  const hifz = prayer === "fajr" || prayer === "isha"
+    ? await loadHifz(ctx, now.date).then((h) => (h ? hifzBriefLines(h, prayer, esc) : []), () => [])
+    : [];
+  const text = prayerBrief(snap, prayer, times, tomorrowFajr, hifz);
   if (!text) return "skipped";
   if (await send(token, chatId, text)) return "sent";
   if (!forced) {

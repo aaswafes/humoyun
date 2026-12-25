@@ -15,6 +15,7 @@ import { RhythmView } from "@/components/salah/rhythm-view";
 import { TodayCard } from "@/components/salah/today-card";
 import { ZikrView } from "@/components/salah/zikr-view";
 import { UpcomingReadings } from "@/components/salah/upcoming-readings";
+import { HifzView } from "@/components/salah/hifz-view";
 import { TahajjudView } from "@/components/tahajjud/tahajjud-view";
 import { QazoView } from "@/components/qazo/qazo-view";
 import { useSalahPrefs } from "@/components/salah/prefs";
@@ -28,7 +29,7 @@ const VIEWS: { value: View; label: string; title: string }[] = [
   { value: "tahajjud", label: "Tahajjud", title: "The night prayer — its own record and its own numbers" },
   { value: "qazo", label: "Qazo", title: "The prayers missed before you prayed regularly, and paying them back" },
   { value: "rhythm", label: "Rhythm", title: "Jamaah, alone and qadha — with the month of times, the Hijri date and the qibla" },
-  { value: "quran", label: "Quran", title: "Khatm progress, juz by juz, and the reading plan" },
+  { value: "quran", label: "Quran", title: "Khatm reading and its plan, and hifz: memorising with daily revision" },
   { value: "zikr", label: "Zikr", title: "The buttons you made, what they have recorded, and a lifetime of counts" },
 ];
 
@@ -150,9 +151,25 @@ function SalahScreen() {
             onHijriOffset={(hijriOffset) => setPrefs({ hijriOffset })}
           />
         ) : view === "quran" ? (
-          <div className={GRID}>
-            <QuranTracker className={MAIN} today={today} planning={planning} onPlanning={setPlanning} />
-            <UpcomingReadings className={SIDE} today={today} onPlan={() => setPlanning(true)} />
+          <div className="flex flex-col gap-3">
+            <Segmented
+              size="sm"
+              value={prefs.quran}
+              onChange={(quran) => setPrefs({ quran })}
+              options={[
+                { value: "reading", label: "Reading", title: "Khatm progress, juz by juz, and the reading plan" },
+                { value: "hifz", label: "Hifz", title: "Memorising: tonight's lesson, the morning recitation and murojaa" },
+              ]}
+              className="self-start"
+            />
+            {prefs.quran === "hifz" ? (
+              <HifzView today={today} />
+            ) : (
+              <div className={GRID}>
+                <QuranTracker className={MAIN} today={today} planning={planning} onPlanning={setPlanning} />
+                <UpcomingReadings className={SIDE} today={today} onPlan={() => setPlanning(true)} />
+              </div>
+            )}
           </div>
         ) : (
           <ZikrView today={today} />

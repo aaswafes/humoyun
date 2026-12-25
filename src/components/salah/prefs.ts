@@ -13,9 +13,11 @@ export interface SalahPrefs {
   sunnah: boolean;
   /** Whole-day shift for the tabular Hijri date, -2..+2. */
   hijriOffset: number;
+  /** Which half of the Quran tab is open: the khatm reading or hifz. */
+  quran: "reading" | "hifz";
 }
 
-const DEFAULTS: SalahPrefs = { sunnah: false, hijriOffset: 0 };
+const DEFAULTS: SalahPrefs = { sunnah: false, hijriOffset: 0, quran: "reading" };
 
 export function useSalahPrefs(): [SalahPrefs, (changes: Partial<SalahPrefs>) => void] {
   const profile = useStore((s) => s.profile);
@@ -28,6 +30,7 @@ export function useSalahPrefs(): [SalahPrefs, (changes: Partial<SalahPrefs>) => 
     return {
       sunnah: raw.sunnah === true,
       hijriOffset: Number.isFinite(offset) ? Math.max(-2, Math.min(2, Math.round(offset))) : 0,
+      quran: raw.quran === "hifz" ? "hifz" : "reading",
     };
   }, [profile?.prefs]);
 
