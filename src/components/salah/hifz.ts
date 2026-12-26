@@ -2,9 +2,8 @@
 // Hifz — memorising the Quran, by the method in Husayn Buxoriy's lesson
 // "Qur'on yodlashdagi samarali uslublar":
 //
-//  1. Sabaq. The new lesson is as much as you can learn in one hour (most
-//     people: half a page). Learn it late in the evening, last thing before
-//     sleep — no phone after.
+//  1. Sabaq. The new lesson is as much as you can learn in one hour. Learn
+//     it late in the evening, last thing before sleep — no phone after.
 //  2. Sabqi. At 4–5 AM recite it from memory, 33 times. Each lesson is then
 //     recited 30 times a day for three days, so every morning carries the
 //     last three lessons. Looking at the page does not count.
@@ -15,13 +14,20 @@
 //  5. Consistency over zeal: a light daily task, and a sadaqa you owe for
 //     every day you skip.
 //
+// Lessons are page ranges of the Madinah mushaf, held as mushaf-wide ayah
+// numbers (see surahs.ts), so a lesson can run across surahs.
+//
 // Pure: no store, no React, no "@/" imports — tested in tests/hifz.test.mts.
 // Settings live in `profile.prefs.hifz`; each day's record in
-// `day_logs.data.hifz`. Nothing derived is stored: where you are, what is due
-// and what you owe are all worked out from those two.
+// `day_logs.data.hifz`; the daily lessons are also calendar tasks tagged
+// `hifz`. Nothing derived is stored: where you are, what is due and what you
+// owe are all worked out from those.
 // =========================================================
 
-import { SURAHS, ayahPosition, rangePages, surah, surahPages } from "./surahs.ts";
+import {
+  MUSHAF_PAGES, TOTAL_AYAHS, ayahAt, ayahNo, pageFirst, pageOf, pagesBetween, pagesLabel, posOf,
+  rangeLabel, surah,
+} from "./surahs.ts";
 
 // ---------------------------------------------------------
 // Shapes
@@ -30,10 +36,10 @@ import { SURAHS, ayahPosition, rangePages, surah, surahPages } from "./surahs.ts
 export type HifzDirection = "back" | "forward";
 export type HifzMode = "work" | "full";
 
-/** A point in the mushaf: the last ayah memorised of surah `s` (0 = none yet). */
-export interface Cursor {
-  s: number;
+/** Ayahs `a..b` (inclusive), numbered across the mushaf. */
+export interface Range {
   a: number;
+  b: number;
 }
 
 export interface HifzPayment {
@@ -46,12 +52,12 @@ export interface HifzPrefs {
   on: boolean;
   direction: HifzDirection;
   /**
-   * Where you stood when you last said so by hand. Going back, every surah
-   * after `base.s` is known plus ayahs 1..a of it; going forward, every surah
-   * before it plus 1..a. `baseAt` orders it against logged lessons.
+   * The edge of what you know, as you last said it by hand. Going back you
+   * know ayah `edge` to the end of the mushaf; going forward, ayah 1 up to
+   * (not including) `edge`. `edgeAt` orders it against logged lessons.
    */
-  base: Cursor;
-  baseAt: string;
+  edge: number;
+  edgeAt: string;
   /** Pages in one new lesson. */
   size: number;
   /** Pages you learn in one hour, from the capacity test; null until taken. */
@@ -64,27 +70,43 @@ export interface HifzPrefs {
   /** So'm owed as sadaqa per missed day; 0 turns the pledge off. */
   pledge: number;
   paid: HifzPayment[];
+  /** The goal on the Goals page the daily tasks belong to. */
+  goalId: string | null;
 }
 
-/** One lesson learned: ayahs `from..to` of surah `s`. */
-export interface HifzLesson {
-  s: number;
-  from: number;
-  to: number;
-  /** When it was logged, ISO timestamp — orders it against a by-hand base. */
+/** One lesson learned, logged in the day record (not through a task). */
+export interface HifzLessonRecord extends Range {
+  /** When it was logged, ISO timestamp — orders it against a by-hand edge. */
   at: string;
 }
 
 /** What `day_logs.data.hifz` holds for one day. */
 export interface HifzDay {
-  /** The new lesson learned that evening. */
-  lesson?: HifzLesson;
+  lesson?: HifzLessonRecord;
   /** Recitations from memory, keyed by the date of the lesson recited. */
   reps?: Record<string, number>;
   /** The murojaa portion done: index into that day's rotation, of `n`. */
   murojaa?: { i: number; n: number };
 }
 
+/**
+ * The fields of a calendar task hifz reads. A hifz task is tagged `hifz`
+ * and keeps its exact ayah range in `episode_from`/`episode_to` (columns that
+ * otherwise only mean something on a video or a series).
+ */
+export interface HifzTaskLike {
+  id: string;
+  date: string | null;
+  status: string;
+  tags: string[];
+  episode_from: number | null;
+  episode_to: number | null;
+  completed_at: string | null;
+  updated_at?: string;
+  deleted_at?: string | null;
+}
+
+export const HIFZ_TAG = "hifz";
 export const NEW_TARGET = 33;
 export const SABQI_TARGET = 30;
 export const SABQI_DAYS = 3;
@@ -96,15 +118,16 @@ export function defaultPrefs(today: string): HifzPrefs {
   return {
     on: false,
     direction: "back",
-    base: { s: 114, a: 0 },
-    baseAt: `${today}T00:00:00.000Z`,
-    size: 0.5,
+    edge: TOTAL_AYAHS + 1,
+    edgeAt: `${today}T00:00:00.000Z`,
+    size: 1,
     capacity: null,
     mode: "work",
     restDay: 5,
     startedOn: today,
     pledge: 0,
     paid: [],
+    goalId: null,
   };
 }
 
@@ -119,22 +142,25 @@ function num(v: unknown, fallback: number): number {
   return Number.isFinite(n) ? n : fallback;
 }
 
-function clampSurah(n: number): number {
-  return Math.max(1, Math.min(114, Math.round(n)));
+function clampAyah(n: number): number {
+  return Math.max(1, Math.min(TOTAL_AYAHS, Math.round(n)));
 }
 
-function asCursor(v: unknown, fallback: Cursor): Cursor {
-  if (!v || typeof v !== "object") return fallback;
-  const r = v as Record<string, unknown>;
-  const s = clampSurah(num(r.s, fallback.s));
-  const a = Math.max(0, Math.min(surah(s).ayahs, Math.round(num(r.a, 0))));
-  return { s, a };
+/** The first build stored `base: { s, a }` (surah cursor); read it as an edge. */
+function legacyEdge(direction: HifzDirection, base: unknown): number | null {
+  if (!base || typeof base !== "object") return null;
+  const r = base as Record<string, unknown>;
+  const s = Math.max(1, Math.min(114, Math.round(num(r.s, 114))));
+  const a = Math.max(0, Math.round(num(r.a, 0)));
+  if (direction === "back") return s >= 114 && a === 0 ? TOTAL_AYAHS + 1 : a === 0 ? ayahNo(s + 1, 1) : ayahNo(s, 1);
+  return a >= surah(s).ayahs ? ayahNo(s, surah(s).ayahs) + 1 : ayahNo(s, a + 1);
 }
 
 export function readPrefs(raw: unknown, today: string): HifzPrefs {
   const d = defaultPrefs(today);
   if (!raw || typeof raw !== "object") return d;
   const r = raw as Record<string, unknown>;
+  const direction: HifzDirection = r.direction === "forward" ? "forward" : "back";
   const paid: HifzPayment[] = Array.isArray(r.paid)
     ? r.paid.flatMap((p) => {
         if (!p || typeof p !== "object") return [];
@@ -146,11 +172,16 @@ export function readPrefs(raw: unknown, today: string): HifzPrefs {
   const size = num(r.size, d.size);
   const cap = r.capacity == null ? null : num(r.capacity, 0);
   const rest = r.restDay == null ? null : Math.round(num(r.restDay, 5));
+  const edgeRaw = r.edge != null ? num(r.edge, NaN) : legacyEdge(direction, r.base);
+  const edge = edgeRaw != null && Number.isFinite(edgeRaw)
+    ? Math.max(1, Math.min(TOTAL_AYAHS + 1, Math.round(edgeRaw)))
+    : direction === "back" ? TOTAL_AYAHS + 1 : 1;
+  const edgeAt = typeof r.edgeAt === "string" ? r.edgeAt : typeof r.baseAt === "string" ? r.baseAt : d.edgeAt;
   return {
     on: r.on === true,
-    direction: r.direction === "forward" ? "forward" : "back",
-    base: asCursor(r.base, d.base),
-    baseAt: typeof r.baseAt === "string" ? r.baseAt : d.baseAt,
+    direction,
+    edge,
+    edgeAt,
     size: size > 0 && size <= 20 ? size : d.size,
     capacity: cap && cap > 0 ? cap : null,
     mode: r.mode === "full" ? "full" : "work",
@@ -158,6 +189,7 @@ export function readPrefs(raw: unknown, today: string): HifzPrefs {
     startedOn: typeof r.startedOn === "string" && ISO_DAY.test(r.startedOn) ? r.startedOn : d.startedOn,
     pledge: Math.max(0, num(r.pledge, 0)),
     paid,
+    goalId: typeof r.goalId === "string" ? r.goalId : null,
   };
 }
 
@@ -168,11 +200,16 @@ export function readDay(data: unknown): HifzDay {
   const out: HifzDay = {};
   if (r.lesson && typeof r.lesson === "object") {
     const l = r.lesson as Record<string, unknown>;
-    const s = clampSurah(num(l.s, 0) || 1);
-    const max = surah(s).ayahs;
-    const from = Math.max(1, Math.min(max, Math.round(num(l.from, 1))));
-    const to = Math.max(from, Math.min(max, Math.round(num(l.to, from))));
-    out.lesson = { s, from, to, at: typeof l.at === "string" ? l.at : "" };
+    const at = typeof l.at === "string" ? l.at : "";
+    if (l.a != null) {
+      const a = clampAyah(num(l.a, 1));
+      out.lesson = { a, b: Math.max(a, clampAyah(num(l.b, a))), at };
+    } else if (l.s != null) {
+      // The first build's shape: one surah, ayahs from..to.
+      const s = Math.max(1, Math.min(114, Math.round(num(l.s, 1))));
+      const a = ayahNo(s, num(l.from, 1));
+      out.lesson = { a, b: Math.max(a, ayahNo(s, num(l.to, 1))), at };
+    }
   }
   if (r.reps && typeof r.reps === "object") {
     const reps: Record<string, number> = {};
@@ -206,6 +243,15 @@ export function withDay(data: Record<string, unknown> | null | undefined, next: 
   return { ...rest, hifz: clean };
 }
 
+export function isHifzTask(t: HifzTaskLike): boolean {
+  return !t.deleted_at && t.tags.includes(HIFZ_TAG) && t.episode_from != null && t.episode_to != null;
+}
+
+export function taskRange(t: HifzTaskLike): Range {
+  const a = clampAyah(t.episode_from ?? 1);
+  return { a, b: Math.max(a, clampAyah(t.episode_to ?? a)) };
+}
+
 // ---------------------------------------------------------
 // Dates — calendar days, no time zone (same rules as revision/ladder.ts)
 // ---------------------------------------------------------
@@ -228,102 +274,134 @@ function daysBetween(a: string, b: string): number {
 }
 
 // ---------------------------------------------------------
-// Where you stand
+// Labels
 // ---------------------------------------------------------
 
-/** A day's record with its date, as the readers below take them. */
+export function lessonLabel(r: Range): string {
+  return rangeLabel(r.a, r.b);
+}
+
+export function lessonPages(r: Range): string {
+  return pagesLabel(r.a, r.b);
+}
+
+/** "Hifz p. 594–595 · Al-Fajr 23 – Al-Balad 20" — what a daily task is called. */
+export function taskTitle(r: Range): string {
+  return `Hifz ${pagesLabel(r.a, r.b)} · ${rangeLabel(r.a, r.b)}`;
+}
+
+export function rangePages(r: Range): number {
+  return pagesBetween(r.a, r.b);
+}
+
+// ---------------------------------------------------------
+// Lessons, from both places they are recorded
+// ---------------------------------------------------------
+
 export interface DayEntry {
   date: string;
   day: HifzDay;
 }
 
-/** Lessons logged after the by-hand base, oldest first. */
-export function lessonsSince(prefs: HifzPrefs, days: DayEntry[]): (HifzLesson & { date: string })[] {
-  return days
-    .filter((d) => d.day.lesson && d.day.lesson.at > prefs.baseAt)
-    .map((d) => ({ ...(d.day.lesson as HifzLesson), date: d.date }))
-    .sort((x, y) => (x.at < y.at ? -1 : x.at > y.at ? 1 : 0));
-}
-
-/** The last ayah memorised: the newest lesson, or the base if none is newer. */
-export function cursorOf(prefs: HifzPrefs, days: DayEntry[]): Cursor {
-  const lessons = lessonsSince(prefs, days);
-  const last = lessons[lessons.length - 1];
-  return last ? { s: last.s, a: last.to } : prefs.base;
-}
-
-/** One stretch of ayahs inside a surah. */
-export interface Span {
-  s: number;
-  from: number;
-  to: number;
-}
-
-/** Everything memorised, in mushaf order. */
-export function memorised(direction: HifzDirection, cursor: Cursor): Span[] {
-  const spans: Span[] = [];
-  const partial = cursor.a > 0 ? [{ s: cursor.s, from: 1, to: cursor.a }] : [];
-  if (direction === "back") {
-    spans.push(...partial);
-    for (let s = cursor.s + 1; s <= 114; s++) spans.push({ s, from: 1, to: surah(s).ayahs });
-  } else {
-    for (let s = 1; s < cursor.s; s++) spans.push({ s, from: 1, to: surah(s).ayahs });
-    spans.push(...partial);
-  }
-  return spans;
-}
-
-export function pagesOfSpans(spans: Span[]): number {
-  return spans.reduce((sum, x) => sum + rangePages(x.s, x.from, x.to), 0);
-}
-
-/** The next surah to start after finishing `s`, or null at the end. */
-function nextSurah(direction: HifzDirection, s: number): number | null {
-  const n = direction === "back" ? s - 1 : s + 1;
-  return n >= 1 && n <= 114 ? n : null;
+export interface Lesson extends Range {
+  date: string;
+  at: string;
+  /** Set when the lesson is a ticked calendar task. */
+  taskId?: string;
 }
 
 /**
- * The lesson after the cursor: about `size` pages from where you stopped,
- * inside one surah. A leftover under a third of a lesson joins this one so a
- * surah never ends on a two-ayah scrap.
+ * Every lesson learned after the by-hand edge: day records, plus hifz tasks
+ * ticked done. Ticking the task on the calendar and pressing "Learned it" in
+ * Hifz are the same act; when both exist for one day, the task wins.
  */
-export function nextLesson(direction: HifzDirection, cursor: Cursor, size: number): Span | null {
-  let s = cursor.s;
-  let a = cursor.a;
-  if (a >= surah(s).ayahs) {
-    const n = nextSurah(direction, s);
-    if (n == null) return null;
-    s = n;
-    a = 0;
+export function lessonsOf(prefs: HifzPrefs, days: DayEntry[], tasks: HifzTaskLike[]): Lesson[] {
+  const out: Lesson[] = [];
+  const taskDays = new Set<string>();
+  for (const t of tasks) {
+    if (!isHifzTask(t) || t.status !== "done" || !t.date) continue;
+    const at = t.completed_at ?? t.updated_at ?? `${t.date}T20:00:00.000Z`;
+    if (at <= prefs.edgeAt) continue;
+    out.push({ ...taskRange(t), date: t.date, at, taskId: t.id });
+    taskDays.add(t.date);
   }
-  const total = surah(s).ayahs;
-  const chunk = Math.max(1, Math.round((total * size) / surahPages(s)));
-  let to = Math.min(total, a + chunk);
-  if (total - to > 0 && total - to < chunk / 3) to = total;
-  return { s, from: a + 1, to };
+  for (const d of days) {
+    const l = d.day.lesson;
+    if (!l || l.at <= prefs.edgeAt) continue;
+    if (taskDays.has(d.date)) continue;
+    out.push({ a: l.a, b: l.b, date: d.date, at: l.at });
+  }
+  return out.sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : x.at < y.at ? -1 : 1));
 }
 
-export function spanLabel(x: Span): string {
-  const name = surah(x.s).name;
-  if (x.from <= 1 && x.to >= surah(x.s).ayahs) return name;
-  return x.from === x.to ? `${name} ${x.from}` : `${name} ${x.from}–${x.to}`;
+/**
+ * Where what you know now ends. Lessons only move the edge when they touch
+ * it, so ticking an old task late, or out of order, still adds up.
+ */
+export function edgeOf(prefs: HifzPrefs, lessons: Range[]): number {
+  let edge = prefs.edge;
+  if (prefs.direction === "back") {
+    for (let moved = true; moved;) {
+      moved = false;
+      for (const l of lessons) if (l.a < edge && l.b >= edge - 1) { edge = l.a; moved = true; }
+    }
+  } else {
+    for (let moved = true; moved;) {
+      moved = false;
+      for (const l of lessons) if (l.b >= edge && l.a <= edge) { edge = l.b + 1; moved = true; }
+    }
+  }
+  return edge;
 }
 
-export function spanPage(x: Span): number {
-  return Math.floor(ayahPosition(x.s, x.from));
+/** What you know, as one range, or null for nothing yet. */
+export function knownRange(direction: HifzDirection, edge: number): Range | null {
+  if (direction === "back") return edge > TOTAL_AYAHS ? null : { a: edge, b: TOTAL_AYAHS };
+  return edge <= 1 ? null : { a: 1, b: edge - 1 };
+}
+
+/**
+ * The lesson after the edge: `size` pages, ending (going back) or starting
+ * (going forward) at the edge, with its far end snapped to a page — or a
+ * half or quarter page for smaller lessons — so a page lesson is a mushaf
+ * page. A lesson that would come out more than half again too long gives
+ * back the extra page.
+ */
+export function nextLesson(direction: HifzDirection, edge: number, size: number): Range | null {
+  const unit = size >= 1 ? 1 : size;
+  if (direction === "back") {
+    if (edge <= 1) return null;
+    const end = posOf(edge);
+    let start = Math.floor((end - size) / unit + 1e-9) * unit;
+    if (end - start > size * 1.5) start += unit;
+    start = Math.max(1, start);
+    const a = Math.min(ayahAt(start), edge - 1);
+    return { a, b: edge - 1 };
+  }
+  if (edge > TOTAL_AYAHS) return null;
+  const startPos = posOf(edge);
+  let end = Math.ceil((startPos + size) / unit - 1e-9) * unit;
+  if (end - startPos > size * 1.5) end -= unit;
+  end = Math.min(MUSHAF_PAGES + 1, end);
+  const b = Math.max(edge, ayahAt(end) - 1);
+  return { a: edge, b };
 }
 
 // ---------------------------------------------------------
-// Juz map
+// Juz
 // ---------------------------------------------------------
 
-function juzStart(n: number): number {
+export function juzStart(n: number): number {
   return n <= 1 ? 1 : 22 + (n - 2) * 20;
 }
 
-function juzEnd(n: number): number {
+export function juzEnd(n: number): number {
   return n >= 30 ? 604 : juzStart(n + 1) - 1;
+}
+
+export function juzOfPage(page: number): number {
+  const p = Math.max(1, Math.min(604, Math.floor(page)));
+  return p <= 21 ? 1 : Math.min(30, Math.floor((p - 22) / 20) + 2);
 }
 
 export interface JuzFill {
@@ -332,19 +410,15 @@ export interface JuzFill {
   fill: number;
 }
 
-/** How much of each juz is memorised, from the page position of each span. */
-export function juzFill(spans: Span[]): JuzFill[] {
-  const ranges = spans.map((x) => {
-    const start = ayahPosition(x.s, x.from);
-    return [start, start + rangePages(x.s, x.from, x.to)] as const;
-  });
+export function juzFill(known: Range | null): JuzFill[] {
+  const lo = known ? posOf(known.a) : 0;
+  const hi = known ? posOf(known.b + 1) : 0;
   return Array.from({ length: 30 }, (_, i) => {
     const juz = i + 1;
-    const lo = juzStart(juz);
-    const hi = juzEnd(juz) + 1;
-    let covered = 0;
-    for (const [a, b] of ranges) covered += Math.max(0, Math.min(b, hi) - Math.max(a, lo));
-    return { juz, fill: Math.min(1, covered / (hi - lo)) };
+    const a = juzStart(juz);
+    const b = juzEnd(juz) + 1;
+    const covered = Math.max(0, Math.min(hi, b) - Math.max(lo, a));
+    return { juz, fill: Math.min(1, covered / (b - a)) };
   });
 }
 
@@ -352,7 +426,7 @@ export function juzFill(spans: Span[]): JuzFill[] {
 // Sabqi — the last three lessons, recited every morning
 // ---------------------------------------------------------
 
-export interface SabqiItem extends Span {
+export interface SabqiItem extends Range {
   /** The evening it was learned — the key its recitations are counted under. */
   date: string;
   target: number;
@@ -363,22 +437,24 @@ export interface SabqiItem extends Span {
  * The last three lessons learned before today, within a week. The newest
  * (usually last night's) is recited 33 times; the two before it 30.
  */
-export function sabqiFor(prefs: HifzPrefs, days: DayEntry[], today: string): SabqiItem[] {
+export function sabqiFor(lessons: Lesson[], days: DayEntry[], today: string): SabqiItem[] {
   const reps = days.find((d) => d.date === today)?.day.reps ?? {};
   const floor = shift(today, -7);
-  return lessonsSince(prefs, days)
-    .filter((l) => l.date < today && l.date >= floor)
+  const byDate = new Map<string, Lesson>();
+  for (const l of lessons) if (l.date < today && l.date >= floor) byDate.set(l.date, l);
+  return [...byDate.values()]
+    .sort((x, y) => (x.date < y.date ? -1 : 1))
     .slice(-SABQI_DAYS)
     .reverse()
     .map((l, i) => ({
-      s: l.s, from: l.from, to: l.to, date: l.date,
+      a: l.a, b: l.b, date: l.date,
       target: i === 0 ? NEW_TARGET : SABQI_TARGET,
       done: reps[l.date] ?? 0,
     }));
 }
 
 // ---------------------------------------------------------
-// Murojaa — the rotation over everything older
+// Murojaa — the rotation over everything memorised
 // ---------------------------------------------------------
 
 /** Juz a day by how many juz are memorised; null means all of it, daily. */
@@ -391,59 +467,29 @@ export function murojaaRate(juz: number): number | null {
   return 5;
 }
 
-export interface Portion {
-  spans: Span[];
+export interface Portion extends Range {
   pages: number;
 }
 
-/** Cuts the memorised spans into daily portions of `rate` juz, splitting inside a surah where it must. */
-export function portionsOf(spans: Span[]): Portion[] {
-  const total = pagesOfSpans(spans);
-  if (total <= 0) return [];
+/** Cuts what you know into daily portions of the rate, on page boundaries. */
+export function portionsOf(known: Range | null): Portion[] {
+  if (!known) return [];
+  const total = rangePages(known);
   const rate = murojaaRate(total / JUZ_PAGES);
-  if (rate == null) return [{ spans, pages: total }];
+  if (rate == null) return [{ ...known, pages: total }];
   const cap = rate * JUZ_PAGES;
-
   const out: Portion[] = [];
-  let cur: Span[] = [];
-  let curPages = 0;
-  for (const x of spans) {
-    const perAyah = surahPages(x.s) / surah(x.s).ayahs;
-    let from = x.from;
-    while (from <= x.to) {
-      const room = cap - curPages;
-      const fit = Math.max(1, Math.floor(room / perAyah + 1e-9));
-      const to = Math.min(x.to, from + fit - 1);
-      cur.push({ s: x.s, from, to });
-      curPages += (to - from + 1) * perAyah;
-      from = to + 1;
-      if (curPages >= cap - perAyah / 2) {
-        out.push({ spans: cur, pages: curPages });
-        cur = [];
-        curPages = 0;
-      }
-    }
-  }
-  // A last sliver under a quarter of a portion rides with the one before it.
-  if (cur.length) {
-    if (out.length && curPages < cap / 4) {
-      const last = out[out.length - 1];
-      last.spans.push(...cur);
-      last.pages += curPages;
-    } else out.push({ spans: cur, pages: curPages });
+  let a = known.a;
+  while (a <= known.b) {
+    const endPos = Math.round(posOf(a) + cap);
+    let b = Math.min(known.b, ayahAt(endPos) - 1);
+    if (b < a) b = a;
+    // A last sliver under a quarter of a portion rides with this one.
+    if (known.b > b && pagesBetween(b + 1, known.b) < cap / 4) b = known.b;
+    out.push({ a, b, pages: pagesBetween(a, b) });
+    a = b + 1;
   }
   return out;
-}
-
-export function portionLabel(p: Portion): string {
-  if (!p.spans.length) return "";
-  const first = p.spans[0];
-  const last = p.spans[p.spans.length - 1];
-  if (p.spans.length === 1) return spanLabel(first);
-  const head = first.from <= 1 ? surah(first.s).name : `${surah(first.s).name} ${first.from}`;
-  const lastFull = last.to >= surah(last.s).ayahs;
-  const tail = lastFull ? surah(last.s).name : `${surah(last.s).name} ${last.to}`;
-  return `${head} – ${tail}`;
 }
 
 export function minutesFor(pages: number): number {
@@ -459,11 +505,10 @@ export interface MurojaaToday {
 
 /**
  * Today's portion. The rotation moves on by one for every earlier day it was
- * done; a day already done keeps showing the portion it recorded, so the card
- * does not jump after the tick.
+ * done; a day already done keeps showing the portion it recorded.
  */
-export function murojaaFor(spans: Span[], days: DayEntry[], today: string, startedOn: string): MurojaaToday | null {
-  const portions = portionsOf(spans);
+export function murojaaFor(known: Range | null, days: DayEntry[], today: string, startedOn: string): MurojaaToday | null {
+  const portions = portionsOf(known);
   if (!portions.length) return null;
   const mine = days.find((d) => d.date === today)?.day.murojaa;
   if (mine) {
@@ -479,7 +524,8 @@ export function murojaaFor(spans: Span[], days: DayEntry[], today: string, start
 // Consistency — the streak, the missed days, the sadaqa owed
 // ---------------------------------------------------------
 
-export function kept(day: HifzDay | undefined): boolean {
+export function keptDay(day: HifzDay | undefined, lessonDay: boolean): boolean {
+  if (lessonDay) return true;
   if (!day) return false;
   return !!day.lesson || !!day.murojaa || Object.values(day.reps ?? {}).some((n) => n > 0);
 }
@@ -496,8 +542,10 @@ export interface Consistency {
  * A rest day never breaks the streak and is never missed. Today only counts
  * once it is kept — an unfinished today is not a miss yet.
  */
-export function consistency(prefs: HifzPrefs, days: DayEntry[], today: string): Consistency {
+export function consistency(prefs: HifzPrefs, days: DayEntry[], lessons: Lesson[], today: string): Consistency {
   const by = new Map(days.map((d) => [d.date, d.day]));
+  const lessonDays = new Set(lessons.map((l) => l.date));
+  const kept = (d: string) => keptDay(by.get(d), lessonDays.has(d));
   const isRest = (iso: string) => prefs.restDay != null && weekdayOf(iso) === prefs.restDay;
 
   const missed: string[] = [];
@@ -505,14 +553,14 @@ export function consistency(prefs: HifzPrefs, days: DayEntry[], today: string): 
   const span = Math.max(0, daysBetween(prefs.startedOn, today));
   for (let i = 0; i <= span; i++) {
     const d = shift(prefs.startedOn, i);
-    if (kept(by.get(d))) keptDays++;
+    if (kept(d)) keptDays++;
     else if (d < today && !isRest(d)) missed.push(d);
   }
 
   let streak = 0;
-  let d = kept(by.get(today)) ? today : shift(today, -1);
+  let d = kept(today) ? today : shift(today, -1);
   while (d >= prefs.startedOn) {
-    if (kept(by.get(d))) streak++;
+    if (kept(d)) streak++;
     else if (!isRest(d)) break;
     d = shift(d, -1);
   }
@@ -523,36 +571,125 @@ export function consistency(prefs: HifzPrefs, days: DayEntry[], today: string): 
 }
 
 // ---------------------------------------------------------
-// Projection — when the rest would be done at this pace
+// The plan — one lesson a day onto the calendar, up to a goal
 // ---------------------------------------------------------
 
-/** Lesson days in a week given the rest day. */
-export function lessonDaysPerWeek(prefs: HifzPrefs): number {
-  return prefs.restDay == null ? 7 : 6;
+export interface PlanDay extends Range {
+  date: string;
 }
 
-/** Days until `pagesLeft` are learned at `size` pages a lesson. */
-export function daysToLearn(pagesLeft: number, prefs: HifzPrefs): number {
-  if (pagesLeft <= 0) return 0;
-  const perDay = (prefs.size * lessonDaysPerWeek(prefs)) / 7;
-  return Math.ceil(pagesLeft / perDay);
+/** Has the edge reached the goal? */
+export function reached(direction: HifzDirection, edge: number, goalEdge: number): boolean {
+  return direction === "back" ? edge <= goalEdge : edge >= goalEdge;
 }
 
-/** Pages left in the juz you are working in, and in the whole mushaf. */
-export function remaining(spans: Span[], next: Span | null): { juz: number | null; juzLeft: number; allLeft: number } {
-  const total = 604;
-  const known = pagesOfSpans(spans);
-  if (!next) return { juz: null, juzLeft: 0, allLeft: 0 };
-  const juz = juzOfPos(ayahPosition(next.s, next.from));
-  const fill = juzFill(spans)[juz - 1].fill;
-  const pages = juzEnd(juz) - juzStart(juz) + 1;
-  return { juz, juzLeft: Math.max(0, (1 - fill) * pages), allLeft: Math.max(0, total - known) };
+/**
+ * One lesson per day from `start`, skipping the rest day, until the goal
+ * edge is reached (or `max` lessons). Each lesson starts where the last one
+ * stopped, so the pages are continuous.
+ */
+export function buildPlan(
+  direction: HifzDirection, edge: number, size: number, start: string, restDay: number | null,
+  goalEdge: number, max = 1000,
+): PlanDay[] {
+  const out: PlanDay[] = [];
+  let cur = edge;
+  let date = start;
+  while (out.length < max && !reached(direction, cur, goalEdge)) {
+    if (restDay != null && weekdayOf(date) === restDay) { date = shift(date, 1); continue; }
+    const next = nextLesson(direction, cur, size);
+    if (!next) break;
+    // Never run past the goal: the last lesson stops on it.
+    const lesson = direction === "back"
+      ? { a: Math.max(next.a, goalEdge), b: next.b }
+      : { a: next.a, b: Math.min(next.b, goalEdge - 1) };
+    out.push({ ...lesson, date });
+    cur = direction === "back" ? lesson.a : lesson.b + 1;
+    date = shift(date, 1);
+  }
+  return out;
 }
 
-export function juzOfPos(pos: number): number {
-  const p = Math.max(1, Math.min(604, Math.floor(pos)));
-  return p <= 21 ? 1 : Math.min(30, Math.floor((p - 22) / 20) + 2);
+export interface GoalOption {
+  id: string;
+  /** The edge that means done. */
+  edge: number;
+  title: string;
+  label: string;
 }
+
+/**
+ * The goals worth offering from where you stand: finishing the juz you are
+ * in, the next two after it, and the whole Quran.
+ */
+export function goalOptions(direction: HifzDirection, edge: number): GoalOption[] {
+  const out: GoalOption[] = [];
+  if (direction === "back") {
+    if (edge <= 1) return out;
+    const current = juzOfPage(posOf(edge - 1));
+    for (let j = current; j >= Math.max(1, current - 2); j--) {
+      const title = j === 30 ? "Memorise Juz 30" : `Memorise back to Juz ${j}`;
+      out.push({ id: `juz-${j}`, edge: pageFirst(juzStart(j)), title, label: j === current ? `Finish juz ${j}` : `Through juz ${j}` });
+    }
+    out.push({ id: "all", edge: 1, title: "Memorise the whole Quran", label: "The whole Quran" });
+  } else {
+    if (edge > TOTAL_AYAHS) return out;
+    const current = juzOfPage(posOf(edge));
+    for (let j = current; j <= Math.min(30, current + 2); j++) {
+      const title = j === 1 ? "Memorise Juz 1" : `Memorise through Juz ${j}`;
+      out.push({ id: `juz-${j}`, edge: pageFirst(juzEnd(j) + 1), title, label: j === current ? `Finish juz ${j}` : `Through juz ${j}` });
+    }
+    out.push({ id: "all", edge: TOTAL_AYAHS + 1, title: "Memorise the whole Quran", label: "The whole Quran" });
+  }
+  return out;
+}
+
+// ---------------------------------------------------------
+// The whole day at once — what the app, the Telegram brief and the Claude
+// connector all show, worked out in one place so they cannot disagree.
+// ---------------------------------------------------------
+
+export function summarize(prefs: HifzPrefs, days: DayEntry[], tasks: HifzTaskLike[], today: string) {
+  const todayDay = days.find((d) => d.date === today)?.day ?? {};
+  const hifzTasks = tasks.filter(isHifzTask);
+  const lessons = lessonsOf(prefs, days, hifzTasks);
+  const edge = edgeOf(prefs, lessons);
+  const known = knownRange(prefs.direction, edge);
+  const edgeBefore = edgeOf(prefs, lessons.filter((l) => l.date !== today));
+
+  const todayTask = hifzTasks.find((t) => t.date === today) ?? null;
+  const todayLesson = lessons.find((l) => l.date === today) ?? null;
+  const tonight: Range | null = todayTask
+    ? taskRange(todayTask)
+    : todayLesson ?? nextLesson(prefs.direction, edgeBefore, prefs.size);
+
+  const open = hifzTasks
+    .filter((t) => t.status !== "done" && !!t.date)
+    .sort((x, y) => ((x.date as string) < (y.date as string) ? -1 : 1));
+
+  return {
+    todayDay,
+    lessons,
+    edge,
+    known,
+    pages: known ? rangePages(known) : 0,
+    juz: juzFill(known),
+    tonight,
+    tonightDone: todayTask ? todayTask.status === "done" : !!todayLesson,
+    todayTaskId: todayTask?.id ?? null,
+    nextAfter: nextLesson(prefs.direction, edge, prefs.size),
+    isRestDay: prefs.restDay != null && weekdayOf(today) === prefs.restDay,
+    sabqi: sabqiFor(lessons, days, today),
+    murojaa: murojaaFor(known, days, today, prefs.startedOn),
+    consistency: consistency(prefs, days, lessons, today),
+    overdue: open.filter((t) => (t.date as string) < today),
+    ahead: open.filter((t) => (t.date as string) > today),
+    /** The last planned lesson day, if a plan is on the calendar. */
+    planEnd: open.length ? (open[open.length - 1].date as string) : null,
+  };
+}
+
+export type HifzSummary = ReturnType<typeof summarize>;
 
 /** Capacity-test answers: pages learned in one hour. */
 export const CAPACITY_OPTIONS: { value: number; label: string; hint: string }[] = [
@@ -562,40 +699,4 @@ export const CAPACITY_OPTIONS: { value: number; label: string; hint: string }[] 
   { value: 2, label: "Two pages", hint: "Rare" },
 ];
 
-export { SURAHS };
-
-// ---------------------------------------------------------
-// The whole day at once — what the app, the Telegram brief and the Claude
-// connector all show, worked out in one place so they cannot disagree.
-// ---------------------------------------------------------
-
-export function summarize(prefs: HifzPrefs, days: DayEntry[], today: string) {
-  const todayDay = days.find((d) => d.date === today)?.day ?? {};
-  // Tonight's lesson, once logged, is part of what you know, but the card
-  // still shows what it was — so the cursor before it is kept as well.
-  const before = cursorOf(prefs, days.filter((d) => d.date !== today || !d.day.lesson));
-  const cursor = cursorOf(prefs, days);
-  const spans = memorised(prefs.direction, cursor);
-  const tonight: Span | null = todayDay.lesson
-    ? { s: todayDay.lesson.s, from: todayDay.lesson.from, to: todayDay.lesson.to }
-    : nextLesson(prefs.direction, before, prefs.size);
-  const nextAfter = nextLesson(prefs.direction, cursor, prefs.size);
-  return {
-    todayDay,
-    cursor,
-    spans,
-    pages: pagesOfSpans(spans),
-    juz: juzFill(spans),
-    tonight,
-    tonightDone: !!todayDay.lesson,
-    /** The lesson after everything logged, tonight's included. */
-    nextAfter,
-    isRestDay: prefs.restDay != null && weekdayOf(today) === prefs.restDay,
-    sabqi: sabqiFor(prefs, days, today),
-    murojaa: murojaaFor(spans, days, today, prefs.startedOn),
-    consistency: consistency(prefs, days, today),
-    left: remaining(spans, nextAfter),
-  };
-}
-
-export type HifzSummary = ReturnType<typeof summarize>;
+export { pageOf, posOf };

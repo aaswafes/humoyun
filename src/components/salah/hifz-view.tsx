@@ -1,18 +1,18 @@
 "use client";
 
 import * as React from "react";
-import { BookOpenCheck, Minus, Moon, Repeat, Settings2, Sunrise } from "lucide-react";
+import { BookOpenCheck, CalendarPlus, Minus, Moon, Repeat, Settings2, Sunrise } from "lucide-react";
+import Link from "next/link";
 import { cn } from "@/lib/cn";
-import { addDays, dayNameOf, diffDays, formatDate } from "@/lib/date";
+import { dayNameOf, diffDays, formatDate } from "@/lib/date";
+import { useStore } from "@/lib/store";
 import { Button, IconButton, Input, Progress, SectionLabel } from "@/components/ui/primitives";
 import { Card, CardFooter, CardHeader, CARD_PX, GRID, MAIN, SIDE } from "@/components/ui/card";
 import { TickBox } from "./prayer-panel";
-import {
-  daysToLearn, minutesFor, portionLabel, spanLabel, spanPage, weekdayOf,
-  type SabqiItem,
-} from "./hifz";
+import { lessonLabel, lessonPages, minutesFor, weekdayOf, type SabqiItem } from "./hifz";
 import { useHifz, type HifzState } from "./hifz-store";
 import { HifzSetup } from "./hifz-setup";
+import { HifzPlanner } from "./hifz-plan";
 
 // =========================================================
 // Hifz — the memorisation side of the Quran tab. The day reads in the order
@@ -37,6 +37,7 @@ function som(n: number): string {
 export function HifzView({ today }: { today: string }) {
   const h = useHifz(today);
   const [setup, setSetup] = React.useState(false);
+  const [planning, setPlanning] = React.useState(false);
 
   if (!h.prefs.on) {
     return (
@@ -65,13 +66,15 @@ export function HifzView({ today }: { today: string }) {
 
   return (
     <div className={GRID}>
-      <TodayHifz className={MAIN} h={h} today={today} onSetup={() => setSetup(true)} />
+      <TodayHifz className={MAIN} h={h} today={today} onSetup={() => setSetup(true)} onPlan={() => setPlanning(true)} />
       <div className={cn(SIDE, "flex flex-col gap-3")}>
+        <PlanCard h={h} today={today} onPlan={() => setPlanning(true)} />
         <MapCard h={h} />
         <ConsistencyCard h={h} onSetup={() => setSetup(true)} />
         <MethodCard />
       </div>
       {setup && <HifzSetup state={h} today={today} onClose={() => setSetup(false)} />}
+      {planning && <HifzPlanner state={h} today={today} onClose={() => setPlanning(false)} />}
     </div>
   );
 }
@@ -102,14 +105,12 @@ function Block({
   );
 }
 
-function TodayHifz({ h, today, onSetup, className }: { h: HifzState; today: string; onSetup: () => void; className?: string }) {
+function TodayHifz({ h, today, onSetup, onPlan, className }: { h: HifzState; today: string; onSetup: () => void; onPlan: () => void; className?: string }) {
   const isRest = h.prefs.restDay != null && weekdayOf(today) === h.prefs.restDay;
   const [anyway, setAnyway] = React.useState(false);
   const juzDone = h.juz.filter((j) => j.fill >= 0.999).length;
   const sabqiDone = h.sabqi.length > 0 && h.sabqi.every((s) => s.done >= s.target);
 
-  const juzDays = daysToLearn(h.left.juzLeft, h.prefs);
-  const allDays = daysToLearn(h.left.allLeft, h.prefs);
 
   return (
     <Card className={className}>
@@ -156,10 +157,10 @@ function TodayHifz({ h, today, onSetup, className }: { h: HifzState; today: stri
           <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
               <p className={cn("truncate text-[14px] font-medium", h.murojaa.done ? "text-ink-3" : "text-ink")}>
-                {portionLabel(h.murojaa.portion)}
+                {lessonLabel(h.murojaa.portion)}
               </p>
               <p className="text-[13px] text-ink-3">
-                <span className="tnum">{h.murojaa.portion.pages.toFixed(h.murojaa.portion.pages < 10 ? 1 : 0)}</span> pages,
+                {lessonPages(h.murojaa.portion)} · <span className="tnum">{h.murojaa.portion.pages.toFixed(h.murojaa.portion.pages < 10 ? 1 : 0)}</span> pages,
                 about <span className="tnum">{minutesFor(h.murojaa.portion.pages)}</span> min reading fast
                 {h.murojaa.count === 1 && <span className="max-md:hidden"> · all of it, every day, until you know 2 juz</span>}
               </p>
@@ -182,14 +183,14 @@ function TodayHifz({ h, today, onSetup, className }: { h: HifzState; today: stri
       <Block
         icon={<Moon />}
         title="Tonight, new lesson"
-        meta={h.tonight && !h.tonightDone ? <>p. <span className="tnum">{spanPage(h.tonight)}</span> · {pagesWord(h.prefs.size)}</> : undefined}
+        meta={h.tonight && !h.tonightDone ? (h.todayTaskId ? "On your calendar after Isha" : pagesWord(h.prefs.size)) : undefined}
       >
         {!h.tonight ? (
           <p className="text-[14px] text-ink">The whole Quran is memorised. Keep the murojaa going: five juz a day, a khatm a week.</p>
         ) : h.tonightDone ? (
           <div className="flex items-center gap-3">
             <p className="min-w-0 flex-1 text-[14px] text-ink-3">
-              <span className="inline-flex items-center gap-2"><TickBox checked /> Learned {spanLabel(h.tonight)}</span>
+              <span className="inline-flex items-center gap-2"><TickBox checked /> Learned {lessonPages(h.tonight)} · {lessonLabel(h.tonight)}</span>
               <span className="block text-[13px]">Now sleep on it. Recite it from memory in the morning.</span>
             </p>
             <Button size="sm" variant="ghost" onClick={h.undoLesson}>Undo</Button>
@@ -205,7 +206,10 @@ function TodayHifz({ h, today, onSetup, className }: { h: HifzState; today: stri
         ) : (
           <div>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-[18px] font-semibold tracking-[-0.01em] text-ink">{spanLabel(h.tonight)}</p>
+              <p className="min-w-0">
+                <span className="tnum block text-[18px] font-semibold tracking-[-0.01em] text-ink">{lessonPages(h.tonight)}</span>
+                <span className="block text-[14px] text-ink-2">{lessonLabel(h.tonight)}</span>
+              </p>
               <Button size="sm" variant="primary" onClick={() => h.logLesson(h.tonight!)}>
                 <BookOpenCheck className="size-3.5" />
                 Learned it
@@ -219,18 +223,21 @@ function TodayHifz({ h, today, onSetup, className }: { h: HifzState; today: stri
         )}
       </Block>
 
-      {h.tonight && (
-        <CardFooter className="py-3">
+      <CardFooter className="flex flex-wrap items-center justify-between gap-3 py-3">
+        {h.goal && h.planEnd ? (
           <p className="leading-relaxed">
-            At {pagesWord(h.prefs.size)} a lesson, {h.prefs.restDay == null ? "7" : "6"} days a week:
-            {h.left.juz != null && juzDays > 0 && (
-              <> juz <span className="tnum">{h.left.juz}</span> by <span className="tnum">{formatDate(addDays(today, juzDays))}</span>,</>
-            )}{" "}
-            the whole Quran in about <span className="tnum font-medium text-ink">{(allDays / 365).toFixed(1)}</span> years.
-            Steady beats fast.
+            {h.goal.title}: done by <span className="tnum font-medium text-ink">{formatDate(h.planEnd, { year: true })}</span>
+            {h.overdue.length > 0 && <>, <span className="tnum">{h.overdue.length}</span> lesson{h.overdue.length === 1 ? "" : "s"} behind</>}.
+            {" "}Steady beats fast.
           </p>
-        </CardFooter>
-      )}
+        ) : (
+          <p>No daily pages on the calendar yet.</p>
+        )}
+        <Button size="sm" variant="secondary" onClick={onPlan}>
+          <CalendarPlus className="size-3.5" />
+          {h.planEnd ? "Re-plan" : "Plan daily pages"}
+        </Button>
+      </CardFooter>
     </Card>
   );
 }
@@ -242,9 +249,9 @@ function SabqiRow({ item, today, h }: { item: SabqiItem; today: string; h: HifzS
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line-soft py-2.5 first:border-t-0 first:pt-0">
       <div className="min-w-0 flex-1 basis-48">
-        <p className={cn("truncate text-[14px] font-medium", done ? "text-ink-3" : "text-ink")}>{spanLabel(item)}</p>
+        <p className={cn("truncate text-[14px] font-medium", done ? "text-ink-3" : "text-ink")}>{lessonLabel(item)}</p>
         <p className="text-[13px] text-ink-3">
-          {when} · <span className="tnum">{item.target}</span> times
+          <span className="tnum">{lessonPages(item)}</span> · {when} · <span className="tnum">{item.target}</span> times
         </p>
         <Progress value={Math.min(item.done, item.target)} max={item.target} height={3} className="mt-1.5 max-w-60" />
       </div>
@@ -253,7 +260,7 @@ function SabqiRow({ item, today, h }: { item: SabqiItem; today: string; h: HifzS
           <span className="font-medium">{item.done}</span>
           <span className="text-ink-3">/{item.target}</span>
         </span>
-        <IconButton label={`One fewer for ${spanLabel(item)}`} onClick={() => h.addReps(item.date, -1)} disabled={item.done === 0}>
+        <IconButton label={`One fewer for ${lessonLabel(item)}`} onClick={() => h.addReps(item.date, -1)} disabled={item.done === 0}>
           <Minus />
         </IconButton>
         <Button size="sm" variant="secondary" className="tnum w-10" onClick={() => h.addReps(item.date, 1)}>+1</Button>
@@ -262,7 +269,7 @@ function SabqiRow({ item, today, h }: { item: SabqiItem; today: string; h: HifzS
           size="sm"
           variant={done ? "ghost" : "primary"}
           onClick={() => h.setReps(item.date, done ? 0 : item.target)}
-          aria-label={done ? `Clear ${spanLabel(item)}` : `Recited ${spanLabel(item)} ${item.target} times`}
+          aria-label={done ? `Clear ${lessonLabel(item)}` : `Recited ${lessonLabel(item)} ${item.target} times`}
         >
           {done ? "Clear" : "All"}
         </Button>
@@ -274,6 +281,61 @@ function SabqiRow({ item, today, h }: { item: SabqiItem; today: string; h: HifzS
 // ---------------------------------------------------------
 // Side cards
 // ---------------------------------------------------------
+
+function PlanCard({ h, today, onPlan }: { h: HifzState; today: string; onPlan: () => void }) {
+  const tasks = useStore((s) => s.tasks);
+  const linked = h.goal ? tasks.filter((t) => t.goal_id === h.goal!.id && !t.deleted_at) : [];
+  const done = linked.filter((t) => t.status === "done").length;
+  const next = [...h.overdue, ...(h.todayTaskId && !h.tonightDone ? tasks.filter((t) => t.id === h.todayTaskId) : []), ...h.ahead].slice(0, 5);
+
+  return (
+    <Card>
+      <CardHeader
+        title="Daily pages"
+        meta={h.goal && linked.length ? <><span className="tnum">{done}</span> of <span className="tnum">{linked.length}</span></> : undefined}
+      />
+      {h.goal ? (
+        <div className={cn(CARD_PX, "pb-3 pt-3")}>
+          <Link href="/goals" className="block text-[14px] font-medium text-ink hover:underline">{h.goal.title}</Link>
+          {h.planEnd && (
+            <p className="text-[13px] text-ink-3">
+              done by <span className="tnum">{formatDate(h.planEnd, { year: true })}</span>
+            </p>
+          )}
+          {linked.length > 0 && <Progress value={done} max={linked.length} height={3} className="mt-2" />}
+          {next.length > 0 && (
+            <ul className="mt-3 flex flex-col">
+              {next.map((t) => {
+                const r = { a: t.episode_from ?? 1, b: t.episode_to ?? 1 };
+                const late = (t.date ?? "") < today;
+                return (
+                  <li key={t.id} className="flex items-baseline gap-2 border-t border-line-soft py-1.5 text-[13px] first:border-t-0">
+                    <span className={cn("tnum w-[88px] shrink-0 whitespace-nowrap", late ? "text-warn" : "text-ink-3")}>
+                      {t.date === today ? "Tonight" : formatDate(t.date as string)}
+                    </span>
+                    <span className="tnum shrink-0 font-medium text-ink">{lessonPages(r)}</span>
+                    <span className="min-w-0 truncate text-ink-3">{lessonLabel(r)}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      ) : (
+        <div className={cn(CARD_PX, "pb-4 pt-3")}>
+          <p className="text-[13px] leading-relaxed text-ink-3">
+            Set a goal and a pace, and every lesson goes on your calendar like a book&apos;s reading: which pages, which night.
+          </p>
+        </div>
+      )}
+      <CardFooter className="flex justify-end py-2.5">
+        <Button size="sm" variant={h.goal ? "ghost" : "primary"} onClick={onPlan}>
+          {h.planEnd ? "Re-plan" : "Plan daily pages"}
+        </Button>
+      </CardFooter>
+    </Card>
+  );
+}
 
 function MapCard({ h }: { h: HifzState }) {
   const complete = h.juz.filter((j) => j.fill >= 0.999).length;
@@ -302,7 +364,7 @@ function MapCard({ h }: { h: HifzState }) {
         </div>
         {h.tonight && (
           <p className="mt-3 text-[13px] text-ink-3">
-            Next lesson: <span className="text-ink">{spanLabel(h.tonightDone ? h.nextAfter ?? h.tonight : h.tonight)}</span>
+            Next lesson: <span className="text-ink">{(() => { const n = h.tonightDone ? h.nextAfter ?? h.tonight : h.tonight; return `${lessonPages(n)} · ${lessonLabel(n)}`; })()}</span>
           </p>
         )}
       </div>

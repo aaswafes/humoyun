@@ -868,35 +868,46 @@ and `fix_mistake`.
 Added 2026-12-25 at the owner's request, built on the method in Husayn
 Buxoriy's lesson "Qur'on yodlashdagi samarali uslublar"
 (https://youtu.be/wU2bcyoEfAA). The Quran tab has a Reading · Hifz switch
-(`prefs.salah.quran`); Reading is the khatm tracker as before.
+(`prefs.salah.quran`); Reading is the khatm tracker as before. Reworked
+2026-12-26 to page-sized lessons put on the calendar as daily tasks under a goal.
 
 **The method is code, in `components/salah/hifz.ts`** (pure, tested in
 `tests/hifz.test.mts`):
-- **Sabaq**: one new lesson an evening, sized by the capacity test (what you
-  learn in an hour; most people half a page). Chunked inside one surah; a
-  leftover under a third of a lesson joins it.
+- **Positions are mushaf-wide ayah numbers** (1..6236, `ayahNo` in
+  `surahs.ts`). Going back the user knows `[edge..6236]`, going forward
+  `[1..edge-1]`. `surahs.ts` holds the exact first ayah of each of the 604
+  Madinah pages (`PAGE_STARTS`), so page labels are exact.
+- **Sabaq**: one lesson an evening, `size` pages (default 1), snapped to page
+  boundaries by `nextLesson` (half / quarter pages below 1).
 - **Sabqi**: the last three lessons before today (within a week) are recited
   from memory each morning, 33 times for the newest, 30 for the other two.
-- **Murojaa**: everything memorised, cut into daily portions by
+- **Murojaa**: everything memorised, cut on pages into daily portions by
   `murojaaRate`: all of it under 2 juz, then 2, 2.5 (10+), 3 (15+), 4 (20+),
-  5 (25+) juz a day. The rotation moves on by one per earlier day done; a day
-  already done keeps the portion it recorded.
+  5 (25+) juz a day. The rotation moves on by one per earlier day done.
 - A **rest day** (Friday by default) has no new lesson. A **sadaqa pledge** per
-  missed day: a day is kept if anything was logged; rest days are never missed.
+  missed day; rest days are never missed.
 
-**Where things live.** Settings in `profile.prefs.hifz` (direction, `base`
-cursor + `baseAt`, lesson size, capacity, mode, rest day, `startedOn`,
-pledge, `paid`). Each day in `day_logs.data.hifz`: `{ lesson, reps, murojaa }`,
-merged by `withDay` so salah, zikr and tahajjud are never dropped. **Nothing
-derived is stored**: where you stand is the `base` replayed with every lesson
-logged after `baseAt`; saving a new position in Settings stamps `baseAt`, which
-is how a wrong count is corrected without editing history.
+**Daily page tasks and the goal.** "Plan daily pages" (`hifz-plan.tsx`) picks a
+goal from `goalOptions` (finish this juz, the next ones, or the whole Quran),
+a pace and a start day; `buildPlan` lays out one lesson per day, skipping the
+rest day. `schedulePlan` (one `batchUndo`) creates or patches the goal
+(`prefs.hifz.goalId`), removes unticked hifz tasks, and adds up to 120 days of
+tasks: `kind: "reading"`, tag `hifz`, `prayer_slot: "isha"`, `goal_id`,
+`page_from/page_to` for display and **`episode_from/episode_to` holding the
+exact mushaf ayah range**. Ticking such a task is how a lesson is logged.
 
-`summarize(prefs, days, today)` is the one reader. The app (`hifz-store.ts`),
-the connector and the Telegram brief all call it. The surah table
-(`surahs.ts`) is reference numbers only (names, ayah counts, Madinah start
-pages); surahs sharing a start page are spread over it so lengths add to 604.
+**Where things live.** Settings in `profile.prefs.hifz` (direction, `edge` +
+`edgeAt`, size, capacity, mode, rest day, `startedOn`, pledge, `paid`,
+`goalId`; the old `base`/`baseAt` shape is still read). Each day in
+`day_logs.data.hifz`: `{ lesson: {a,b,at}, reps, murojaa }`, merged by
+`withDay`. **Nothing derived is stored**: where you stand is the `edge`
+replayed with every lesson after `edgeAt` — ticked hifz tasks plus day lesson
+records (a task wins for its day). Only lessons that touch the edge move it.
 
-The connector has `log_hifz` and a `hifz` block in `get_today`
-(`lib/assistant/hifz.ts`). The Fajr brief lists the morning recitation and the
-murojaa; the Isha brief names tonight's lesson.
+`summarize(prefs, days, tasks, today)` is the one reader. The app
+(`hifz-store.ts`), the connector and the Telegram brief all call it.
+
+The connector has `log_hifz` (ticks today's hifz task when there is one) and a
+`hifz` block in `get_today` (`lib/assistant/hifz.ts`). The Fajr brief lists the
+morning recitation and the murojaa; the Isha brief names tonight's lesson only
+when it is not already a calendar task.

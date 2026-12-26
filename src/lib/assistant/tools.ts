@@ -10,8 +10,8 @@ import {
   type UserCtx, daySnapshot, hhmm, localNow, parseHHMM, quranProgress, shiftDate,
 } from "./day";
 import { hifzView, loadHifz, writeHifzDay } from "./hifz";
-import { spanLabel, type HifzDay } from "@/components/salah/hifz";
-import { SURAHS, surah } from "@/components/salah/surahs";
+import { lessonLabel, lessonPages, type HifzDay, type Range } from "@/components/salah/hifz";
+import { SURAHS, ayahNo, ayahOf, pageOf, surah } from "@/components/salah/surahs";
 
 /** "Al-Balad", "balad", "90" → 90. Exact name first, then a part of one. */
 const bare = (x: string) => x.toLowerCase().replace(/[^a-z0-9]/g, "").replace(/^(al|an|ash|as|at|ad|adh|az|ar)(?=[a-z]{3})/, "");
@@ -464,9 +464,9 @@ export const TOOLS: ToolDef[] = [
       "Log Quran memorisation (Salah → Quran → Hifz). The method: a new lesson (sabaq) learned at night; each of " +
       "the last 3 lessons recited from memory every morning (33 times for last night's, 30 for the two before); " +
       "and murojaa, a daily portion of everything older. Any combination in one call: " +
-      "'learned: true' logs tonight's planned lesson (or give surah + from/to ayahs if they learned something else); " +
-      "'learned: false' undoes today's lesson; 'reps' ADDS recitations to one lesson — 'lesson' names it (e.g. " +
-      "'Al-Balad' or 'last night'), default last night's; 'reps_all: true' marks every morning lesson fully recited; " +
+      "'learned: true' logs tonight's planned lesson and ticks its calendar task (or give surah + from/to ayahs if " +
+      "they learned something else); 'learned: false' undoes today's lesson; 'reps' ADDS recitations to one lesson — " +
+      "'lesson' names it (a surah, a page number like '594', or 'last night'), default last night's; 'reps_all: true' marks every morning lesson fully recited; " +
       "'murojaa: true/false' ticks or unticks today's revision portion. Returns the updated hifz day.",
     inputSchema: {
       type: "object",
@@ -489,21 +489,36 @@ export const TOOLS: ToolDef[] = [
       const s = h.summary;
       const changed: string[] = [];
 
+      const label = (r: Range) => `${lessonPages(r)} · ${lessonLabel(r)}`;
+      let custom: Range | null = null;
+      const name = str(a.surah);
+      if (a.learned === true && name) {
+        const n = findSurah(name);
+        if (!n) throw new ToolError(`No surah matches "${name}"`);
+        const max = surah(n).ayahs;
+        const from = Math.max(1, Math.min(max, Math.round(num(a.from) ?? 1)));
+        const to = Math.max(from, Math.min(max, Math.round(num(a.to) ?? max)));
+        custom = { a: ayahNo(n, from), b: ayahNo(n, to) };
+      }
+
+      // Tonight's lesson is a calendar task when a plan is on: tick that.
+      if (a.learned === true && !custom && s.todayTaskId) {
+        await ctx.db.from("tasks").update({ status: "done", completed_at: nowIso(), updated_at: nowIso() })
+          .eq("id", s.todayTaskId).eq("user_id", ctx.userId);
+        if (s.tonight) changed.push(`learned ${label(s.tonight)} (calendar task ticked)`);
+      } else if (a.learned === false && s.todayTaskId && s.tonightDone) {
+        await ctx.db.from("tasks").update({ status: "todo", completed_at: null, updated_at: nowIso() })
+          .eq("id", s.todayTaskId).eq("user_id", ctx.userId);
+        changed.push("unticked today's lesson");
+      }
+
       await writeHifzDay(ctx, date, (d) => {
         const next: HifzDay = { ...d, reps: { ...(d.reps ?? {}) } };
-        if (a.learned === true) {
-          let lesson = s.tonight;
-          const name = str(a.surah);
-          if (name) {
-            const n = findSurah(name);
-            if (!n) throw new ToolError(`No surah matches "${name}"`);
-            const max = surah(n).ayahs;
-            const from = Math.max(1, Math.min(max, Math.round(num(a.from) ?? 1)));
-            lesson = { s: n, from, to: Math.max(from, Math.min(max, Math.round(num(a.to) ?? max))) };
-          }
+        if (a.learned === true && (custom || !s.todayTaskId)) {
+          const lesson = custom ?? s.tonight;
           if (!lesson) throw new ToolError("Nothing left to learn: the whole Quran is memorised.");
-          next.lesson = { ...lesson, at: nowIso() };
-          changed.push(`learned ${spanLabel(lesson)}`);
+          next.lesson = { a: lesson.a, b: lesson.b, at: nowIso() };
+          changed.push(`learned ${label(lesson)}`);
         } else if (a.learned === false && d.lesson) {
           next.lesson = undefined;
           changed.push("removed today's lesson");
@@ -513,13 +528,19 @@ export const TOOLS: ToolDef[] = [
           changed.push("all morning lessons recited");
         } else if (num(a.reps)) {
           const want = str(a.lesson);
-          const wantN = want && !/last ?night|kecha|вчера/i.test(want) ? findSurah(want) : undefined;
-          const target = want && wantN == null && !/last ?night|kecha|вчера/i.test(want)
-            ? undefined
-            : wantN != null ? s.sabqi.find((x) => x.s === wantN) : s.sabqi[0];
-          if (!target) throw new ToolError(s.sabqi.length ? `No morning lesson matches "${a.lesson}". Due: ${s.sabqi.map((x) => spanLabel(x)).join(", ")}` : "No lessons are due for recitation yet.");
+          const lastNight = !want || /last ?night|kecha|вчера/i.test(want);
+          const asNum = want ? Number(want.replace(/^p\.?\s*/i, "")) : NaN;
+          const target = lastNight
+            ? s.sabqi[0]
+            : Number.isInteger(asNum) && asNum > 114
+              ? s.sabqi.find((x) => pageOf(x.a) <= asNum && asNum <= pageOf(x.b))
+              : (() => {
+                  const n = findSurah(want!);
+                  return n == null ? undefined : s.sabqi.find((x) => ayahOf(x.a).s <= n && n <= ayahOf(x.b).s);
+                })();
+          if (!target) throw new ToolError(s.sabqi.length ? `No morning lesson matches "${a.lesson}". Due: ${s.sabqi.map(label).join("; ")}` : "No lessons are due for recitation yet.");
           next.reps![target.date] = Math.max(0, (next.reps![target.date] ?? 0) + Math.round(num(a.reps)!));
-          changed.push(`${spanLabel(target)}: ${next.reps![target.date]}/${target.target}`);
+          changed.push(`${label(target)}: ${next.reps![target.date]}/${target.target}`);
         }
         if (a.murojaa === true && s.murojaa) {
           next.murojaa = { i: s.murojaa.index, n: s.murojaa.count };

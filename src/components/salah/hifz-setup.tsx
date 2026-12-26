@@ -5,8 +5,8 @@ import { dayNameOf } from "@/lib/date";
 import { Button, Input, Segmented } from "@/components/ui/primitives";
 import { Modal } from "@/components/ui/overlays";
 import { Field, Select } from "@/components/ui/form";
-import { CAPACITY_OPTIONS, type Cursor, type HifzDirection, type HifzMode } from "./hifz";
-import { SURAHS, surah } from "./surahs";
+import { CAPACITY_OPTIONS, type HifzDirection, type HifzMode } from "./hifz";
+import { SURAHS, TOTAL_AYAHS, ayahNo, ayahOf, pagesLabel, surah } from "./surahs";
 import type { HifzState } from "./hifz-store";
 
 // =========================================================
@@ -14,7 +14,7 @@ import type { HifzState } from "./hifz-store";
 //
 // "Where you are" is asked the way a person says it: going back from
 // An-Nas, "I know from Ash-Shams to the end"; going forward, "from
-// Al-Fatihah through Al-Baqarah". Saving a new position stamps `baseAt`, so
+// Al-Fatihah through Al-Baqarah". Saving a new position stamps `edgeAt`, so
 // it wins over every lesson logged before it — that is how a wrong count
 // gets corrected without editing history.
 // =========================================================
@@ -29,35 +29,32 @@ const SIZE_LABEL: Record<string, string> = {
   "2": "Two pages",
 };
 
-/** The surah named in the form → the stored cursor, and back. */
-function toCursor(direction: HifzDirection, reach: number, extra: number): Cursor {
-  if (direction === "back") {
-    if (reach === 0) return { s: 114, a: Math.min(extra, surah(114).ayahs) };
-    if (reach === 1) return { s: 1, a: surah(1).ayahs };
-    return { s: reach - 1, a: Math.min(extra, surah(reach - 1).ayahs) };
-  }
-  if (reach === 0) return { s: 1, a: Math.min(extra, surah(1).ayahs) };
-  if (reach === 114) return { s: 114, a: surah(114).ayahs };
-  return { s: reach + 1, a: Math.min(extra, surah(reach + 1).ayahs) };
+/** The form's "from surah R, ayah N" → the stored edge, and back. */
+function toEdge(direction: HifzDirection, reach: number, ayah: number): number {
+  if (reach === 0) return direction === "back" ? TOTAL_AYAHS + 1 : 1;
+  const max = surah(reach).ayahs;
+  if (direction === "back") return ayahNo(reach, Math.max(1, Math.min(max, ayah || 1)));
+  return ayahNo(reach, Math.max(1, Math.min(max, ayah || max))) + 1;
 }
 
-function fromCursor(direction: HifzDirection, c: Cursor): { reach: number; extra: number } {
-  const full = c.a >= surah(c.s).ayahs;
+function fromEdge(direction: HifzDirection, edge: number): { reach: number; ayah: number } {
   if (direction === "back") {
-    if (full) return { reach: c.s, extra: 0 };
-    return { reach: c.s >= 114 ? 0 : c.s + 1, extra: c.a };
+    if (edge > TOTAL_AYAHS) return { reach: 0, ayah: 0 };
+    const x = ayahOf(edge);
+    return { reach: x.s, ayah: x.a };
   }
-  if (full) return { reach: c.s, extra: 0 };
-  return { reach: c.s <= 1 ? 0 : c.s - 1, extra: c.a };
+  if (edge <= 1) return { reach: 0, ayah: 0 };
+  const x = ayahOf(edge - 1);
+  return { reach: x.s, ayah: x.a };
 }
 
 export function HifzSetup({ state, today, onClose }: { state: HifzState; today: string; onClose: () => void }) {
   const p = state.prefs;
-  const initial = fromCursor(p.direction, state.cursor);
+  const initial = fromEdge(p.direction, state.edge);
 
   const [direction, setDirection] = React.useState<HifzDirection>(p.direction);
   const [reach, setReach] = React.useState(String(initial.reach));
-  const [extra, setExtra] = React.useState(initial.extra ? String(initial.extra) : "");
+  const [ayah, setAyah] = React.useState(initial.ayah ? String(initial.ayah) : "");
   const [size, setSize] = React.useState(String(p.size));
   const [capacity, setCapacity] = React.useState(p.capacity != null ? String(p.capacity) : "none");
   const [mode, setMode] = React.useState<HifzMode>(p.mode);
@@ -65,10 +62,7 @@ export function HifzSetup({ state, today, onClose }: { state: HifzState; today: 
   const [pledge, setPledge] = React.useState(p.pledge ? String(p.pledge) : "");
 
   const reachN = Number(reach);
-  const partialSurah = (() => {
-    if (direction === "back") return reachN === 0 ? 114 : reachN > 1 ? reachN - 1 : null;
-    return reachN === 0 ? 1 : reachN < 114 ? reachN + 1 : null;
-  })();
+  const edge = toEdge(direction, reachN, Math.round(Number(ayah) || 0));
 
   const reachOptions = [
     { value: "0", label: "Nothing yet" },
@@ -79,12 +73,11 @@ export function HifzSetup({ state, today, onClose }: { state: HifzState; today: 
   ];
 
   function save() {
-    const cursor = toCursor(direction, reachN, Math.max(0, Math.round(Number(extra) || 0)));
-    const moved = direction !== p.direction || cursor.s !== state.cursor.s || cursor.a !== state.cursor.a;
+    const moved = direction !== p.direction || edge !== state.edge;
     state.setPrefs({
       on: true,
       direction,
-      ...(moved || !p.on ? { base: cursor, baseAt: new Date().toISOString() } : {}),
+      ...(moved || !p.on ? { edge, edgeAt: new Date().toISOString() } : {}),
       size: Number(size),
       capacity: capacity === "none" ? null : Number(capacity),
       mode,
@@ -112,7 +105,7 @@ export function HifzSetup({ state, today, onClose }: { state: HifzState; today: 
                 onChange={(d) => {
                   setDirection(d);
                   setReach("0");
-                  setExtra("");
+                  setAyah("");
                 }}
                 options={[
                   { value: "back", label: "From An-Nas back" },
@@ -125,17 +118,21 @@ export function HifzSetup({ state, today, onClose }: { state: HifzState; today: 
 
         <Field
           label={direction === "back" ? "Memorised from which surah to An-Nas" : "Memorised from Al-Fatihah through which surah"}
-          description="Whole surahs you already know by heart."
+          description="Where what you know by heart begins."
         >
           <Select value={reach} options={reachOptions} onChange={setReach} />
         </Field>
 
-        {partialSurah != null && (
+        {reachN > 0 && (
           <Field
-            label={`Also memorised in ${surah(partialSurah).name}`}
-            description={`Ayahs 1 to this number, if you've started it (out of ${surah(partialSurah).ayahs}). Leave empty if not.`}
+            label={direction === "back" ? `Starting at ayah of ${surah(reachN).name}` : `Up to ayah of ${surah(reachN).name}`}
+            description={
+              direction === "back"
+                ? `Leave empty for the whole surah. So far: from ${pagesLabel(edge, edge)} to the end.`
+                : `Leave empty for the whole surah (${surah(reachN).ayahs} ayahs).`
+            }
           >
-            <Input inputMode="numeric" placeholder="0" value={extra} onChange={(e) => setExtra(e.target.value.replace(/[^\d]/g, ""))} className="w-28" />
+            <Input inputMode="numeric" placeholder={direction === "back" ? "1" : String(surah(reachN).ayahs)} value={ayah} onChange={(e) => setAyah(e.target.value.replace(/[^\d]/g, ""))} className="w-28" />
           </Field>
         )}
 
