@@ -887,27 +887,31 @@ Buxoriy's lesson "Qur'on yodlashdagi samarali uslublar"
 - A **rest day** (Friday by default) has no new lesson. A **sadaqa pledge** per
   missed day; rest days are never missed.
 
-**Daily page tasks and the goal.** "Plan daily pages" (`hifz-plan.tsx`) picks a
-goal from `goalOptions` (finish this juz, the next ones, or the whole Quran),
-a pace and a start day; `buildPlan` lays out one lesson per day, skipping the
-rest day. `schedulePlan` (one `batchUndo`) creates or patches the goal
-(`prefs.hifz.goalId`), removes unticked hifz tasks, and adds up to 120 days of
-tasks: `kind: "reading"`, tag `hifz`, `prayer_slot: "isha"`, `goal_id`,
-`page_from/page_to` for display and **`episode_from/episode_to` holding the
-exact mushaf ayah range**. Ticking such a task is how a lesson is logged.
+**Logging pages and the goal.** (2026-12-26, at the owner's request, replacing
+the auto-planned daily tasks.) The owner logs what they memorised by mushaf
+page, "from p. X to p. Y", in the Log pages card or through the connector
+(`log_hifz page_from/page_to`). Each entry is a `{a,b,at}` ayah range in
+`day_logs.data.hifz.logs` (`pagesRange` turns pages into ayahs); any range,
+any order, several a day. Progress is `knownSet`: the by-hand edge merged
+with every lesson and log, so pages learned out of order still count toward
+pages, juz and the goal. The goal on the Goals page is `prefs.hifz.goalId`
+with `goalEdge` (its span, from `goalOptions`); its `target`/`current`/`unit`
+("pages") are the one derived value written back, kept in step by
+`useHifz` and by `syncHifzGoal` in the connector, so the Goals page shows it.
+Calendar tasks tagged `hifz` from the earlier plan still count when ticked.
 
 **Where things live.** Settings in `profile.prefs.hifz` (direction, `edge` +
 `edgeAt`, size, capacity, mode, rest day, `startedOn`, pledge, `paid`,
-`goalId`; the old `base`/`baseAt` shape is still read). Each day in
-`day_logs.data.hifz`: `{ lesson: {a,b,at}, reps, murojaa }`, merged by
-`withDay`. **Nothing derived is stored**: where you stand is the `edge`
+`goalId`, `goalEdge`; the old `base`/`baseAt` shape is still read). Each day in
+`day_logs.data.hifz`: `{ lesson: {a,b,at}, logs: [{a,b,at}], reps, murojaa }`,
+merged by `withDay`. **Nothing derived is stored** (bar the goal's numbers above): where you stand is the `edge`
 replayed with every lesson after `edgeAt` — ticked hifz tasks plus day lesson
 records (a task wins for its day). Only lessons that touch the edge move it.
 
 `summarize(prefs, days, tasks, today)` is the one reader. The app
 (`hifz-store.ts`), the connector and the Telegram brief all call it.
 
-The connector has `log_hifz` (ticks today's hifz task when there is one) and a
+The connector has `log_hifz` (logs pages; ticks today's hifz task when there is one) and a
 `hifz` block in `get_today` (`lib/assistant/hifz.ts`). The Fajr brief lists the
 morning recitation and the murojaa; the Isha brief names tonight's lesson only
 when it is not already a calendar task.

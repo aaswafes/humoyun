@@ -70,8 +70,13 @@ export interface HifzPrefs {
   /** So'm owed as sadaqa per missed day; 0 turns the pledge off. */
   pledge: number;
   paid: HifzPayment[];
-  /** The goal on the Goals page the daily tasks belong to. */
+  /** The goal on the Goals page that hifz progress moves. */
   goalId: string | null;
+  /**
+   * The far end of that goal: going back it covers ayah `goalEdge` to the
+   * end of the mushaf, going forward ayah 1 up to (not including) it.
+   */
+  goalEdge: number | null;
 }
 
 /** One lesson learned, logged in the day record (not through a task). */
@@ -83,6 +88,8 @@ export interface HifzLessonRecord extends Range {
 /** What `day_logs.data.hifz` holds for one day. */
 export interface HifzDay {
   lesson?: HifzLessonRecord;
+  /** Pages logged by hand ("I memorised p. 594–595"), as many as you like. */
+  logs?: HifzLessonRecord[];
   /** Recitations from memory, keyed by the date of the lesson recited. */
   reps?: Record<string, number>;
   /** The murojaa portion done: index into that day's rotation, of `n`. */
@@ -128,6 +135,7 @@ export function defaultPrefs(today: string): HifzPrefs {
     pledge: 0,
     paid: [],
     goalId: null,
+    goalEdge: null,
   };
 }
 
@@ -190,6 +198,9 @@ export function readPrefs(raw: unknown, today: string): HifzPrefs {
     pledge: Math.max(0, num(r.pledge, 0)),
     paid,
     goalId: typeof r.goalId === "string" ? r.goalId : null,
+    goalEdge: r.goalEdge == null || !Number.isFinite(Number(r.goalEdge))
+      ? null
+      : Math.max(1, Math.min(TOTAL_AYAHS + 1, Math.round(Number(r.goalEdge)))),
   };
 }
 
@@ -211,6 +222,16 @@ export function readDay(data: unknown): HifzDay {
       out.lesson = { a, b: Math.max(a, ayahNo(s, num(l.to, 1))), at };
     }
   }
+  if (Array.isArray(r.logs)) {
+    const logs = r.logs.flatMap((x) => {
+      if (!x || typeof x !== "object") return [];
+      const l = x as Record<string, unknown>;
+      if (l.a == null) return [];
+      const a = clampAyah(num(l.a, 1));
+      return [{ a, b: Math.max(a, clampAyah(num(l.b, a))), at: typeof l.at === "string" ? l.at : "" }];
+    });
+    if (logs.length) out.logs = logs;
+  }
   if (r.reps && typeof r.reps === "object") {
     const reps: Record<string, number> = {};
     for (const [k, v] of Object.entries(r.reps as Record<string, unknown>)) {
@@ -230,13 +251,14 @@ export function readDay(data: unknown): HifzDay {
 export function withDay(data: Record<string, unknown> | null | undefined, next: HifzDay): Record<string, unknown> {
   const clean: HifzDay = {};
   if (next.lesson) clean.lesson = next.lesson;
+  if (next.logs?.length) clean.logs = next.logs;
   if (next.reps) {
     const reps = Object.fromEntries(Object.entries(next.reps).filter(([, n]) => n > 0));
     if (Object.keys(reps).length) clean.reps = reps;
   }
   if (next.murojaa) clean.murojaa = next.murojaa;
   const rest = { ...(data ?? {}) };
-  if (!clean.lesson && !clean.reps && !clean.murojaa) {
+  if (!clean.lesson && !clean.logs && !clean.reps && !clean.murojaa) {
     delete rest.hifz;
     return rest;
   }
@@ -327,9 +349,11 @@ export function lessonsOf(prefs: HifzPrefs, days: DayEntry[], tasks: HifzTaskLik
   }
   for (const d of days) {
     const l = d.day.lesson;
-    if (!l || l.at <= prefs.edgeAt) continue;
-    if (taskDays.has(d.date)) continue;
-    out.push({ a: l.a, b: l.b, date: d.date, at: l.at });
+    if (l && l.at > prefs.edgeAt && !taskDays.has(d.date)) out.push({ a: l.a, b: l.b, date: d.date, at: l.at });
+    // Pages logged by hand always count, task or not.
+    for (const x of d.day.logs ?? []) {
+      if (x.at > prefs.edgeAt) out.push({ a: x.a, b: x.b, date: d.date, at: x.at });
+    }
   }
   return out.sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : x.at < y.at ? -1 : 1));
 }
@@ -352,6 +376,52 @@ export function edgeOf(prefs: HifzPrefs, lessons: Range[]): number {
     }
   }
   return edge;
+}
+
+/** Pages `from`–`to` of the mushaf (either order) as an ayah range. */
+export function pagesRange(from: number, to: number): Range {
+  const lo = Math.max(1, Math.min(MUSHAF_PAGES, Math.round(Math.min(from, to))));
+  const hi = Math.max(1, Math.min(MUSHAF_PAGES, Math.round(Math.max(from, to))));
+  return { a: pageFirst(lo), b: pageFirst(hi + 1) - 1 };
+}
+
+/** Ranges sorted and joined where they touch or overlap. */
+export function mergeRanges(ranges: Range[]): Range[] {
+  const out: Range[] = [];
+  for (const r of [...ranges].sort((x, y) => x.a - y.a)) {
+    const last = out[out.length - 1];
+    if (last && r.a <= last.b + 1) last.b = Math.max(last.b, r.b);
+    else out.push({ a: r.a, b: r.b });
+  }
+  return out;
+}
+
+/**
+ * Everything you know: the by-hand edge plus every lesson and logged page,
+ * wherever it falls — pages learned out of order still count.
+ */
+export function knownSet(prefs: HifzPrefs, lessons: Range[]): Range[] {
+  const base = knownRange(prefs.direction, prefs.edge);
+  return mergeRanges([...(base ? [base] : []), ...lessons]);
+}
+
+export function setPages(set: Range[]): number {
+  return set.reduce((n, r) => n + rangePages(r), 0);
+}
+
+/** The goal's span of ayahs, or null when no goal is set. */
+export function goalSpan(prefs: HifzPrefs): Range | null {
+  if (prefs.goalEdge == null) return null;
+  return knownRange(prefs.direction, prefs.goalEdge);
+}
+
+/** Pages of `span` that the set covers. */
+export function coveredPages(set: Range[], span: Range): number {
+  return set.reduce((n, r) => {
+    const a = Math.max(r.a, span.a);
+    const b = Math.min(r.b, span.b);
+    return n + (b >= a ? pagesBetween(a, b) : 0);
+  }, 0);
 }
 
 /** What you know, as one range, or null for nothing yet. */
@@ -410,14 +480,14 @@ export interface JuzFill {
   fill: number;
 }
 
-export function juzFill(known: Range | null): JuzFill[] {
-  const lo = known ? posOf(known.a) : 0;
-  const hi = known ? posOf(known.b + 1) : 0;
+export function juzFill(known: Range | Range[] | null): JuzFill[] {
+  const set = known == null ? [] : Array.isArray(known) ? known : [known];
+  const spans = set.map((r) => [posOf(r.a), posOf(r.b + 1)] as const);
   return Array.from({ length: 30 }, (_, i) => {
     const juz = i + 1;
     const a = juzStart(juz);
     const b = juzEnd(juz) + 1;
-    const covered = Math.max(0, Math.min(hi, b) - Math.max(lo, a));
+    const covered = spans.reduce((n, [lo, hi]) => n + Math.max(0, Math.min(hi, b) - Math.max(lo, a)), 0);
     return { juz, fill: Math.min(1, covered / (b - a)) };
   });
 }
@@ -655,6 +725,8 @@ export function summarize(prefs: HifzPrefs, days: DayEntry[], tasks: HifzTaskLik
   const lessons = lessonsOf(prefs, days, hifzTasks);
   const edge = edgeOf(prefs, lessons);
   const known = knownRange(prefs.direction, edge);
+  const set = knownSet(prefs, lessons);
+  const span = goalSpan(prefs);
   const edgeBefore = edgeOf(prefs, lessons.filter((l) => l.date !== today));
 
   const todayTask = hifzTasks.find((t) => t.date === today) ?? null;
@@ -672,8 +744,14 @@ export function summarize(prefs: HifzPrefs, days: DayEntry[], tasks: HifzTaskLik
     lessons,
     edge,
     known,
-    pages: known ? rangePages(known) : 0,
-    juz: juzFill(known),
+    /** Everything known, edge plus pages logged anywhere. */
+    set,
+    pages: setPages(set),
+    juz: juzFill(set),
+    /** Pages of the goal done, of its total; null with no goal. */
+    goalPages: span ? { done: coveredPages(set, span), total: rangePages(span) } : null,
+    /** Pages logged by hand today. */
+    logsToday: todayDay.logs ?? [],
     tonight,
     tonightDone: todayTask ? todayTask.status === "done" : !!todayLesson,
     todayTaskId: todayTask?.id ?? null,

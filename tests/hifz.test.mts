@@ -5,7 +5,7 @@ import {
   SURAHS, TOTAL_AYAHS, ayahNo, ayahOf, pageFirst, pageOf, pagesBetween, posOf, rangeLabel,
 } from "../src/components/salah/surahs.ts";
 import {
-  buildPlan, consistency, defaultPrefs, edgeOf, goalOptions, juzFill, knownRange, lessonsOf,
+  buildPlan, consistency, defaultPrefs, edgeOf, goalOptions, juzFill, knownRange, lessonsOf, mergeRanges, pagesRange,
   murojaaFor, murojaaRate, nextLesson, portionsOf, readDay, readPrefs, sabqiFor, summarize, taskTitle,
   withDay, type DayEntry, type HifzPrefs, type HifzTaskLike,
 } from "../src/components/salah/hifz.ts";
@@ -167,4 +167,38 @@ test("stored blocks: tolerant reads, the first build's shapes, merged writes", (
   assert.equal(p.edge, SHAMS);
   assert.equal(p.edgeAt, "t");
   assert.equal(readPrefs({ size: -1 }, "2026-12-26").size, 1);
+});
+
+test("pages logged by hand: any range, any order, all counted; the goal follows", () => {
+  assert.deepEqual(pagesRange(595, 594), { a: pageFirst(594), b: pageFirst(596) - 1 });
+  assert.deepEqual(mergeRanges([{ a: 10, b: 20 }, { a: 1, b: 5 }, { a: 6, b: 8 }]), [{ a: 1, b: 8 }, { a: 10, b: 20 }]);
+
+  const juz30 = goalOptions("back", SHAMS)[0];
+  const p = prefs({ goalEdge: juz30.edge });
+  const before = summarize(p, [], [], "2026-12-26");
+  assert.equal(before.goalPages!.total, 23);
+  assert.ok(Math.abs(before.goalPages!.done - before.pages) < 1e-9);
+
+  // p. 590 first (out of order), then p. 594–595 the next day.
+  const r590 = pagesRange(590, 590);
+  const r594 = pagesRange(594, 595);
+  const days: DayEntry[] = [
+    { date: "2026-12-26", day: { logs: [{ ...r590, at: "2026-12-26T18:00:00.000Z" }] } },
+    { date: "2026-12-27", day: { logs: [{ ...r594, at: "2026-12-27T18:00:00.000Z" }] } },
+  ];
+  const s = summarize(p, days, [], "2026-12-27");
+  // 594 joins the edge, 590 sits apart but still counts.
+  assert.equal(s.edge, pageFirst(594));
+  assert.equal(s.set.length, 2);
+  const gained = s.pages - before.pages;
+  // All of p. 590, plus p. 594 up to where Ash-Shams starts on p. 595.
+  assert.ok(Math.abs(gained - (1 + posOf(SHAMS) - 594)) < 1e-9, String(gained));
+  assert.ok(Math.abs(s.goalPages!.done - s.pages) < 1e-9);
+  assert.equal(s.logsToday.length, 1);
+  assert.ok(juzFill(s.set)[29].fill > juzFill(before.set)[29].fill);
+
+  // Logs survive the round trip and never drop salah.
+  const data = withDay({ salah: { x: 1 } }, { logs: [{ ...r590, at: "t" }] });
+  assert.deepEqual((data as { salah: unknown }).salah, { x: 1 });
+  assert.deepEqual(readDay(data).logs, [{ ...r590, at: "t" }]);
 });

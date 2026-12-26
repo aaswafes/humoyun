@@ -2,21 +2,21 @@
 
 import * as React from "react";
 import { useStore } from "@/lib/store";
-import type { DayLog, Goal, Horizon } from "@/lib/types";
+import type { DayLog, Goal } from "@/lib/types";
 import {
-  HIFZ_TAG, buildPlan, isHifzTask, readDay, readPrefs, summarize, taskTitle, withDay,
-  type DayEntry, type GoalOption, type HifzDay, type HifzPrefs, type PlanDay, type Range,
+  isHifzTask, pagesRange, readDay, readPrefs, summarize, withDay,
+  type DayEntry, type GoalOption, type HifzDay, type HifzPrefs, type Range,
 } from "./hifz";
-import { pageOf } from "./surahs";
 
 // =========================================================
 // The one door hifz reads and writes through.
 //
 // Settings follow the account in `profile.prefs.hifz`; each day's record
 // sits in `day_logs.data.hifz` beside salah, zikr and tahajjud, merged so it
-// never drops them. The daily lessons are calendar tasks tagged `hifz`
-// (reading blocks after Isha, linked to a goal), and ticking one is the same
-// as "Learned it" here. Rows are re-read at write time rather than closed
+// never drops them. Pages memorised are logged by hand (`logs`, any range,
+// any order) and move the goal on the Goals page, whose target/current are
+// kept in step with them. Older calendar tasks tagged `hifz` still count
+// when ticked. Rows are re-read at write time rather than closed
 // over: another surface or the Claude connector may have written meanwhile.
 // =========================================================
 
@@ -27,16 +27,10 @@ function writeDay(date: string, change: (day: HifzDay) => HifzDay) {
   state.setDayLog(date, { data: withDay(row?.data as Record<string, unknown> | undefined, next) });
 }
 
-function horizonFor(days: number): Horizon {
-  if (days <= 10) return "week";
-  if (days <= 45) return "month";
-  if (days <= 120) return "quarter";
-  if (days <= 400) return "year";
-  return "life";
+/** Goal numbers are whole pages to one decimal: 9.1 of 23 pages. */
+function round1(n: number): number {
+  return Math.round(n * 10) / 10;
 }
-
-/** How many daily tasks go on the calendar at once; the rest follow on re-plan. */
-export const PLAN_HORIZON = 120;
 
 export function useHifz(today: string) {
   const profile = useStore((s) => s.profile);
@@ -76,7 +70,22 @@ export function useHifz(today: string) {
 
   const derived = React.useMemo(() => summarize(prefs, days, hifzTasks, today), [prefs, days, hifzTasks, today]);
 
-  /** "Learned it": ticks today's task when there is one, else logs it in the day. */
+  /** Logs pages memorised on `date` (today by default). */
+  const logRange = React.useCallback((range: Range, date: string = today) => {
+    writeDay(date, (d) => ({ ...d, logs: [...(d.logs ?? []), { ...range, at: new Date().toISOString() }] }));
+  }, [today]);
+
+  const logPages = React.useCallback(
+    (from: number, to: number, date: string = today) => logRange(pagesRange(from, to), date),
+    [logRange, today],
+  );
+
+  /** Takes one logged entry off a day. */
+  const removeLog = React.useCallback((date: string, index: number) => {
+    writeDay(date, (d) => ({ ...d, logs: (d.logs ?? []).filter((_, i) => i !== index) }));
+  }, []);
+
+  /** "Learned it" on tonight's suggested lesson: ticks an old task for today, else logs it. */
   const logLesson = React.useCallback((range: Range) => {
     const state = useStore.getState();
     const t = state.tasks.find((x) => isHifzTask(x) && x.date === today);
@@ -84,15 +93,18 @@ export function useHifz(today: string) {
       if (t.status !== "done") state.toggleTask(t.id);
       return;
     }
-    writeDay(today, (d) => ({ ...d, lesson: { ...range, at: new Date().toISOString() } }));
-  }, [today]);
+    logRange(range);
+  }, [today, logRange]);
 
-  const undoLesson = React.useCallback(() => {
+  const undoLesson = React.useCallback((range: Range | null) => {
     const state = useStore.getState();
     const t = state.tasks.find((x) => isHifzTask(x) && x.date === today);
     if (t && t.status === "done") state.toggleTask(t.id);
-    const row = state.dayLogs.find((d) => d.date === today);
-    if (readDay(row?.data).lesson) writeDay(today, (d) => ({ ...d, lesson: undefined }));
+    writeDay(today, (d) => ({
+      ...d,
+      lesson: undefined,
+      logs: range ? (d.logs ?? []).filter((l) => l.a !== range.a || l.b !== range.b) : d.logs,
+    }));
   }, [today]);
 
   const addReps = React.useCallback((lessonDate: string, by: number) => {
@@ -116,80 +128,43 @@ export function useHifz(today: string) {
     setPrefs({ paid: [...prefs.paid, { on: today, amount }] });
   }, [prefs.paid, setPrefs, today]);
 
-  /** The lessons a plan from `start` to the goal would put on the calendar. */
-  const previewPlan = React.useCallback(
-    (target: GoalOption, start: string, size: number, restDay: number | null): PlanDay[] =>
-      buildPlan(prefs.direction, derived.edge, size, start, restDay, target.edge),
-    [prefs.direction, derived.edge],
-  );
-
-  /**
-   * Puts one lesson a day on the calendar up to the goal, and makes (or
-   * updates) the goal on the Goals page they count towards. Unticked hifz
-   * tasks from an earlier plan are replaced; ticked ones are history.
-   */
-  const schedulePlan = React.useCallback((target: GoalOption, start: string, size: number, restDay: number | null) => {
+  /** Makes (or retargets) the goal on the Goals page that logged pages move. */
+  const setGoal = React.useCallback((target: GoalOption) => {
     const state = useStore.getState();
-    const plan = buildPlan(prefs.direction, derived.edge, size, start, restDay, target.edge);
-    if (!plan.length) return 0;
-    const end = plan[plan.length - 1].date;
-    const pages = plan.flatMap((d) => [pageOf(d.a), pageOf(d.b)]);
-    const description =
-      `Hifz, ${size === 1 ? "one page" : `${size} pages`} a day, p. ${Math.max(...pages)} to p. ${Math.min(...pages)}` +
-      `${restDay != null ? ", one rest day a week" : ""}. Each lesson is a task on the calendar; ticking it moves this goal.`;
-    const span = Math.round((Date.parse(end) - Date.parse(start)) / 86_400_000) + 1;
-
-    return state.batchUndo("Plan hifz", () => {
+    const span = target.edge;
+    return state.batchUndo("Hifz goal", () => {
+      const next = { ...prefs, goalEdge: span };
+      const s2 = summarize(next, days, hifzTasks, today);
+      const fields = {
+        title: target.title,
+        description: "Hifz: log the pages you memorise in Salah → Quran → Hifz (or tell Claude); this goal moves with them.",
+        target: round1(s2.goalPages?.total ?? 0),
+        current: round1(s2.goalPages?.done ?? 0),
+        unit: "pages",
+        status: "active" as const,
+      };
       let goalId = goal?.id ?? null;
-      if (goal) {
-        state.patch("goals", goal.id, {
-          title: target.title, description, start_date: goal.start_date ?? start, end_date: end,
-          status: "active", horizon: horizonFor(span),
-        });
-      } else {
-        goalId = state.insert("goals", {
-          title: target.title,
-          description,
-          horizon: horizonFor(span),
-          start_date: start,
-          end_date: end,
-          color: "emerald",
-          status: "active",
-        }).id;
-      }
-
-      state.removeWhere("tasks", (t) => isHifzTask(t) && t.status !== "done");
-      for (const d of plan.slice(0, PLAN_HORIZON)) {
-        state.addTask({
-          title: taskTitle(d),
-          kind: "reading",
-          date: d.date,
-          tags: [HIFZ_TAG],
-          color: "emerald",
-          page_from: Math.min(pageOf(d.a), pageOf(d.b)),
-          page_to: Math.max(pageOf(d.a), pageOf(d.b)),
-          // The exact ayahs; see HifzTaskLike.
-          episode_from: d.a,
-          episode_to: d.b,
-          duration_min: 60,
-          prayer_slot: "isha",
-          goal_id: goalId,
-          notes: "Learn it last thing before sleep, then nothing else: no phone. Recite it from memory at dawn, 33 times.",
-        });
-      }
-      setPrefs({ size, restDay, goalId });
-      return Math.min(plan.length, PLAN_HORIZON);
+      if (goal) state.patch("goals", goal.id, fields);
+      else goalId = state.insert("goals", { ...fields, horizon: "month", start_date: today, color: "emerald" }).id;
+      setPrefs({ goalId, goalEdge: span });
     });
-  }, [prefs.direction, derived.edge, goal, setPrefs]);
+  }, [prefs, days, hifzTasks, today, goal, setPrefs]);
 
-  /** Takes the unticked daily tasks off the calendar; the goal stays. */
-  const clearPlan = React.useCallback(() => {
-    useStore.getState().removeWhere("tasks", (t) => isHifzTask(t) && t.status !== "done");
-  }, []);
+  // The goal's numbers follow the pages logged, wherever they were logged
+  // (here, a ticked task, or the Claude connector).
+  const done = derived.goalPages ? round1(derived.goalPages.done) : null;
+  const total = derived.goalPages ? round1(derived.goalPages.total) : null;
+  React.useEffect(() => {
+    if (!goal || done == null || total == null) return;
+    if (goal.current === done && goal.target === total) return;
+    const changes: Partial<Goal> = { current: done, target: total, unit: "pages" };
+    if (done >= total && goal.status === "active") changes.status = "done";
+    useStore.getState().patch("goals", goal.id, changes);
+  }, [goal, done, total]);
 
   return {
     prefs, setPrefs, days, goal, ...derived,
-    logLesson, undoLesson, addReps, setReps, toggleMurojaa, pay, previewPlan, schedulePlan, clearPlan,
+    logPages, logRange, removeLog, logLesson, undoLesson, addReps, setReps, toggleMurojaa, pay, setGoal,
   };
 }
 

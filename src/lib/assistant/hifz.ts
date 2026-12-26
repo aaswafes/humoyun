@@ -48,11 +48,31 @@ export async function writeHifzDay(ctx: UserCtx, date: string, change: (d: HifzD
   return next;
 }
 
+/**
+ * Keeps the hifz goal's target/current (pages) in step with what is logged,
+ * the same way the app does when it is open.
+ */
+export async function syncHifzGoal(ctx: UserCtx, h: HifzLoaded): Promise<void> {
+  const g = h.summary.goalPages;
+  if (!h.prefs.goalId || !g) return;
+  const r1 = (n: number) => Math.round(n * 10) / 10;
+  const done = r1(g.done);
+  const total = r1(g.total);
+  const changes: Record<string, unknown> = { current: done, target: total, unit: "pages", updated_at: new Date().toISOString() };
+  if (done >= total) changes.status = "done";
+  await ctx.db.from("goals").update(changes).eq("id", h.prefs.goalId).eq("user_id", ctx.userId).eq("status", "active");
+}
+
 /** The shape get_today and log_hifz hand to Claude. */
 export function hifzView(h: HifzLoaded) {
   const s = h.summary;
   return {
     pages_memorised: Math.round(s.pages * 10) / 10,
+    goal_pages: s.goalPages && {
+      done: Math.round(s.goalPages.done * 10) / 10,
+      total: Math.round(s.goalPages.total * 10) / 10,
+    },
+    logged_today: s.logsToday.map((l) => `${lessonPages(l)} · ${lessonLabel(l)}`),
     juz_complete: s.juz.filter((j) => j.fill >= 0.999).length,
     tonight_new_lesson: s.tonight && {
       pages: lessonPages(s.tonight),

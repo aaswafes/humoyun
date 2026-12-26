@@ -9,8 +9,8 @@ import { KIND_IDS, madeAgain } from "@/components/mistakes/kinds";
 import {
   type UserCtx, daySnapshot, hhmm, localNow, parseHHMM, quranProgress, shiftDate,
 } from "./day";
-import { hifzView, loadHifz, writeHifzDay } from "./hifz";
-import { lessonLabel, lessonPages, type HifzDay, type Range } from "@/components/salah/hifz";
+import { hifzView, loadHifz, syncHifzGoal, writeHifzDay } from "./hifz";
+import { lessonLabel, lessonPages, pagesRange, type HifzDay, type Range } from "@/components/salah/hifz";
 import { SURAHS, ayahNo, ayahOf, pageOf, surah } from "@/components/salah/surahs";
 
 /** "Al-Balad", "balad", "90" → 90. Exact name first, then a part of one. */
@@ -464,6 +464,8 @@ export const TOOLS: ToolDef[] = [
       "Log Quran memorisation (Salah → Quran → Hifz). The method: a new lesson (sabaq) learned at night; each of " +
       "the last 3 lessons recited from memory every morning (33 times for last night's, 30 for the two before); " +
       "and murojaa, a daily portion of everything older. Any combination in one call: " +
+      "'page_from' (+ optional 'page_to') logs pages they memorised, by Madinah mushaf page — the usual way: " +
+      "\"594-595 yodladim\" → page_from 594, page_to 595; progress and the hifz goal follow. " +
       "'learned: true' logs tonight's planned lesson and ticks its calendar task (or give surah + from/to ayahs if " +
       "they learned something else); 'learned: false' undoes today's lesson; 'reps' ADDS recitations to one lesson — " +
       "'lesson' names it (a surah, a page number like '594', or 'last night'), default last night's; 'reps_all: true' marks every morning lesson fully recited; " +
@@ -471,6 +473,8 @@ export const TOOLS: ToolDef[] = [
     inputSchema: {
       type: "object",
       properties: {
+        page_from: { type: "number", description: "First mushaf page memorised (1–604)" },
+        page_to: { type: "number", description: "Last mushaf page memorised; defaults to page_from" },
         learned: { type: "boolean" },
         surah: { type: "string", description: "Surah name or number, only when the lesson differs from the planned one" },
         from: { type: "number" },
@@ -512,16 +516,26 @@ export const TOOLS: ToolDef[] = [
         changed.push("unticked today's lesson");
       }
 
+      const pf = num(a.page_from);
+      const pt = num(a.page_to) ?? pf;
+      if (pf != null && (pf < 1 || pf > 604 || pt! < 1 || pt! > 604)) throw new ToolError("Mushaf pages run from 1 to 604.");
+
       await writeHifzDay(ctx, date, (d) => {
-        const next: HifzDay = { ...d, reps: { ...(d.reps ?? {}) } };
+        const next: HifzDay = { ...d, reps: { ...(d.reps ?? {}) }, logs: [...(d.logs ?? [])] };
+        if (pf != null) {
+          const r = pagesRange(pf, pt!);
+          next.logs!.push({ ...r, at: nowIso() });
+          changed.push(`logged ${label(r)}`);
+        }
         if (a.learned === true && (custom || !s.todayTaskId)) {
           const lesson = custom ?? s.tonight;
           if (!lesson) throw new ToolError("Nothing left to learn: the whole Quran is memorised.");
-          next.lesson = { a: lesson.a, b: lesson.b, at: nowIso() };
+          next.logs!.push({ a: lesson.a, b: lesson.b, at: nowIso() });
           changed.push(`learned ${label(lesson)}`);
-        } else if (a.learned === false && d.lesson) {
+        } else if (a.learned === false && (d.lesson || d.logs?.length)) {
           next.lesson = undefined;
-          changed.push("removed today's lesson");
+          next.logs = next.logs!.slice(0, -1);
+          changed.push("removed today's last logged lesson");
         }
         if (a.reps_all === true) {
           for (const x of s.sabqi) next.reps![x.date] = x.target;
@@ -553,6 +567,7 @@ export const TOOLS: ToolDef[] = [
       });
 
       const after = await loadHifz(ctx, date);
+      if (after) await syncHifzGoal(ctx, after);
       return { date, changed, hifz: after ? hifzView(after) : null };
     },
   },
@@ -799,7 +814,7 @@ How to behave:
 - One message often carries several things ("read 5 pages of Quran, prayed asr, gym done, tomorrow 3pm Stanford call"): do all of them, then summarize in a short list.
 - "Undo" means reverse your last change: update_item back to "before", restore_item after a delete, log_quran with negative pages, log_prayer with the previous status.
 - "I learned X today" / "bugun X ni o'rgandim": log_lesson. "I revised X" / "takrorladim": revise_lesson; if they don't say how it went, use solid.
-- Hifz (memorising): "yodladim / I memorised tonight's lesson" → log_hifz learned: true. "33 marta takrorladim / recited it 33 times" → log_hifz reps (lesson = which one, default last night's). "murojaa qildim / did my revision" → log_hifz murojaa: true. get_today's hifz block says what is due.
+- Hifz (memorising): "594–595 betlarni yodladim / memorised pages 594 to 595" → log_hifz page_from 594, page_to 595. "yodladim / I memorised tonight's lesson" with no pages → log_hifz learned: true. "33 marta takrorladim / recited it 33 times" → log_hifz reps (lesson = which one, default last night's). "murojaa qildim / did my revision" → log_hifz murojaa: true. get_today's hifz block says what is due.
 - "I made a mistake / xato qildim / ошибся" on something: log_mistake (again: true if it is already in the log). "I can do it now" on a logged one: fix_mistake.
 - Reply in the language the user wrote in.`;
 

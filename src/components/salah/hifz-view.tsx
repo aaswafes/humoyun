@@ -1,18 +1,18 @@
 "use client";
 
 import * as React from "react";
-import { BookOpenCheck, CalendarPlus, Minus, Moon, Repeat, Settings2, Sunrise } from "lucide-react";
+import { BookOpenCheck, Minus, Moon, NotebookPen, Repeat, Settings2, Sunrise, X } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { dayNameOf, diffDays, formatDate } from "@/lib/date";
-import { useStore } from "@/lib/store";
-import { Button, IconButton, Input, Progress, SectionLabel } from "@/components/ui/primitives";
+import { Button, IconButton, Input, Progress, SectionLabel, Segmented } from "@/components/ui/primitives";
+import { Select } from "@/components/ui/form";
 import { Card, CardFooter, CardHeader, CARD_PX, GRID, MAIN, SIDE } from "@/components/ui/card";
 import { TickBox } from "./prayer-panel";
-import { lessonLabel, lessonPages, minutesFor, weekdayOf, type SabqiItem } from "./hifz";
+import { goalOptions, lessonLabel, lessonPages, minutesFor, pagesRange, shift, weekdayOf, type SabqiItem } from "./hifz";
+import { MUSHAF_PAGES } from "./surahs";
 import { useHifz, type HifzState } from "./hifz-store";
 import { HifzSetup } from "./hifz-setup";
-import { HifzPlanner } from "./hifz-plan";
 
 // =========================================================
 // Hifz — the memorisation side of the Quran tab. The day reads in the order
@@ -37,7 +37,6 @@ function som(n: number): string {
 export function HifzView({ today }: { today: string }) {
   const h = useHifz(today);
   const [setup, setSetup] = React.useState(false);
-  const [planning, setPlanning] = React.useState(false);
 
   if (!h.prefs.on) {
     return (
@@ -66,15 +65,14 @@ export function HifzView({ today }: { today: string }) {
 
   return (
     <div className={GRID}>
-      <TodayHifz className={MAIN} h={h} today={today} onSetup={() => setSetup(true)} onPlan={() => setPlanning(true)} />
+      <TodayHifz className={MAIN} h={h} today={today} onSetup={() => setSetup(true)} />
       <div className={cn(SIDE, "flex flex-col gap-3")}>
-        <PlanCard h={h} today={today} onPlan={() => setPlanning(true)} />
+        <LogCard h={h} today={today} />
         <MapCard h={h} />
         <ConsistencyCard h={h} onSetup={() => setSetup(true)} />
         <MethodCard />
       </div>
       {setup && <HifzSetup state={h} today={today} onClose={() => setSetup(false)} />}
-      {planning && <HifzPlanner state={h} today={today} onClose={() => setPlanning(false)} />}
     </div>
   );
 }
@@ -105,7 +103,7 @@ function Block({
   );
 }
 
-function TodayHifz({ h, today, onSetup, onPlan, className }: { h: HifzState; today: string; onSetup: () => void; onPlan: () => void; className?: string }) {
+function TodayHifz({ h, today, onSetup, className }: { h: HifzState; today: string; onSetup: () => void; className?: string }) {
   const isRest = h.prefs.restDay != null && weekdayOf(today) === h.prefs.restDay;
   const [anyway, setAnyway] = React.useState(false);
   const juzDone = h.juz.filter((j) => j.fill >= 0.999).length;
@@ -183,7 +181,7 @@ function TodayHifz({ h, today, onSetup, onPlan, className }: { h: HifzState; tod
       <Block
         icon={<Moon />}
         title="Tonight, new lesson"
-        meta={h.tonight && !h.tonightDone ? (h.todayTaskId ? "On your calendar after Isha" : pagesWord(h.prefs.size)) : undefined}
+        meta={h.tonight && !h.tonightDone ? (h.todayTaskId ? "On your calendar after Isha" : `Suggested: ${pagesWord(h.prefs.size)}`) : undefined}
       >
         {!h.tonight ? (
           <p className="text-[14px] text-ink">The whole Quran is memorised. Keep the murojaa going: five juz a day, a khatm a week.</p>
@@ -193,7 +191,7 @@ function TodayHifz({ h, today, onSetup, onPlan, className }: { h: HifzState; tod
               <span className="inline-flex items-center gap-2"><TickBox checked /> Learned {lessonPages(h.tonight)} · {lessonLabel(h.tonight)}</span>
               <span className="block text-[13px]">Now sleep on it. Recite it from memory in the morning.</span>
             </p>
-            <Button size="sm" variant="ghost" onClick={h.undoLesson}>Undo</Button>
+            <Button size="sm" variant="ghost" onClick={() => h.undoLesson(h.tonight)}>Undo</Button>
           </div>
         ) : isRest && !anyway ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -224,19 +222,18 @@ function TodayHifz({ h, today, onSetup, onPlan, className }: { h: HifzState; tod
       </Block>
 
       <CardFooter className="flex flex-wrap items-center justify-between gap-3 py-3">
-        {h.goal && h.planEnd ? (
-          <p className="leading-relaxed">
-            {h.goal.title}: done by <span className="tnum font-medium text-ink">{formatDate(h.planEnd, { year: true })}</span>
-            {h.overdue.length > 0 && <>, <span className="tnum">{h.overdue.length}</span> lesson{h.overdue.length === 1 ? "" : "s"} behind</>}.
-            {" "}Steady beats fast.
-          </p>
+        {h.goal && h.goalPages ? (
+          <div className="min-w-0 flex-1">
+            <p className="leading-relaxed">
+              <Link href="/goals" className="font-medium text-ink hover:underline">{h.goal.title}</Link>
+              {": "}<span className="tnum font-medium text-ink">{fmtPages(h.goalPages.done)}</span> of{" "}
+              <span className="tnum">{fmtPages(h.goalPages.total)}</span> pages. Steady beats fast.
+            </p>
+            <Progress value={h.goalPages.done} max={h.goalPages.total} height={3} className="mt-1.5 max-w-80" />
+          </div>
         ) : (
-          <p>No daily pages on the calendar yet.</p>
+          <p>Log the pages you memorise and set a goal; both are in the side panel.</p>
         )}
-        <Button size="sm" variant="secondary" onClick={onPlan}>
-          <CalendarPlus className="size-3.5" />
-          {h.planEnd ? "Re-plan" : "Plan daily pages"}
-        </Button>
       </CardFooter>
     </Card>
   );
@@ -282,56 +279,115 @@ function SabqiRow({ item, today, h }: { item: SabqiItem; today: string; h: HifzS
 // Side cards
 // ---------------------------------------------------------
 
-function PlanCard({ h, today, onPlan }: { h: HifzState; today: string; onPlan: () => void }) {
-  const tasks = useStore((s) => s.tasks);
-  const linked = h.goal ? tasks.filter((t) => t.goal_id === h.goal!.id && !t.deleted_at) : [];
-  const done = linked.filter((t) => t.status === "done").length;
-  const next = [...h.overdue, ...(h.todayTaskId && !h.tonightDone ? tasks.filter((t) => t.id === h.todayTaskId) : []), ...h.ahead].slice(0, 5);
+function fmtPages(n: number): string {
+  return n.toFixed(Math.abs(n - Math.round(n)) < 0.05 ? 0 : 1);
+}
+
+/** Page number from a field: digits only, within the mushaf. */
+function readPage(v: string): number | null {
+  const n = Number(v);
+  return v !== "" && Number.isInteger(n) && n >= 1 && n <= MUSHAF_PAGES ? n : null;
+}
+
+function LogCard({ h, today }: { h: HifzState; today: string }) {
+  const [from, setFrom] = React.useState("");
+  const [to, setTo] = React.useState("");
+  const [when, setWhen] = React.useState<"today" | "yesterday">("today");
+  const [goalPick, setGoalPick] = React.useState<string>("");
+
+  const a = readPage(from);
+  const b = readPage(to === "" ? from : to);
+  const range = a != null && b != null ? pagesRange(a, b) : null;
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (a == null || b == null) return;
+    h.logPages(a, b, when === "today" ? today : shift(today, -1));
+    setFrom("");
+    setTo("");
+  };
+
+  // The last few logs, newest first, with where they sit so one can be taken off.
+  const recent = h.days
+    .flatMap((d) => (d.day.logs ?? []).map((l, i) => ({ ...l, date: d.date, i })))
+    .sort((x, y) => (x.at < y.at ? 1 : -1))
+    .slice(0, 6);
+
+  const options = goalOptions(h.prefs.direction, h.edge);
+  const picked = options.find((o) => o.id === goalPick) ?? options[0];
 
   return (
     <Card>
-      <CardHeader
-        title="Daily pages"
-        meta={h.goal && linked.length ? <><span className="tnum">{done}</span> of <span className="tnum">{linked.length}</span></> : undefined}
-      />
-      {h.goal ? (
-        <div className={cn(CARD_PX, "pb-3 pt-3")}>
-          <Link href="/goals" className="block text-[14px] font-medium text-ink hover:underline">{h.goal.title}</Link>
-          {h.planEnd && (
-            <p className="text-[13px] text-ink-3">
-              done by <span className="tnum">{formatDate(h.planEnd, { year: true })}</span>
-            </p>
-          )}
-          {linked.length > 0 && <Progress value={done} max={linked.length} height={3} className="mt-2" />}
-          {next.length > 0 && (
-            <ul className="mt-3 flex flex-col">
-              {next.map((t) => {
-                const r = { a: t.episode_from ?? 1, b: t.episode_to ?? 1 };
-                const late = (t.date ?? "") < today;
-                return (
-                  <li key={t.id} className="flex items-baseline gap-2 border-t border-line-soft py-1.5 text-[13px] first:border-t-0">
-                    <span className={cn("tnum w-[88px] shrink-0 whitespace-nowrap", late ? "text-warn" : "text-ink-3")}>
-                      {t.date === today ? "Tonight" : formatDate(t.date as string)}
-                    </span>
-                    <span className="tnum shrink-0 font-medium text-ink">{lessonPages(r)}</span>
-                    <span className="min-w-0 truncate text-ink-3">{lessonLabel(r)}</span>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
+      <CardHeader title="Log pages" description="Memorised some pages? Put them here." />
+      <form onSubmit={submit} className={cn(CARD_PX, "pb-3 pt-3")}>
+        <div className="flex items-end gap-2">
+          <label className="flex-1 text-[13px] text-ink-3">
+            From page
+            <Input inputMode="numeric" placeholder="594" value={from} onChange={(e) => setFrom(e.target.value.replace(/[^\d]/g, ""))} className="tnum mt-1" />
+          </label>
+          <label className="flex-1 text-[13px] text-ink-3">
+            To page
+            <Input inputMode="numeric" placeholder={from || "595"} value={to} onChange={(e) => setTo(e.target.value.replace(/[^\d]/g, ""))} className="tnum mt-1" />
+          </label>
         </div>
-      ) : (
-        <div className={cn(CARD_PX, "pb-4 pt-3")}>
-          <p className="text-[13px] leading-relaxed text-ink-3">
-            Set a goal and a pace, and every lesson goes on your calendar like a book&apos;s reading: which pages, which night.
-          </p>
+        <div className="mt-2 flex items-center justify-between gap-2">
+          <Segmented
+            size="sm"
+            value={when}
+            onChange={setWhen}
+            options={[{ value: "today", label: "Today" }, { value: "yesterday", label: "Yesterday" }]}
+          />
+          <Button type="submit" size="sm" variant="primary" disabled={!range}>
+            <NotebookPen className="size-3.5" />
+            Log
+          </Button>
         </div>
+        <p className="mt-2 min-h-[18px] truncate text-[13px] text-ink-3">
+          {range ? <>{lessonPages(range)} · {lessonLabel(range)}</> : from !== "" ? `Pages run from 1 to ${MUSHAF_PAGES}.` : "\u00a0"}
+        </p>
+      </form>
+
+      {recent.length > 0 && (
+        <ul className={cn(CARD_PX, "flex flex-col border-t border-line-soft py-2")}>
+          {recent.map((l) => (
+            <li key={`${l.date}-${l.i}-${l.at}`} className="flex items-center gap-2 py-1 text-[13px]">
+              <span className="tnum w-[88px] shrink-0 whitespace-nowrap text-ink-3">
+                {l.date === today ? "Today" : formatDate(l.date)}
+              </span>
+              <span className="tnum shrink-0 font-medium text-ink">{lessonPages(l)}</span>
+              <span className="min-w-0 flex-1 truncate text-ink-3">{lessonLabel(l)}</span>
+              <IconButton label={`Remove ${lessonPages(l)} from ${l.date}`} onClick={() => h.removeLog(l.date, l.i)}>
+                <X />
+              </IconButton>
+            </li>
+          ))}
+        </ul>
       )}
-      <CardFooter className="flex justify-end py-2.5">
-        <Button size="sm" variant={h.goal ? "ghost" : "primary"} onClick={onPlan}>
-          {h.planEnd ? "Re-plan" : "Plan daily pages"}
-        </Button>
+
+      <CardFooter className="py-3">
+        {h.goal && h.goalPages ? (
+          <div>
+            <div className="flex items-baseline justify-between gap-2">
+              <Link href="/goals" className="truncate text-[14px] font-medium text-ink hover:underline">{h.goal.title}</Link>
+              <span className="tnum shrink-0 text-[13px]">
+                {fmtPages(h.goalPages.done)}/{fmtPages(h.goalPages.total)} pages
+              </span>
+            </div>
+            <Progress value={h.goalPages.done} max={h.goalPages.total} height={3} className="mt-1.5" />
+          </div>
+        ) : options.length > 0 ? (
+          <div className="flex items-center gap-2">
+            <Select
+              size="sm"
+              className="min-w-0 flex-1"
+              value={picked?.id ?? ""}
+              onChange={setGoalPick}
+              label="Memorisation goal"
+              options={options.map((o) => ({ value: o.id, label: o.title }))}
+            />
+            <Button size="sm" variant="secondary" onClick={() => picked && h.setGoal(picked)}>Set goal</Button>
+          </div>
+        ) : null}
       </CardFooter>
     </Card>
   );
