@@ -250,9 +250,9 @@ async function prayerTick(
   }
 
   const snap = await daySnapshot(ctx, now.date);
-  // Fajr carries the morning recitation and murojaa; Isha, tonight's lesson.
-  const hifz = prayer === "fajr" || prayer === "isha"
-    ? await loadHifz(ctx, now.date).then((h) => (h ? hifzBriefLines(h, prayer, esc) : []), () => [])
+  // Only Fajr carries hifz (morning recitation and murojaa); the night message doesn't.
+  const hifz = prayer === "fajr"
+    ? await loadHifz(ctx, now.date).then((h) => (h ? hifzBriefLines(h, esc) : []), () => [])
     : [];
   const text = prayerBrief(snap, prayer, times, tomorrowFajr, hifz);
   if (!text) return "skipped";

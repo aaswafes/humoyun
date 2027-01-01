@@ -913,5 +913,5 @@ records (a task wins for its day). Only lessons that touch the edge move it.
 
 The connector has `log_hifz` (logs pages; ticks today's hifz task when there is one) and a
 `hifz` block in `get_today` (`lib/assistant/hifz.ts`). The Fajr brief lists the
-morning recitation and the murojaa; the Isha brief names tonight's lesson only
-when it is not already a calendar task.
+morning recitation and the murojaa; the Isha brief says nothing about hifz
+(removed 2027-01-01 at the owner's request).

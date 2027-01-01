@@ -99,29 +99,19 @@ export function hifzView(h: HifzLoaded) {
 }
 
 /**
- * Lines for a prayer's Telegram message: the morning work at Fajr; at Isha,
- * tonight's lesson — unless it is a calendar task, which the Isha list
- * already shows.
+ * Lines for the Fajr Telegram message: the morning recitation and murojaa.
+ * The night message says nothing about hifz, at the owner's request.
  */
-export function hifzBriefLines(h: HifzLoaded, prayer: "fajr" | "isha", esc: (s: string) => string): string[] {
+export function hifzBriefLines(h: HifzLoaded, esc: (s: string) => string): string[] {
   const s = h.summary;
   const lines: string[] = [];
-  if (prayer === "fajr") {
-    const due = s.sabqi.filter((x) => x.done < x.target);
-    if (due.length) {
-      lines.push("<b>Hifz: recite from memory</b>");
-      for (const x of due) lines.push(`▫️ ${esc(lessonPages(x))} · ${esc(lessonLabel(x))} ×${x.target - x.done}`);
-    }
-    if (s.murojaa && !s.murojaa.done) {
-      lines.push(`🔁 Murojaa: ${esc(lessonLabel(s.murojaa.portion))} (~${minutesFor(s.murojaa.portion.pages)} min)`);
-    }
-  } else if (s.tonight && !s.tonightDone && !s.todayTaskId) {
-    if (s.isRestDay) {
-      lines.push("<b>Hifz</b>: rest day, no new lesson tonight.");
-    } else {
-      lines.push(`<b>Tonight's lesson</b>: ${esc(lessonPages(s.tonight))} · ${esc(lessonLabel(s.tonight))}`);
-      lines.push("<i>Learn it last thing before sleep. No phone after.</i>");
-    }
+  const due = s.sabqi.filter((x) => x.done < x.target);
+  if (due.length) {
+    lines.push("<b>Hifz: recite from memory</b>");
+    for (const x of due) lines.push(`▫️ ${esc(lessonPages(x))} · ${esc(lessonLabel(x))} ×${x.target - x.done}`);
+  }
+  if (s.murojaa && !s.murojaa.done) {
+    lines.push(`🔁 Murojaa: ${esc(lessonLabel(s.murojaa.portion))} (~${minutesFor(s.murojaa.portion.pages)} min)`);
   }
   return lines;
 }
